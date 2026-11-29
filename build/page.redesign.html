@@ -926,12 +926,20 @@ FS.rec = (w, l) => (w + l ? w + '-' + l : '—');
 FS.partners = (n) => FS.rows('teammates').filter((m) => m.player === n).sort((a, b) => a.pick - b.pick).map((m) => [m.teammate, m.wins + '-' + m.losses + ' · ' + m.winPct + '%']);
 FS.rivals = (n) => FS.rows('rivals').filter((r) => r.player === n).map((r) => [r.kind + ': ' + r.opponent, r.wins + '-' + r.losses]);
 FS.PARTS = [['cRating', 'Rating'], ['cWin', 'Win %'], ['cAdj', 'Team-adjusted'], ['cH2H', 'Head-to-head'], ['cMech', 'Scoring'], ['cForm', 'Form'], ['cMvp', 'MVP rate']];
+// How much each part counts toward a mode's OVR (same weights as pipeline/score.js)
+FS.PART_W = {
+  m1_: { cRating: 0.04, cWin: 0.42, cAdj: 0, cH2H: 0.48, cMech: 0, cForm: 0.025, cMvp: 0.025 },
+  team: { cRating: 0.04, cWin: 0.20, cAdj: 0.23, cH2H: 0.47, cMech: 0, cForm: 0.025, cMvp: 0.025 },
+};
+FS.partW = (k, f) => (k === 'm1_' ? FS.PART_W.m1_ : FS.PART_W.team)[f] || 0;
 FS.parts = (p, k, color) => {
   const box = document.createElement('div'); box.className = 'fs-parts';
   for (const [f, label] of FS.PARTS) {
-    const v = p[k + f];
-    const r = document.createElement('div'); r.className = 'fs-part';
+    const v = p[k + f], w = FS.partW(k, f);
+    const r = document.createElement('div'); r.className = 'fs-part' + (w ? '' : ' off');
+    r.title = w ? 'Counts ' + Math.round(w * 1000) / 10 + '% of this mode\'s OVR' : 'Shown for interest only: doesn\'t count toward OVR';
     const a = document.createElement('span'); a.textContent = label;
+    const pct = document.createElement('small'); pct.className = 'fs-part-w'; pct.textContent = w ? ' ' + (Math.round(w * 1000) / 10) + '%' : ' not counted'; a.append(pct);
     const n = FS.mark('span', v == null ? '—' : String(v), k + f, p.player, 'pv');
     r.append(a, FS.bar(v, v == null ? 'transparent' : (v >= 60 ? 'var(--color-ok)' : v < 40 ? 'var(--color-bad)' : color)), n);
     box.append(r);
@@ -939,7 +947,7 @@ FS.parts = (p, k, color) => {
   return box;
 };
 FS.sw = (p, k) => {
-  const vals = FS.PARTS.map(([f, label]) => [label, p[k + f]]).filter(([, v]) => v != null);
+  const vals = FS.PARTS.filter(([f]) => FS.partW(k, f) >= 0.1).map(([f, label]) => [label, p[k + f]]).filter(([, v]) => v != null);
   if (!vals.length) return '';
   const hi = vals.slice().sort((a, b) => b[1] - a[1])[0], lo = vals.slice().sort((a, b) => a[1] - b[1])[0];
   return 'Strongest: ' + hi[0].toLowerCase() + ' · Weakest: ' + lo[0].toLowerCase();
@@ -1488,7 +1496,8 @@ FS.whyReasons = (a, b) => {
     let text;
     if (sb == null) text = m + ": you haven't played enough " + m + ' (' + gb + ' games), so it counts ' + (word[srcB] || 'as unproven') + ' until you play about 30 games. ' + a.player + (sa != null ? ' is ' + sa + ' in ' + m + '.' : " hasn't either, but their starting point is higher.");
     else if (sa != null && sa > sb) {
-      const diffs = Object.keys(FS.PART_WORDS).map((f) => [f, (a[k + f] ?? null), (b[k + f] ?? null)]).filter(([, x, y]) => x != null && y != null && x > y).sort((p, q) => (q[1] - q[2]) - (p[1] - p[2])).slice(0, 2);
+      // Only parts that really count (10%+ of this mode's OVR), biggest effect first
+      const diffs = Object.keys(FS.PART_WORDS).filter((f) => FS.partW(k, f) >= 0.1).map((f) => [f, (a[k + f] ?? null), (b[k + f] ?? null)]).filter(([, x, y]) => x != null && y != null && x > y).sort((p, q) => FS.partW(k, q[0]) * (q[1] - q[2]) - FS.partW(k, p[0]) * (p[1] - p[2])).slice(0, 2);
       text = m + ': ' + a.player + ' is ' + sa + ' and you are ' + sb + '.' + (diffs.length ? ' They ' + diffs.map(([f, x, y]) => FS.PART_WORDS[f][0] + ' (' + FS.PART_WORDS[f][1] + ' ' + Math.round(x) + ' vs your ' + Math.round(y) + ')').join(', and ') + '.' : '');
       if ((b[k + 'carry'] || 0) > (a[k + 'carry'] || 0)) text += ' A lot of your ' + m + ' wins came with strong partners, so ' + b[k + 'carry'] + ' points were taken off yours' + (a[k + 'carry'] ? ' (' + a[k + 'carry'] + ' off theirs)' : '') + '.';
       if ((srcB === 'mixLast' || srcB === 'mixUnproven') && gb < 30) text += ' You also only have ' + gb + ' ' + m + ' games, so yours still leans on ' + word[srcB] + '.';
