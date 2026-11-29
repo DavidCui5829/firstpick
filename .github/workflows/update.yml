@@ -58,6 +58,14 @@ jobs:
         run: |
           if ('${{ steps.mode.outputs.mode }}' -eq 'build') { & .\build\build.ps1 }
           else { & .\build\update.ps1 -From "$env:RUNNER_TEMP\fp-out.json" -NoDeploy }
+      - name: Prediction check
+        if: steps.mode.outputs.mode == 'full'
+        shell: pwsh
+        run: |
+          node build/cloud/predict.mjs "$env:RUNNER_TEMP\fp-out.json"
+          if ($LASTEXITCODE) { Write-Warning 'Prediction check failed; publishing anyway.' }
+          powershell -NoProfile -File build\build.ps1
+          exit 0
       - name: Save data to the repository
         if: steps.mode.outputs.mode != 'build'
         shell: pwsh

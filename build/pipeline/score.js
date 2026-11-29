@@ -35,7 +35,7 @@ window.FP_SCORE_RANKED = function (names, PRall, PEall, boards) {
     addApp(n, r.mode, r.game, r.team, w, a - b, d); (r.mates || []).forEach((x) => addApp(x.name, r.mode, r.game, x.team, w, a - b, d)); (r.opponents || []).forEach((x) => addApp(x.name, r.mode, r.game, x.team, r.outcome === 'loss', b - a, d));
     addM(r.mode, n, r.game, v); (r.mates || []).forEach((x) => addM(r.mode, x.name, r.game, v)); (r.opponents || []).forEach((x) => addM(r.mode, x.name, r.game, -v));
     const o = mvp[r.mode][n] = mvp[r.mode][n] || [0, 0]; o[1]++; if (r.mvp) o[0]++;
-    if (!G[r.mode].has(r.game)) { const B = (r.opponents || []).map((o2) => o2.name); if (B.length) G[r.mode].set(r.game, { A: [n, ...(r.mates || []).map((x) => x.name)], B, y: w ? 1 : r.outcome === 'loss' ? 0 : 0.5 }); }
+    if (!G[r.mode].has(r.game)) { const B = (r.opponents || []).map((o2) => o2.name); if (B.length) G[r.mode].set(r.game, { A: [n, ...(r.mates || []).map((x) => x.name)], B, y: w ? 1 : r.outcome === 'loss' ? 0 : 0.5, at: r.at || 0, id: r.game }); }
   }
 
   // OVR uses ranked games only. The People tab's all-time records include multiplayer games, so they are not used
@@ -265,5 +265,7 @@ window.FP_SCORE_RANKED = function (names, PRall, PEall, boards) {
   for (const p of players) { let ws = 0, wt = 0; for (const [, k] of MODES) if (p[k + 'skill'] != null) { const w = Math.min(p[k + 'games'], 100); ws += p[k + 'skill'] * w; wt += w; } p.rankedOverall = wt ? Math.round(ws / wt) : null; }
   // Official results of earlier seasons (from FRSim) and the records subtracted for this season, per driver
   const seasons = N0.map((n) => ({ player: n, current: SEA[n].cur, base: SEA[n].base, history: SEA[n].history }));
-  return { players, robots, teammates, rivals, excluded, seasons };
+  // Recent ranked games (for the prediction check: did OVR pick the winner of games played after the last update?)
+  const games = []; for (const [m] of MODES) for (const g of G[m].values()) if (g.at && g.y !== 0.5) games.push({ id: g.id, at: g.at, mode: m, A: g.A, B: g.B, y: g.y });
+  return { players, robots, teammates, rivals, excluded, seasons, games };
 };

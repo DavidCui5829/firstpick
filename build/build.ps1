@@ -49,6 +49,15 @@ foreach ($sz in $cfg.seasons) {
   }
 }
 [System.IO.File]::WriteAllText("$root\js\seasons.js", [System.IO.File]::ReadAllText("$b\seasons.js"), $enc)
+# Renamed drivers (old name -> current name) from every season's "was" lists, loaded on every page so single-season
+# views also show current names
+$alias = [ordered]@{}
+foreach ($sz in $cfg.seasons) { $f = "$b\seasons\$($sz.id)\players.json"; if (-not (Test-Path $f)) { continue }
+  foreach ($row in @(([System.IO.File]::ReadAllText($f) | ConvertFrom-Json))) { foreach ($w in @($row.was)) { if ($w -and $w -ne $row.player) { $alias[[string]$w] = [string]$row.player } } } }
+[System.IO.File]::WriteAllText("$root\js\aliases.js", "window.FP_ALIAS_BASE = " + $(if ($alias.Count) { $alias | ConvertTo-Json -Compress } else { '{}' }) + ";`n", $enc)
+# Prediction check results (written by build/cloud/predict.mjs on GitHub)
+$pj = if (Test-Path "$b\data\predictions.json") { [System.IO.File]::ReadAllText("$b\data\predictions.json").Trim() } else { 'null' }
+[System.IO.File]::WriteAllText("$root\js\predictions.js", "window.FP_PRED = $pj;`n", $enc)
 $seasonInfo = [ordered]@{ current = [string]$cfg.current; withData = $withData; seasons = @($cfg.seasons | ForEach-Object { [ordered]@{ id = [string]$_.id; name = $_.name; status = $_.status; ranks = $_.ranks; start = $_.start; ends = $_.ends; ended = $_.ended } }) } | ConvertTo-Json -Compress -Depth 4
 $setList = ($sets | ForEach-Object { "'$_'" }) -join ','
 $tags += @"
@@ -65,7 +74,9 @@ $tags += @"
     ids.forEach(function (id) { if (C.withData.indexOf(id) < 0) return; [$setList].forEach(function (s) { document.write('<script src="seasons/' + id + '/' + s + '.js?v=$v"><\/script>'); }); });
   })();
   </script>
+  <script src="js/aliases.js?v=$v"></script>
   <script src="js/seasons.js?v=$v"></script>
+  <script src="js/predictions.js?v=$v"></script>
 "@
 
 $html = @"
