@@ -47,7 +47,9 @@ try {
   }
   const out = await page.evaluate(() => window.__FP.out);
   const o = JSON.parse(out);
-  if (!o.boards || !Object.values(o.boards).every((b) => b.length >= 50)) throw new Error('Leaderboards look incomplete');
+  // Early in a season the 2v2/3v3 boards can be short; the 1v1 board always has the top 100
+  if (!o.boards || !(o.boards['1v1'] || []).length || Object.values(o.boards).flat().length < 50) throw new Error('Leaderboards look incomplete');
+  log('board sizes:', Object.entries(o.boards).map(([m, b]) => m + ' ' + b.length).join(', '));
   if (mode === 'full' && !(o.players && o.players.length >= 100)) throw new Error('Too few drivers scored: ' + (o.players || []).length);
   writeFileSync(outFile, out);
   log('saved', outFile, out.length, 'bytes,', (o.players || []).length, 'drivers');
