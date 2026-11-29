@@ -18,6 +18,7 @@ permissions:
   contents: write
   pages: write
   id-token: write
+  actions: write
 concurrency:
   group: first-pick-update
   cancel-in-progress: false
@@ -29,6 +30,9 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
+      - name: Note start time
+        shell: pwsh
+        run: "\"RUN_START=$([DateTimeOffset]::UtcNow.ToUnixTimeSeconds())\" >> $env:GITHUB_ENV"
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
@@ -91,3 +95,22 @@ jobs:
           path: ${{ runner.temp }}/site
       - id: deploy
         uses: actions/deploy-pages@v4
+      # GitHub's own schedule (cron above) often skips or delays runs, so each run starts the next one itself, 30 minutes
+      # after it started. The cron stays as a backup that restarts the chain if it ever breaks. Only one chain runs: if
+      # another update run was started after this one began, this run doesn't start a next one.
+      - name: Start the next update in 30 minutes
+        if: ${{ !cancelled() && steps.mode.outputs.mode != 'build' }}
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $api = "https://api.github.com/repos/${{ github.repository }}/actions"
+          $H = @{ Authorization = "Bearer $env:GH_TOKEN"; Accept = 'application/vnd.github+json' }
+          $start = [DateTimeOffset]::FromUnixTimeSeconds([long]$env:RUN_START).UtcDateTime
+          $wait = [int](30 * 60 - ([DateTime]::UtcNow - $start).TotalSeconds)
+          if ($wait -gt 0) { "Waiting $wait s"; Start-Sleep -Seconds $wait }
+          $runs = (Invoke-RestMethod -Uri "$api/workflows/update.yml/runs?per_page=15" -Headers $H).workflow_runs
+          $other = $runs | Where-Object { $_.id -ne ${{ github.run_id }} -and ([DateTime]$_.created_at).ToUniversalTime() -gt $start -and ($_.event -ne 'push' -or $_.display_title -match '\[(full|light)\]') }
+          if ($other) { "Another update run started after this one; not starting a second chain."; exit 0 }
+          Invoke-RestMethod -Method Post -Uri "$api/workflows/update.yml/dispatches" -Headers $H -Body '{"ref":"main","inputs":{"mode":"full"}}' -ContentType 'application/json'
+          "Started the next update."
