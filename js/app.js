@@ -663,7 +663,7 @@ FS.HELP_LIST = [
   ['People and robots', 'Head-to-head record', 'Wins and losses in recent ranked games against other top drivers.', []],
   ['Records', 'Total record', 'All your ranked games in the season you picked, across 1v1, 2v2 and 3v3 added together: wins-losses (and draws, if any). In Season 2 and later, only that season\'s games count. Overall adds every season together.', ['Total games', '1v1 record', '2v2 record', '3v3 record']],
   ['Records', 'Total win %', 'Wins divided by games with a result, across all three modes (a draw counts as half a win).', ['1v1 win %', '2v2 win %', '3v3 win %']],
-  ['Robots', 'Robot OVR', 'How good a driver is with one robot, on the same 99 scale for every robot. It mixes the driver\'s OVR (35%), their best score with it compared with other drivers on the same robot (30%), how much they play it (25%), and their recent wins with it (10%, pulled hard toward their usual win rate, since FRSim only keeps the last 30 games). Needs 10+ games with the robot.', ['Best driver']],
+  ['Robots', 'Robot OVR', 'How good a driver is with one robot, on the same 99 scale for every robot. It mixes the driver\'s OVR (35%), their best score with it compared with other drivers on the same robot (30%), how much they play it (25%), and their recent wins with it (10%, pulled hard toward their usual win rate, since FRSim only keeps the last 30 games). Needs 10+ games with the robot.', ['Best driver', 'Best driver with this robot']],
   ['Robots', 'Driver OVR', 'The driver\'s own OVR (overall, or for the mode you picked), so great drivers rank above lucky ones.', []],
   ['Robots', 'Games with it', 'How many games the driver has played with this robot (all game types).', ['Drivers']],
   ['Robots', 'Recent record', 'Ranked wins and losses with this robot in the driver\'s last 30 ranked games. FRSim only keeps the last 30, so this is a small sample and counts very little.', ['Recent win %', 'Ranked record', 'Ranked win %']],
@@ -775,6 +775,31 @@ FS.fillRobots = () => {
     sel.replaceChildren(...list.map((r) => { const o = new Option(r.name + ' · ' + r.drivers + ' drivers', r.name); o.selected = r.name === FS.rbSel; return o; }));
   });
 };
+/* Your robots: every robot you've played 10+ games with, your Robot OVR on it and where you rank among its drivers */
+dash.draw('rb-mine', (el) => {
+  el.replaceChildren(); const me = FS.find && FS.find(FS.me);
+  if (!me) { el.hidden = true; return; } el.hidden = false;
+  const all = FS.robotScores(FS.rbMode);
+  const mine = all.filter((x) => x.player === me.player).sort((a, b) => b.robotOvr - a.robotOvr);
+  const h = document.createElement('h3'); h.textContent = 'Your robots' + (FS.rbMode === 'all' ? '' : ' · ' + FS.rbMode + 'v' + FS.rbMode);
+  const best = me.m1_bestRobot || me.m2_bestRobot || me.m3_bestRobot;
+  const p = document.createElement('p'); p.className = 'fs-muted'; p.textContent = 'Ranked by your Robot OVR on each one, which compares you with everyone else who drives it.' + (best ? ' "Main" marks the best robot on your profile (the one you play most and do best with overall).' : '') + ' Click a robot to see all its drivers.';
+  el.append(h, p);
+  if (!mine.length) { const m = document.createElement('p'); m.className = 'fs-muted'; m.textContent = 'You need 10+ games with a robot to be ranked on it.'; el.append(m); return; }
+  const list = document.createElement('div'); list.className = 'fp-board fp-myrobots';
+  for (const x of mine) {
+    const drivers = all.filter((y) => y.robot === x.robot).sort((a, b) => b.robotOvr - a.robotOvr);
+    const rank = drivers.findIndex((y) => y.player === me.player) + 1;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'fp-dpick' + (x.robot === FS.rbSel ? ' team' : '');
+    const n = document.createElement('span'); n.className = 'nm'; n.textContent = x.robot + (x.robot === best ? ' · Main' : '');
+    const s = document.createElement('span'); s.className = 'sm'; s.textContent = '#' + rank + ' of ' + drivers.length + ' · ' + FS.fmt(x.games) + ' games';
+    const who = document.createElement('span'); who.className = 'who'; who.append(n, s);
+    b.append(who, FS.heat(x.robotOvr, true));
+    b.addEventListener('click', () => { FS.rbSel = x.robot; document.querySelectorAll('#rb-pick').forEach((sel) => { sel.value = x.robot; }); dash.draw('rb-mine'); dash.draw('rb-sum'); dash.draw('rb-body'); });
+    list.append(b);
+  }
+  el.append(list);
+});
 dash.draw('rb-sum', (el) => {
   el.replaceChildren(); if (!FS.rows('players').length) return;
   const L = FS.robotScores(FS.rbMode).filter((x) => x.robot === FS.rbSel).sort((a, b) => b.robotOvr - a.robotOvr);
@@ -782,7 +807,7 @@ dash.draw('rb-sum', (el) => {
   const nb = FS.nameBlock(FS.rbMode === 'all' ? 'Robot · all modes' : 'Robot · ' + FS.rbMode + 'v' + FS.rbMode, FS.rbSel || '—'); head.append(nb);
   if (!L.length) { const m = document.createElement('p'); m.className = 'fs-muted'; m.textContent = 'No ranked drivers with 10+ games on this robot in this mode.'; el.append(head, m); return; }
   const top = L[0]; const games = L.reduce((s, x) => s + (x.games || 0), 0);
-  FS.big(head, 'Best driver', top.player, 'Robot OVR ' + top.robotOvr, 'player', top.player);
+  FS.big(head, 'Best driver with this robot', top.player, 'Robot OVR ' + top.robotOvr, 'player', top.player);
   FS.big(head, 'Drivers', String(L.length), FS.fmt(games) + ' games played on it', 'drivers', top.player);
   const me = L.findIndex((x) => x.player === FS.me);
   if (FS.me) FS.big(head, 'You', me >= 0 ? '#' + (me + 1) : '—', me >= 0 ? 'Robot OVR ' + L[me].robotOvr + ' of ' + L.length + ' drivers' : 'not enough games on this robot', 'player', FS.me);
@@ -1733,11 +1758,11 @@ document.querySelectorAll('#fs-tier').forEach((sel) => { const set = FS.rankSet(
 document.querySelectorAll('#rec-search').forEach((inp) => inp.addEventListener('input', () => { FS.recQ = inp.value; dash.draw('rec-body'); }));
 /* Robots tab controls */
 FS.fillRobots();
-document.querySelectorAll('#rb-pick').forEach((sel) => sel.addEventListener('change', () => { FS.rbSel = sel.value; dash.draw('rb-sum'); dash.draw('rb-body'); }));
+document.querySelectorAll('#rb-pick').forEach((sel) => sel.addEventListener('change', () => { FS.rbSel = sel.value; dash.draw('rb-mine'); dash.draw('rb-sum'); dash.draw('rb-body'); }));
 document.querySelectorAll('#rb-mode button').forEach((b) => b.addEventListener('click', () => {
   FS.rbMode = b.getAttribute('data-rbmode');
   document.querySelectorAll('#rb-mode button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-  dash.draw('rb-sum'); dash.draw('rb-body');
+  dash.draw('rb-mine'); dash.draw('rb-sum'); dash.draw('rb-body');
 }));
 /* Season menu: switching loads that season's data (?season=1, 2 or all) */
 {
