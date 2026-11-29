@@ -2,7 +2,7 @@
 #   -All   : source + saved data (first setup, or to restore data from this PC). Replaces the repository's files.
 #   default: source/code only, on top of what's in the repository, so the data GitHub keeps updating is left alone.
 # Pushing source changes makes GitHub rebuild and republish the site (no collecting).
-param([switch]$All, [string]$Message)
+param([switch]$All, [switch]$WithSite, [string]$Message)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $b = "$root\build"
@@ -25,6 +25,11 @@ $files += Get-ChildItem "$root\.github" -Recurse -File
 $files += Get-ChildItem $b -Recurse -File | Where-Object {
   $rel = $_.FullName.Substring($root.Length + 1)
   $rel -notmatch '^build\\backup-' -and $rel -notmatch '\\node_modules\\' -and ($All -or -not ($state | Where-Object { $rel.StartsWith($_) }))
+}
+if ($WithSite) {
+  # The built site too (only needed while GitHub Pages still publishes straight from the repository files)
+  foreach ($f in 'index.html', 'favicon.svg', 'og.png') { if (Test-Path "$root\$f") { $files += Get-Item "$root\$f" } }
+  foreach ($d in 'css', 'js', 'data', 'pipeline', 'seasons') { if (Test-Path "$root\$d") { $files += Get-ChildItem "$root\$d" -Recurse -File } }
 }
 $head = Invoke-GitHub Get "/git/refs/heads/$($cfg.branch)" $null
 $parent = Invoke-GitHub Get "/git/commits/$($head.object.sha)" $null
