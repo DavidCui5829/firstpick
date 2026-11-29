@@ -537,3 +537,4 @@ img { max-width: 100%; }
 .fp-arow .lab { width: 44px; font-size: 9.5px; letter-spacing: .04em; }
 .fp-sel .fp-dcard { padding: 10px; }
 @media (min-width: 900px) and (max-width: 1250px) { .fp-sel .fp-draft { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.fs-part.off { opacity: .45; } .fs-part-w { font-size: 10px; color: var(--color-fg-muted); font-weight: 500; margin-left: 4px; }
