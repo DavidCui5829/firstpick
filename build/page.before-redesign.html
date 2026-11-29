@@ -1,0 +1,1241 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+/* First Pick: a stats-reference layout. Hairlines, sentence case, tabular numbers, one accent (amber) reserved for "you". */
+.fs { --ei-gold: #e8b100; --ei-blue: #2f6fe4; --ei-red: #d8453b; --ac: #e8b100;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; font-family: var(--font-anthropic-sans); color: var(--color-fg); font-size: 14px; line-height: 1.5; }
+.fs > *, .fs-view > *, .fs-head > * { min-width: 0; }
+.fs-view { grid-template-columns: minmax(0, 1fr); }
+.fs h1, .fs h2, .fs h3 { margin: 0; }
+.fs h2 { font-size: 18px; font-weight: 600; letter-spacing: -.01em; }
+.fs-view > section > h2, .fs-view > .fs-head > h2 { display: flex; align-items: center; gap: 10px; }
+.fs-view > section > h2::before, .fs-view > .fs-head > h2::before { content: ""; width: 4px; height: 16px; border-radius: 1px; background: linear-gradient(var(--ei-blue) 0 50%, var(--ei-red) 50% 100%); }
+.fs h3 { font-size: 13px; font-weight: 600; color: var(--color-fg); }
+.fs p { margin: 0; max-width: 72ch; }
+.fs b, .fs strong { font-weight: 600; }
+.fs-muted { color: var(--color-fg-muted); font-size: 13px; }
+.fs-head { display: grid; gap: 8px; }
+.fs-view { display: grid; gap: 32px; }
+
+/* Header */
+.fs-hero { display: grid; gap: 6px; padding: 26px 22px 22px; border: 1px solid var(--color-border-line); border-radius: 10px; position: relative; overflow: hidden;
+  background-color: var(--color-panel);
+  background-image: linear-gradient(color-mix(in srgb, var(--color-fg) 5%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--color-fg) 5%, transparent) 1px, transparent 1px);
+  background-size: 28px 28px; background-position: -1px -1px; }
+.fs-hero::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: linear-gradient(90deg, var(--ei-blue) 0 50%, var(--ei-red) 50% 100%); }
+.fs-eyebrow { font-size: 12px; color: var(--color-fg-muted); display: flex; align-items: center; gap: 8px; }
+.fs-eyebrow i { width: 8px; height: 8px; border-radius: 2px; background: var(--ac); display: inline-block; }
+.fs h1 { font-size: 30px; line-height: 1.15; font-weight: 700; letter-spacing: -.02em; }
+.fs h1 span { color: inherit; }
+.fs-who { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 12px; }
+.fs-who label { font-size: 13px; color: var(--color-fg-muted); }
+.fs .fs-who input { width: 260px; max-width: 100%; font-size: 14px; padding: 7px 10px; border: 1px solid var(--color-border-line); border-radius: 6px; background: var(--color-bg); color: var(--color-fg); }
+.fs-hero #fs-me-note { font-size: 13px; color: var(--color-fg-muted); }
+
+/* How it works: closed by default, opens to a quiet two-column note */
+.fs details.fs-how { border: 0; padding: 0; margin-top: -12px; }
+.fs details.fs-how summary { display: inline-flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; color: var(--color-fg); list-style: none; padding: 9px 16px; border: 1px solid var(--color-border-line); border-radius: 8px; background: var(--color-panel); }
+.fs details.fs-how summary::-webkit-details-marker { display: none; }
+.fs details.fs-how summary::before { content: "i"; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--ei-blue); color: #fff; font-size: 12px; font-weight: 700; font-style: italic; }
+.fs details.fs-how summary::after { content: "Show"; font-size: 13px; font-weight: 500; color: var(--color-fg-muted); }
+.fs details.fs-how[open] summary::after { content: "Hide"; }
+.fs details.fs-how summary:hover { border-color: var(--color-fg-muted); }
+.fs details.fs-how .fs-key { margin-top: 12px; padding: 20px 22px; border: 1px solid var(--color-border-line); border-radius: 8px; background: var(--color-panel); font-size: 15px; gap: 14px 32px; }
+.fs-key { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 8px 28px; font-size: 13px; color: var(--color-fg-muted); }
+.fs-key p b { font-size: 15px; }
+.fs-key p b { color: var(--color-fg); }
+.fs-tiers { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+.fs-key .fs-tiers { grid-column: 1 / -1; padding-top: 8px; border-top: 1px solid var(--color-border-line); }
+
+/* Tabs: underline style */
+.fs-seg { display: inline-flex; flex-wrap: wrap; gap: 20px; border-bottom: 1px solid var(--color-border-line); }
+.fs-seg button { font: inherit; font-size: 14px; font-weight: 500; padding: 8px 0; margin-bottom: -1px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--color-fg-muted); cursor: pointer; }
+.fs-seg button:hover { color: var(--color-fg); }
+.fs-seg button[aria-pressed="true"] { color: var(--color-fg); border-bottom-color: var(--color-fg); font-weight: 600; }
+.fs-seg.big { display: flex; gap: 28px; }
+.fs-seg.big button { font-size: 15px; padding: 10px 0; }
+.fs-seg button:focus-visible, .fs input:focus-visible, .fs select:focus-visible, .fs th:focus-visible, .fs summary:focus-visible, .fs-plain-btn:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+.fs-plain-btn { font: inherit; font-size: 13px; padding: 6px 12px; border: 1px solid var(--color-border-line); border-radius: 6px; background: var(--color-bg); color: var(--color-fg); cursor: pointer; }
+.fs-plain-btn:hover { background: var(--color-panel); }
+.fs-plain-btn[aria-pressed="true"] { background: var(--color-fg); color: var(--color-bg); border-color: var(--color-fg); }
+
+/* Cards */
+.fs-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 8px; padding: 20px; display: grid; gap: 20px; }
+.fs-card.you { border-left: 3px solid var(--ac); }
+.fs-you-top { display: flex; flex-wrap: wrap; gap: 36px; align-items: end; }
+.fs-big { display: grid; gap: 2px; }
+.fs-big .k { font-size: 12px; color: var(--color-fg-muted); }
+.fs-big .v { font-weight: 600; font-size: 32px; line-height: 1.1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.fs-big .s { font-size: 12px; color: var(--color-fg-muted); }
+.fs-name .tag { font-size: 12px; color: var(--color-fg-muted); }
+.fs-name h2 { font-size: 22px; font-weight: 700; }
+
+/* Mode cards */
+.fs-modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; min-height: 150px; }
+.fs-mode { border: 1px solid var(--color-border-line); border-radius: 6px; padding: 16px; display: grid; gap: 8px; background: var(--color-bg); min-width: 0; align-content: start; }
+.fs-mode .t { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.fs-mode .t b { font-size: 11px; font-weight: 700; letter-spacing: .08em; padding: 2px 8px; border-radius: 4px; border: 1px solid var(--color-border-line); background: var(--color-panel); }
+.fs-mode .t .fs-muted { font-size: 12px; }
+.fs-mode .sk { font-weight: 600; font-size: 30px; line-height: 1.1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; display: flex; align-items: baseline; gap: 10px; }
+.fs-tier { font-size: 12px; font-weight: 500; color: var(--color-fg-muted); display: inline-flex; align-items: center; gap: 6px; letter-spacing: 0; }
+.fs-tier::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--tc, var(--color-fg-muted)); }
+.fs-mode > p.fs-muted { font-size: 12px; }
+.fs-kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 13px; margin: 0; }
+.fs-kv dt { color: var(--color-fg-muted); }
+.fs-kv dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.fs-bar { height: 4px; border-radius: 2px; background: var(--cds-chart-grid); position: relative; overflow: hidden; }
+.fs-bar i { position: absolute; inset: 0 auto 0 0; border-radius: 2px; }
+@media (prefers-reduced-motion: no-preference) { .fs-bar i { transition: width var(--cds-dur-slow) var(--cds-ease-out); } }
+.fs-parts { display: grid; gap: 5px; padding: 8px 0; border-top: 1px solid var(--color-border-line); border-bottom: 1px solid var(--color-border-line); }
+.fs-part { display: grid; grid-template-columns: 96px 1fr 24px; gap: 10px; align-items: center; font-size: 12px; color: var(--color-fg-muted); }
+.fs-part .pv { text-align: right; color: var(--color-fg); font-variant-numeric: tabular-nums; }
+.fs-people { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; }
+.fs-people > div { min-width: 0; }
+.fs-list { display: grid; gap: 0; font-size: 13px; margin-top: 6px; min-height: 40px; }
+.fs-list .it { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--color-border-line); padding: 6px 0; }
+.fs-list .it span:last-child { color: var(--color-fg-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Tools and tables */
+.fs-tools { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.fs input[type="search"], .fs input[type="text"], .fs input[type="number"] { font: inherit; font-size: 13px; padding: 7px 10px; border: 1px solid var(--color-border-line); border-radius: 6px; background: var(--color-bg); color: var(--color-fg); min-width: 0; }
+.fs input[type="search"] { width: 220px; max-width: 100%; }
+.fs-scroll { overflow: auto; max-height: 640px; border: 1px solid var(--color-border-line); border-radius: 8px; }
+.fs-table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+.fs-table th { position: sticky; top: 0; z-index: 1; background: var(--color-panel); text-align: left; font-size: 12px; font-weight: 600; color: var(--color-fg-muted); padding: 9px 12px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; cursor: pointer; user-select: none; }
+.fs-table th:hover, .fs-table th[aria-sort] { color: var(--color-fg); }
+.fs-table th[aria-sort="ascending"]::after { content: " ↑"; }
+.fs-table th[aria-sort="descending"]::after { content: " ↓"; }
+.fs-table td { padding: 8px 12px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+.fs-table tbody tr:last-child td { border-bottom: 0; }
+.fs-table td:nth-child(2) { font-weight: 500; }
+.fs-table .n { text-align: right; }
+.fs-table tbody tr { cursor: pointer; }
+.fs-table tbody tr:hover td { background: var(--color-panel); }
+.fs-table tr.me td { background: color-mix(in srgb, var(--ac) 12%, transparent); }
+.fs-table tr.me td:first-child { box-shadow: inset 3px 0 0 var(--ac); }
+.fs-table tr.sel td { background: var(--color-panel); }
+.fs-table tr.dim td { color: var(--color-fg-muted); }
+.fs-table.plain tbody tr { cursor: default; }
+.fs-table .x { display: none; }
+.fs-all .fs-table .x { display: table-cell; }
+.fs-sk { display: inline-flex; align-items: center; gap: 10px; }
+.fs-sk .fs-bar { width: 56px; }
+.fs-detail { min-height: 220px; }
+.fs-wrap { overflow-x: auto; }
+.fs-mini { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.fs-mini th, .fs-mini td { padding: 7px 10px; border-bottom: 1px solid var(--color-border-line); text-align: left; white-space: nowrap; }
+.fs-mini th { color: var(--color-fg-muted); font-size: 12px; font-weight: 600; }
+.fs-mini .n { text-align: right; }
+
+/* Leaders */
+.fs-awards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; min-height: 200px; }
+.fs-award { border: 1px solid var(--color-border-line); border-radius: 8px; padding: 16px; display: grid; gap: 2px; align-content: start; }
+.fs-award p { font-size: 12px; color: var(--color-fg-muted); }
+
+/* Predictor */
+.fs-pred { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; }
+.fs-team { display: grid; gap: 8px; align-content: start; padding: 16px; border-radius: 6px; border: 1px solid var(--color-border-line); }
+#team-a { border-top: 3px solid var(--ei-blue); }
+#team-b { border-top: 3px solid var(--ei-red); }
+.fs-slot { display: grid; grid-template-columns: 1fr 96px; gap: 8px; }
+.fs-slot input { width: 100%; box-sizing: border-box; }
+.fs-result { display: grid; gap: 14px; min-height: 160px; }
+.fs-split { display: flex; height: 10px; border-radius: 5px; overflow: hidden; font-size: 0; }
+.fs-split div { min-width: 0; }
+.fs-odds { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.fs-odds .v { font-weight: 600; font-size: 40px; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.fs-verdict { font-size: 15px; font-weight: 600; }
+
+.fs details { font-size: 13px; color: var(--color-fg-muted); }
+.fs details p { margin-top: 8px; }
+.fs details ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 6px; max-width: 76ch; }
+.fs details li b { color: var(--color-fg); }
+.fs summary { cursor: pointer; color: var(--color-fg); font-size: 14px; font-weight: 600; }
+.fs-foot { font-size: 12px; color: var(--color-fg-muted); padding-top: 16px; border-top: 1px solid var(--color-border-line); }
+
+/* Tabs: one row that scrolls sideways on narrow screens */
+.fs-seg.big { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 26px; margin-top: -8px; }
+.fs-seg.big::-webkit-scrollbar { display: none; }
+.fs-seg.big button { white-space: nowrap; flex: 0 0 auto; }
+
+/* About tab */
+#view-about .fs-key { padding: 20px 22px; border: 1px solid var(--color-border-line); border-radius: 8px; background: var(--color-panel); font-size: 14px; gap: 14px 32px; }
+.fs-prose { padding: 4px 22px 4px 4px; }
+.fs-prose ul { margin: 0; padding-left: 20px; display: grid; gap: 10px; max-width: 80ch; font-size: 14px; color: var(--color-fg-muted); }
+.fs-prose li b { color: var(--color-fg); }
+#about-smurfs > p { font-size: 13px; color: var(--color-fg-muted); }
+#view-predictor details { border-top: 1px solid var(--color-border-line); padding-top: 14px; }
+
+/* Update timer */
+.fs-update { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--color-fg-muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
+.fs-update b { font-weight: 600; color: var(--color-fg); }
+.fs-live { width: 8px; height: 8px; border-radius: 50%; background: #2f9e5a; box-shadow: 0 0 0 0 rgba(47, 158, 90, .5); }
+.fs-live.late { background: #e8b100; }
+@media (prefers-reduced-motion: no-preference) { .fs-live { animation: fs-pulse 2s infinite; } }
+@keyframes fs-pulse { 0% { box-shadow: 0 0 0 0 rgba(47, 158, 90, .45); } 70% { box-shadow: 0 0 0 7px rgba(47, 158, 90, 0); } 100% { box-shadow: 0 0 0 0 rgba(47, 158, 90, 0); } }
+
+/* Event results */
+.fs .fs-select { font: inherit; font-size: 14px; padding: 8px 12px; border: 1px solid var(--color-border-line); border-radius: 6px; background-color: var(--color-bg); color: var(--color-fg); max-width: 100%; }
+.fs-split2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
+.fs-split2 > * { min-width: 0; }
+.fs-scroll.short { max-height: 440px; }
+.fs-table td.fs-hard { color: var(--color-bad); font-weight: 600; }
+.fs-table td.fs-easy { color: var(--color-ok); }
+.fs-badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 4px; background: color-mix(in srgb, var(--ac) 22%, transparent); color: var(--color-fg); }
+
+/* Suggestions form */
+.fs-suggest { max-width: 760px; }
+.fs-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px 20px; }
+.fs-form-row { display: grid; gap: 6px; min-width: 0; }
+.fs-form-row.wide { grid-column: 1 / -1; }
+.fs-form label { font-size: 13px; font-weight: 600; }
+.fs .fs-form input[type="text"], .fs .fs-form select, .fs .fs-form textarea { font: inherit; font-size: 14px; padding: 9px 12px; border: 1px solid var(--color-border-line); border-radius: 6px; background: var(--color-bg); color: var(--color-fg); width: 100%; box-sizing: border-box; }
+.fs .fs-form textarea { resize: vertical; min-height: 120px; line-height: 1.5; }
+.fs-form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.fs-submit { font: inherit; font-size: 14px; font-weight: 600; padding: 9px 18px; border: 0; border-radius: 6px; background: var(--color-fg); color: var(--color-bg); cursor: pointer; }
+.fs-submit:disabled { opacity: .5; cursor: default; }
+.fs-submit:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+.fs-trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+
+</style>
+
+<div class="fs">
+  <header class="fs-hero" id="top">
+    <div class="fs-eyebrow"><i></i>FRSim · 2026 Rebuilt · Season 1 scouting</div>
+    <h1>First <span>Pick</span></h1>
+    <p class="fs-muted">Top 100 drivers in 1v1, 2v2 and 3v3 · last 3 official events</p>
+    <p class="fs-update" id="fs-update" data-draw="update-timer" data-source="meta">—</p>
+    <div class="fs-who" id="who">
+      <label for="fs-me">Your FRSim username</label>
+      <input id="fs-me" type="search" list="fs-names" placeholder="Type your username, e.g. Chromey1714" autocomplete="off" spellcheck="false">
+      <span class="fs-muted" id="fs-me-note" data-draw="me-note" data-source="players tournament excluded">—</span>
+    </div>
+    <datalist id="fs-names" data-draw="names" data-source="players tournament"></datalist>
+  </header>
+
+  <nav class="fs-seg big" role="tablist" aria-label="Section" id="fs-nav">
+    <button type="button" data-view="profile" aria-pressed="false">Profile</button>
+    <button type="button" data-view="rankings" aria-pressed="false">Rankings</button>
+    <button type="button" data-view="leaders" aria-pressed="false">Leaders</button>
+    <button type="button" data-view="tournaments" aria-pressed="false">Tournaments</button>
+    <button type="button" data-view="predictor" aria-pressed="false">Predictor</button>
+    <button type="button" data-view="about" aria-pressed="false">About</button>
+    <button type="button" data-view="suggestions" aria-pressed="false">Suggestions</button>
+  </nav>
+
+  <div class="fs-view" id="view-profile" data-view-panel="profile" hidden>
+    <section class="fs-card you" id="you">
+      <div class="fs-you-top" data-draw="you-top"></div>
+      <div class="fs-modes" data-draw="you-modes"></div>
+      <div class="fs-people">
+        <div id="you-partners"><h3>Best partners</h3><div class="fs-list" data-draw="you-partners" data-source="teammates"></div></div>
+        <div id="you-rivals"><h3>Matchups</h3><div class="fs-list" data-draw="you-rivals" data-source="rivals"></div></div>
+        <div id="you-robots"><h3>Your best robots</h3><div class="fs-list" data-draw="you-robots" data-source="robots"></div></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="fs-view" id="view-rankings" data-view-panel="rankings" hidden>
+    <section class="fs-head" id="rankings">
+      <h2>Rankings</h2>
+      <div class="fs-tools">
+        <div class="fs-seg" role="group" aria-label="Mode" id="fs-modes">
+          <button type="button" data-mode="overall" aria-pressed="true">Overall</button>
+          <button type="button" data-mode="1v1" aria-pressed="false">1v1</button>
+          <button type="button" data-mode="2v2" aria-pressed="false">2v2</button>
+          <button type="button" data-mode="3v3" aria-pressed="false">3v3</button>
+        </div>
+        <button type="button" class="fs-plain-btn fs-allbtn" aria-pressed="false">Show all stats</button>
+        <input id="fs-search" type="search" placeholder="Find a driver or robot" aria-label="Find a driver or robot">
+      </div>
+    </section>
+
+    <section id="lb-overall" data-lb="overall">
+      <div class="fs-scroll">
+        <table class="fs-table" data-source="players" data-row-key="player" data-sort-draw="lb-overall">
+          <thead><tr>
+            <th class="n" data-field="overallRank">#</th>
+            <th data-field="player">Driver</th>
+            <th data-field="overall">Overall skill</th>
+            <th class="n" data-field="rankedOverall">Ranked</th>
+            <th class="n" data-field="tourneyScore">Tournaments</th>
+            <th class="n" data-field="m1_skill">1v1</th>
+            <th class="n" data-field="m2_skill">2v2</th>
+            <th class="n" data-field="m3_skill">3v3</th>
+            <th class="n" data-field="daysInactive">Days since played</th>
+            <th class="n" data-field="inactivityPenalty">Points lost to inactivity</th>
+            <th data-field="m1_bestRobot">Best 1v1 robot</th>
+            <th data-field="bestPartner">Best partner</th>
+          </tr></thead>
+          <tbody data-draw="lb-overall"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="lb-1v1" data-lb="1v1" hidden>
+      <div class="fs-scroll">
+        <table class="fs-table" data-source="players" data-row-key="player" data-sort-draw="lb-1v1">
+          <thead><tr>
+            <th class="n" data-field="m1_rank">#</th><th data-field="player">Driver</th><th data-field="m1_skill">Skill</th>
+            <th class="n" data-field="m1_rating">Rating</th><th class="n" data-field="m1_wins">W</th><th class="n" data-field="m1_losses">L</th><th class="n" data-field="m1_winPct">Win %</th>
+            <th class="n" data-field="m1_cRating">Rating score</th><th class="n" data-field="m1_cWin">Win % score</th><th class="n" data-field="m1_cH2H">H2H</th><th class="n" data-field="m1_cMargin">Margin</th><th class="n" data-field="m1_cMech">Scoring</th><th class="n" data-field="m1_cForm">Form</th><th class="n" data-field="m1_cMvp">MVP</th>
+            <th class="n" data-field="m1_board">Board #</th><th data-field="m1_bestRobot">Best robot</th><th data-field="m1_bestVs">Best against</th><th data-field="m1_worstVs">Worst against</th>
+          </tr></thead>
+          <tbody data-draw="lb-1v1"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="lb-2v2" data-lb="2v2" hidden>
+      <div class="fs-scroll">
+        <table class="fs-table" data-source="players" data-row-key="player" data-sort-draw="lb-2v2">
+          <thead><tr>
+            <th class="n" data-field="m2_rank">#</th><th data-field="player">Driver</th><th data-field="m2_skill">Skill</th>
+            <th class="n" data-field="m2_rating">Rating</th><th class="n" data-field="m2_wins">W</th><th class="n" data-field="m2_losses">L</th><th class="n" data-field="m2_winPct">Win %</th>
+            <th class="n" data-field="m2_cRating">Rating score</th><th class="n" data-field="m2_cWin">Win % score</th><th class="n" data-field="m2_cH2H">H2H</th><th class="n" data-field="m2_cMargin">Margin</th><th class="n" data-field="m2_cMech">Scoring</th><th class="n" data-field="m2_cForm">Form</th><th class="n" data-field="m2_cMvp">MVP</th>
+            <th class="n" data-field="m2_board">Board #</th><th data-field="m2_bestRobot">Best robot</th><th data-field="m2_bestWith">Best with</th><th data-field="m2_bestVs">Best against</th>
+          </tr></thead>
+          <tbody data-draw="lb-2v2"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="lb-3v3" data-lb="3v3" hidden>
+      <div class="fs-scroll">
+        <table class="fs-table" data-source="players" data-row-key="player" data-sort-draw="lb-3v3">
+          <thead><tr>
+            <th class="n" data-field="m3_rank">#</th><th data-field="player">Driver</th><th data-field="m3_skill">Skill</th>
+            <th class="n" data-field="m3_rating">Rating</th><th class="n" data-field="m3_wins">W</th><th class="n" data-field="m3_losses">L</th><th class="n" data-field="m3_winPct">Win %</th>
+            <th class="n" data-field="m3_cRating">Rating score</th><th class="n" data-field="m3_cWin">Win % score</th><th class="n" data-field="m3_cH2H">H2H</th><th class="n" data-field="m3_cMargin">Margin</th><th class="n" data-field="m3_cMech">Scoring</th><th class="n" data-field="m3_cForm">Form</th><th class="n" data-field="m3_cMvp">MVP</th>
+            <th class="n" data-field="m3_board">Board #</th><th data-field="m3_bestRobot">Best robot</th><th data-field="m3_bestWith">Best with</th><th data-field="m3_bestVs">Best against</th>
+          </tr></thead>
+          <tbody data-draw="lb-3v3"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="fs-card fs-detail" id="scout" data-draw="detail" data-source="players robots teammates rivals"></section>
+  </div>
+
+  <div class="fs-view" id="view-leaders" data-view-panel="leaders" hidden>
+    <section class="fs-head" id="leaders-sec">
+      <h2>Leaders</h2>
+      <div class="fs-awards" data-draw="leaders" data-source="players teammates"></div>
+    </section>
+  </div>
+
+  <div class="fs-view" id="view-tournaments" data-view-panel="tournaments" hidden>
+    <section class="fs-card you" id="t-you">
+      <div class="fs-you-top" data-draw="t-you" data-source="tournament"></div>
+    </section>
+
+    <section class="fs-head" id="t-awards-sec">
+      <h2>Tournament standouts</h2>
+      <p class="fs-muted">Only the last 3 official tournaments count: WCP Simsgiving (Nov 21), Rebuilt Royale (Nov 15) and Spooky Rebuilt (Oct 31), including every division.</p>
+      <div class="fs-awards" data-draw="t-awards" data-source="tournament"></div>
+    </section>
+
+    <section class="fs-head" id="t-board">
+      <h2>Tournament rankings</h2>
+      <div class="fs-tools">
+        <input id="fs-tsearch" type="search" placeholder="Find a driver" aria-label="Find a tournament driver">
+        <button type="button" class="fs-plain-btn fs-allbtn" aria-pressed="false">Show all stats</button>
+      </div>
+      <div class="fs-scroll">
+        <table class="fs-table" data-source="tournament" data-row-key="player" data-sort-draw="t-body">
+          <thead><tr>
+            <th class="n" data-field="tournamentRank">#</th><th data-field="player">Driver</th><th data-field="tournamentPower">Tournament power</th>
+            <th class="n" data-field="eventScore">Event score</th><th class="n" data-field="overall">Ranked skill</th><th class="n" data-field="points">Points</th>
+            <th class="n" data-field="events">Events</th><th class="n" data-field="titles">Titles</th><th class="n" data-field="finals">Finals</th><th class="n" data-field="top4">Top 4</th>
+            <th class="n" data-field="qualWins">Qual W</th><th class="n" data-field="qualLosses">Qual L</th><th class="n" data-field="qualSos">Qual SOS</th>
+            <th class="n" data-field="playoffWins">Playoff W</th><th class="n" data-field="playoffLosses">Playoff L</th><th class="n" data-field="playoffSos">Playoff SOS</th>
+            <th class="n" data-field="captain">As captain</th><th class="n" data-field="firstPick">As 1st pick</th><th class="n" data-field="secondPick">As 2nd pick</th>
+            <th class="n" data-field="captainTitles">Captain titles</th><th class="n" data-field="firstPickTitles">1st pick titles</th><th class="n" data-field="secondPickTitles">2nd pick titles</th>
+            <th class="n" data-field="comebackSeries">Comebacks</th><th class="n" data-field="lowerBracketWins">Lower bracket W</th><th class="n" data-field="lowerBracketTitles">Lower bracket titles</th>
+            <th class="n" data-field="clutchWins">Clutch W</th><th class="n" data-field="upsetWins">Upset W</th><th class="n" data-field="avgOppStrength">Avg opponent</th><th data-field="bestQualRank">Best qual rank</th>
+          </tr></thead>
+          <tbody data-draw="t-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="fs-card fs-detail" id="t-scout" data-draw="t-detail" data-source="tournament playerEvents"></section>
+
+    <section class="fs-head" id="t-results">
+      <h2>Event results</h2>
+      <div class="fs-tools">
+        <select class="dash-select fs-select" id="fs-evpick" data-draw="ev-pick" data-source="events" aria-label="Event"></select>
+        <p class="fs-muted">SOS (strength of schedule) is the average rating of the opponents faced. Higher means a harder path.</p>
+      </div>
+      <div class="fs-split2">
+        <div class="fs-head">
+          <h3>Qualifications</h3>
+          <div class="fs-scroll short">
+            <table class="fs-table plain" data-source="eventQuals" data-row-key="player">
+              <thead><tr><th class="n">Rank</th><th>Driver</th><th class="n">W-L-T</th><th class="n">Avg RP</th><th class="n">Avg score</th><th class="n">Rating</th><th class="n">SOS</th></tr></thead>
+              <tbody data-draw="ev-quals"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="fs-head">
+          <h3>Playoffs</h3>
+          <div class="fs-scroll short">
+            <table class="fs-table plain" data-source="eventPlayoffs">
+              <thead><tr><th>Round</th><th>Winner</th><th>Loser</th><th class="n">Score</th><th class="n">Strength</th></tr></thead>
+              <tbody data-draw="ev-playoffs"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="fs-head" id="t-events">
+      <h2>Events</h2>
+      <div class="fs-scroll">
+        <table class="fs-table plain" data-source="events" data-row-key="eventId" data-sort-draw="ev-body">
+          <thead><tr>
+            <th data-field="date">Date</th><th data-field="event">Event</th><th data-field="game">Game</th><th data-field="mode">Mode</th>
+            <th data-field="official">Official</th><th class="n" data-field="teams">Teams</th><th class="n" data-field="fieldStrength">Field strength</th>
+            <th class="n" data-field="weight">Value</th><th data-field="champion">Champion</th><th data-field="championFromLower">From lower bracket</th>
+          </tr></thead>
+          <tbody data-draw="ev-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div class="fs-view" id="view-predictor" data-view-panel="predictor" hidden>
+    <section class="fs-card" id="predictor">
+      <div class="fs-head">
+        <h2>Who wins the next match?</h2>
+        <p class="fs-muted">Type driver names from the list. For someone not listed, type any name and add their rating in the box next to it.</p>
+      </div>
+      <div class="fs-tools">
+        <div class="fs-seg" role="group" aria-label="Match mode" id="fs-pmode">
+          <button type="button" data-pmode="1" aria-pressed="true">1v1</button>
+          <button type="button" data-pmode="2" aria-pressed="false">2v2</button>
+          <button type="button" data-pmode="3" aria-pressed="false">3v3</button>
+        </div>
+        <button type="button" id="fs-swap" class="fs-plain-btn">Swap sides</button>
+      </div>
+      <div class="fs-pred">
+        <div class="fs-team" id="team-a">
+          <h3>Blue alliance</h3>
+          <div class="fs-slot" data-slot="a1"><input type="text" id="pa1" list="fs-names" placeholder="Driver 1" aria-label="Blue driver 1"><input type="number" id="ra1" placeholder="Rating" aria-label="Blue driver 1 rating"></div>
+          <div class="fs-slot" data-slot="a2" hidden><input type="text" id="pa2" list="fs-names" placeholder="Driver 2" aria-label="Blue driver 2"><input type="number" id="ra2" placeholder="Rating" aria-label="Blue driver 2 rating"></div>
+          <div class="fs-slot" data-slot="a3" hidden><input type="text" id="pa3" list="fs-names" placeholder="Driver 3" aria-label="Blue driver 3"><input type="number" id="ra3" placeholder="Rating" aria-label="Blue driver 3 rating"></div>
+        </div>
+        <div class="fs-team" id="team-b">
+          <h3>Red alliance</h3>
+          <div class="fs-slot" data-slot="b1"><input type="text" id="pb1" list="fs-names" placeholder="Driver 1" aria-label="Red driver 1" value="EinSteiner3"><input type="number" id="rb1" placeholder="Rating" aria-label="Red driver 1 rating"></div>
+          <div class="fs-slot" data-slot="b2" hidden><input type="text" id="pb2" list="fs-names" placeholder="Driver 2" aria-label="Red driver 2"><input type="number" id="rb2" placeholder="Rating" aria-label="Red driver 2 rating"></div>
+          <div class="fs-slot" data-slot="b3" hidden><input type="text" id="pb3" list="fs-names" placeholder="Driver 3" aria-label="Red driver 3"><input type="number" id="rb3" placeholder="Rating" aria-label="Red driver 3 rating"></div>
+        </div>
+      </div>
+      <div class="fs-result" data-draw="predict" data-source="players tournament"></div>
+    </section>
+    <details id="pred-method">
+      <summary>How the prediction works</summary>
+      <ul>
+        <li>It blends three things for the chosen mode. Rating gap counts 45%: a 200-point gap is about a 76% favorite on its own. Head-to-head strength counts 35%: how each driver has done against the actual opponents they've faced. Skill score counts 20%.</li>
+        <li>Teams are compared by their average rating and skill, and their total head-to-head strength.</li>
+        <li>A driver who hasn't played recently loses a little rating, matching their inactivity penalty.</li>
+        <li>A driver with no stats in that mode uses their best rating in another mode. A tournament-only driver uses 1,000 unless you type a rating.</li>
+      </ul>
+    </details>
+  </div>
+
+  <div class="fs-view" id="view-about" data-view-panel="about" hidden>
+    <section class="fs-head" id="about-how">
+      <h2>How it works</h2>
+  <div class="fs-key">
+    <p><b>Profile.</b> Enter your username at the top and your card opens under Profile, with your row marked in every table.</p>
+    <p><b>Skill</b> runs 1–100, and 50 is an average top-100 driver. It weighs rating, wins, who you beat, margins, scoring, form and MVPs, so a high rating alone isn't enough.</p>
+    <p><b>Rankings.</b> Sort by any column, and open any driver for their full breakdown, best robot and partners.</p>
+    <p><b>Tournaments</b> score the last 3 official events. Wins over stronger alliances count more, and draft role is tracked.</p>
+    <p><b>Predictor.</b> Enter two sides to get win odds from rating, head-to-head results and skill.</p>
+    <p><b>Confidence</b> shows how solid a score is: High at 150+ games, Medium at 50+, Low below that. <b>Trend</b> is the rating change over the last 20 games.</p>
+    <p><b>Fair play.</b> Likely smurfs (very few hours but a very high rank) are left out, and drivers who haven't played recently lose a few points.</p>
+    <p><b>Rank badges</b> on each card show your real FRSim rank in that mode, from your current rating. Skill is a separate score, so a high rank with a lower skill means wins aren't coming against the toughest opponents.</p>
+  </div>
+    </section>
+    <section class="fs-head" id="about-scoring">
+      <h2>How every score is worked out</h2>
+      <div class="fs-prose">
+  <ul>
+    <li><b>Skill</b> blends seven signals per mode, each compared to the other top drivers: rating 25% (plus peak rating 5%), fair win % 20%, head-to-head 20%, win margin 10%, scoring 10%, form 5% and MVP rate 5%. Win rate is only one part.</li>
+    <li><b>Head-to-head</b> uses every recent ranked game these drivers played. Beating a strong driver counts a lot, beating a weak one counts little. In 2v2 and 3v3 the whole team's strength is used.</li>
+    <li><b>Fair win %</b> adds 20 pretend games at 50%, so a 90-10 driver (83%) ranks above a 200-100 driver (66%), but not by the full raw gap.</li>
+    <li>Signals backed by only a few games get less weight until there are enough games. A missing signal never drags anyone down.</li>
+    <li><b>Likely smurfs are left out</b>: anyone with under 15 hours played who is rated 1,250+ in some mode or scores 60+ skill. Seven drivers are listed under "Left out as likely smurfs".</li>
+    <li><b>Tournaments</b> only count the last 3 official events and all their divisions.</li>
+    <li><b>Inactivity</b> costs a little: no penalty for the first 3 days without a ranked game, then half a point per day, up to 4 points at most.</li>
+    <li><b>Tournament points</b> come from every playoff and qualification match in real events. A win over a stronger alliance earns up to 20 points, and a win over a much weaker one earns close to nothing. A loss to a weaker alliance costs more than a loss to a stronger one. Qualification matches count half. Placing 1st, 2nd, 3rd or 4th adds 40, 25, 15 or 10 points. Everything is multiplied by the event's value: official events count 1.5x, and stronger fields count more.</li>
+    <li><b>Captain, 1st pick and 2nd pick</b> come from each event's alliance selection. In events without a draft, the team's captain counts as captain.</li>
+    <li><b>Comebacks</b> are series won after losing game 1. <b>Lower bracket</b> stats count wins and titles after dropping out of the upper bracket. <b>Clutch</b> wins were decided by under 3% of the total score. <b>Upset</b> wins came against an alliance expected to win at least 60% of the time.</li>
+    <li><b>Tournament power</b> mixes total points (40%), points per event (25%) and current ranked skill (35%). Event score uses tournament results only.</li>
+    <li><b>Overall skill counts tournaments too.</b> It's your ranked skill blended with your tournament event score. Tournaments count for up to 25% of it, scaled by how many of the last 3 official events you played: one event counts about 8%, three count the full 25%. Drivers with no recent events are scored on ranked play alone.</li>
+    <li><b>Qualifications and playoffs</b> are tracked separately, each with its own strength of schedule (SOS): the average rating of the opponents faced. Playoff wins count double what qualification wins do.</li>
+    <li><b>Updates:</b> ratings, records, board spots and tournament results refresh every hour. Every profile is re-read and every score recalculated once a day.</li>
+    <li><b>Best robot</b> is the robot a driver does best with, not the one they pick most. Records come from each driver's last 30 ranked games, so they are small samples.</li>
+    <li><b>Rank badges</b> are the in-game FRSim rank for that mode, worked out from current rating with the game's bands: each rank is 100 rating wide, from Wood I at 0 up to Einstein III at 1,700+. FRSim only drops you a rank once you're 20 points under its floor, so a driver who just slipped below a line can still show the higher rank in game.</li>
+  </ul>
+      </div>
+    </section>
+    <section class="fs-head" id="about-smurfs">
+      <h2>Left out as likely smurfs</h2>
+    <p>Drivers with under 15 hours played who are rated 1,250 or higher in some mode, or score 60+ skill, are left out of every ranking.</p>
+    <div class="fs-wrap">
+      <table class="fs-mini" data-source="excluded" data-row-key="player">
+        <thead><tr><th data-field="player">Driver</th><th class="n" data-field="hoursPlayed">Hours</th><th class="n" data-field="accountAgeDays">Account age (days)</th><th class="n" data-field="bestRating">Best rating</th><th class="n" data-field="rankedGames">Ranked games</th><th data-field="reason">Why</th></tr></thead>
+        <tbody data-draw="smurfs"></tbody>
+      </table>
+    </div>
+    </section>
+  </div>
+
+  <div class="fs-view" id="view-suggestions" data-view-panel="suggestions" hidden>
+    <section class="fs-card fs-suggest" id="suggest">
+      <div class="fs-head">
+        <h2>Suggestions</h2>
+        <p class="fs-muted">Spot a wrong number, want a new stat, or have an idea? Send it here. Every suggestion gets read.</p>
+      </div>
+      <form id="fs-suggest-form" class="fs-form" novalidate>
+        <div class="fs-form-row">
+          <label for="sg-name">Your FRSim username <span class="fs-muted">(optional)</span></label>
+          <input id="sg-name" name="username" type="text" maxlength="40" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="fs-form-row">
+          <label for="sg-type">Type</label>
+          <select id="sg-type" name="type">
+            <option>Idea</option>
+            <option>New stat</option>
+            <option>Wrong number</option>
+            <option>Bug</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="fs-form-row wide">
+          <label for="sg-msg">Your suggestion</label>
+          <textarea id="sg-msg" name="message" rows="6" maxlength="2000" required placeholder="What would make First Pick better?"></textarea>
+        </div>
+        <input id="sg-trap" name="_gotcha" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" class="fs-trap">
+        <div class="fs-form-row wide fs-form-actions">
+          <button type="submit" class="fs-submit" id="sg-send">Send suggestion</button>
+          <span class="fs-muted" id="sg-status" data-draw="suggest-status" aria-live="polite">—</span>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <p class="fs-foot">First Pick · Fan-made scouting board for FRSim Rebuilt · Data from rebuilt.frsim.com, Nov 28, 2026 · Not affiliated with FRSim</p>
+</div>
+
+<script>
+if (!window.FS) {
+  let saved = '';
+  try { saved = localStorage.getItem('frsim-me') || ''; } catch (e) { saved = ''; }
+  window.FS = { me: saved, sel: saved, tsel: saved, q: '', tq: '', mode: 'overall', pmode: 1, sort: {} };
+}
+const FS = window.FS;
+FS.ME_DRAWS = ['me-note', 'leaders', 'lede', 'you-top', 'you-modes', 'you-partners', 'you-rivals', 'you-robots', 'lb-overall', 'lb-1v1', 'lb-2v2', 'lb-3v3', 'detail', 't-you', 't-awards', 't-body', 't-detail', 'predict'];
+FS.setMe = (typed) => {
+  const lc = (typed || '').trim().toLowerCase();
+  const all = [...FS.rows('players').map((p) => p.player), ...FS.rows('tournament').map((t) => t.player), ...FS.rows('excluded').map((s) => s.player)];
+  const hit = all.find((n) => n.toLowerCase() === lc);
+  FS.me = hit || (typed || '').trim();
+  FS.sel = FS.me; FS.tsel = FS.me;
+  try { if (FS.me) localStorage.setItem('frsim-me', FS.me); else localStorage.removeItem('frsim-me'); } catch (e) { /* storage blocked */ }
+  document.querySelectorAll('#pa1').forEach((i) => { i.value = FS.me; });
+  document.querySelectorAll('#sg-name').forEach((i) => { if (!i.value) i.value = FS.me; });
+  for (const d of FS.ME_DRAWS) dash.draw(d);
+  if (hit && FS.rows('players').some((p) => p.player === hit)) FS.show('profile');
+};
+FS.show = (v) => {
+  document.querySelectorAll('#fs-nav button').forEach((x) => x.setAttribute('aria-pressed', String(x.getAttribute('data-view') === v)));
+  document.querySelectorAll('[data-view-panel]').forEach((s) => { s.hidden = s.getAttribute('data-view-panel') !== v; });
+  dash.setLink(v);
+};
+dash.draw('me-note', (el) => {
+  const lc = (FS.me || '').toLowerCase();
+  const inP = FS.rows('players').some((p) => p.player.toLowerCase() === lc), inT = FS.rows('tournament').some((t) => t.player.toLowerCase() === lc);
+  el.textContent = !FS.me ? ''
+    : FS.rows('excluded').some((s) => s.player.toLowerCase() === lc) ? 'Left out as a likely smurf.'
+    : inP ? ''
+    : inT ? 'Not in a ranked top 100. See Tournaments.'
+    : 'No top-100 or tournament driver called "' + FS.me + '".';
+});
+FS.fmt = d3.format(',');
+FS.MODES = [['1v1', 'm1_'], ['2v2', 'm2_'], ['3v3', 'm3_']];
+FS.raw = (id) => (dash.data(id).status === 'ok' ? dash.data(id).data : []);
+FS.rows = (id) => { FS.prep(); return FS.raw(id); };
+/* Derived scores, worked out once when the data arrives:
+   - tournament event score (points, log-scaled) and tournament power (points, points per event, ranked skill)
+   - overall = ranked skill blended with tournament results, weighted by how many events a driver has played */
+FS.prep = () => {
+  if (FS.prepped) return;
+  const P = FS.raw('players'), T = FS.raw('tournament');
+  if (!P.length || dash.data('tournament').status !== 'ok') return;
+  FS.prepped = true;
+  const st = (a) => { const v = a.filter((x) => x != null && isFinite(x)); if (!v.length) return [0, 1]; const mu = v.reduce((s, x) => s + x, 0) / v.length; const sd = Math.sqrt(v.reduce((s, x) => s + (x - mu) ** 2, 0) / v.length) || 1; return [mu, sd]; };
+  const clamp = (z) => Math.max(1, Math.min(99, Math.round(50 + 15 * z)));
+  const lg = (x) => Math.sign(x) * Math.log1p(Math.abs(x));
+  const byName = {}; for (const p of P) { if (p.rankedOverall == null) p.rankedOverall = p.overall; byName[p.player] = p; }
+  const [m1, s1] = st(T.map((t) => lg(t.points))), [m2, s2] = st(T.map((t) => lg(t.points / (t.events + 2))));
+  const [m3, s3] = st(P.map((p) => p.rankedOverall));
+  const raw = T.map((t) => {
+    const p = byName[t.player]; t.overall = p ? p.rankedOverall : null;
+    const z1 = (lg(t.points) - m1) / s1, z2 = (lg(t.points / (t.events + 2)) - m2) / s2, zc = t.overall != null ? (t.overall - m3) / s3 : -0.5;
+    t.eventScore = clamp(0.7 * z1 + 0.3 * z2);
+    return 0.4 * z1 + 0.25 * z2 + 0.35 * zc;
+  });
+  const [m4, s4] = st(raw); T.forEach((t, i) => { t.tournamentPower = clamp((raw[i] - m4) / s4); });
+  T.slice().sort((a, b) => b.tournamentPower - a.tournamentPower || b.points - a.points).forEach((t, i) => { t.tournamentRank = i + 1; });
+  const tBy = {}; for (const t of T) tBy[t.player] = t;
+  for (const p of P) {
+    const t = tBy[p.player];
+    p.tourneyScore = t ? t.eventScore : null; p.tourneyEvents = t ? t.events : 0;
+    const wT = t ? 0.25 * Math.min(1, t.events / 3) : 0;
+    p.overall = p.rankedOverall == null ? null : t ? Math.round((1 - wT) * p.rankedOverall + wT * t.eventScore) : p.rankedOverall;
+  }
+  P.filter((p) => p.overall != null).sort((a, b) => b.overall - a.overall || (b.rankedOverall || 0) - (a.rankedOverall || 0)).forEach((p, i) => { p.overallRank = i + 1; });
+  FS.count = P.length;
+};
+FS.meta = () => { if (window.FP_DATA && window.FP_DATA.meta) return window.FP_DATA.meta; const d = dash.data('meta'); return d.status === 'ok' && d.data && !Array.isArray(d.data) ? d.data : null; };
+FS.mark = (tag, text, field, player, cls, src) => {
+  const e = document.createElement(tag);
+  e.textContent = text;
+  if (cls) e.className = cls;
+  e.setAttribute('data-source', src || 'players');
+  e.setAttribute('data-field', field);
+  e.setAttribute('data-where', 'player=' + encodeURIComponent(player));
+  return e;
+};
+FS.bar = (v, color) => {
+  const b = document.createElement('div'); b.className = 'fs-bar';
+  const i = document.createElement('i'); i.style.width = Math.max(0, Math.min(100, v || 0)) + '%'; i.style.background = color;
+  b.append(i); return b;
+};
+FS.color = (p) => (p && p.player === FS.me ? 'var(--ei-gold)' : dash.colors[0]);
+FS.list = (el, items) => {
+  el.replaceChildren();
+  if (!items.length) { el.textContent = el.closest('#you') && !FS.me ? '—' : 'Nothing recorded.'; return; }
+  for (const [a, b] of items) {
+    const it = document.createElement('div'); it.className = 'it';
+    const x = document.createElement('span'); x.textContent = a;
+    const y = document.createElement('span'); y.textContent = b;
+    it.append(x, y); el.append(it);
+  }
+};
+FS.rec = (w, l) => (w + l ? w + '-' + l : '—');
+FS.partners = (n) => FS.rows('teammates').filter((m) => m.player === n).sort((a, b) => a.pick - b.pick).map((m) => [m.teammate, m.wins + '-' + m.losses + ' · ' + m.winPct + '%']);
+FS.rivals = (n) => FS.rows('rivals').filter((r) => r.player === n).map((r) => [r.kind + ': ' + r.opponent, r.wins + '-' + r.losses]);
+FS.PARTS = [['cRating', 'Rating'], ['cWin', 'Win %'], ['cH2H', 'Head-to-head'], ['cMargin', 'Win margin'], ['cMech', 'Scoring'], ['cForm', 'Form'], ['cMvp', 'MVP rate']];
+FS.parts = (p, k, color) => {
+  const box = document.createElement('div'); box.className = 'fs-parts';
+  for (const [f, label] of FS.PARTS) {
+    const v = p[k + f];
+    const r = document.createElement('div'); r.className = 'fs-part';
+    const a = document.createElement('span'); a.textContent = label;
+    const n = FS.mark('span', v == null ? '—' : String(v), k + f, p.player, 'pv');
+    r.append(a, FS.bar(v, v == null ? 'transparent' : (v >= 60 ? 'var(--color-ok)' : v < 40 ? 'var(--color-bad)' : color)), n);
+    box.append(r);
+  }
+  return box;
+};
+FS.sw = (p, k) => {
+  const vals = FS.PARTS.map(([f, label]) => [label, p[k + f]]).filter(([, v]) => v != null);
+  if (!vals.length) return '';
+  const hi = vals.slice().sort((a, b) => b[1] - a[1])[0], lo = vals.slice().sort((a, b) => a[1] - b[1])[0];
+  return 'Strongest: ' + hi[0].toLowerCase() + ' · Weakest: ' + lo[0].toLowerCase();
+};
+FS.sorted = (rows, draw, defField, defDir) => {
+  const s = FS.sort[draw] || { f: defField, dir: defDir || 'asc' };
+  const m = s.dir === 'asc' ? 1 : -1;
+  return rows.slice().sort((a, b) => {
+    const x = a[s.f], y = b[s.f];
+    const xn = x == null || x === '', yn = y == null || y === '';
+    if (xn && yn) return 0; if (xn) return 1; if (yn) return -1;
+    if (typeof x === 'number' && typeof y === 'number') return (x - y) * m;
+    if (typeof x === 'boolean') return ((x ? 1 : 0) - (y ? 1 : 0)) * m;
+    return String(x).localeCompare(String(y), undefined, { numeric: true, sensitivity: 'base' }) * m;
+  });
+};
+FS.modeCard = (p, m, k, color, cmp) => {
+  const c = document.createElement('div'); c.className = 'fs-mode';
+  const t = document.createElement('div'); t.className = 't';
+  const b = document.createElement('b'); b.textContent = m;
+  const r = FS.mark('span', p[k + 'rank'] ? '#' + p[k + 'rank'] + ' of ' + FS.count : 'not ranked', k + 'rank', p.player, 'fs-muted');
+  t.append(b, r);
+  const sk = document.createElement('div'); sk.className = 'sk';
+  sk.append(FS.mark('span', p[k + 'skill'] == null ? '—' : String(p[k + 'skill']), k + 'skill', p.player));
+  const tr = FS.rank(p[k + 'rating']);
+  if (tr) { const chip = document.createElement('span'); chip.className = 'fs-tier'; chip.textContent = tr[0]; chip.style.setProperty('--tc', tr[1]); sk.append(chip); }
+  const dl = document.createElement('dl'); dl.className = 'fs-kv';
+  const row = (a, text) => { const dt = document.createElement('dt'); dt.textContent = a; const dd = document.createElement('dd'); dd.textContent = text; dl.append(dt, dd); };
+  row('Rating', p[k + 'rating'] == null ? '—' : FS.fmt(p[k + 'rating']) + (p[k + 'peak'] && p[k + 'peak'] !== p[k + 'rating'] ? ' (peak ' + FS.fmt(p[k + 'peak']) + ')' : ''));
+  row('Record', p[k + 'wins'] + '-' + p[k + 'losses'] + (p[k + 'draws'] ? '-' + p[k + 'draws'] : '') + (p[k + 'winPct'] == null ? '' : ' · ' + p[k + 'winPct'] + '%'));
+  row('Top-100 board', p[k + 'board'] ? '#' + p[k + 'board'] : '—');
+  row('Confidence', FS.conf(p[k + 'games']) + ' · ' + (p[k + 'games'] || 0) + ' games');
+  if (p[k + 'trend'] != null) row('Trend', (p[k + 'trend'] >= 25 ? 'Rising ' : p[k + 'trend'] <= -25 ? 'Cooling ' : 'Steady ') + '(' + (p[k + 'trend'] > 0 ? '+' : '') + p[k + 'trend'] + ' in last 20)');
+  row('Best robot', p[k + 'bestRobot'] || '—');
+  row('Head-to-head', FS.rec(p[k + 'h2hWins'], p[k + 'h2hLosses']) + (p[k + 'bestWin'] ? ' · best win ' + p[k + 'bestWin'] : ''));
+  row('Win margin', p[k + 'avgMargin'] == null ? '—' : (p[k + 'avgMargin'] > 0 ? '+' : '') + p[k + 'avgMargin'] + '% of points');
+  if (m !== '1v1') row('Best with', p[k + 'bestWith'] ? p[k + 'bestWith'] + ' (' + p[k + 'bestWithRec'] + ')' : '—');
+  row('Best against', p[k + 'bestVs'] ? p[k + 'bestVs'] + ' (' + p[k + 'bestVsRec'] + ')' : '—');
+  row('Worst against', p[k + 'worstVs'] ? p[k + 'worstVs'] + ' (' + p[k + 'worstVsRec'] + ')' : '—');
+  if (cmp && cmp.player !== p.player && p[k + 'skill'] != null && cmp[k + 'skill'] != null) row('vs you', (p[k + 'skill'] >= cmp[k + 'skill'] ? '+' : '') + (p[k + 'skill'] - cmp[k + 'skill']) + ' skill');
+  const sw = document.createElement('p'); sw.className = 'fs-muted'; sw.textContent = FS.sw(p, k);
+  c.append(t, sk, FS.bar(p[k + 'skill'], color), sw, FS.parts(p, k, color), dl);
+  return c;
+};
+FS.big = (el, k, text, sub, field, player, src) => {
+  const d = document.createElement('div'); d.className = 'fs-big';
+  const a = document.createElement('span'); a.className = 'k'; a.textContent = k;
+  const v = FS.mark('span', text, field, player, 'v', src);
+  const s = document.createElement('span'); s.className = 's'; s.textContent = sub;
+  d.append(a, v, s); el.append(d);
+};
+/* The driver's in-game FRSim rank, from current rating, using the game's bands (each 100 wide, Einstein III at 1,700+). */
+FS.RANKS = [['Wood', '#b07a48'], ['Polycarb', '#7cc6e8'], ['Aluminum', '#9aa3ad'], ['Titanium', '#5b8db8'], ['Champion', '#8b5cf6'], ['Einstein', '#e8b100']];
+FS.rank = (rating) => {
+  if (rating == null) return null;
+  const step = Math.max(0, Math.min(17, Math.floor(rating / 100)));
+  const [name, color] = FS.RANKS[Math.floor(step / 3)];
+  return [name + ' ' + ['I', 'II', 'III'][step % 3], color];
+};
+FS.conf = (g) => (!g ? 'None' : g >= 150 ? 'High' : g >= 50 ? 'Medium' : 'Low');
+FS.LEADERS = [
+  ['Longest win streak', 'Best streak in any mode.', (p) => Math.max(p.m1_bestStreak || 0, p.m2_bestStreak || 0, p.m3_bestStreak || 0), (p, v) => v + ' straight'],
+  ['Highest peak rating', 'Best rating ever reached in any mode.', (p) => Math.max(p.m1_peak || 0, p.m2_peak || 0, p.m3_peak || 0), (p, v) => FS.fmt(v)],
+  ['Head-to-head kings', 'Strongest results against the people they actually played (1v1).', (p) => (p.m1_h2hGames >= 10 ? p.m1_cH2H : null), (p, v) => v + ' · ' + p.m1_h2hWins + '-' + p.m1_h2hLosses],
+  ['Biggest margins', 'Win by the most, on average (1v1).', (p) => (p.m1_marginGames >= 8 ? p.m1_avgMargin : null), (p, v) => '+' + v + '% of points'],
+  ['Hottest right now', 'Most rating gained over the last 20 games (1v1).', (p) => p.m1_trend, (p, v) => (v > 0 ? '+' : '') + v],
+  ['Best all-rounders', 'Highest lowest-mode skill across 1v1, 2v2 and 3v3.', (p) => (p.m1_skill != null && p.m2_skill != null && p.m3_skill != null ? Math.min(p.m1_skill, p.m2_skill, p.m3_skill) : null), (p, v) => p.m1_skill + ' / ' + p.m2_skill + ' / ' + p.m3_skill],
+  ['Most games', 'Ranked games across all modes.', (p) => (p.m1_games || 0) + (p.m2_games || 0) + (p.m3_games || 0), (p, v) => FS.fmt(v) + ' games']
+];
+FS.HIDE = new Set(['daysInactive', 'inactivityPenalty', 'eventScore', 'overall', 'points', 'finals', 'top4', 'qualWins', 'qualLosses', 'captainTitles', 'firstPickTitles', 'secondPickTitles', 'lowerBracketWins', 'lowerBracketTitles', 'avgOppStrength', 'bestQualRank', 'weight', 'game',
+  ...['m1_', 'm2_', 'm3_'].flatMap((k) => [k + 'cRating', k + 'cWin', k + 'cMargin', k + 'cMech', k + 'cForm', k + 'cMvp', k + 'board', k + 'worstVs', k + 'bestVs'])]);
+FS.colmark = (tb) => {
+  const table = tb.closest('table'); if (!table) return;
+  const hidden = [...table.querySelectorAll('thead th')].map((th) => th.classList.contains('x'));
+  tb.querySelectorAll('tr').forEach((tr) => [...tr.children].forEach((td, i) => { if (hidden[i]) td.classList.add('x'); }));
+};
+FS.nameBlock = (tagText, name) => {
+  const h = document.createElement('div'); h.className = 'fs-head fs-name';
+  const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = tagText;
+  const nm = document.createElement('h2'); nm.textContent = name;
+  h.append(tag, nm); return h;
+};
+
+dash.draw('lede', (el) => {
+  const P = FS.rows('players');
+  el.replaceChildren();
+  if (!P.length) { el.textContent = '—'; return; }
+  const top = P.find((p) => p.overallRank === 1);
+  const me = P.find((p) => p.player === FS.me);
+  el.append(FS.mark('b', top.player, 'player', top.player), ' rates best overall at ', FS.mark('span', String(top.overall), 'overall', top.player), '.');
+  if (me) {
+    const best = FS.MODES.filter(([, k]) => me[k + 'skill'] != null).sort((a, b) => me[b[1] + 'skill'] - me[a[1] + 'skill'])[0];
+    el.append(' You are #', FS.mark('span', String(me.overallRank), 'overallRank', me.player), ' of ' + FS.count + ' at ', FS.mark('span', String(me.overall), 'overall', me.player), ', strongest in ' + (best ? best[0] : '—') + '.');
+  }
+});
+
+dash.draw('you-top', (el) => {
+  const me = FS.rows('players').find((p) => p.player === FS.me);
+  el.replaceChildren();
+  if (!me) {
+    el.classList.toggle('dash-skeleton', dash.data('players').status === 'loading');
+    if (dash.data('players').status === 'ok') {
+      const msg = document.createElement('p');
+      msg.textContent = FS.me ? FS.me + ' is not in the top 100 of any mode, so there is no ranked card. Check the Tournaments tab, or scout anyone from the rankings below.' : 'Type your FRSim username at the top to see your own card here. You can still browse and scout everyone below.';
+      el.append(msg);
+    }
+    return;
+  }
+  el.classList.remove('dash-skeleton');
+  el.append(FS.nameBlock('You', me.player));
+  FS.big(el, 'Overall skill', String(me.overall), me.tourneyScore != null ? 'ranked ' + me.rankedOverall + ' · tournaments ' + me.tourneyScore : 'ranked only · no recent events', 'overall', me.player);
+  FS.big(el, 'Overall rank', '#' + me.overallRank, 'of ' + FS.count + ' drivers', 'overallRank', me.player);
+  FS.big(el, 'Last played', me.lastPlayed ? d3.utcFormat('%b %-d')(new Date(me.lastPlayed + 'T00:00:00Z')) : '—', me.inactivityPenalty ? '-' + me.inactivityPenalty + ' inactivity' : 'no inactivity penalty', 'lastPlayed', me.player);
+});
+
+dash.draw('you-modes', (el) => {
+  const me = FS.rows('players').find((p) => p.player === FS.me);
+  el.replaceChildren();
+  el.style.minHeight = me || dash.data('players').status === 'loading' ? '' : '0';
+  if (!me) return;
+  for (const [m, k] of FS.MODES) el.append(FS.modeCard(me, m, k, 'var(--ei-gold)', null));
+});
+
+dash.draw('you-partners', (el) => { if (dash.data('teammates').status !== 'ok') { el.replaceChildren(); return; } FS.list(el, FS.partners(FS.me)); });
+dash.draw('you-rivals', (el) => { if (dash.data('rivals').status !== 'ok') { el.replaceChildren(); return; } FS.list(el, FS.rivals(FS.me)); });
+dash.draw('you-robots', (el) => {
+  if (dash.data('robots').status !== 'ok') { el.replaceChildren(); return; }
+  FS.list(el, FS.rows('robots').filter((r) => r.player === FS.me).sort((a, b) => a.pick - b.pick).slice(0, 4).map((r) => [r.robot, 'score ' + r.score]));
+});
+
+FS.pick = (name) => {
+  FS.sel = name;
+  dash.draw('detail');
+  for (const id of ['lb-overall', 'lb-1v1', 'lb-2v2', 'lb-3v3']) dash.draw(id);
+  const s = document.getElementById('scout');
+  if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+
+FS.lb = (tb, mode, draw) => {
+  const D = dash.data('players');
+  tb.replaceChildren();
+  if (D.status !== 'ok') return;
+  const k = mode === 'overall' ? null : FS.MODES.find(([m]) => m === mode)[1];
+  const rankKey = k ? k + 'rank' : 'overallRank';
+  const q = (FS.q || '').toLowerCase();
+  const filtered = D.data.filter((p) => !q || [p.player, p.m1_bestRobot, p.m2_bestRobot, p.m3_bestRobot, p.bestPartner].some((v) => v && String(v).toLowerCase().includes(q)));
+  const rows = FS.sorted(filtered, draw, rankKey, 'asc');
+  for (const p of rows) {
+    const tr = document.createElement('tr');
+    tr.setAttribute('data-key', encodeURIComponent(p.player));
+    if (p.player === FS.me) tr.classList.add('me');
+    if (p.player === FS.sel) tr.classList.add('sel');
+    if (p[rankKey] == null) tr.classList.add('dim');
+    const td = (v, cls) => { const c = document.createElement('td'); if (cls) c.className = cls; c.textContent = v == null || v === '' ? '—' : v; tr.append(c); return c; };
+    const skillTd = (v) => { const c = document.createElement('td'); const w = document.createElement('span'); w.className = 'fs-sk'; w.append(FS.bar(v, FS.color(p))); const n = document.createElement('span'); n.textContent = v == null ? '—' : v; w.append(n); c.append(w); tr.append(c); };
+    td(p[rankKey], 'n'); td(p.player);
+    if (!k) {
+      skillTd(p.overall); td(p.rankedOverall, 'n'); td(p.tourneyScore, 'n'); td(p.m1_skill, 'n'); td(p.m2_skill, 'n'); td(p.m3_skill, 'n'); td(p.daysInactive, 'n'); td(p.inactivityPenalty, 'n'); td(p.m1_bestRobot); td(p.bestPartner);
+    } else {
+      skillTd(p[k + 'skill']); td(p[k + 'rating'] == null ? null : FS.fmt(p[k + 'rating']), 'n'); td(p[k + 'wins'], 'n'); td(p[k + 'losses'], 'n');
+      td(p[k + 'winPct'] == null ? null : p[k + 'winPct'] + '%', 'n');
+      for (const [f] of FS.PARTS) td(p[k + f], 'n');
+      td(p[k + 'board'], 'n'); td(p[k + 'bestRobot']);
+      if (mode === '1v1') { td(p[k + 'bestVs'] ? p[k + 'bestVs'] + ' (' + p[k + 'bestVsRec'] + ')' : null); td(p[k + 'worstVs'] ? p[k + 'worstVs'] + ' (' + p[k + 'worstVsRec'] + ')' : null); }
+      else { td(p[k + 'bestWith'] ? p[k + 'bestWith'] + ' (' + p[k + 'bestWithRec'] + ')' : null); td(p[k + 'bestVs'] ? p[k + 'bestVs'] + ' (' + p[k + 'bestVsRec'] + ')' : null); }
+    }
+    tr.addEventListener('click', () => FS.pick(p.player));
+    tb.append(tr);
+  }
+  FS.colmark(tb);
+};
+dash.draw('lb-overall', (tb) => FS.lb(tb, 'overall', 'lb-overall'));
+dash.draw('lb-1v1', (tb) => FS.lb(tb, '1v1', 'lb-1v1'));
+dash.draw('lb-2v2', (tb) => FS.lb(tb, '2v2', 'lb-2v2'));
+dash.draw('lb-3v3', (tb) => FS.lb(tb, '3v3', 'lb-3v3'));
+
+dash.draw('detail', (el) => {
+  const P = FS.rows('players');
+  el.replaceChildren();
+  const p = P.find((x) => x.player === FS.sel) || P.find((x) => x.overallRank === 1);
+  if (!p) { el.classList.toggle('dash-skeleton', dash.data('players').status === 'loading'); return; }
+  el.classList.remove('dash-skeleton');
+  const me = P.find((x) => x.player === FS.me);
+  const head = document.createElement('div'); head.className = 'fs-you-top';
+  head.append(FS.nameBlock(p.player === FS.me ? 'Driver profile · you' : 'Driver profile', p.player + ' · ' + p.region));
+  FS.big(head, 'Overall', p.overall == null ? '—' : String(p.overall), (p.overallRank ? '#' + p.overallRank + ' of ' + FS.count : 'not ranked') + (me && p.player !== FS.me && p.overall != null ? ' · ' + (p.overall >= me.overall ? '+' : '') + (p.overall - me.overall) + ' vs you' : ''), 'overall', p.player);
+  FS.big(head, 'Last played', p.lastPlayed ? d3.utcFormat('%b %-d')(new Date(p.lastPlayed + 'T00:00:00Z')) : '—', p.inactivityPenalty ? '-' + p.inactivityPenalty + ' inactivity' : 'active', 'lastPlayed', p.player);
+  const modes = document.createElement('div'); modes.className = 'fs-modes';
+  for (const [m, k] of FS.MODES) modes.append(FS.modeCard(p, m, k, FS.color(p), me));
+  const robotsWrap = document.createElement('div'); robotsWrap.className = 'fs-head';
+  const rh = document.createElement('h3'); rh.textContent = 'Robots, best first';
+  const wrap = document.createElement('div'); wrap.className = 'fs-wrap';
+  const tbl = document.createElement('table'); tbl.className = 'fs-mini';
+  const thead = document.createElement('tr');
+  for (const [txt, n] of [['Robot'], ['Score', 1], ['1v1 score', 1], ['2v2 score', 1], ['3v3 score', 1], ['1v1', 1], ['2v2', 1], ['3v3', 1], ['Personal best', 1], ['Picked', 1]]) { const th = document.createElement('th'); th.textContent = txt; if (n) th.className = 'n'; thead.append(th); }
+  const th0 = document.createElement('thead'); th0.append(thead);
+  const tb = document.createElement('tbody');
+  for (const r of FS.rows('robots').filter((x) => x.player === p.player).sort((a, b) => a.pick - b.pick)) {
+    const tr = document.createElement('tr');
+    const cell = (v, n) => { const c = document.createElement('td'); c.textContent = v == null ? '—' : v; if (n) c.className = 'n'; tr.append(c); };
+    cell(r.robot); cell(r.score, 1); cell(r.score1v1, 1); cell(r.score2v2, 1); cell(r.score3v3, 1);
+    cell(FS.rec(r.w1v1, r.l1v1), 1); cell(FS.rec(r.w2v2, r.l2v2), 1); cell(FS.rec(r.w3v3, r.l3v3), 1);
+    cell(r.personalBest ? FS.fmt(r.personalBest) + (r.pbVsField ? ' (' + r.pbVsField + '% of field)' : '') : null, 1); cell(r.timesPlayed + 'x', 1);
+    tb.append(tr);
+  }
+  tbl.append(th0, tb); wrap.append(tbl); robotsWrap.append(rh, wrap);
+  const people = document.createElement('div'); people.className = 'fs-people';
+  const a = document.createElement('div'); const ah = document.createElement('h3'); ah.textContent = 'Best partners'; const al = document.createElement('div'); al.className = 'fs-list'; a.append(ah, al);
+  const b = document.createElement('div'); const bh = document.createElement('h3'); bh.textContent = 'Matchups'; const bl = document.createElement('div'); bl.className = 'fs-list'; b.append(bh, bl);
+  people.append(a, b);
+  el.append(head, modes, robotsWrap, people);
+  FS.list(al, FS.partners(p.player));
+  FS.list(bl, FS.rivals(p.player));
+});
+
+dash.draw('leaders', (el) => {
+  const P = FS.rows('players');
+  el.replaceChildren();
+  if (!P.length) { el.classList.toggle('dash-skeleton', dash.data('players').status === 'loading'); return; }
+  el.classList.remove('dash-skeleton');
+  const card = (title, desc, items, id) => {
+    const c = document.createElement('div'); c.className = 'fs-award'; c.id = 'lead-' + id;
+    const h = document.createElement('h3'); h.textContent = title;
+    const p = document.createElement('p'); p.textContent = desc;
+    const l = document.createElement('div'); l.className = 'fs-list';
+    c.append(h, p, l); el.append(c); FS.list(l, items);
+  };
+  FS.LEADERS.forEach(([title, desc, get, fmt], i) => {
+    const top = P.map((p) => [p, get(p)]).filter(([, v]) => v != null && v !== 0).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    card(title, desc, top.map(([p, v], j) => [(j + 1) + '. ' + p.player + (p.player === FS.me ? ' (you)' : ''), fmt(p, v)]), i);
+  });
+  const duos = FS.rows('teammates').filter((m) => m.games >= 30).sort((a, b) => b.winPct - a.winPct || b.games - a.games);
+  const seen = new Set(); const best = [];
+  for (const m of duos) { const key = [m.player, m.teammate].sort().join('|'); if (seen.has(key)) continue; seen.add(key); best.push(m); if (best.length === 5) break; }
+  card('Best duos', 'Highest win rate together, 30+ games.', best.map((m, j) => [(j + 1) + '. ' + m.player + ' + ' + m.teammate, m.wins + '-' + m.losses + ' · ' + m.winPct + '%']), 'duos');
+});
+
+/* Suggestions: sent to the form inbox set in js/config.js on the website. */
+FS.SITE = 'https://firstpicks.netlify.app/';
+FS.sg = FS.sg || { state: 'idle' };
+dash.draw('suggest-status', (el) => {
+  el.replaceChildren();
+  const s = FS.sg.state;
+  if (!window.FP_CONFIG) {
+    el.append('Suggestions are sent from the First Pick website: ');
+    const a = document.createElement('a'); a.href = FS.SITE + '#suggestions'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'firstpicks.netlify.app';
+    el.append(a);
+    return;
+  }
+  el.textContent = s === 'sending' ? 'Sending…'
+    : s === 'sent' ? 'Thanks, your suggestion was sent.'
+    : s === 'empty' ? 'Write a suggestion first.'
+    : s === 'setup' ? 'Suggestions aren\'t switched on yet. Check back soon.'
+    : s === 'error' ? 'That didn\'t send. Check your connection and try again.'
+    : '';
+});
+FS.sendSuggestion = async (form) => {
+  const val = (id) => ((form.querySelector('#' + id) || {}).value || '').trim();
+  if (val('sg-trap')) { FS.sg.state = 'sent'; dash.draw('suggest-status'); return; }
+  if (!window.FP_CONFIG) return;
+  if (!val('sg-msg')) { FS.sg.state = 'empty'; dash.draw('suggest-status'); return; }
+  const endpoint = (window.FP_CONFIG.suggestionsEndpoint || '').trim();
+  if (!/^https:\/\//.test(endpoint)) { FS.sg.state = 'setup'; dash.draw('suggest-status'); return; }
+  FS.sg.state = 'sending'; dash.draw('suggest-status');
+  form.querySelectorAll('#sg-send').forEach((b) => { b.disabled = true; });
+  try {
+    const res = await fetch(endpoint, { method: 'POST', headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: val('sg-name'), type: val('sg-type'), message: val('sg-msg'), _subject: 'First Pick suggestion: ' + val('sg-type') }) });
+    FS.sg.state = res.ok ? 'sent' : 'error';
+    if (res.ok) form.querySelectorAll('#sg-msg').forEach((t) => { t.value = ''; });
+  } catch (e) { FS.sg.state = 'error'; }
+  form.querySelectorAll('#sg-send').forEach((b) => { b.disabled = false; });
+  dash.draw('suggest-status');
+};
+
+dash.draw('smurfs', (tb) => {
+  tb.replaceChildren();
+  for (const s of FS.rows('excluded')) {
+    const tr = document.createElement('tr'); tr.setAttribute('data-key', encodeURIComponent(s.player));
+    const td = (v, n) => { const c = document.createElement('td'); c.textContent = v == null ? '—' : v; if (n) c.className = 'n'; tr.append(c); };
+    td(s.player); td(s.hoursPlayed, 1); td(s.accountAgeDays, 1); td(s.bestRating == null ? null : FS.fmt(s.bestRating), 1); td(s.rankedGames, 1); td(s.reason);
+    tb.append(tr);
+  }
+});
+
+/* Tournaments */
+dash.draw('t-you', (el) => {
+  const t = FS.rows('tournament').find((r) => r.player === FS.me);
+  el.replaceChildren();
+  if (!t) { el.classList.toggle('dash-skeleton', dash.data('tournament').status === 'loading'); if (dash.data('tournament').status === 'ok') el.textContent = FS.me ? FS.me + ' did not play in the last 3 official tournaments.' : 'Type your FRSim username at the top to see your tournament card here.'; return; }
+  el.classList.remove('dash-skeleton');
+  el.append(FS.nameBlock('Your tournaments', t.player));
+  FS.big(el, 'Tournament power', String(t.tournamentPower), '#' + t.tournamentRank + ' of ' + FS.rows('tournament').length, 'tournamentPower', t.player, 'tournament');
+  FS.big(el, 'Titles', String(t.titles), t.events + (t.events === 1 ? ' event' : ' events') + ' · ' + t.points + ' points', 'titles', t.player, 'tournament');
+  FS.big(el, 'Playoffs', t.playoffWins + '-' + t.playoffLosses, 'quals ' + t.qualWins + '-' + t.qualLosses, 'playoffWins', t.player, 'tournament');
+  FS.big(el, 'Roles', t.captain + '/' + t.firstPick + '/' + t.secondPick, 'captain / 1st / 2nd pick', 'captain', t.player, 'tournament');
+  const dl = document.createElement('dl'); dl.className = 'fs-kv'; dl.style.minWidth = '260px';
+  const row = (a, b) => { const dt = document.createElement('dt'); dt.textContent = a; const dd = document.createElement('dd'); dd.textContent = b; dl.append(dt, dd); };
+  row('Best win', t.bestWin || '—'); row('Clutch / upset wins', t.clutchWins + ' / ' + t.upsetWins); row('Comebacks', String(t.comebackSeries)); row('Best qual rank', t.bestQualRank || '—');
+  el.append(dl);
+});
+
+FS.AWARDS = [
+  ['titles', 'Most titles', 'Events won.', (r) => r.titles + ' titles · ' + r.events + ' events'],
+  ['captainTitles', 'Best captains', 'Titles won as alliance captain.', (r) => r.captainTitles + ' as captain'],
+  ['firstPickTitles', 'Best 1st picks', 'Titles won as the first pick.', (r) => r.firstPickTitles + ' as 1st pick'],
+  ['secondPickTitles', 'Best 2nd picks', 'Titles won as the second pick.', (r) => r.secondPickTitles + ' as 2nd pick'],
+  ['comebackSeries', 'Comeback kings', 'Series won after losing game 1.', (r) => r.comebackSeries + ' comebacks'],
+  ['lowerBracketWins', 'Lower bracket runs', 'Wins after dropping to the lower bracket.', (r) => r.lowerBracketWins + ' wins · ' + r.lowerBracketTitles + ' titles'],
+  ['clutchWins', 'Clutch', 'Wins decided by under 3% of the score.', (r) => r.clutchWins + ' clutch wins'],
+  ['upsetWins', 'Giant slayers', 'Wins as the underdog.', (r) => r.upsetWins + ' upsets'],
+  ['playoffWins', 'Playoff machines', 'Most playoff match wins.', (r) => r.playoffWins + '-' + r.playoffLosses],
+  ['avgOppStrength', 'Toughest schedule', 'Strongest average opponents (3+ events).', (r) => FS.fmt(r.avgOppStrength) + ' avg opponent'],
+  ['pointsPerEvent', 'Best per event', 'Most points per event (3+ events).', (r) => r.pointsPerEvent + ' per event']
+];
+dash.draw('t-awards', (el) => {
+  const T = FS.rows('tournament');
+  el.replaceChildren();
+  if (!T.length) { el.classList.toggle('dash-skeleton', dash.data('tournament').status === 'loading'); return; }
+  el.classList.remove('dash-skeleton');
+  for (const [f, title, desc, fmt] of FS.AWARDS) {
+    const pool = (f === 'avgOppStrength' || f === 'pointsPerEvent') ? T.filter((r) => r.events >= 3) : T;
+    const top = pool.filter((r) => r[f] != null && r[f] > 0).sort((a, b) => b[f] - a[f] || b.points - a.points).slice(0, 5);
+    const c = document.createElement('div'); c.className = 'fs-award'; c.id = 'award-' + f;
+    const h = document.createElement('h3'); h.textContent = title;
+    const p = document.createElement('p'); p.textContent = desc;
+    const l = document.createElement('div'); l.className = 'fs-list';
+    c.append(h, p, l); el.append(c);
+    FS.list(l, top.map((r, i) => [(i + 1) + '. ' + r.player + (r.player === FS.me ? ' (you)' : ''), fmt(r)]));
+  }
+});
+
+FS.tpick = (name) => {
+  FS.tsel = name; dash.draw('t-detail'); dash.draw('t-body');
+  const s = document.getElementById('t-scout'); if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+dash.draw('t-body', (tb) => {
+  const D = dash.data('tournament');
+  tb.replaceChildren();
+  if (D.status !== 'ok') return;
+  const q = (FS.tq || '').toLowerCase();
+  const rows = FS.sorted(D.data.filter((r) => !q || r.player.toLowerCase().includes(q)), 't-body', 'tournamentRank', 'asc');
+  for (const r of rows) {
+    const tr = document.createElement('tr');
+    tr.setAttribute('data-key', encodeURIComponent(r.player));
+    if (r.player === FS.me) tr.classList.add('me');
+    if (r.player === FS.tsel) tr.classList.add('sel');
+    const td = (v, cls) => { const c = document.createElement('td'); if (cls) c.className = cls; c.textContent = v == null || v === '' ? '—' : v; tr.append(c); };
+    td(r.tournamentRank, 'n'); td(r.player);
+    const c = document.createElement('td'); const w = document.createElement('span'); w.className = 'fs-sk'; w.append(FS.bar(r.tournamentPower, FS.color(r))); const n = document.createElement('span'); n.textContent = r.tournamentPower; w.append(n); c.append(w); tr.append(c);
+    for (const f of ['eventScore', 'overall', 'points', 'events', 'titles', 'finals', 'top4', 'qualWins', 'qualLosses', 'qualSos', 'playoffWins', 'playoffLosses', 'playoffSos', 'captain', 'firstPick', 'secondPick', 'captainTitles', 'firstPickTitles', 'secondPickTitles', 'comebackSeries', 'lowerBracketWins', 'lowerBracketTitles', 'clutchWins', 'upsetWins']) td(r[f], 'n');
+    td(r.avgOppStrength == null ? null : FS.fmt(r.avgOppStrength), 'n'); td(r.bestQualRank);
+    tr.addEventListener('click', () => FS.tpick(r.player));
+    tb.append(tr);
+  }
+  FS.colmark(tb);
+});
+
+dash.draw('t-detail', (el) => {
+  const t = FS.rows('tournament').find((r) => r.player === FS.tsel) || FS.rows('tournament').find((r) => r.tournamentRank === 1);
+  el.replaceChildren();
+  if (!t) { el.classList.toggle('dash-skeleton', dash.data('tournament').status === 'loading'); return; }
+  el.classList.remove('dash-skeleton');
+  const head = document.createElement('div'); head.className = 'fs-you-top';
+  head.append(FS.nameBlock(t.player === FS.me ? 'Tournament profile · you' : 'Tournament profile', t.player));
+  FS.big(head, 'Tournament power', String(t.tournamentPower), '#' + t.tournamentRank + ' · event score ' + t.eventScore, 'tournamentPower', t.player, 'tournament');
+  FS.big(head, 'Titles', String(t.titles), t.finals + ' finals · ' + t.top4 + ' top 4', 'titles', t.player, 'tournament');
+  FS.big(head, 'Playoffs', t.playoffWins + '-' + t.playoffLosses, 'quals ' + t.qualWins + '-' + t.qualLosses, 'playoffWins', t.player, 'tournament');
+  const two = document.createElement('div'); two.className = 'fs-people';
+  const a = document.createElement('div'); const ah = document.createElement('h3'); ah.textContent = 'Roles'; const al = document.createElement('div'); al.className = 'fs-list'; a.append(ah, al);
+  const b = document.createElement('div'); const bh = document.createElement('h3'); bh.textContent = 'Highlights'; const bl = document.createElement('div'); bl.className = 'fs-list'; b.append(bh, bl);
+  const c = document.createElement('div'); const ch = document.createElement('h3'); ch.textContent = 'People'; const cl = document.createElement('div'); cl.className = 'fs-list'; c.append(ch, cl);
+  two.append(a, b, c);
+  const evWrap = document.createElement('div'); evWrap.className = 'fs-head';
+  const eh = document.createElement('h3'); eh.textContent = 'Events';
+  const wrap = document.createElement('div'); wrap.className = 'fs-wrap';
+  const tbl = document.createElement('table'); tbl.className = 'fs-mini';
+  const hr = document.createElement('tr');
+  for (const [txt, n] of [['Date'], ['Event'], ['Role'], ['Qual rank', 1], ['Quals', 1], ['Playoffs', 1], ['Place', 1], ['SOS', 1], ['Points', 1]]) { const th = document.createElement('th'); th.textContent = txt; if (n) th.className = 'n'; hr.append(th); }
+  const thd = document.createElement('thead'); thd.append(hr);
+  const tb = document.createElement('tbody');
+  const ROLE = { captain: 'Captain', first: '1st pick', second: '2nd pick', backup: 'Backup', member: 'Member', 'super finals': 'Super finals' };
+  for (const e of FS.rows('playerEvents').filter((x) => x.player === t.player).sort((x, y) => String(y.date).localeCompare(String(x.date)))) {
+    const tr = document.createElement('tr');
+    const cell = (v, n) => { const cc = document.createElement('td'); cc.textContent = v == null ? '—' : v; if (n) cc.className = 'n'; tr.append(cc); };
+    cell(e.date); cell(e.event); cell(ROLE[e.role] || e.role); cell(e.qualRank ? '#' + e.qualRank : null, 1);
+    cell(e.qualWins != null && (e.qualWins + e.qualLosses) ? e.qualWins + '-' + e.qualLosses : null, 1); cell(e.playoffWins != null && (e.playoffWins + e.playoffLosses) ? e.playoffWins + '-' + e.playoffLosses : null, 1);
+    cell(e.place ? '#' + e.place + ' of ' + e.teams : null, 1); cell(e.sos ? FS.fmt(e.sos) : null, 1); cell(e.points, 1);
+    tb.append(tr);
+  }
+  tbl.append(thd, tb); wrap.append(tbl);
+  const note = document.createElement('p'); note.className = 'fs-muted'; note.textContent = '★ marks an official event.';
+  evWrap.append(eh, wrap, note);
+  el.append(head, two, evWrap);
+  FS.list(al, [['Captain', t.captain + ' events · ' + t.captainTitles + ' titles · ' + t.captainWins + ' wins'], ['1st pick', t.firstPick + ' events · ' + t.firstPickTitles + ' titles · ' + t.firstPickWins + ' wins'], ['2nd pick', t.secondPick + ' events · ' + t.secondPickTitles + ' titles · ' + t.secondPickWins + ' wins'], ['Backup', t.backup + ' events']]);
+  FS.list(bl, [['Best win', t.bestWin || '—'], ['Comebacks', String(t.comebackSeries)], ['Lower bracket', t.lowerBracketWins + ' wins · ' + t.lowerBracketTitles + ' titles'], ['Clutch wins', String(t.clutchWins)], ['Upset wins', String(t.upsetWins)], ['Avg opponent', t.avgOppStrength == null ? '—' : FS.fmt(t.avgOppStrength)], ['Best qual rank', t.bestQualRank || '—']]);
+  FS.list(cl, [['Best teammate', t.bestEventTeammate ? t.bestEventTeammate + ' (' + t.bestEventTeammateRec + ')' : '—'], ['Best matchup', t.bestEventMatchup ? t.bestEventMatchup + ' (' + t.bestEventMatchupRec + ')' : '—'], ['Toughest matchup', t.toughestEventMatchup ? t.toughestEventMatchup + ' (' + t.toughestEventMatchupRec + ')' : '—']]);
+});
+
+/* Event results: pick an event, see its qualification standings and playoff series */
+dash.draw('ev-pick', (sel) => {
+  const E = FS.rows('events').slice().sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(a.event).localeCompare(String(b.event)));
+  sel.replaceChildren(...E.map((e) => new Option(e.event + ' (' + e.date + ')', e.eventId)));
+  if (!FS.evSel || !E.some((e) => e.eventId === FS.evSel)) FS.evSel = (E.find((e) => e.quals > 0) || E[0] || {}).eventId;
+  sel.value = FS.evSel || '';
+  sel.onchange = () => { FS.evSel = sel.value; dash.draw('ev-quals'); dash.draw('ev-playoffs'); };
+});
+dash.draw('ev-quals', (tb) => {
+  tb.replaceChildren();
+  const rows = FS.rows('eventQuals').filter((r) => r.eventId === FS.evSel).sort((a, b) => a.rank - b.rank);
+  if (!rows.length) { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 7; td.className = 'fs-muted'; td.textContent = 'No qualification matches in this event.'; tr.append(td); tb.append(tr); return; }
+  const sos = rows.map((r) => r.sos).filter((x) => x != null).sort((a, b) => a - b); const hi = sos[Math.floor(sos.length * 0.75)], lo = sos[Math.floor(sos.length * 0.25)];
+  for (const r of rows) {
+    const tr = document.createElement('tr'); tr.setAttribute('data-key', encodeURIComponent(r.player)); if (r.player === FS.me) tr.classList.add('me');
+    const td = (v, n) => { const c = document.createElement('td'); c.textContent = v == null ? '—' : v; if (n) c.className = 'n'; tr.append(c); return c; };
+    td(r.rank, 1); td(r.player); td(r.wins + '-' + r.losses + (r.ties ? '-' + r.ties : ''), 1); td(r.avgRp, 1); td(FS.fmt(r.avgScore), 1); td(FS.fmt(r.strength), 1);
+    const s = td(r.sos == null ? null : FS.fmt(r.sos), 1); if (r.sos != null) s.classList.add(r.sos >= hi ? 'fs-hard' : r.sos <= lo ? 'fs-easy' : 'fs-mid');
+    tb.append(tr);
+  }
+});
+dash.draw('ev-playoffs', (tb) => {
+  tb.replaceChildren();
+  const rows = FS.rows('eventPlayoffs').filter((r) => r.eventId === FS.evSel);
+  if (!rows.length) { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 5; td.className = 'fs-muted'; td.textContent = 'No playoff results for this event.'; tr.append(td); tb.append(tr); return; }
+  for (const r of rows) {
+    const aWon = r.sideA.startsWith(r.winner + ':');
+    const win = aWon ? r.sideA : r.sideB, lose = aWon ? r.sideB : r.sideA, ws = aWon ? r.strengthA : r.strengthB, ls = aWon ? r.strengthB : r.strengthA;
+    const tr = document.createElement('tr'); if ((win + lose).split(/[:,]\s*/).includes(FS.me)) tr.classList.add('me');
+    const td = (v, n) => { const c = document.createElement('td'); c.textContent = v == null ? '—' : v; if (n) c.className = 'n'; tr.append(c); return c; };
+    td(r.bracket === 'Finals' || /upper|lower|final|semi|super/i.test(r.round) ? r.round : r.bracket + ' · ' + r.round); const w = td(win); if (r.upset) { const u = document.createElement('span'); u.className = 'fs-badge'; u.textContent = 'Upset'; w.append(' ', u); }
+    td(lose); td(r.score, 1); td(FS.fmt(ws) + ' vs ' + FS.fmt(ls), 1);
+    tb.append(tr);
+  }
+});
+
+/* Update timer: last refresh and countdown to the next one */
+dash.draw('update-timer', (el) => {
+  const m = FS.meta();
+  if (!m || !m.lightAt) { el.textContent = 'Stats snapshot'; return; }
+  const last = new Date(m.lightAt), every = (m.lightEveryMinutes || 60) * 6e4;
+  const next = new Date(last.getTime() + every), now = Date.now();
+  const ago = Math.max(0, Math.round((now - last) / 6e4));
+  const left = next - now;
+  const pad = (n) => String(n).padStart(2, '0');
+  el.replaceChildren();
+  const dot = document.createElement('span'); dot.className = 'fs-live' + (left < -15 * 6e4 ? ' late' : ''); el.append(dot);
+  el.append('Updated ' + (ago < 1 ? 'just now' : ago < 60 ? ago + ' min ago' : Math.round(ago / 60) + ' h ago'));
+  const n = document.createElement('b');
+  n.textContent = left > 0 ? ' · next update in ' + Math.floor(left / 6e4) + ':' + pad(Math.floor((left % 6e4) / 1000)) : ' · update due now';
+  el.append(n);
+  if (m.fullAt) el.append(' · full refresh daily at ' + (m.fullDailyAtHour ?? 4) + ':00');
+});
+if (!FS.timer) FS.timer = setInterval(() => dash.draw('update-timer'), 1000);
+
+dash.draw('ev-body', (tb) => {
+  const D = dash.data('events');
+  tb.replaceChildren();
+  if (D.status !== 'ok') return;
+  for (const e of FS.sorted(D.data, 'ev-body', 'date', 'desc')) {
+    const tr = document.createElement('tr');
+    tr.setAttribute('data-key', encodeURIComponent(e.eventId));
+    const td = (v, cls) => { const c = document.createElement('td'); if (cls) c.className = cls; c.textContent = v == null || v === '' ? '—' : v; tr.append(c); };
+    td(e.date); td(e.event); td(e.game); td(e.mode); td(e.official ? 'Yes' : 'No'); td(e.teams, 'n'); td(FS.fmt(e.fieldStrength), 'n'); td(e.weight + 'x', 'n'); td(e.champion); td(e.championFromLower ? 'Yes' : 'No');
+    tb.append(tr);
+  }
+  FS.colmark(tb);
+});
+
+/* Predictor */
+dash.draw('names', (dl) => {
+  const names = new Set([...FS.rows('players').map((p) => p.player), ...FS.rows('tournament').map((t) => t.player)]);
+  dl.replaceChildren(...[...names].sort((a, b) => a.localeCompare(b)).map((n) => new Option(n)));
+});
+FS.lookup = (name, manual) => {
+  const P = FS.rows('players'), T = FS.rows('tournament');
+  const k = 'm' + FS.pmode + '_';
+  const lc = name.trim().toLowerCase();
+  const p = P.find((x) => x.player.toLowerCase() === lc);
+  const t = T.find((x) => x.player.toLowerCase() === lc);
+  let rating = null, src = '', skill = 50, strength = null, pen = 0;
+  if (p) {
+    pen = p.inactivityPenalty || 0;
+    if (p[k + 'rating'] != null && p[k + 'games'] >= 5) { rating = p[k + 'rating']; src = FS.pmode + 'v' + FS.pmode + ' rating'; }
+    else { rating = Math.max(p.m1_rating || 0, p.m2_rating || 0, p.m3_rating || 0); src = 'best rating in another mode'; }
+    skill = p[k + 'skill'] ?? p.overall ?? 50;
+    strength = p[k + 'strength'];
+  }
+  if (manual) { rating = manual; src = 'your rating'; }
+  if (rating == null) { rating = 1000; src = t ? 'tournament driver, assumed 1,000' : 'not found, assumed 1,000'; }
+  rating -= 8 * pen;
+  if (strength == null) strength = (rating - 1350) / 300;
+  return { name: p ? p.player : (t ? t.player : name.trim()), found: !!(p || t), rating, skill, strength, src, pen };
+};
+dash.draw('predict', (el) => {
+  el.replaceChildren();
+  if (dash.data('players').status !== 'ok') { el.classList.toggle('dash-skeleton', dash.data('players').status === 'loading'); return; }
+  el.classList.remove('dash-skeleton');
+  const side = (s) => { const out = []; for (let i = 1; i <= FS.pmode; i++) { const n = (document.getElementById('p' + s + i) || {}).value || ''; const r = Number((document.getElementById('r' + s + i) || {}).value) || null; if (n.trim() || r) out.push(FS.lookup(n || 'Unnamed', r)); } return out; };
+  const A = side('a'), B = side('b');
+  if (A.length < FS.pmode || B.length < FS.pmode) { const p = document.createElement('p'); p.className = 'fs-muted'; p.textContent = 'Fill in ' + FS.pmode + (FS.pmode === 1 ? ' driver' : ' drivers') + ' on each side to see a prediction.'; el.append(p); return; }
+  const avg = (a, f) => a.reduce((s, x) => s + x[f], 0) / a.length;
+  const sum = (a, f) => a.reduce((s, x) => s + x[f], 0);
+  const dR = avg(A, 'rating') - avg(B, 'rating');
+  const dS = (sum(A, 'strength') - sum(B, 'strength')) / Math.sqrt(FS.pmode);
+  const dK = (avg(A, 'skill') - avg(B, 'skill')) / 15;
+  const logit = 0.45 * dR * Math.LN10 / 400 + 0.35 * dS + 0.2 * dK;
+  const pa = 1 / (1 + Math.exp(-logit));
+  const pct = Math.round(pa * 100);
+  const names = (a) => a.map((x) => x.name).join(' + ');
+  const odds = document.createElement('div'); odds.className = 'fs-odds';
+  const mk = (label, v, color, align) => { const d = document.createElement('div'); d.className = 'fs-big'; d.style.textAlign = align; const k = document.createElement('span'); k.className = 'k'; k.textContent = label; const vv = document.createElement('span'); vv.className = 'v'; vv.textContent = v + '%'; vv.style.color = color; const s = document.createElement('span'); s.className = 's'; s.textContent = label === 'Blue' ? names(A) : names(B); d.append(k, vv, s); return d; };
+  odds.append(mk('Blue', pct, 'var(--ei-blue)', 'left'), mk('Red', 100 - pct, 'var(--ei-red)', 'right'));
+  const split = document.createElement('div'); split.className = 'fs-split'; split.setAttribute('role', 'img'); split.setAttribute('aria-label', 'Blue ' + pct + '%, Red ' + (100 - pct) + '%');
+  const ba = document.createElement('div'); ba.style.width = pct + '%'; ba.style.background = 'var(--ei-blue)'; ba.textContent = pct >= 12 ? 'Blue ' + pct + '%' : '';
+  const bb = document.createElement('div'); bb.style.width = (100 - pct) + '%'; bb.style.background = 'var(--ei-red)'; bb.style.justifyContent = 'flex-end'; bb.textContent = 100 - pct >= 12 ? 'Red ' + (100 - pct) + '%' : '';
+  split.append(ba, bb);
+  const verdict = document.createElement('p'); verdict.className = 'fs-verdict';
+  const fav = pa >= 0.5 ? names(A) : names(B), fp = Math.max(pct, 100 - pct);
+  const one = FS.pmode === 1;
+  verdict.textContent = fp < 55 ? 'Coin flip. Either side can take it.' : fp < 65 ? fav + (one ? ' is a slight favorite.' : ' are slight favorites.') : fp < 80 ? fav + (one ? ' is a clear favorite.' : ' are clear favorites.') : fav + ' should win this most of the time.';
+  const dl = document.createElement('dl'); dl.className = 'fs-kv';
+  const row = (a, b) => { const dt = document.createElement('dt'); dt.textContent = a; const dd = document.createElement('dd'); dd.textContent = b; dl.append(dt, dd); };
+  row('Average rating', FS.fmt(Math.round(avg(A, 'rating'))) + ' vs ' + FS.fmt(Math.round(avg(B, 'rating'))) + ' (' + (dR >= 0 ? '+' : '') + Math.round(dR) + ' blue)');
+  row('Head-to-head strength', (dS >= 0 ? 'Blue ' : 'Red ') + 'ahead by ' + Math.abs(dS).toFixed(2));
+  row('Average skill', Math.round(avg(A, 'skill')) + ' vs ' + Math.round(avg(B, 'skill')));
+  const who = document.createElement('div'); who.className = 'fs-list';
+  FS.list(who, [...A.map((x) => ['Blue · ' + x.name, FS.fmt(Math.round(x.rating)) + ' (' + x.src + (x.pen ? ', -' + x.pen + ' inactive' : '') + ')']), ...B.map((x) => ['Red · ' + x.name, FS.fmt(Math.round(x.rating)) + ' (' + x.src + (x.pen ? ', -' + x.pen + ' inactive' : '') + ')'])]);
+  el.append(odds, split, verdict, dl, who);
+});
+
+/* Controls */
+document.querySelectorAll('#fs-nav button').forEach((btn) => btn.addEventListener('click', () => FS.show(btn.getAttribute('data-view'))));
+document.querySelectorAll('#fs-modes button').forEach((btn) => btn.addEventListener('click', () => {
+  FS.mode = btn.getAttribute('data-mode');
+  document.querySelectorAll('#fs-modes button').forEach((x) => x.setAttribute('aria-pressed', String(x === btn)));
+  document.querySelectorAll('[data-lb]').forEach((s) => { s.hidden = s.getAttribute('data-lb') !== FS.mode; });
+}));
+document.querySelectorAll('#fs-pmode button').forEach((btn) => btn.addEventListener('click', () => {
+  FS.pmode = Number(btn.getAttribute('data-pmode'));
+  document.querySelectorAll('#fs-pmode button').forEach((x) => x.setAttribute('aria-pressed', String(x === btn)));
+  document.querySelectorAll('[data-slot]').forEach((s) => { s.hidden = Number(s.getAttribute('data-slot').slice(1)) > FS.pmode; });
+  dash.draw('predict');
+}));
+document.querySelectorAll('#fs-swap').forEach((btn) => btn.addEventListener('click', () => {
+  for (let i = 1; i <= 3; i++) for (const f of ['p', 'r']) { const a = document.getElementById(f + 'a' + i), b = document.getElementById(f + 'b' + i); if (a && b) { const t = a.value; a.value = b.value; b.value = t; } }
+  dash.draw('predict');
+}));
+document.querySelectorAll('#predictor input').forEach((inp) => inp.addEventListener('input', () => dash.draw('predict')));
+document.querySelectorAll('#fs-search').forEach((inp) => inp.addEventListener('input', () => { FS.q = inp.value; for (const id of ['lb-overall', 'lb-1v1', 'lb-2v2', 'lb-3v3']) dash.draw(id); }));
+document.querySelectorAll('#fs-tsearch').forEach((inp) => inp.addEventListener('input', () => { FS.tq = inp.value; dash.draw('t-body'); }));
+document.querySelectorAll('table[data-sort-draw] th[data-field]').forEach((th) => {
+  th.tabIndex = 0;
+  const go = () => {
+    const table = th.closest('table'); const draw = table.getAttribute('data-sort-draw'); const f = th.getAttribute('data-field');
+    const cur = FS.sort[draw];
+    const numeric = th.classList.contains('n') || /skill|Power|Score|overall|points/.test(f);
+    const dir = cur && cur.f === f ? (cur.dir === 'asc' ? 'desc' : 'asc') : (/rank|Rank|^date$/.test(f) || !numeric ? 'asc' : 'desc');
+    FS.sort[draw] = { f, dir };
+    table.querySelectorAll('th').forEach((x) => x.removeAttribute('aria-sort'));
+    th.setAttribute('aria-sort', dir === 'asc' ? 'ascending' : 'descending');
+    dash.draw(draw);
+  };
+  th.addEventListener('click', go);
+  th.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+});
+document.querySelectorAll('table th[data-field]').forEach((th) => {
+  const f = th.getAttribute('data-field');
+  const src = th.closest('table').getAttribute('data-source');
+  if (FS.HIDE.has(f) && !(f === 'overall' && src === 'players')) th.classList.add('x');
+});
+document.querySelectorAll('.fs-allbtn').forEach((btn) => btn.addEventListener('click', () => {
+  FS.all = !FS.all;
+  document.querySelectorAll('.fs').forEach((r) => r.classList.toggle('fs-all', FS.all));
+  document.querySelectorAll('.fs-allbtn').forEach((b) => b.setAttribute('aria-pressed', String(FS.all)));
+}));
+document.querySelectorAll('#fs-me').forEach((inp) => {
+  inp.value = FS.me || '';
+  inp.addEventListener('change', () => FS.setMe(inp.value));
+  inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') FS.setMe(inp.value); });
+  inp.addEventListener('search', () => { if (!inp.value) FS.setMe(''); });
+});
+document.querySelectorAll('#pa1').forEach((i) => { i.value = FS.me || ''; });
+document.querySelectorAll('#sg-name').forEach((i) => { i.value = FS.me || ''; });
+document.querySelectorAll('#fs-suggest-form').forEach((f) => {
+  f.addEventListener('submit', (e) => { e.preventDefault(); FS.sendSuggestion(f); });
+  if (!window.FP_CONFIG) f.querySelectorAll('#sg-send').forEach((b) => { b.disabled = true; });
+});
+{
+  const views = [...document.querySelectorAll('#fs-nav button')].map((b) => b.getAttribute('data-view'));
+  const fromLink = (location.hash || '').slice(1);
+  FS.show(views.includes(fromLink) ? fromLink : (FS.me ? 'profile' : 'rankings'));
+  window.addEventListener('hashchange', () => { const v = (location.hash || '').slice(1); if (views.includes(v)) FS.show(v); });
+}
+</script>

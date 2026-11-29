@@ -1,0 +1,24 @@
+# Saves one snapshot per day of each driver's raw scores into build/data/history.json, so the site can
+# show OVR trends and weekly risers/fallers. Each update overwrites today's entry; 90 days are kept.
+# Snapshot per driver: [rankedOverall, 1v1 skill, 2v2 skill, 3v3 skill, 1v1 rating, 2v2 rating, 3v3 rating]
+param([string]$Date = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd'))
+$ErrorActionPreference = 'Stop'
+$b = Split-Path -Parent $PSScriptRoot
+$enc = New-Object System.Text.UTF8Encoding($false)
+$path = "$b\data\history.json"
+
+$hist = [ordered]@{}
+if (Test-Path $path) {
+  $old = Get-Content -Raw $path | ConvertFrom-Json
+  foreach ($p in $old.PSObject.Properties) { $hist[$p.Name] = $p.Value }
+}
+$snap = [ordered]@{}
+foreach ($p in (Get-Content -Raw "$b\data\players.json" | ConvertFrom-Json)) {
+  $r = if ($null -ne $p.rankedOverall) { $p.rankedOverall } else { $p.overall }
+  $snap[$p.player] = @($r, $p.m1_skill, $p.m2_skill, $p.m3_skill, $p.m1_rating, $p.m2_rating, $p.m3_rating)
+}
+$hist[$Date] = $snap
+$keep = [ordered]@{}
+foreach ($d in ($hist.Keys | Sort-Object | Select-Object -Last 90)) { $keep[$d] = $hist[$d] }
+[System.IO.File]::WriteAllText($path, ($keep | ConvertTo-Json -Depth 4 -Compress), $enc)
+"History: $($keep.Count) day(s) saved, latest $Date."

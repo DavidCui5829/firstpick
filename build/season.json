@@ -1,0 +1,7 @@
+{
+  "current": 2,
+  "seasons": [
+    { "id": 1, "name": "Season 1", "status": "ended", "ended": "2026-11-28", "ranks": "s1" },
+    { "id": 2, "name": "Season 2", "status": "live", "start": "2026-11-28", "ends": "2026-12-12", "ranks": "s2" }
+  ]
+}

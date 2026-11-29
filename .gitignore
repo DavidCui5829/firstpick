@@ -1,0 +1,12 @@
+# The built site is published by the GitHub workflow straight to GitHub Pages; only source and saved data live here.
+/index.html
+/css/
+/js/
+/data/
+/seasons/
+/pipeline/
+/favicon.svg
+/og.png
+node_modules/
+build/backup-*/
+.claude/

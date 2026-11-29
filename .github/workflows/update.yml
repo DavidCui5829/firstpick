@@ -1,0 +1,83 @@
+# First Pick: full update every 30 minutes on GitHub's servers (no PC needed).
+# Opens FRSim signed out in a hidden Chrome (leaderboards, profiles and events are public), re-reads every top-100
+# profile, recalculates all scores, saves the data back to this repository and publishes the site to GitHub Pages.
+# Pushing a change under build/ rebuilds and republishes the site without collecting.
+name: Update First Pick
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'full (profiles + scores), light (leaderboards + tournaments) or build (no collecting)'
+        default: full
+  push:
+    branches: [main]
+    paths: ['build/**', '.github/workflows/**']
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: first-pick-update
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Pick mode
+        id: mode
+        shell: pwsh
+        run: |
+          $m = '${{ github.event.inputs.mode }}'
+          if ('${{ github.event_name }}' -eq 'push') { $m = 'build' }
+          if (-not $m) { $m = 'full' }
+          "mode=$m" >> $env:GITHUB_OUTPUT
+          "Mode: $m"
+      - name: Collect from FRSim
+        if: steps.mode.outputs.mode != 'build'
+        shell: pwsh
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: |
+          npm install --no-save --no-package-lock playwright@1 | Out-Null
+          node build/cloud/collect.mjs ${{ steps.mode.outputs.mode }} "$env:RUNNER_TEMP\fp-out.json"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Merge and build
+        shell: powershell
+        run: |
+          if ('${{ steps.mode.outputs.mode }}' -eq 'build') { & .\build\build.ps1 }
+          else { & .\build\update.ps1 -From "$env:RUNNER_TEMP\fp-out.json" -NoDeploy }
+      - name: Save data to the repository
+        if: steps.mode.outputs.mode != 'build'
+        shell: pwsh
+        run: |
+          git config user.name 'First Pick updater'
+          git config user.email 'actions@users.noreply.github.com'
+          git add -A index.html css js data seasons pipeline build/data build/seasons build/pipeline
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) {
+            git commit -m "Data update $(Get-Date -AsUTC -Format 'yyyy-MM-dd HH:mm') UTC" | Out-Null
+            for ($i = 0; $i -lt 3; $i++) { git pull --rebase -X theirs origin main; git push origin HEAD:main; if ($LASTEXITCODE -eq 0) { break } }
+          }
+          exit 0
+      - name: Package the site
+        shell: pwsh
+        run: |
+          $s = "$env:RUNNER_TEMP\site"; New-Item -ItemType Directory -Force $s | Out-Null
+          foreach ($f in 'index.html', 'favicon.svg', 'og.png') { if (Test-Path $f) { Copy-Item $f $s } }
+          foreach ($d in 'css', 'js', 'data', 'pipeline', 'seasons') { if (Test-Path $d) { Copy-Item $d $s -Recurse } }
+          New-Item -ItemType File "$s\.nojekyll" -Force | Out-Null
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/site
+      - id: deploy
+        uses: actions/deploy-pages@v4

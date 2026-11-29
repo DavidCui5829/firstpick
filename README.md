@@ -1,0 +1,89 @@
+# First Pick
+
+A scouting site for FRSim Rebuilt: skill ratings for the top drivers in 1v1, 2v2 and 3v3, tournament results from the last 3 official events, and a match predictor. Data is a snapshot from Nov 28, 2026.
+
+## What's in this folder
+
+| Path | What it is |
+|---|---|
+| `index.html` | The website. This is the page people open. |
+| `css/style.css` | All the styling, light and dark. |
+| `js/runtime.js`, `js/app.js` | The code that draws the page. |
+| `data/*.js` | The stats, one file per dataset. |
+| `build/` | The source the site is built from, plus helper scripts. You don't need to upload this. |
+
+## Look at it on your computer
+
+Double-click `index.html`, or run a local preview:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File ".\build\serve.ps1"
+```
+
+Then open http://localhost:8080 in your browser. Press Ctrl+C in that window to stop it.
+
+## Put it online (free)
+
+The site is plain files with no server, so any static host works. The easiest is **Netlify Drop**:
+
+1. Go to https://app.netlify.com/drop and sign in (a free account works).
+2. Drag this whole folder onto the page.
+3. Netlify gives you a link like `first-pick-123.netlify.app`. You can rename it in **Site settings**.
+
+Other free options: **GitHub Pages** (put the files in a GitHub repository, then turn on Pages in its settings) or **Cloudflare Pages**.
+
+### Your own domain (optional)
+
+Buy a name like `firstpick.gg` from a registrar (around $10–15 a year). In your host's domain settings, add it and follow their steps to point the domain at the site. HTTPS is set up for you.
+
+## Turning on suggestions
+
+The Suggestions tab sends each suggestion to a free Formspree inbox, which emails it to you.
+
+1. Make a free account at https://formspree.io and create a new form.
+2. Copy the form's address. It looks like `https://formspree.io/f/abcdwxyz`.
+3. Open `build/config.js` and paste it between the quotes:
+   ```js
+   suggestionsEndpoint: 'https://formspree.io/f/abcdwxyz'
+   ```
+4. Rebuild (see below) and upload the folder to Netlify again.
+
+Until an address is set, the tab says suggestions aren't switched on yet. Formspree's free plan covers 50 suggestions a month, and every submission shows in your Formspree dashboard as well as your email.
+
+## Updating the stats
+
+Updates run automatically from this PC, through your signed-in FRSim tab in Chrome:
+
+| When | What | Takes |
+|---|---|---|
+| Every hour (5 past) | **Light:** ratings, records, board places, ranks and all tournament data | about a minute |
+| Daily at 4:00 AM | **Full:** every top-100 profile re-read; skill, head-to-head, robots, partners and smurf checks recalculated | 5-15 minutes |
+
+The site's header shows when it last updated and counts down to the next one.
+
+**To update by hand,** open this folder in Claude and say **"update the website"** (or "do a full update"). Claude follows `.claude/skills/update-first-pick/SKILL.md`.
+
+**What has to be running:** this PC, Chrome with the Claude extension and a signed-in rebuilt.frsim.com tab, and the Claude app (scheduled tasks only run while it's open; a missed run happens the next time it opens). The schedules are listed under **Scheduled** in the Claude app sidebar, where you can pause or change them.
+
+### Automatic upload to Netlify (one-time setup)
+
+Without this, updates rebuild the site on your PC but you have to drag the folder onto Netlify yourself.
+
+1. In Netlify, open **User settings > Applications > Personal access tokens** and create a token.
+2. In PowerShell, run this with your token (don't share it with anyone, including in a chat):
+   ```powershell
+   [Environment]::SetEnvironmentVariable('NETLIFY_AUTH_TOKEN', 'paste-your-token-here', 'User')
+   ```
+3. Restart the Claude app so it picks up the new setting.
+
+### How the pieces fit
+
+- `build/pipeline/collect.js` and `score.js` run in the FRSim tab and produce the data (also published at `/pipeline/` on the site so updates can load them).
+- `build/update.ps1` merges the result (`pipeline/merge.ps1`), rebuilds (`build.ps1`) and uploads (`deploy.ps1`).
+- `build/page.html` is the page source; edit it, then run `build.ps1`.
+
+Player profiles on FRSim only load while you're signed in, so pulling fresh data can't be fully automated without the FRSim developers' help. Before promoting the site widely, ask them for permission or an official data feed. It's their game and their data, and they may want to help.
+
+## Fair-use note
+
+First Pick is fan-made and not affiliated with FRSim. Keep the footer note that says so.
