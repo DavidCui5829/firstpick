@@ -3,6 +3,28 @@
 (function () {
   const sel = window.FP_SEASON_SEL || { id: '1', ids: ['1'] };
   const S = window.FP_S || {};
+  // Renamed drivers: FRSim keeps a driver's old name(s) in their profile ("was"). Every old name is replaced with the
+  // current one in every season and list, so a renamed driver shows up once (e.g. AidoPotatoe -> Burgers).
+  const AL = {};
+  for (const id of Object.keys(S)) for (const p of (S[id] && S[id].players) || []) for (const w of p.was || []) if (w && w !== p.player) AL[w] = p.player;
+  for (const k of Object.keys(AL)) { let v = AL[k], guard = 0; while (AL[v] && guard++ < 10) v = AL[v]; AL[k] = v; }
+  window.FP_ALIASES = AL;
+  if (Object.keys(AL).length) {
+    const fix = (s) => (AL[s] ? AL[s] : s.replace(/[^,:]+/g, (tok) => { const t = tok.trim(); return AL[t] ? tok.replace(t, AL[t]) : tok; }));
+    for (const id of Object.keys(S)) for (const set of Object.keys(S[id] || {})) {
+      const rows = S[id][set]; if (!Array.isArray(rows)) continue;
+      for (const r of rows) if (r && typeof r === 'object') for (const f of Object.keys(r)) { if (typeof r[f] === 'string' && f !== 'event' && f !== 'eventId') r[f] = fix(r[f]); }
+      if (set === 'players') {
+        // Both names in one season: keep the row with more games, and remember the old name
+        const by = new Map();
+        for (const r of rows) { const g = (r.m1_games || 0) + (r.m2_games || 0) + (r.m3_games || 0); const o = by.get(r.player); if (!o || g > o[1]) by.set(r.player, [r, g]); }
+        S[id][set] = [...by.values()].map(([r]) => r);
+      }
+    }
+    // Every row of a renamed driver lists their old names
+    const olds = {}; for (const [o, n] of Object.entries(AL)) (olds[n] = olds[n] || []).push(o);
+    for (const id of Object.keys(S)) for (const p of (S[id] && S[id].players) || []) if (olds[p.player]) p.was = olds[p.player];
+  }
   // Seasons scored with older weights (wv below 3) get their mode skill rebuilt from the saved score parts with today's
   // weights (FRSim rating + peak only 5% in total, points scored not counted), then re-spread so 50 = that season's
   // average again. Same weights as pipeline/score.js.
