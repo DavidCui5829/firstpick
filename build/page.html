@@ -990,7 +990,7 @@ FS.modeCard = (p, m, k, color, cmp) => {
   row('Top-100 board', p[k + 'board'] ? '#' + p[k + 'board'] : '—');
   row('Confidence', FS.conf(p[k + 'games']) + ' · ' + (p[k + 'games'] || 0) + ' games');
   if (p[k + 'trend'] != null) row('Trend', (p[k + 'trend'] >= 25 ? 'Rising ' : p[k + 'trend'] <= -25 ? 'Cooling ' : 'Steady ') + '(' + (p[k + 'trend'] > 0 ? '+' : '') + p[k + 'trend'] + ' in last 20)');
-  row('Best robot', p[k + 'bestRobot'] || '—');
+  row('Best robot', FS.bestRobotOf(p, k) || '—');
   row('Head-to-head', FS.rec(p[k + 'h2hWins'], p[k + 'h2hLosses']) + (p[k + 'bestWin'] ? ' · best win ' + p[k + 'bestWin'] : ''));
   row('Win margin', p[k + 'avgMargin'] == null ? '—' : (p[k + 'avgMargin'] > 0 ? '+' : '') + p[k + 'avgMargin'] + '% of points');
   if (m !== '1v1') row('Carried check', p[k + 'carry'] ? '−' + p[k + 'carry'] + ' (wins came with strong partners)' : 'No penalty');
@@ -1148,7 +1148,7 @@ FS.lb = (tb, mode, draw) => {
       skillTd(p[k + 'skill']); td(p[k + 'rating'] == null ? null : FS.fmt(p[k + 'rating']), 'n'); td(p[k + 'wins'], 'n'); td(p[k + 'losses'], 'n');
       td(p[k + 'winPct'] == null ? null : p[k + 'winPct'] + '%', 'n');
       for (const [f] of FS.PARTS) heatTd(p[k + f]);
-      td(p[k + 'board'], 'n'); td(p[k + 'bestRobot']);
+      td(p[k + 'board'], 'n'); td(FS.bestRobotOf(p, k));
       if (mode === '1v1') { td(p[k + 'bestVs'] ? p[k + 'bestVs'] + ' (' + p[k + 'bestVsRec'] + ')' : null); td(p[k + 'worstVs'] ? p[k + 'worstVs'] + ' (' + p[k + 'worstVsRec'] + ')' : null); }
       else { td(p[k + 'bestWith'] ? p[k + 'bestWith'] + ' (' + p[k + 'bestWithRec'] + ')' : null); td(p[k + 'bestVs'] ? p[k + 'bestVs'] + ' (' + p[k + 'bestVsRec'] + ')' : null); }
     }
@@ -1297,7 +1297,7 @@ FS.HELP_LIST = [
   ['Mode stats', 'Top-100 board', 'Your place on FRSim\'s own top-100 leaderboard for that mode.', ['Board #']],
   ['Mode stats', 'Best win streak', 'Your longest run of wins in a row.', []],
 
-  ['People and robots', 'Best robot', 'Your best robot, from three things: how much you play it (45%, with extra weight for the robot you use most in that ranked mode), your best scores with it compared with other drivers (30%), and your recent wins with it (25%, pulled toward your usual win rate, since FRSim only keeps your last 30 games). It needs at least 10 games to count, so a robot you tried twice can\'t be your best.', ['Best 1v1 robot', 'Robot', 'Score', '1v1 score', '2v2 score', '3v3 score', 'Personal best', 'Picked']],
+  ['People and robots', 'Best robot', 'The robot you\'re best with compared with everyone else who drives it: your highest Robot OVR (see the Robots page). It needs at least 10 games with the robot, so a robot you tried twice can\'t be your best.', ['Best 1v1 robot', 'Robot', 'Score', '1v1 score', '2v2 score', '3v3 score', 'Personal best', 'Picked']],
   ['People and robots', 'Best partner', 'The teammate you win the most with.', ['Best with', 'Best partners', 'As teammates']],
   ['People and robots', 'Best against', 'The top driver you have the best record against.', ['Matchups', 'Best win']],
   ['People and robots', 'Worst against', 'The top driver you have the worst record against.', []],
@@ -1424,11 +1424,18 @@ FS.robotList = () => {
   const by = {}; for (const x of FS.robotScores('all')) (by[x.robot] = by[x.robot] || []).push(x);
   return Object.entries(by).map(([name, L]) => ({ name, drivers: L.length })).sort((a, b) => b.drivers - a.drivers || a.name.localeCompare(b.name));
 };
+/* One best robot everywhere: the robot with the driver's highest Robot OVR (the top of their list on the Robots page)
+   for that mode ('m1_'/'m2_'/'m3_' or 'all'). Falls back to the saved pick when they have no robot with 10+ games. */
+FS.bestRobotOf = (p, k) => {
+  if (!p) return null; const mode = k === 'all' ? 'all' : String(k).charAt(1);
+  const top = FS.robotScores(mode).filter((x) => x.player === p.player).sort((a, b) => b.robotOvr - a.robotOvr)[0];
+  return top ? top.robot : (k === 'all' ? null : p[k + 'bestRobot'] || null);
+};
 FS.fillRobots = () => {
   document.querySelectorAll('#rb-pick').forEach((sel) => {
     const list = FS.robotList(); if (!list.length) return;
     if (!FS.rbSel || !list.some((r) => r.name === FS.rbSel)) {
-      const me = FS.find && FS.find(FS.me); const mine = me && (me.m1_bestRobot || me.m2_bestRobot || me.m3_bestRobot);
+      const me = FS.find && FS.find(FS.me); const mine = me && FS.bestRobotOf(me, 'all');
       FS.rbSel = list.some((r) => r.name === mine) ? mine : list[0].name;
     }
     sel.replaceChildren(...list.map((r) => { const o = new Option(r.name + ' · ' + r.drivers + ' drivers', r.name); o.selected = r.name === FS.rbSel; return o; }));
@@ -1441,8 +1448,8 @@ dash.draw('rb-mine', (el) => {
   const all = FS.robotScores(FS.rbMode);
   const mine = all.filter((x) => x.player === me.player).sort((a, b) => b.robotOvr - a.robotOvr);
   const h = document.createElement('h3'); h.textContent = 'Your robots' + (FS.rbMode === 'all' ? '' : ' · ' + FS.rbMode + 'v' + FS.rbMode);
-  const best = me.m1_bestRobot || me.m2_bestRobot || me.m3_bestRobot;
-  const p = document.createElement('p'); p.className = 'fs-muted'; p.textContent = 'Ranked by your Robot OVR on each one, which compares you with everyone else who drives it.' + (best ? ' "Main" marks the best robot on your profile (the one you play most and do best with overall).' : '') + ' Click a robot to see all its drivers.';
+  const best = FS.bestRobotOf(me, FS.rbMode === 'all' ? 'all' : 'm' + FS.rbMode + '_');
+  const p = document.createElement('p'); p.className = 'fs-muted'; p.textContent = 'Ranked by your Robot OVR on each one, which compares you with everyone else who drives it.' + (best ? ' The top one is your best robot, the same one shown on your profile.' : '') + ' Click a robot to see all its drivers.';
   el.append(h, p);
   if (!mine.length) { const m = document.createElement('p'); m.className = 'fs-muted'; m.textContent = 'You need 10+ games with a robot to be ranked on it.'; el.append(m); return; }
   const list = document.createElement('div'); list.className = 'fp-board fp-myrobots';
@@ -1450,7 +1457,7 @@ dash.draw('rb-mine', (el) => {
     const drivers = all.filter((y) => y.robot === x.robot).sort((a, b) => b.robotOvr - a.robotOvr);
     const rank = drivers.findIndex((y) => y.player === me.player) + 1;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'fp-dpick' + (x.robot === FS.rbSel ? ' team' : '');
-    const n = document.createElement('span'); n.className = 'nm'; n.textContent = x.robot + (x.robot === best ? ' · Main' : '');
+    const n = document.createElement('span'); n.className = 'nm'; n.textContent = x.robot + (x.robot === best ? ' · Your best' : '');
     const s = document.createElement('span'); s.className = 'sm'; s.textContent = '#' + rank + ' of ' + drivers.length + ' · ' + FS.fmt(x.games) + ' games';
     const who = document.createElement('span'); who.className = 'who'; who.append(n, s);
     b.append(who, FS.heat(x.robotOvr, true));
@@ -1517,7 +1524,7 @@ FS.quick = (el, p) => {
     ['Peak rating', (() => { const v = Math.max(0, ...MKs.map((k) => p[k + 'peak'] || 0)); return v ? FS.fmt(v) : '—'; })()],
     ['Best win streak', streak ? streak + ' in a row' : '—'],
     ['Head-to-head', h2hW + h2hL ? h2hW + '-' + h2hL + ' vs top drivers' : '—'],
-    ['Best robot', (most && p[most + 'bestRobot']) || '—'],
+    ['Best robot', FS.bestRobotOf(p, 'all') || (most && p[most + 'bestRobot']) || '—'],
     ['Best partner', p.bestPartner || '—'],
     ['Titles', t ? t.titles + (t.titles === 1 ? ' title' : ' titles') + ' · ' + t.events + (t.events === 1 ? ' event' : ' events') : 'no recent events'],
   ];
@@ -1649,7 +1656,7 @@ dash.draw('compare', (el) => {
     row('Record', A[k + 'games'] ? A[k + 'wins'] + '-' + A[k + 'losses'] : null, B[k + 'games'] ? B[k + 'wins'] + '-' + B[k + 'losses'] : null, 0);
     row('Head-to-head score', A[k + 'cH2H'], B[k + 'cH2H'], 1);
     row('Best win streak', A[k + 'bestStreak'], B[k + 'bestStreak'], 1);
-    row('Best robot', A[k + 'bestRobot'], B[k + 'bestRobot'], 0);
+    row('Best robot', FS.bestRobotOf(A, k), FS.bestRobotOf(B, k), 0);
   }
   sec('Tournaments (last 3 official)');
   row('Tournament power', ta.tournamentPower, tb.tournamentPower, 1);
