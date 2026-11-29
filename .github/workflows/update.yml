@@ -38,7 +38,9 @@ jobs:
         shell: pwsh
         run: |
           $m = '${{ github.event.inputs.mode }}'
-          if ('${{ github.event_name }}' -eq 'push') { $m = 'build' }
+          if ('${{ github.event_name }}' -eq 'push') { $m = 'build'; $msg = @'
+          ${{ github.event.head_commit.message }}
+          '@; if ($msg -match '\[full\]') { $m = 'full' } elseif ($msg -match '\[light\]') { $m = 'light' } }
           if (-not $m) { $m = 'full' }
           "mode=$m" >> $env:GITHUB_OUTPUT
           "Mode: $m"
