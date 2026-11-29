@@ -153,13 +153,14 @@ window.FP_SCORE_RANKED = function (names, PRall, PEall, boards) {
   // Win margin no longer counts (its share moved to head-to-head).
   // FRSim rating (and peak) count only 5% in total; results against real opponents and scoring carry the rest.
   // Keep in step with FS.W_PARTS in page.html (used to re-weight saved seasons scored with older weights).
-  const W1 = { rating: 0.04, peak: 0.01, win: 0.35, adj: 0, h2h: 0.38, margin: 0, form: 0.025, mech: 0.17, mvp: 0.025 };
+  // Points scored (mech) doesn't count either: a driver can win by playing defense all game. It's still shown as a stat.
+  const W1 = { rating: 0.04, peak: 0.01, win: 0.42, adj: 0, h2h: 0.48, margin: 0, form: 0.025, mech: 0, mvp: 0.025 };
   /* 2v2 and 3v3: plain win % and margin reward being carried (strong partners against weak opponents), and so does rating,
      which rises with every team win. So team modes judge wins against what partners' and opponents' ratings predicted
      ("adj"), lean on head-to-head (which splits credit between partners), and give plain win %, margin and rating less. */
   // Checked against tournaments: judging team wins only by expectations cost accuracy (playoffs 64% -> 59%), so plain
   // win % keeps a smaller share next to the carry-proof part. Carried drivers still gain far less than before.
-  const WT = { rating: 0.04, peak: 0.01, win: 0.17, adj: 0.18, h2h: 0.40, margin: 0, form: 0.025, mech: 0.15, mvp: 0.025 };
+  const WT = { rating: 0.04, peak: 0.01, win: 0.20, adj: 0.23, h2h: 0.47, margin: 0, form: 0.025, mech: 0, mvp: 0.025 };
   const score = (pool) => {
     const R = {};
     for (const [m, k] of MODES) {
@@ -227,7 +228,7 @@ window.FP_SCORE_RANKED = function (names, PRall, PEall, boards) {
     const pr = PR[n], pe = PE[n];
     const rec = (pr.rebuiltRanked && pr.rebuiltRanked.recent) || []; const last = rec.reduce((a, r) => Math.max(a, r.at || 0), 0) || pr.lastOnline || 0;
     const days = last ? (now - last) / 864e5 : 99; const pen = days <= 3 ? 0 : Math.min(4, Math.round((days - 3) * 0.5));
-    const row = { player: n, wv: 2, region: pr.region, lastPlayed: last ? new Date(last).toISOString().slice(0, 10) : null, daysInactive: Math.round(days), inactivityPenalty: pen, hoursPlayed: Math.round(hours(n)), playersMet: pe.players, highScore: (pr.stats.rebuilt || {}).high };
+    const row = { player: n, wv: 3, region: pr.region, lastPlayed: last ? new Date(last).toISOString().slice(0, 10) : null, daysInactive: Math.round(days), inactivityPenalty: pen, hoursPlayed: Math.round(hours(n)), playersMet: pe.players, highScore: (pr.stats.rebuilt || {}).high };
     for (const [m, k] of MODES) {
       const s = M[n][m], r = R[m][n], b = BT[m], c = b.cnt[n] || 0;
       Object.assign(row, { [k + 'board']: (boardPlace[n] || {})[m] ?? null, [k + 'rating']: s.rating, [k + 'peak']: s.peak, [k + 'wins']: s.w, [k + 'losses']: s.l, [k + 'draws']: s.d, [k + 'games']: s.g, [k + 'winPct']: s.winPct,

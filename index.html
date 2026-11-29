@@ -17,7 +17,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://firstpicks.github.io/og.png">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/style.css?v=202611290917">
+  <link rel="stylesheet" href="css/style.css?v=202611290930">
 </head>
 <body>
 <div class="fs">
@@ -432,9 +432,9 @@
       <h2>How it works</h2>
       <div class="fs-key">
         <p><b>Click any stat</b> anywhere on the site (or the little <b>?</b> next to a column name) to see what it means.</p>
-        <p><b>OVR</b> works like in sports games: the best drivers are 99, and a typical top-100 driver is in the high 70s. It's built mostly from your actual results: wins judged against how hard your opponents were, who you beat, and how much you score. The in-game rating counts only 5%.</p>
+        <p><b>OVR</b> works like in sports games: the best drivers are 99, and a typical top-100 driver is in the high 70s. It's built from your actual results: wins judged against how hard your opponents were and who you beat. Points scored don't count (you can win by playing defense), and the in-game rating counts only 5%.</p>
         <p><b>Tested against real results.</b> <span data-draw="accuracy" data-source="players eventQuals eventPlayoffs">—</span></p>
-        <p><b>Updates:</b> every hour, every top-100 profile is re-read and every rating, record, tournament and score is recalculated (when the update computer is on).</p>
+        <p><b>Updates:</b> every 30 minutes, around the clock, every top-100 profile is re-read and every rating, record, tournament and score is recalculated.</p>
         <p><b>Fair play:</b> likely smurfs (under 15 hours played but a very high rank) are left out, and drivers who haven't played in a few days lose a few points.</p>
       </div>
     </section>
@@ -478,13 +478,13 @@
     var prev = q === 'all' ? null : String(Number(q) - 1);
     window.FP_SEASON_SEL = { id: q, ids: ids, prev: prev && C.withData.indexOf(prev) >= 0 ? prev : null };
     if (window.FP_SEASON_SEL.prev) document.write('<script src="seasons/' + prev + '/players.js?v="><\/script>');
-    ids.forEach(function (id) { if (C.withData.indexOf(id) < 0) return; ['players','robots','teammates','rivals','tournament','events','playerEvents','excluded','eventQuals','eventPlayoffs','meta','history'].forEach(function (s) { document.write('<script src="seasons/' + id + '/' + s + '.js?v=202611290917"><\/script>'); }); });
+    ids.forEach(function (id) { if (C.withData.indexOf(id) < 0) return; ['players','robots','teammates','rivals','tournament','events','playerEvents','excluded','eventQuals','eventPlayoffs','meta','history'].forEach(function (s) { document.write('<script src="seasons/' + id + '/' + s + '.js?v=202611290930"><\/script>'); }); });
   })();
   </script>
-  <script src="js/seasons.js?v=202611290917"></script>
-  <script src="js/config.js?v=202611290917"></script>
-  <script src="js/runtime.js?v=202611290917"></script>
-  <script src="js/app.js?v=202611290917"></script>
+  <script src="js/seasons.js?v=202611290930"></script>
+  <script src="js/config.js?v=202611290930"></script>
+  <script src="js/runtime.js?v=202611290930"></script>
+  <script src="js/app.js?v=202611290930"></script>
   <script>FP_START();</script>
 </body>
 </html>

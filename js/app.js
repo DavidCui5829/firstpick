@@ -612,7 +612,7 @@ FS.HELP_LIST = [
   ['Mode stats', 'Team-adjusted', 'Your 2v2 and 3v3 wins judged fairly: how often your side won compared with what your partners\' and opponents\' ratings predicted. Winning with strong partners against weak opponents earns almost nothing; winning with weaker partners against strong opponents earns a lot. In 2v2 and 3v3 it counts toward OVR alongside a smaller share of plain Win %.', []],
   ['Mode stats', 'Carried check', 'In 2v2 and 3v3, checks if your wins mostly came from strong partners. If your win % and rating are much higher than your Team-adjusted and Head-to-head scores (the two stats that give your partners their own credit), some points come off your OVR in that mode. If you play well, whoever your partners are, it costs you nothing.', []],
   ['Mode stats', 'Win margin','How much you win (or lose) by, on average, as a share of the points scored. Shown for interest only: it does not count toward OVR.', ['Margin']],
-  ['Mode stats', 'Scoring', 'How many points you score compared with other top drivers. It uses your ranked 1v1 points (vs others on the same robot) when you have 5+ 1v1 games this season. Otherwise it uses your alliance\'s score in ranked 2v2 and 3v3 compared with a typical alliance (games only record alliance totals), and if you don\'t have those either, your personal-best scores compared with other top drivers on the same robot.', []],
+  ['Mode stats', 'Scoring', 'How many points you score compared with other top drivers (your ranked 1v1 points vs others on the same robot; otherwise your alliance\'s score in 2v2 and 3v3, or your personal bests). Shown for interest only: it does not count toward OVR, because you can win by playing defense all game.', []],
   ['Mode stats', 'Form', 'Are you hot right now? It\'s how much your rating changed over your last 20 games in that mode. High = climbing, low = slumping. It counts very little toward OVR.', ['Trend']],
   ['Mode stats', 'MVP rate', 'How often you get MVP in your games.', ['MVP']],
   ['Mode stats', 'Confidence', 'How sure the numbers are, from how many games you have played: Low under 50, Medium 50-149, High 150+.', []],
@@ -824,7 +824,7 @@ FS.quick = (el, p) => {
 };
 
 /* "Why is X ahead of you?" - plain-words explanation of the gap between two drivers' Overall skill */
-FS.PART_WORDS = { cRating: ['have a higher rating', 'rating score'], cWin: ['win a bigger share of their games', 'win score'], cAdj: ['win more than their partners and opponents would predict', 'team-adjusted score'], cH2H: ['beat stronger drivers more often', 'head-to-head score'], cMech: ['score more points per game', 'points score'], cForm: ['are in better recent form', 'form score'], cMvp: ['get MVP more often', 'MVP score'] };
+FS.PART_WORDS = { cRating: ['have a higher rating', 'rating score'], cWin: ['win a bigger share of their games', 'win score'], cAdj: ['win more than their partners and opponents would predict', 'team-adjusted score'], cH2H: ['beat stronger drivers more often', 'head-to-head score'], cForm: ['are in better recent form', 'form score'], cMvp: ['get MVP more often', 'MVP score'] };
 FS.whyReasons = (a, b) => {
   const reasons = [], youAhead = [];
   const MODES = [['1v1', 'm1_'], ['2v2', 'm2_'], ['3v3', 'm3_']];
