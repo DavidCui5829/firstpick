@@ -63,7 +63,7 @@ $now = $o.generatedAt
 $set = { param($n, $v) if ($meta.PSObject.Properties[$n]) { $meta.$n = $v } else { $meta | Add-Member -NotePropertyName $n -NotePropertyValue $v } }
 & $set 'lightAt' $now
 if ($o.mode -eq 'full') { & $set 'fullAt' $now }
-& $set 'lightEveryMinutes' 60
+& $set 'lightEveryMinutes' 30
 & $set 'fullDailyAtHour' 4
 & $set 'lastEvents' $o.lastEvents
 & $set 'upcoming' $o.upcoming
