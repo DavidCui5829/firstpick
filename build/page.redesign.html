@@ -1469,6 +1469,7 @@ FS.quick = (el, p) => {
     ['Best partner', p.bestPartner || '—'],
     ['Titles', t ? t.titles + (t.titles === 1 ? ' title' : ' titles') + ' · ' + t.events + (t.events === 1 ? ' event' : ' events') : 'no recent events'],
   ];
+  if (p.was && p.was.length) items.unshift(['Previously', p.was.join(', ')]);
   const dl = document.createElement('dl'); dl.className = 'fp-quick';
   for (const [k, v] of items) { const d = document.createElement('div'); const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); dd.textContent = v; d.append(dt, dd); dl.append(d); }
   el.append(dl);
@@ -1526,7 +1527,12 @@ FS.whyLink = (name, text) => { const a = document.createElement('button'); a.typ
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const w = document.getElementById('fp-why'); if (w) w.hidden = true; } });
 
 /* Shared lookups for Compare and Alliance builder */
-FS.find = (name) => { const lc = (name || '').trim().toLowerCase(); return lc ? FS.rows('players').find((p) => p.player.toLowerCase() === lc) || null : null; };
+FS.find = (name) => {
+  let lc = (name || '').trim().toLowerCase(); if (!lc) return null;
+  // Old names (renamed drivers) find the current one
+  const AL = window.FP_ALIASES || {}; const old = Object.keys(AL).find((k) => k.toLowerCase() === lc); if (old) lc = AL[old].toLowerCase();
+  return FS.rows('players').find((p) => p.player.toLowerCase() === lc) || null;
+};
 FS.together = (a, b) => FS.rows('teammates').find((x) => (x.player === a && x.teammate === b) || (x.player === b && x.teammate === a)) || null;
 FS.versus = (a, b) => {
   const r = FS.rows('rivals').find((x) => x.player === a && x.opponent === b); if (r) return [r.wins, r.losses];
