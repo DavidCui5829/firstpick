@@ -131,7 +131,7 @@ FS.prep = () => {
       const slope = ok.reduce((s, x) => s + (x[1] - mx) * (x[2] - my), 0) / (ok.reduce((s, x) => s + (x[1] - mx) ** 2, 0) || 1);
       for (const [p, inf, prf] of pts) {
         if (p._carry && p._carry[k]) continue; (p._carry = p._carry || {})[k] = 1; p[k + 'carry'] = 0; if (inf == null) continue;
-        const below = my + slope * (inf - mx) - prf; const pen = Math.round(Math.max(0, below - 6) * 0.9);
+        const below = my + slope * (inf - mx) - prf; const pen = Math.min(6, Math.round(Math.max(0, below - 8) * 0.45)); // light: "wins vs expected" (23%) already handles most of it
         if (pen > 0) { p[k + 'carry'] = pen; p[k + 'skill'] = Math.max(1, p[k + 'skill'] - pen); }
       }
     }
@@ -593,6 +593,17 @@ FS.accuracy = () => {
   }
   return { ovr: pairs(sk), rating: pairs(rt), po: pn ? [pc / pn, pn] : null };
 };
+/* Prediction check: after every update, the games played since the previous update are checked against the OVRs the
+   site showed at that update. Results come from build/cloud/predict.mjs (window.FP_PRED). */
+dash.draw('predcheck', (el) => {
+  const P = window.FP_PRED; const G = (P && P.games) || [];
+  if (G.length < 20) { el.textContent = 'Every update, the site checks the games played since the last update: did the driver (or alliance) with the higher OVR win? Results will show here once enough games have been checked' + (G.length ? ' (' + G.length + ' so far).' : '.'); return; }
+  const pct = (L, f) => { const v = L.filter((g) => g[f] != null); return v.length ? Math.round(100 * v.reduce((s, g) => s + g[f], 0) / v.length) : null; };
+  const by = ['1v1', '2v2', '3v3'].map((m) => { const L = G.filter((g) => g.mode === m); return L.length >= 10 ? m + ' ' + pct(L, 'ok') + '%' : null; }).filter(Boolean);
+  const big = G.filter((g) => g.gap >= 5);
+  const since = new Date(P.since || G[0].at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  el.textContent = 'Since ' + since + ', the higher OVR won ' + pct(G, 'ok') + '% of ' + G.length + ' ranked games' + (by.length ? ' (' + by.join(', ') + ')' : '') + '. FRSim\'s rating alone picked ' + pct(G, 'okR') + '%.' + (big.length >= 10 ? ' When the OVR gap was 5 or more, the higher OVR won ' + pct(big, 'ok') + '%.' : '') + ' A coin flip would be 50%.';
+});
 dash.draw('accuracy', (el) => {
   const a = FS.accuracy(); const pct = (x) => Math.round(x * 100) + '%';
   if (!a.ovr) { el.textContent = 'Not enough tournament data yet.'; return; }
@@ -606,7 +617,7 @@ dash.draw('accuracy', (el) => {
 FS.HELP_LIST = [
   ['Overall', 'Overall skill', 'Your OVR, like in sports games. The best drivers are 99 (more than one can be). It mixes your 1v1 (25%), 2v2 (40%) and 3v3 (35%) OVR, plus up to 25% from tournaments. 1v1 counts a bit less because it has many more drivers, so it is easier to rack up wins against weaker players.', ['Overall', 'Overall OVR', 'Average skill']],
   ['Overall', 'Overall rank', 'Where your Overall skill places you among every top driver on First Pick.', ['#']],
-  ['Overall', 'Ranked', 'Your OVR from ranked games only: your 1v1, 2v2 and 3v3 OVR combined, each mode counting the same, then put on the same scale where the best are 99. A mode you barely play this season starts from your OVR in that mode last season, or counts as "unproven" (a below-average top-100 driver) if you didn\'t play it, and switches over to this season\'s numbers as you play about 30 games.', ['Ranked OVR', 'Ranked skill']],
+  ['Overall', 'Ranked', 'Your OVR from ranked games only: your 1v1 (25%), 2v2 (40%) and 3v3 (35%) OVR combined, then put on the same scale where the best are 99. A mode you barely play this season starts from your OVR in that mode last season, or counts as "unproven" (a below-average top-100 driver) if you didn\'t play it, and switches over to this season\'s numbers as you play about 30 games.', ['Ranked OVR', 'Ranked skill']],
   ['Overall', 'Tournaments', 'Your OVR from the last 3 official tournaments: wins, placings and titles, with wins over stronger alliances worth more.', ['Tournament OVR', 'Event score']],
   ['Overall', '1v1 / 2v2 / 3v3', 'Your OVR in that one mode, from all the stats below.', ['1v1', '2v2', '3v3', 'Skill']],
   ['Overall', 'This week', 'How much your Overall skill went up or down in the last 7 days. The line shows your OVR day by day.', ['7 days', 'Change in 7 days']],
@@ -615,14 +626,14 @@ FS.HELP_LIST = [
   ['Mode stats', 'Rating', 'Your FRSim ranked rating in that mode, the number the game shows you. In the score bars it is shown as a score where 50 is average for a top driver. It counts only a little toward OVR (rating and peak rating together are 5%), since your actual results against real opponents say more.', ['Rating score', 'Average rating']],
   ['Mode stats', 'Best rating', 'The driver\'s highest current rating in any of the three modes, with the in-game rank it gives.', []],
   ['Mode stats', 'Peak rating', 'The highest rating you have ever reached in that mode.', []],
-  ['Mode stats', 'Win %', 'How many of your games you win. Small samples are pulled toward 50%, so 9-1 doesn\'t beat 90-10. In 1v1 it counts more the more games you\'ve played: about 20% of your 1v1 OVR with few games, up to half at 200+ games, so lots of games at a high win rate is rewarded and lots of games at a low win rate holds you back. It\'s also judged against how hard your opponents were: winning a lot against easy opponents counts less, and holding a good win rate against tough opponents counts more. In 2v2 and 3v3 it counts less, and Team-adjusted counts too, so winning with strong partners against weak opponents doesn\'t pump your OVR much.', ['Win % score', 'W', 'L', 'Record']],
+  ['Mode stats', 'Win %', 'How many of your games you win. Small samples are pulled toward average, so 9-1 doesn\'t beat 90-10. In 1v1 it\'s one of the two biggest parts of your OVR (42%), and it counts even more the more games you\'ve played: lots of games at a high win rate is rewarded, lots of games at a low win rate holds you back. It\'s also judged against how hard your opponents were, so piling up wins against easy opponents counts less. In 2v2 and 3v3 it counts 20%, next to Team-adjusted (23%), so winning with strong partners against weak opponents doesn\'t pump your OVR much.', ['Win % score', 'W', 'L', 'Record']],
   ['Mode stats', 'Head-to-head', 'Only how good your opponents were. Beating a strong driver earns a lot, beating a weak one earns a little. Losing to a strong driver costs almost nothing; losing to a weak one costs more. How much you win by doesn\'t matter. Playing and beating lots of good opponents counts more than a few lucky games. Ranked games only (no multiplayer).', ['H2H', 'Head-to-head score', 'Head-to-head strength']],
-  ['Mode stats', 'Team-adjusted', 'Your 2v2 and 3v3 wins judged fairly: how often your side won compared with what your partners\' and opponents\' ratings predicted. Winning with strong partners against weak opponents earns almost nothing; winning with weaker partners against strong opponents earns a lot. In 2v2 and 3v3 it counts toward OVR alongside a smaller share of plain Win %.', []],
-  ['Mode stats', 'Carried check', 'In 2v2 and 3v3, checks if your wins mostly came from strong partners. If your win % and rating are much higher than your Team-adjusted and Head-to-head scores (the two stats that give your partners their own credit), some points come off your OVR in that mode. If you play well, whoever your partners are, it costs you nothing.', []],
+  ['Mode stats', 'Team-adjusted', 'Your 2v2 and 3v3 wins judged fairly: how often your side won compared with what your partners\' and opponents\' ratings predicted. Winning with strong partners against weak opponents earns almost nothing; winning with weaker partners against strong opponents earns a lot. It counts 23% of your 2v2 and 3v3 OVR (not used in 1v1).', []],
+  ['Mode stats', 'Carried check', 'In 2v2 and 3v3, checks if your wins mostly came from strong partners. If your win % and rating are much higher than your Team-adjusted and Head-to-head scores (the two stats that give your partners their own credit), a few points come off your OVR in that mode (6 at most, since Team-adjusted already accounts for partners). If you play well, whoever your partners are, it costs you nothing.', []],
   ['Mode stats', 'Win margin','How much you win (or lose) by, on average, as a share of the points scored. Shown for interest only: it does not count toward OVR.', ['Margin']],
   ['Mode stats', 'Scoring', 'How many points you score compared with other top drivers (your ranked 1v1 points vs others on the same robot; otherwise your alliance\'s score in 2v2 and 3v3, or your personal bests). Shown for interest only: it does not count toward OVR, because you can win by playing defense all game.', []],
   ['Mode stats', 'Form', 'Are you hot right now? It\'s how much your rating changed over your last 20 games in that mode. High = climbing, low = slumping. It counts very little toward OVR.', ['Trend']],
-  ['Mode stats', 'MVP rate', 'How often you get MVP in your games.', ['MVP']],
+  ['Mode stats', 'MVP rate', 'How often you get MVP in your games. It counts very little toward OVR.', ['MVP']],
   ['Mode stats', 'Confidence', 'How sure the numbers are, from how many games you have played: Low under 50, Medium 50-149, High 150+.', []],
   ['Mode stats', 'Top-100 board', 'Your place on FRSim\'s own top-100 leaderboard for that mode.', ['Board #']],
   ['Mode stats', 'Best win streak', 'Your longest run of wins in a row.', []],
@@ -650,7 +661,7 @@ FS.HELP_LIST = [
   ['Tournaments', 'Field strength', 'How strong an event was: the average rating of its best 8 teams. Stronger events give more points.', ['Value']],
 
   ['People and robots', 'Head-to-head record', 'Wins and losses in recent ranked games against other top drivers.', []],
-  ['Records', 'Total record', 'All your ranked games in the season you picked, across 1v1, 2v2 and 3v3 added together: wins-losses (and draws, if any). In Season 2 and later, only that season\'s games count. All seasons adds every season together.', ['Total games', '1v1 record', '2v2 record', '3v3 record']],
+  ['Records', 'Total record', 'All your ranked games in the season you picked, across 1v1, 2v2 and 3v3 added together: wins-losses (and draws, if any). In Season 2 and later, only that season\'s games count. Overall adds every season together.', ['Total games', '1v1 record', '2v2 record', '3v3 record']],
   ['Records', 'Total win %', 'Wins divided by games with a result, across all three modes (a draw counts as half a win).', ['1v1 win %', '2v2 win %', '3v3 win %']],
   ['Robots', 'Robot OVR', 'How good a driver is with one robot, on the same 99 scale for every robot. It mixes the driver\'s OVR (35%), their best score with it compared with other drivers on the same robot (30%), how much they play it (25%), and their recent wins with it (10%, pulled hard toward their usual win rate, since FRSim only keeps the last 30 games). Needs 10+ games with the robot.', ['Best driver']],
   ['Robots', 'Driver OVR', 'The driver\'s own OVR (overall, or for the mode you picked), so great drivers rank above lucky ones.', []],
@@ -658,7 +669,7 @@ FS.HELP_LIST = [
   ['Robots', 'Recent record', 'Ranked wins and losses with this robot in the driver\'s last 30 ranked games. FRSim only keeps the last 30, so this is a small sample and counts very little.', ['Recent win %', 'Ranked record', 'Ranked win %']],
   ['Robots', 'Best score', 'The driver\'s highest score with this robot.', []],
   ['Robots', 'Score vs field', 'That best score compared with the typical best score of top drivers on the same robot. 100% = typical; 120% = 20% higher.', []],  ['Tools', '1v1 win chance', 'Who would likely win a 1v1, from rating (45%), head-to-head (35%) and OVR (20%).', []],
-  ['Overall', 'Season', 'Pick what to show with the Overall / Season 2 / Season 1 toggle at the top (or the gold menu). Overall is the default and adds every season together. Season 1 ended Nov 28 and shows its final standings, which never change. Season 2 is live and updates every hour. In Overall: records add up, OVR uses games from every season, and tournaments from every season count. Rank badges follow each season\'s own rank names.', ['All seasons', 'Season 1', 'Season 2']],
+  ['Overall', 'Season', 'Pick what to show with the Overall / Season 2 / Season 1 toggle at the top (or the gold menu). Overall is the default and adds every season together. Season 1 ended Nov 28 and shows its final standings, which never change. Season 2 is live and updates every 30 minutes. In Overall: records add up, OVR uses games from every season, and tournaments from every season count. Rank badges follow each season\'s own rank names.', ['All seasons', 'Season 1', 'Season 2']],
   ['Tools', 'Alliance OVR', 'The average OVR of the three drivers, plus or minus a little for how well each pair has done together.', ['Chemistry']],
 ];
 FS.HELP = {};

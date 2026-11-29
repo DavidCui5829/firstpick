@@ -5,7 +5,7 @@
   const S = window.FP_S || {};
   // Renamed drivers: FRSim keeps a driver's old name(s) in their profile ("was"). Every old name is replaced with the
   // current one in every season and list, so a renamed driver shows up once (e.g. AidoPotatoe -> Burgers).
-  const AL = {};
+  const AL = Object.assign({}, window.FP_ALIAS_BASE || {});
   for (const id of Object.keys(S)) for (const p of (S[id] && S[id].players) || []) for (const w of p.was || []) if (w && w !== p.player) AL[w] = p.player;
   for (const k of Object.keys(AL)) { let v = AL[k], guard = 0; while (AL[v] && guard++ < 10) v = AL[v]; AL[k] = v; }
   window.FP_ALIASES = AL;
