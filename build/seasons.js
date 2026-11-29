@@ -3,16 +3,17 @@
 (function () {
   const sel = window.FP_SEASON_SEL || { id: '1', ids: ['1'] };
   const S = window.FP_S || {};
-  // Seasons scored with older weights (no wv: 2) get their mode skill rebuilt from the saved score parts with today's
-  // weights (FRSim rating + peak only 5% in total), then re-spread so 50 = that season's average again. Same weights
-  // as pipeline/score.js.
-  const W1 = { cRating: 0.04, cPeak: 0.01, cWin: 0.35, cAdj: 0, cH2H: 0.38, cForm: 0.025, cMech: 0.17, cMvp: 0.025 };
-  const WT = { cRating: 0.04, cPeak: 0.01, cWin: 0.17, cAdj: 0.18, cH2H: 0.40, cForm: 0.025, cMech: 0.15, cMvp: 0.025 };
+  // Seasons scored with older weights (wv below 3) get their mode skill rebuilt from the saved score parts with today's
+  // weights (FRSim rating + peak only 5% in total, points scored not counted), then re-spread so 50 = that season's
+  // average again. Same weights as pipeline/score.js.
+  const WV = 3;
+  const W1 = { cRating: 0.04, cPeak: 0.01, cWin: 0.42, cAdj: 0, cH2H: 0.48, cForm: 0.025, cMech: 0, cMvp: 0.025 };
+  const WT = { cRating: 0.04, cPeak: 0.01, cWin: 0.20, cAdj: 0.23, cH2H: 0.47, cForm: 0.025, cMech: 0, cMvp: 0.025 };
   for (const id of Object.keys(S)) {
-    const L = (S[id] && S[id].players) || []; if (!L.length || L.every((p) => p.wv === 2)) continue;
+    const L = (S[id] && S[id].players) || []; if (!L.length || L.every((p) => p.wv === WV)) continue;
     for (const k of ['m1_', 'm2_', 'm3_']) {
       const W = k === 'm1_' ? W1 : WT; const raw = new Map();
-      for (const p of L) { if (p.wv === 2 || p[k + 'skill'] == null) continue; let s = 0, w = 0; for (const f in W) { const v = p[k + f]; if (v == null || !W[f]) continue; s += W[f] * v; w += W[f]; } if (w) raw.set(p, s / w); }
+      for (const p of L) { if (p.wv === WV || p[k + 'skill'] == null) continue; let s = 0, w = 0; for (const f in W) { const v = p[k + f]; if (v == null || !W[f]) continue; s += W[f] * v; w += W[f]; } if (w) raw.set(p, s / w); }
       const v = [...raw.values()]; if (v.length < 5) continue;
       const mu = v.reduce((a, b) => a + b, 0) / v.length, sd = Math.sqrt(v.reduce((a, b) => a + (b - mu) ** 2, 0) / v.length) || 1;
       for (const [p, x] of raw) p[k + 'skill'] = Math.max(1, Math.min(99, Math.round(50 + 15 * (x - mu) / sd)));
