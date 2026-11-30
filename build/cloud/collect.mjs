@@ -2,7 +2,7 @@
 // events are all public), and writes the collector output to a file for build/update.ps1 -From.
 //   node build/cloud/collect.mjs <full|light> <output.json>
 import { chromium } from 'playwright';
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -54,30 +54,67 @@ try {
   writeFileSync(outFile, out);
   log('saved', outFile, out.length, 'bytes,', (o.players || []).length, 'drivers');
 
-  // Game archive: profiles only show each driver's last 30 ranked games, so every game seen on any profile is kept for
-  // good in build/archive/ranked/<day>.json (one file per UTC day, one game per line). Runs every 30 minutes, and nobody
-  // can play 30 games in 30 minutes, so no game is missed from now on.
-  const games = await page.evaluate(() => {
-    const L = [];
-    for (const pr of Object.values((window.__FP && window.__FP.profiles) || {})) for (const g of ((pr && pr.rebuiltRanked && pr.rebuiltRanked.recent) || [])) {
-      if (!g.game || g.forfeit || !Array.isArray(g.score)) continue;
-      // a/b: drivers on each side (a[0] is the profile's driver); ra/rb: the robot (team number) each of them used
-      L.push({ id: g.game, at: g.at, m: g.mode, r: g.outcome, s: g.score, a: [pr.name, ...(g.mates || []).map((x) => x.name)], b: (g.opponents || []).map((x) => x.name),
-        ra: [g.team ?? null, ...(g.mates || []).map((x) => x.team ?? null)], rb: (g.opponents || []).map((x) => x.team ?? null), mvp: g.mvp ? pr.name : null });
-    }
-    return L;
-  });
+  // ---------- Game archive ----------
+  // Profiles only show each driver's last 30 ranked games, so every game seen on any profile is kept for good in
+  // build/archive/ranked/<day>.json (one file per UTC day, one game per line).
+  const fromProfile = await page.evaluate(() => Object.values((window.__FP && window.__FP.profiles) || {}).filter(Boolean).map((pr) => ({ name: pr.name, lastOnline: pr.lastOnline || 0, recent: (pr.rebuiltRanked && pr.rebuiltRanked.recent) || [] })));
   const dir = join(here, '..', 'archive', 'ranked'); mkdirSync(dir, { recursive: true });
-  const byDay = {}; for (const g of games) (byDay[new Date(g.at).toISOString().slice(0, 10)] ||= []).push(g);
-  let added = 0;
-  for (const [day, list] of Object.entries(byDay)) {
-    const f = join(dir, day + '.json'); const have = new Map();
-    if (existsSync(f)) for (const g of JSON.parse(readFileSync(f, 'utf8'))) have.set(g.id, g);
-    for (const g of list) { const o = have.get(g.id); if (!o) { have.set(g.id, g); added++; } else if (!o.ra && g.ra) have.set(g.id, g); }   // older rows get robots filled in
-    const rows = [...have.values()].sort((x, y) => x.at - y.at || (x.id < y.id ? -1 : 1));
-    writeFileSync(f, '[\n' + rows.map((g) => JSON.stringify(g)).join(',\n') + '\n]\n');
-  }
-  log('game archive:', added, 'new games from', games.length, 'seen on profiles');
+  const toGames = (name, recent) => recent.filter((g) => g.game && !g.forfeit && Array.isArray(g.score)).map((g) => ({
+    // a/b: drivers on each side (a[0] is the profile's driver); ra/rb: the robot (team number) each of them used
+    id: g.game, at: g.at, m: g.mode, r: g.outcome, s: g.score, a: [name, ...(g.mates || []).map((x) => x.name)], b: (g.opponents || []).map((x) => x.name),
+    ra: [g.team ?? null, ...(g.mates || []).map((x) => x.team ?? null)], rb: (g.opponents || []).map((x) => x.team ?? null), mvp: g.mvp ? name : null }));
+  const saveGames = (games) => {
+    const byDay = {}; for (const g of games) (byDay[new Date(g.at).toISOString().slice(0, 10)] ||= []).push(g);
+    let added = 0;
+    for (const [day, list] of Object.entries(byDay)) {
+      const f = join(dir, day + '.json'); const have = new Map();
+      if (existsSync(f)) for (const g of JSON.parse(readFileSync(f, 'utf8'))) have.set(g.id, g);
+      for (const g of list) { const o = have.get(g.id); if (!o) { have.set(g.id, g); added++; } else if (!o.ra && g.ra) have.set(g.id, g); }   // older rows get robots filled in
+      const rows = [...have.values()].sort((x, y) => x.at - y.at || (x.id < y.id ? -1 : 1));
+      writeFileSync(f, '[\n' + rows.map((g) => JSON.stringify(g)).join(',\n') + '\n]\n');
+    }
+    return added;
+  };
+  const games = fromProfile.flatMap((p) => toGames(p.name, p.recent));
+  log('game archive:', saveGames(games), 'new games from', games.length, 'seen on top profiles');
+
+  // ---------- Sweep: every known driver, not just the top boards ----------
+  // build/archive/names.json remembers every driver ever seen (name -> [last checked, last online]). Each run reads the
+  // public profiles that are due - active drivers (online in the last 36 h) every hour, everyone else every 12 hours -
+  // and adds every teammate and opponent in their games to the list, so it spreads to every ranked player. Signed out,
+  // public data only. First run gets extra time to grab everything still visible before it drops off.
+  const namesFile = join(dir, '..', 'names.json');
+  const known = existsSync(namesFile) ? JSON.parse(readFileSync(namesFile, 'utf8')) : {};
+  const first = !Object.keys(known).length;
+  const addName = (n) => { if (n && typeof n === 'string' && !(n in known)) known[n] = [0, 0]; };
+  for (const f of readdirSync(dir)) if (f.endsWith('.json')) for (const g of JSON.parse(readFileSync(join(dir, f), 'utf8'))) [...(g.a || []), ...(g.b || [])].forEach(addName);
+  Object.values(o.boards || {}).flat().forEach((r) => addName(r.player));
+  (o.playerEvents || []).forEach((r) => addName(r.player));
+  const now = Date.now();
+  for (const p of fromProfile) known[p.name] = [now, p.lastOnline];
+  const due = (n) => { const [ls, lo] = known[n]; return ls + (now - lo < 36 * 3600e3 ? 3600e3 : 12 * 3600e3); };
+  const queue = Object.keys(known).filter((n) => due(n) <= now).sort((x, y) => due(x) - due(y));
+  const budget = (first ? 18 : 8) * 60000, ts = Date.now(), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const API = 'https://reefscape-ws.frsim.com'; let swept = 0, gone = 0; const found = [];
+  const worker = async () => {
+    while (queue.length && Date.now() - ts < budget) {
+      const n = queue.shift();
+      try {
+        const r = await fetch(API + '/account/profile?name=' + encodeURIComponent(n), { headers: { 'user-agent': 'FirstPick-archive (public profiles)' } });
+        if (r.status === 404) { delete known[n]; gone++; continue; }
+        if (!r.ok) { await sleep(3000); continue; }
+        const pr = (await r.json()).profile; if (!pr) continue;
+        if (pr.name && pr.name !== n) { delete known[n]; addName(pr.name); }
+        known[pr.name || n] = [Date.now(), pr.lastOnline || 0]; swept++;
+        const gs = toGames(pr.name || n, (pr.rebuiltRanked && pr.rebuiltRanked.recent) || []);
+        for (const g of gs) { found.push(g); [...g.a, ...g.b].forEach(addName); }
+      } catch (e) { await sleep(1000); }
+      await sleep(150);
+    }
+  };
+  await Promise.all([worker(), worker(), worker()]);
+  writeFileSync(namesFile, JSON.stringify(known));
+  log('sweep:', swept, 'profiles read,', queue.length, 'still due,', gone, 'gone,', Object.keys(known).length, 'drivers known;', saveGames(found), 'new games');
 } finally {
   await browser.close();
 }
