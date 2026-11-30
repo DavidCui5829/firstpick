@@ -18,7 +18,7 @@ function Invoke-GitHub($method, $path, $body) {
 
 $text = [System.Windows.Forms.Clipboard]::GetText()
 if (-not $text -or $text.TrimStart()[0] -ne '[') { throw 'The clipboard has no scoreboards. Click "Copy First Pick scoreboards" in the FRSim tab first.' }
-$new = @($text | ConvertFrom-Json)
+$new = @(($text | ConvertFrom-Json) | ForEach-Object { $_ })   # unroll: Windows PowerShell returns a JSON list as one item
 "Copied scoreboards: $($new.Count)"
 $lines = @{}   # day -> id -> json line
 foreach ($g in $new) {
@@ -34,7 +34,7 @@ foreach ($day in $lines.Keys) {
   $path = "build/archive/scoreboards/$day.json"; $have = [ordered]@{}
   try { $cur = Invoke-GitHub Get "/contents/$($path)?ref=$($cfg.branch)" $null
     $old = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String(($cur.content -replace '\s', '')))
-    foreach ($g in @($old | ConvertFrom-Json)) { $have[$g.id] = @($g.at, ($g | ConvertTo-Json -Depth 6 -Compress)) } } catch { }
+    foreach ($g in @(($old | ConvertFrom-Json) | ForEach-Object { $_ })) { $have[$g.id] = @($g.at, ($g | ConvertTo-Json -Depth 6 -Compress)) } } catch { }
   foreach ($id in $lines[$day].Keys) { if (-not $have.Contains($id)) { $have[$id] = $lines[$day][$id]; $added++ } }
   $rows = @($have.Values | Sort-Object { [long]$_[0] } | ForEach-Object { $_[1] })
   $json = "[`n" + ($rows -join ",`n") + "`n]`n"

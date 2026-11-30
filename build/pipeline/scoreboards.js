@@ -9,6 +9,7 @@ window.FP_SCOREBOARDS = async function (opt) {
   const MAX = opt.max || 300, GAP = opt.gap || 2000;
   const API = 'https://reefscape-ws.frsim.com';
   const RAW = 'https://raw.githubusercontent.com/firstpicks/firstpicks.github.io/main/build/archive/scoreboards/';
+  window.__SBstop = false;   // set window.__SBstop = true to finish early (keeps what was read)
   const S = window.__SB = { progress: { step: 'starting', done: false, error: null, got: 0, drivers: 0 }, games: {} };
   const sl = (ms) => new Promise((r) => setTimeout(r, ms));
   const wait = async (f, t) => { const s = Date.now(); while (Date.now() - s < (t || 8000)) { const v = f(); if (v) return v; await sl(120); } return null; };
@@ -34,7 +35,7 @@ window.FP_SCOREBOARDS = async function (opt) {
     outer: for (const m of ['1v1', '2v2', '3v3']) {
       const tb = tabBtn(m); if (tb) { tb.click(); await sl(1800); }
       for (const n of boardBtns().map((b) => b.title.replace(/'s profile$/, ''))) {
-        if (got >= MAX) break outer;
+        if (got >= MAX || window.__SBstop) break outer;
         if (visited.has(n)) continue; visited.add(n); S.progress.drivers = visited.size;
         S.progress.step = m + ' board: ' + n + ' (' + got + ' new games so far)';
         // Which of this driver's recent games still need a scoreboard (public profile, no sign-in needed)
@@ -46,10 +47,12 @@ window.FP_SCOREBOARDS = async function (opt) {
         b.click();
         const dlg = await wait(() => document.querySelector('[role=dialog]'), 5000); if (!dlg) continue;
         const rt = [...dlg.querySelectorAll('[role=tab],button')].find((x) => x.innerText.trim().toUpperCase() === 'RANKED'); if (rt) { rt.click(); await sl(1500); }
+        // The list shows 10 games at first; "Show more" reveals the rest of the last 30
+        for (let k = 0; k < 3; k++) { const more = [...dlg.querySelectorAll('button')].find((x) => /^Show more/i.test(x.innerText.trim())); if (!more) break; more.click(); await sl(900); }
         const used = new Set();
         const btns = () => [...dlg.querySelectorAll('button')].filter((x) => /^[WLD]\s*[123]V[123]/i.test(x.innerText.replace(/\s+/g, ' ').trim()));
         for (const g of todo) {
-          if (got >= MAX) break;
+          if (got >= MAX || window.__SBstop) break;
           const sc = g.score[0] + '-' + g.score[1], md = g.mode.toUpperCase();
           const btn = btns().find((x) => !used.has(x) && x.innerText.replace(/,/g, '').includes(sc) && x.innerText.toUpperCase().includes(md));
           if (!btn) continue; used.add(btn);
