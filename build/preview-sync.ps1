@@ -27,7 +27,8 @@ if ($source.Count) {
   $source | ForEach-Object { "  $_" }
   exit 1
 }
-foreach ($f in $conflicts) { Invoke-Git checkout -q --ours -- $f; Invoke-Git add -- $f }
+# -f: the built site folders are in .gitignore even though their files are tracked
+foreach ($f in $conflicts) { Invoke-Git checkout -q --ours -- $f; Invoke-Git add -f -- $f }
 if ($conflicts.Count) { "Kept the preview's copy of $($conflicts.Count) generated file(s)." }
 
 & "$PSScriptRoot\build.ps1"
