@@ -53,9 +53,8 @@ jobs:
           echo "changed=true" >> "$GITHUB_OUTPUT"
           # Record the promotion on preview without changing its files, so the next promotion's check passes and later
           # merges of main into preview stay clean
-          git switch -q -c preview-sync origin/preview
-          git merge -q -s ours -m "Promoted to the live site ($(git rev-parse --short main))" main
-          git push origin HEAD:refs/heads/preview || echo "::warning::Could not record the promotion on preview; merge main into preview before the next promotion."
+          sync=$(git commit-tree 'origin/preview^{tree}' -p origin/preview -p HEAD -m "Promoted to the live site ($(git rev-parse --short HEAD))")
+          git push origin "$sync:refs/heads/preview" || echo "::warning::Could not record the promotion on preview; merge main into preview before the next promotion."
       - name: Start a full update with the new scoring
         if: steps.copy.outputs.changed == 'true'
         env:
