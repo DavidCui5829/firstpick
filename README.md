@@ -98,6 +98,21 @@ Newer games count more for both measured actions and results. Ranked game weight
 
 Run the model checks with `node --test build/pipeline/ovr.test.js`.
 
+## Preview site
+
+Work on a redesign or new scoring in a branch called `preview`, check it at **https://firstpicks.github.io/preview/**, and make it the live site when it's ready. Visitors to the main address keep seeing `main` the whole time.
+
+| Piece | What it does |
+|---|---|
+| Live updates (`update.yml`) | Every publish also builds the `preview` branch from its own source and data and puts it at `/preview/`, with a yellow "Preview" banner. If the preview fails to build, the live site still publishes. |
+| **Refresh preview** (`preview.yml`) | Every 3 hours, or from the Actions tab, collects fresh data with the preview's own collector and scoring, saves it to the `preview` branch only, then republishes. It skips the game archive and profile sweep, which the live updates already keep. |
+| **Promote preview to live** (`promote.yml`) | From the Actions tab, type `PROMOTE`. Copies the preview's code onto `main` in one commit, keeps main's saved data, game archive and workflows, and starts a full update so the live site is rescored with the new scoring. The live site switches over when that update finishes. |
+
+- **The preview is unlisted, not private.** Search engines are told to skip it (`robots.txt` and a `noindex` tag), but anyone who has the link can open it. GitHub Pages has no passwords.
+- **Before promoting,** merge `main` into `preview` and push it. Promoting copies the preview over main's code, so the workflow refuses if main has code changes the preview doesn't (the data updates don't count).
+- **Workflow changes** go on `main` directly. Promoting never copies `.github/` from the preview, and only `main`'s copy of the update workflow can publish.
+- **To undo a promotion,** revert the "Promote preview ... to the live site" commit on `main` and run **Update First Pick** with mode `full`.
+
 ## Fair-use note
 
 First Pick is fan-made and not affiliated with FRSim. Keep the footer note that says so.

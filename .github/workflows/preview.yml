@@ -1,0 +1,87 @@
+# First Pick preview: refreshes the data on the "preview" branch with that branch's own collector and scoring, saves it
+# back to the preview branch only, then asks the live workflow to republish (the preview appears at /preview/).
+# The live site and the main branch are never changed here. See "Preview site" in the README.
+name: Refresh preview
+on:
+  schedule:
+    - cron: '23 */3 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'full (profiles + scores) or light (leaderboards + tournaments)'
+        default: full
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: first-pick-preview
+  cancel-in-progress: false
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - name: Look for the preview branch
+        id: branch
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api "repos/${{ github.repository }}/branches/preview" --silent 2>$null
+          $ok = $LASTEXITCODE -eq 0
+          "exists=$($ok.ToString().ToLower())" >> $env:GITHUB_OUTPUT
+          if (-not $ok) { 'No preview branch; nothing to refresh.' }
+          exit 0
+      - uses: actions/checkout@v4
+        if: steps.branch.outputs.exists == 'true'
+        with:
+          ref: preview
+      - uses: actions/setup-node@v4
+        if: steps.branch.outputs.exists == 'true'
+        with:
+          node-version: 20
+      - name: Collect from FRSim with the preview's collector
+        if: steps.branch.outputs.exists == 'true'
+        shell: pwsh
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+          FP_SKIP_ARCHIVE: '1'
+        run: |
+          $m = '${{ github.event.inputs.mode }}'; if ($m -ne 'light') { $m = 'full' }
+          npm install --no-save --no-package-lock playwright@1 | Out-Null
+          node build/cloud/collect.mjs $m "$env:RUNNER_TEMP\fp-out.json"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Merge and build
+        if: steps.branch.outputs.exists == 'true'
+        shell: powershell
+        run: '& .\build\update.ps1 -From "$env:RUNNER_TEMP\fp-out.json" -NoDeploy'
+      - name: Save data to the preview branch
+        if: steps.branch.outputs.exists == 'true'
+        shell: pwsh
+        run: |
+          git config user.name 'First Pick updater'
+          git config user.email 'actions@users.noreply.github.com'
+          git add -A index.html css js data seasons pipeline build/data build/seasons build/pipeline
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) {
+            git commit -m "Preview data update $(Get-Date -AsUTC -Format 'yyyy-MM-dd HH:mm') UTC" | Out-Null
+            # Only ever pushes to preview
+            for ($i = 0; $i -lt 3; $i++) { git pull --rebase -X theirs origin preview; git push origin HEAD:refs/heads/preview; if ($LASTEXITCODE -eq 0) { break } }
+          }
+          exit 0
+      - name: Republish so /preview/ shows the new data
+        if: steps.branch.outputs.exists == 'true'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $api = "https://api.github.com/repos/${{ github.repository }}/actions"
+          $H = @{ Authorization = "Bearer $env:GH_TOKEN"; Accept = 'application/vnd.github+json' }
+          # A live update that is queued or running publishes the preview too (or the next one does, within 30 minutes).
+          # Starting another run now could replace a queued live update, so only start one when nothing is waiting.
+          $busy = 0
+          foreach ($st in 'queued', 'in_progress', 'waiting', 'pending') { $busy += (Invoke-RestMethod -Uri "$api/workflows/update.yml/runs?status=$st&per_page=1" -Headers $H).total_count }
+          if ($busy) { "A live update is already queued or running; it will publish the preview."; exit 0 }
+          Invoke-RestMethod -Method Post -Uri "$api/workflows/update.yml/dispatches" -Headers $H -Body '{"ref":"main","inputs":{"mode":"build"}}' -ContentType 'application/json'
+          'Started a publish-only run of the live workflow.'
