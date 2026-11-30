@@ -4,7 +4,11 @@
 /js/
 /data/
 /seasons/
-/pipeline/
+/pipeline/*
+!/pipeline/ovr.js
+!/pipeline/replay-stats.js
+!/pipeline/ranked-stats.js
+!/pipeline/event-ovr.js
 /favicon.svg
 /og.png
 node_modules/

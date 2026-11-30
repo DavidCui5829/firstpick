@@ -16,7 +16,7 @@ New-Item -ItemType Directory -Force "$root\css", "$root\js", "$root\data" | Out-
 [System.IO.File]::WriteAllText("$root\js\runtime.js", [System.IO.File]::ReadAllText("$b\shim.js"), $enc)
 [System.IO.File]::WriteAllText("$root\js\config.js", [System.IO.File]::ReadAllText("$b\config.js"), $enc)
 New-Item -ItemType Directory -Force "$root\pipeline" | Out-Null
-foreach ($f in 'score.js','collect.js') { Copy-Item "$b\pipeline\$f" "$root\pipeline\$f" -Force }
+foreach ($f in 'ovr.js','replay-stats.js','ranked-stats.js','event-ovr.js','score.js','collect.js') { Copy-Item "$b\pipeline\$f" "$root\pipeline\$f" -Force }
 [System.IO.File]::WriteAllText("$root\js\app.js", $app.Trim() + "`n", $enc)
 # Link preview image (made from build/og.html) and the tab icon
 if (Test-Path "$b\og.png") { Copy-Item "$b\og.png" "$root\og.png" -Force }
@@ -75,6 +75,7 @@ $tags += @"
   })();
   </script>
   <script src="js/aliases.js?v=$v"></script>
+  <script src="pipeline/ovr.js?v=$v"></script>
   <script src="js/seasons.js?v=$v"></script>
   <script src="js/predictions.js?v=$v"></script>
 "@

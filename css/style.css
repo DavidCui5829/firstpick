@@ -135,6 +135,14 @@ img { max-width: 100%; }
 .fs-table tbody tr:last-child td { border-bottom: 0; }
 .fs-table td:nth-child(2) { font-weight: 500; }
 .fs-table .n { text-align: right; }
+.fs-ranking-weight { display: block; margin-top: 3px; color: var(--color-fg-muted); font-size: 11px; }
+@media (max-width: 600px) {
+  .fs-ranking-table th, .fs-ranking-table td { padding-inline: 7px; }
+  .fs-ranking-table th[data-field*="season"] { min-width: 60px; white-space: normal; }
+  .fs-ranking-table td:nth-child(2) { max-width: 105px; overflow: hidden; text-overflow: ellipsis; }
+  .fs-ranking-weight .label { display: none; }
+  .fs-ranking-table .fs-sk > :not(:first-child) { display: none; }
+}
 .fs-table tbody tr { cursor: pointer; }
 .fs-table tbody tr:hover td { background: var(--color-panel); }
 .fs-table tr.me td { background: color-mix(in srgb, var(--ac) 12%, transparent); }

@@ -12,7 +12,7 @@ window.FP_COPY_BUTTON = function () {
    - light: reads the 1v1/2v2/3v3 top-100 boards and the public tournament data (about a minute).
    - full:  also opens every top-100 driver's profile and People tab and recomputes every score (5-10 minutes).
    Progress is in window.__FP.progress; the finished JSON string is in window.__FP.out. */
-window.FP_COLLECT = async function (MODE) {
+window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = []) {
   const API = 'https://reefscape-ws.frsim.com';
   const ME_MODES = [['1v1', 'm1_', 1], ['2v2', 'm2_', 2], ['3v3', 'm3_', 3]];
   const RANKS = { 'Copper I': 650, 'Copper II': 750, 'Copper III': 850, 'Gold I': 1250, 'Gold II': 1350, 'Gold III': 1450, 'Champs I': 1550, 'Champs II': 1650, 'Champs III': 1750, 'Einstein': 1850, 'Wood I': 50, 'Wood II': 150, 'Wood III': 250, 'Polycarb I': 350, 'Polycarb II': 450, 'Polycarb III': 550, 'Aluminum I': 650, 'Aluminum II': 750, 'Aluminum III': 850, 'Titanium I': 950, 'Titanium II': 1050, 'Titanium III': 1150, 'Champion I': 1250, 'Champion II': 1350, 'Champion III': 1450, 'Einstein I': 1550, 'Einstein II': 1650, 'Einstein III': 1750 };
@@ -166,7 +166,7 @@ window.FP_COLLECT = async function (MODE) {
           for (const n of aw ? A.names : B.names) { const r = role[n]; if (r === 'captain') pl(n).capW++; else if (r === 'first') pl(n).firstW++; else if (r === 'second') pl(n).secondW++; }
         }
         if (se.result && first && first !== se.result && (se.games || []).length > 1) (se.result === 'a' ? A : B).names.forEach((n) => pl(n).comebackSeries++);
-        if (se.result) poRows.push({ eventId: meta.id, event: label, date: meta.date, round: se.label || se.id, bracket: se.bracket === 'l' ? 'Lower' : se.bracket === 'w' ? 'Upper' : 'Finals',
+        if (se.result) poRows.push({ eventId: meta.id, seriesId: se.id, event: label, date: meta.date, round: se.label || se.id, bracket: se.bracket === 'l' ? 'Lower' : se.bracket === 'w' ? 'Upper' : 'Finals',
           sideA: (A.name || '') + ': ' + A.names.join(', '), sideB: (B.name || '') + ': ' + B.names.join(', '), strengthA: Math.round(sa), strengthB: Math.round(sb),
           score: scores.join(' / '), winner: se.result === 'a' ? (A.name || 'A') : (B.name || 'B'), upset: (se.result === 'a' ? sa : sb) < (se.result === 'a' ? sb : sa) - 50 });
       }
@@ -226,11 +226,46 @@ window.FP_COLLECT = async function (MODE) {
         toughestEventMatchup: wv && wv[0] !== (bv && bv[0]) ? wv[0] : null, toughestEventMatchupRec: wv && wv[0] !== (bv && bv[0]) ? wv[1].join('-') : null };
     });
     const out = { mode: MODE, generatedAt: new Date().toISOString(), boards, upcoming, lastEvents: last3.map((e) => ({ name: e.name, date: e.date })), tournament, events: evRows, playerEvents: peRows, eventQuals: qualRows, eventPlayoffs: poRows };
+    const asOf = Date.parse(out.generatedAt);
+    const loadReplay = async (id) => {
+      const response = await fetch(API + '/rebuilt-replays/' + encodeURIComponent(id), { signal: AbortSignal.timeout(8000) });
+      return window.FP_REPLAY_STATS.readHeader(response);
+    };
 
     // ---------- 6. Ranked scoring (full only) ----------
-    if (MODE === 'full') { step('scoring ranked'); Object.assign(out, window.FP_SCORE_RANKED(names, FP.profiles, FP.people, boards)); }
+    if (MODE === 'full') {
+      step('scoring ranked');
+      Object.assign(out, window.FP_SCORE_RANKED(names, FP.profiles, FP.people, boards, asOf));
+      step('reading ranked match-history blocks');
+      await window.FP_RANKED_STATS.collect(out.games, async (id) => {
+        const response = await fetch(API + '/account/ranked-game?id=' + encodeURIComponent(id), { signal: AbortSignal.timeout(8000) });
+        return response.ok ? (await response.json()).game : null;
+      }, replayCache);
+      step('verifying ranked team replay scores');
+      await window.FP_REPLAY_STATS.collect(out.games, FP.profiles, loadReplay, replayCache);
+      window.FP_OVR.applyRanked(out.players, out.games, asOf);
+    }
 
-    // Tournament rows need ranked overall (full: fresh; light: merged later in PowerShell)
+    step('reading official playoff match details');
+    const entries = evRows.filter((e) => e.game === 'rebuilt').map((e) => ({ id: e.eventId, mode: e.mode, event: EV[e.eventId] }));
+    const indexes = new Map();
+    const loadIndex = (id, sid) => {
+      const key = id + '/' + sid;
+      if (!indexes.has(key)) indexes.set(key, (async () => {
+        const query = new URLSearchParams({ event: id, sid });
+        const response = await fetch(API + '/rebuilt-replays?' + query, { signal: AbortSignal.timeout(8000) });
+        return response.ok ? (await response.json()).replays : [];
+      })());
+      return indexes.get(key);
+    };
+    const data = await window.FP_EVENT_OVR.collect(entries, async (id, sid) => {
+      const response = await fetch(API + '/events/' + encodeURIComponent(id) + '/match/' + encodeURIComponent(sid), {
+        signal: AbortSignal.timeout(10000)
+      });
+      return response.ok ? (await response.json()).match : null;
+    }, asOf, { cache: eventReplayCache, load: (game) => window.FP_REPLAY_STATS.tournamentGame(game, loadIndex, loadReplay) });
+    out.eventScoreSamples = data.scoreSamples;
+    Object.assign(out, window.FP_EVENT_OVR.enrich(out, data));
     FP.out = JSON.stringify(out);
     step('done'); FP.progress.done = true; FP.progress.size = FP.out.length;
     return { ok: true, size: FP.out.length, drivers: names.length, events: evRows.length };

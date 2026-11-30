@@ -78,11 +78,25 @@ Without this, updates rebuild the site on your PC but you have to drag the folde
 
 ### How the pieces fit
 
-- `build/pipeline/collect.js` and `score.js` run in the FRSim tab and produce the data (also published at `/pipeline/` on the site so updates can load them).
+- `build/cloud/collect.mjs` loads the OVR, replay, event, ranked scoring and collector scripts from `build/pipeline/`. The site publishes the same scripts under `/pipeline/` for browser updates.
 - `build/update.ps1` merges the result (`pipeline/merge.ps1`), rebuilds (`build.ps1`) and uploads (`deploy.ps1`).
 - `build/page.html` is the page source; edit it, then run `build.ps1`.
 
-Player profiles on FRSim only load while you're signed in, so pulling fresh data can't be fully automated without the FRSim developers' help. Before promoting the site widely, ask them for permission or an official data feed. It's their game and their data, and they may want to help.
+The cloud collector uses FRSim's public leaderboards, profiles and event data.
+
+### Driver OVR
+
+Overall is **70% ranked and 30% tournaments** when a driver has both scores. Ranked OVR blends placed modes using weights of 40% for 1v1, 30% for 2v2 and 30% for 3v3. Each mode uses the available sources. A score based on ranked evidence alone uses Ranked OVR.
+
+The full scoring, defense and feeding weights are **45/35/20** in 1v1 and **50/30/20** in team modes. In ranked play, missing action weights go to the FRSim rating baseline. Tournament OVR shares the weight across measured actions. Ranked 1v1 uses side scores. Ranked team modes and tournaments use individual fuel from verified replays. For OVR, a score needs a verified robot and a baseline for that robot in that mode. Defense uses official FRSim blocks from ranked match history and tournament standings. Feeding still needs a verified definition. Verified autonomous and teleop breakdowns appear on the event page as alliance totals.
+
+Each robot baseline accounts for driver strength using results from drivers who switch robots. It requires at least four observations across at least two drivers, including a driver who used another robot. Sparse baselines pull toward the mode average. Each match contributes **points minus robot baseline plus mode average** to the scoring component. Tournament qualification points remain visible in the event standings. The official qualification averages lack game-level robot IDs, so the tournament scoring component uses verified replays.
+
+The model compares actions within the same mode, pulls small samples toward the field average, and adjusts for results against the expected strength of each lineup. FRSim rated strength supplies a ranked starting point when actions are missing. All Seasons blends the mode OVR displayed in each season, weighted by games played and recency.
+
+Newer games count more for both measured actions and results. Ranked game weight halves every **7 days** and tournament game weight halves every **30 days**. Tournament qualification averages use the event date because there is one public average per driver.
+
+Run the model checks with `node --test build/pipeline/ovr.test.js`.
 
 ## Fair-use note
 

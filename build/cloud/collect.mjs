@@ -13,6 +13,17 @@ const pipe = join(here, '..', 'pipeline');
 const season = JSON.parse(readFileSync(join(here, '..', 'season.json'), 'utf8'));
 const cur = season.seasons.find((s) => String(s.id) === String(season.current)) || {};
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
+let replayCache = [];
+const eventReplayCache = [];
+for (const kind of ['light', 'full']) {
+  try {
+    const prior = JSON.parse(readFileSync(join(pipe, 'last-' + kind + '.json'), 'utf8').replace(/^\uFEFF/, ''));
+    if (mode === 'full' && kind === 'full') replayCache = (prior.games || []).filter((g) => g.teamPoints || g.playerBlocks);
+    eventReplayCache.push(...(prior.eventScoreSamples || []));
+  } catch (error) {
+    log('Ranked replay cache unavailable:', error.message);
+  }
+}
 
 const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'] });
 try {
@@ -33,9 +44,13 @@ try {
   const n = await boardRows();
   log('board rows:', n);
   if (n < 100) throw new Error('The Ranked leaderboard did not load (rows: ' + n + ')');
-  await page.addScriptTag({ content: readFileSync(join(pipe, 'score.js'), 'utf8') });
-  await page.addScriptTag({ content: readFileSync(join(pipe, 'collect.js'), 'utf8') });
-  await page.evaluate(([m, start]) => { window.FP_SEASON_START = start; window.FP_COLLECT(m); }, [mode, cur.start || null]);
+  for (const script of ['ovr.js', 'replay-stats.js', 'ranked-stats.js', 'event-ovr.js', 'score.js', 'collect.js']) {
+    await page.addScriptTag({ content: readFileSync(join(pipe, script), 'utf8') });
+  }
+  await page.evaluate(([m, start, replayCache, eventReplayCache]) => {
+    window.FP_SEASON_START = start;
+    window.FP_COLLECT(m, replayCache, eventReplayCache);
+  }, [mode, cur.start || null, replayCache, eventReplayCache]);
   const t0 = Date.now(); let last = '';
   for (;;) {
     await page.waitForTimeout(10000);

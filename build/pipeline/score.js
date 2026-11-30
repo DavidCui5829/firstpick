@@ -1,12 +1,10 @@
 /* First Pick ranked scoring. Pure functions over the profiles/people the collector captured.
    FP_SCORE_RANKED(names, profiles, people, boards) -> { players, robots, teammates, rivals, excluded } */
-window.FP_SCORE_RANKED = function (names, PRall, PEall, boards) {
+window.FP_SCORE_RANKED = function (names, PRall, PEall, boards, now = Date.now()) {
   const MODES = [['1v1', 'm1_'], ['2v2', 'm2_'], ['3v3', 'm3_']];
   const K = 20;
-  const N0 = names.filter((n) => PRall[n] && PEall[n]);
-  const PR = {}, PE = {}; for (const n of N0) { PR[n] = PRall[n]; PE[n] = PEall[n]; }
-  const st = (a) => { const v = a.filter((x) => x != null && isFinite(x)); if (!v.length) return [0, 1]; const mu = v.reduce((s, x) => s + x, 0) / v.length; const sd = Math.sqrt(v.reduce((s, x) => s + (x - mu) ** 2, 0) / v.length) || 1; return [mu, sd]; };
-  const clamp = (z) => Math.max(1, Math.min(99, Math.round(50 + 15 * z)));
+  const N0 = names.filter((n) => PRall[n]?.rebuiltRanked);
+  const PR = {}, PE = {}; for (const n of N0) { PR[n] = PRall[n]; PE[n] = PEall[n] || {}; }
   // Seasons: FRSim resets ratings each season but profile records (games, W-L) are lifetime. Earlier seasons' official
   // final records are in rebuiltRanked.history, so they are subtracted to get this season's numbers, and recent games /
   // rating history from before this season's start are ignored.
@@ -21,7 +19,7 @@ window.FP_SCORE_RANKED = function (names, PRall, PEall, boards) {
 
   // Robot names
   const botNames = {};
-  for (const n of N0) { const s = PR[n].stats.rebuilt || {}; for (const r of [...(s.robots || []), ...(s.bests || [])]) if (r.name) botNames[r.team] = r.name; }
+  for (const n of N0) { const s = PR[n].stats?.rebuilt || {}; for (const r of [...(s.robots || []), ...(s.bests || [])]) if (r.name) botNames[r.team] = r.name; }
   const bot = (t) => (t == null ? null : (botNames[t] ? t + ' ' + botNames[t] : String(t)));
 
   // Pooled recent ranked games
@@ -30,87 +28,45 @@ window.FP_SCORE_RANKED = function (names, PRall, PEall, boards) {
   const addApp = (name, mode, game, team, won, margin, draw) => { if (!name || team == null) return; const k = game + '|' + name; if (seen.has(k)) return; seen.add(k); (app[name] = app[name] || []).push({ mode, team: String(team), won, draw, margin }); };
   const seenM = new Set(); const addM = (m, n, g, v) => { const k = m + g + n; if (seenM.has(k)) return; seenM.add(k); (mar[m][n] = mar[m][n] || []).push(v); };
   for (const n of N0) for (const r of (PR[n].rebuiltRanked && PR[n].rebuiltRanked.recent) || []) {
-    if (r.forfeit || !G[r.mode] || !inSeason(n, r.at)) continue;
+    if (r.forfeit || !r.game || !G[r.mode] || !inSeason(n, r.at) || !['win', 'loss', 'draw'].includes(r.outcome)) continue;
     const [a, b] = r.score || [0, 0]; const w = r.outcome === 'win', d = r.outcome === 'draw'; const v = (a - b) / Math.max(1, a + b);
     addApp(n, r.mode, r.game, r.team, w, a - b, d); (r.mates || []).forEach((x) => addApp(x.name, r.mode, r.game, x.team, w, a - b, d)); (r.opponents || []).forEach((x) => addApp(x.name, r.mode, r.game, x.team, r.outcome === 'loss', b - a, d));
     addM(r.mode, n, r.game, v); (r.mates || []).forEach((x) => addM(r.mode, x.name, r.game, v)); (r.opponents || []).forEach((x) => addM(r.mode, x.name, r.game, -v));
     const o = mvp[r.mode][n] = mvp[r.mode][n] || [0, 0]; o[1]++; if (r.mvp) o[0]++;
-    if (!G[r.mode].has(r.game)) { const B = (r.opponents || []).map((o2) => o2.name); if (B.length) G[r.mode].set(r.game, { A: [n, ...(r.mates || []).map((x) => x.name)], B, y: w ? 1 : r.outcome === 'loss' ? 0 : 0.5, at: r.at || 0, id: r.game }); }
+    const game = { mode: r.mode, A: [n, ...(r.mates || []).map((x) => x.name)], B: (r.opponents || []).map((x) => x.name),
+      y: w ? 1 : d ? 0.5 : 0, at: r.at || 0, id: r.game, score: r.score };
+    const prior = G[r.mode].get(r.game);
+    if (window.FP_OVR.completeGame(game, Number(r.mode[0])) && (!prior || (!prior.score && game.score))) G[r.mode].set(r.game, game);
   }
 
-  // OVR uses ranked games only. The People tab's all-time records include multiplayer games, so they are not used
-  // for head-to-head (they still feed the "best partner" and matchup lists, which are not part of OVR).
-  const AGG = [], aggN = {}, AGG_W = 0;
-
-  // Head-to-head (Bradley-Terry) per mode
+  const games = Object.values(G).flatMap((g) => [...g.values()]);
   const BT = {};
   for (const [m] of MODES) {
-    const games = [...G[m].values()]; const s = {}; games.forEach((g) => { g.A.forEach((n) => s[n] ??= 0); g.B.forEach((n) => s[n] ??= 0); });
-    for (const r of AGG) { s[r.a] ??= 0; s[r.b] ??= 0; }
-    for (let it = 0; it < 800; it++) {
-      const grad = {}; for (const k in s) grad[k] = -0.3 * s[k];
-      for (const g of games) { const d = g.A.reduce((x, n) => x + s[n], 0) - g.B.reduce((x, n) => x + s[n], 0); const e = g.y - 1 / (1 + Math.exp(-d)); g.A.forEach((n) => grad[n] += e); g.B.forEach((n) => grad[n] -= e); }
-      for (const r of AGG) { const p = 1 / (1 + Math.exp(-(s[r.a] - s[r.b]))); const e = AGG_W * (r.w - (r.w + r.l) * p) / Math.sqrt(r.w + r.l); grad[r.a] += e; grad[r.b] -= e; }
-      for (const k in s) s[k] += 0.08 * grad[k];
-    }
+    const games = [...G[m].values()];
     const cnt = {}, w = {}, l = {}, bestWin = {};
+    const rating = (n) => PR[n]?.rebuiltRanked?.modes?.[m]?.rating ?? 0;
     for (const g of games) {
-      for (const n of g.A) { cnt[n] = (cnt[n] || 0) + 1; if (g.y === 1) w[n] = (w[n] || 0) + 1; else if (g.y === 0) l[n] = (l[n] || 0) + 1; }
-      for (const n of g.B) { cnt[n] = (cnt[n] || 0) + 1; if (g.y === 0) w[n] = (w[n] || 0) + 1; else if (g.y === 1) l[n] = (l[n] || 0) + 1; }
-      const win = g.y === 1 ? g.A : g.y === 0 ? g.B : null, lose = g.y === 1 ? g.B : g.y === 0 ? g.A : null; if (!win) continue;
-      const top = lose.filter((x) => PR[x]).sort((a, b) => s[b] - s[a])[0]; if (!top) continue;
-      for (const n of win) if (!bestWin[n] || s[top] > s[bestWin[n]]) bestWin[n] = top;
-    }
-    // Head-to-head score (what OVR uses): only how good your opponents were. Opponent quality = where their rating in this
-    // mode sits among the top drivers (0 = lowest, 1 = best; drivers outside the top lists count as 0.1). A win earns the
-    // opponents' quality, so beating good drivers is rewarded; a loss costs only 0.35 x how weak they were, so losing to a
-    // strong opponent costs almost nothing. Win margin isn't used. Averaged per game, then scaled by n / (n + 30), so playing
-    // and beating a lot of good opponents counts more than a few lucky games.
-    const rt = (n) => { const md = PR[n] && PR[n].rebuiltRanked && PR[n].rebuiltRanked.modes && PR[n].rebuiltRanked.modes[m]; return md && md.rating ? md.rating : null; };
-    const allR = Object.keys(PR).map(rt).filter((x) => x != null).sort((a, b) => a - b);
-    const qOf = (n) => { const r = rt(n); if (r == null || !allR.length) return 0.1; let lo = 0, hi = allR.length; while (lo < hi) { const mid = (lo + hi) >> 1; if (allR[mid] < r) lo = mid + 1; else hi = mid; } return allR.length > 1 ? lo / (allR.length - 1) : 0.5; };
-    const qs = {};
-    for (const g of games) {
-      const qa = g.A.reduce((x, n) => x + qOf(n), 0) / g.A.length, qb = g.B.reduce((x, n) => x + qOf(n), 0) / g.B.length;
-      for (const [side, oq, res] of [[g.A, qb, g.y], [g.B, qa, 1 - g.y]]) for (const n of side) {
-        const a = qs[n] = qs[n] || [0, 0]; a[1]++;
-        if (res === 1) a[0] += oq; else if (res === 0) a[0] -= 0.35 * (1 - oq); else a[0] += 0.5 * oq - 0.175 * (1 - oq);
+      for (const [side, opp, result] of [[g.A, g.B, g.y], [g.B, g.A, 1 - g.y]]) {
+        for (const n of side) {
+          cnt[n] = (cnt[n] || 0) + 1;
+          if (result === 1) w[n] = (w[n] || 0) + 1;
+          if (result === 0) l[n] = (l[n] || 0) + 1;
+        }
+        if (result !== 1) continue;
+        const top = opp.filter((n) => rating(n) > 0).sort((a, b) => rating(b) - rating(a))[0];
+        if (top) for (const n of side) if (rating(top) > rating(bestWin[n])) bestWin[n] = top;
       }
     }
-    const q = {}; for (const n in qs) q[n] = (qs[n][0] / qs[n][1]) * (qs[n][1] / (qs[n][1] + 30));
-    BT[m] = { s, q, cnt, w, l, bestWin, games };
+    BT[m] = { cnt, w, l, bestWin, games };
   }
 
-  // Scoring ability: best scores vs the group's median on the same robot
-  const pbs = {}; for (const n of N0) for (const r of (PR[n].stats.rebuilt || {}).bests || []) (pbs[r.team] = pbs[r.team] || []).push(r.points);
-  const med = {}; for (const t in pbs) { const s = pbs[t].slice().sort((a, b) => a - b); med[t] = s.length >= 5 ? s[Math.floor(s.length / 2)] : null; }
-  // Scoring ability for OVR comes from ranked 1v1 games only (personal bests can come from multiplayer or practice):
-  // each ranked 1v1 score compared with the median ranked 1v1 score on the same robot, averaged (needs 5+ games).
-  const r1 = {}, own1 = {};
-  for (const n of N0) for (const r of (PR[n].rebuiltRanked && PR[n].rebuiltRanked.recent) || []) {
-    if (r.mode !== '1v1' || r.forfeit || !r.score || r.team == null || !inSeason(n, r.at)) continue;
-    const pts = r.score[0]; if (!(pts > 0)) continue;
-    (r1[r.team] = r1[r.team] || []).push(pts); (own1[n] = own1[n] || []).push([String(r.team), pts]);
-  }
-  const allR1 = Object.values(r1).flat().sort((a, b) => a - b); const gmed = allR1.length ? allR1[Math.floor(allR1.length / 2)] : null;
-  const med1 = {}; for (const t in r1) { const s = r1[t].slice().sort((a, b) => a - b); med1[t] = s.length >= 5 ? s[Math.floor(s.length / 2)] : gmed; }
-  const mech = {};
-  for (const n of N0) { const L = (own1[n] || []).filter(([t]) => med1[t]); mech[n] = L.length >= 5 ? L.reduce((s, [t, p]) => s + p / med1[t], 0) / L.length : null; }
-  // Everyone gets a Scoring value. Without 5+ ranked 1v1 games this season: their alliance's score in ranked 2v2/3v3
-  // compared with the median alliance score in that mode (games only record alliance totals), and failing that their
-  // personal-best scores compared with other top drivers' bests on the same robot.
-  const teamPts = { '2v2': [], '3v3': [] }, ownT = {};
-  for (const n of N0) for (const r of (PR[n].rebuiltRanked && PR[n].rebuiltRanked.recent) || []) {
-    if (!teamPts[r.mode] || r.forfeit || !r.score || !inSeason(n, r.at)) continue;
-    const pts = r.score[0]; if (!(pts > 0)) continue; teamPts[r.mode].push(pts); (ownT[n] = ownT[n] || []).push([r.mode, pts]);
-  }
-  const medT = {}; for (const m in teamPts) { const s = teamPts[m].slice().sort((a, b) => a - b); medT[m] = s.length >= 10 ? s[Math.floor(s.length / 2)] : null; }
-  for (const n of N0) {
-    if (mech[n] != null) continue;
-    const L = (ownT[n] || []).filter(([m]) => medT[m]);
-    if (L.length >= 5) { mech[n] = L.reduce((s, [m, p]) => s + p / medT[m], 0) / L.length; continue; }
-    const B = ((PR[n].stats.rebuilt || {}).bests || []).filter((r) => r.points && med[r.team]);
-    if (B.length) mech[n] = B.reduce((s, r) => s + r.points / med[r.team], 0) / B.length;
+  // Robot scouting uses personal bests separately from Driver OVR.
+  const pbs = {};
+  for (const n of N0) for (const r of PR[n].stats?.rebuilt?.bests || []) (pbs[r.team] = pbs[r.team] || []).push(r.points);
+  const med = {};
+  for (const t in pbs) {
+    const scores = pbs[t].slice().sort((a, b) => a - b);
+    med[t] = scores.length >= 5 ? scores[Math.floor(scores.length / 2)] : null;
   }
 
   // Per-mode basics
@@ -131,79 +87,24 @@ window.FP_SCORE_RANKED = function (names, PRall, PEall, boards) {
     M[n][m] = { rating: g ? (x.rating ?? null) : null, peak: hasBase ? seasonPeak : (x.peakRating ?? null), w, l, d, g, winPct: (w + l + d) ? Math.round(1000 * (w + 0.5 * d) / (w + l + d)) / 10 : null, fair: (w + 0.5 * d + K * 0.5) / (g + K), fav: x.favourite ? x.favourite.team : null, streak: hasBase || sx ? seasonStreak(n, m, w, l, x.streak) : (x.bestStreak ?? null), form,
       margin: ms.length ? ms.reduce((a, b) => a + b, 0) / ms.length : null, marginN: ms.length, mvp: mv[1] ? (mv[0] + 0.9) / (mv[1] + 3) : null, mvpN: mv[1], mvpRate: mv[1] ? Math.round(100 * mv[0] / mv[1]) : null }; } }
 
-  /* Weights checked against the last 3 official tournaments (qual records and playoff winners, which this formula never sees).
-     Form and MVP rate predicted results about as well as a coin flip, so they were halved; head-to-head and scoring were
-     the strongest parts and got that weight. Bigger changes did not hold up across events, so the rest stays as it was. */
-  // Teammate- and opponent-adjusted results: how much more often a driver's side won than the other players' ratings
-  // predict, with the driver themself counted as an average top driver. A strong partner raises the expectation, so being
-  // carried earns nothing; winning with weak partners or against strong opponents earns a lot. Shrunk toward 0 for few games.
-  const ADJ = {};
-  for (const [m] of MODES) {
-    const rs = N0.map((n) => M[n][m].rating).filter((x) => x != null);
-    const avg = rs.length ? rs.reduce((a, b) => a + b, 0) / rs.length : 1300;
-    const rt = (n) => (M[n] && M[n][m].rating != null ? M[n][m].rating : 1000);
-    const acc = {};
-    for (const g of BT[m].games) for (const [mine, opp, y] of [[g.A, g.B, g.y], [g.B, g.A, 1 - g.y]]) for (const n of mine) {
-      if (!PR[n]) continue;
-      const ms = mine.reduce((s, x) => s + (x === n ? avg : rt(x)), 0) / mine.length, os = opp.reduce((s, x) => s + rt(x), 0) / opp.length;
-      const e = 1 / (1 + Math.pow(10, (os - ms) / 400)); const a = acc[n] = acc[n] || [0, 0, 0]; a[0] += y - e; a[1]++; a[2] += e;
-    }
-    // e (expected) = how often an average top driver would win those same games: below 0.5 = hard schedule, above = easy
-    ADJ[m] = {}; for (const n in acc) ADJ[m][n] = { v: acc[n][0] / (acc[n][1] + 10), n: acc[n][1], e: acc[n][2] / acc[n][1] };
-  }
-
-  /* Weights checked against the last 3 official tournaments (qual records and playoff winners, which this formula never sees).
-     Form and MVP rate predicted results about as well as a coin flip, so they carry little weight. Head-to-head (which already
-     credits each driver separately from their teammates, and now also uses all-time records) predicted best.
-     "adj" (teammate-adjusted wins) is shown as a stat but given no weight: adding it made predictions slightly worse. */
-  // Win margin no longer counts (its share moved to head-to-head).
-  // FRSim rating (and peak) count only 5% in total; results against real opponents and scoring carry the rest.
-  // Keep in step with FS.W_PARTS in page.html (used to re-weight saved seasons scored with older weights).
-  // Points scored (mech) doesn't count either: a driver can win by playing defense all game. It's still shown as a stat.
-  const W1 = { rating: 0.04, peak: 0.01, win: 0.42, adj: 0, h2h: 0.48, margin: 0, form: 0.025, mech: 0, mvp: 0.025 };
-  /* 2v2 and 3v3: plain win % and margin reward being carried (strong partners against weak opponents), and so does rating,
-     which rises with every team win. So team modes judge wins against what partners' and opponents' ratings predicted
-     ("adj"), lean on head-to-head (which splits credit between partners), and give plain win %, margin and rating less. */
-  // Checked against tournaments: judging team wins only by expectations cost accuracy (playoffs 64% -> 59%), so plain
-  // win % keeps a smaller share next to the carry-proof part. Carried drivers still gain far less than before.
-  const WT = { rating: 0.04, peak: 0.01, win: 0.20, adj: 0.23, h2h: 0.47, margin: 0, form: 0.025, mech: 0, mvp: 0.025 };
-  const score = (pool) => {
-    const R = {};
-    for (const [m, k] of MODES) {
-      const W = m === '1v1' ? W1 : WT;
-      const b = BT[m]; const q = pool.filter((n) => M[n][m].g >= 5 && M[n][m].rating != null); // 5 = FRSim's placement games
-      const hn = (n) => (b.cnt[n] || 0) + AGG_W * (aggN[n] || 0);
-      const raw = (n) => ({ rating: M[n][m].rating, peak: M[n][m].peak, win: M[n][m].fair, adj: ADJ[m][n] ? ADJ[m][n].v : null, h2h: hn(n) >= 5 && b.q[n] != null ? b.q[n] : null, margin: M[n][m].margin, form: M[n][m].form, mech: mech[n], mvp: M[n][m].mvp });
-      const conf = (n) => { const c = hn(n), an = ADJ[m][n] ? ADJ[m][n].n : 0; return { rating: 1, peak: 1, win: 1, adj: an / (an + 5), h2h: c / (c + 10), margin: M[n][m].marginN / (M[n][m].marginN + 8), form: M[n][m].form == null ? 0 : 1, mech: mech[n] == null ? 0 : 1, mvp: M[n][m].mvpN / (M[n][m].mvpN + 8) }; };
-      const Z = {}; for (const f in W) Z[f] = st(q.map((n) => raw(n)[f]));
-      const rows = {}; const raws = [];
-      for (const n of q) { const r = raw(n), c = conf(n); let s = 0, ws = 0; const comp = {};
-        for (const f in W) { if (r[f] == null || !c[f]) continue; const z = (r[f] - Z[f][0]) / Z[f][1]; comp[f] = z; const w = W[f] * c[f]; s += w * z; ws += w; }
-        rows[n] = { raw: s / ws, comp }; raws.push(s / ws); }
-      const [rm, rs] = st(raws);
-      for (const n of q) { rows[n].skill = clamp((rows[n].raw - rm) / rs); }
-      R[m] = rows;
-    }
-    return R;
-  };
-
-  // Smurf check on a first pass, then score without them
-  const now = Date.now();
+  // Ratings and recorded play time still drive the existing low-hours account filter.
   const hours = (n) => Object.values(PR[n].stats || {}).reduce((a, s) => a + (s.seconds || 0), 0) / 3600;
-  const first = score(N0);
-  const overallOf = (R, n) => { let ws = 0, wt = 0; for (const [m] of MODES) { const r = R[m][n]; if (r) { const w = Math.min(M[n][m].g, 100); ws += r.skill * w; wt += w; } } return wt ? Math.round(ws / wt) : null; };
   const excluded = [];
-  for (const n of N0) { const h = hours(n); const maxR = Math.max(0, ...MODES.map(([m]) => M[n][m].rating || 0)); const ov = overallOf(first, n);
-    if (h < 15 && (maxR >= 1250 || (ov != null && ov >= 60))) excluded.push({ player: n, hoursPlayed: Math.round(h * 10) / 10, accountAgeDays: Math.round((now - PR[n].created) / 864e5), bestRating: maxR, rankedGames: MODES.reduce((a, [m]) => a + M[n][m].g, 0), overallBefore: ov,
-      reason: maxR >= 1250 ? 'Only ' + Math.round(h * 10) / 10 + ' hours played (account ' + Math.round((now - PR[n].created) / 864e5) + ' days old), but rated up to ' + maxR : 'Only ' + Math.round(h * 10) / 10 + ' hours played, but scored ' + ov + ' skill' }); }
+  for (const n of N0) {
+    const h = hours(n), bestRating = Math.max(0, ...MODES.map(([m]) => M[n][m].rating || 0));
+    if (!(h > 0 && h < 15 && bestRating >= 1250)) continue;
+    const accountAgeDays = PR[n].created ? Math.round((now - PR[n].created) / 864e5) : null;
+    excluded.push({ player: n, hoursPlayed: Math.round(h * 10) / 10, accountAgeDays, bestRating,
+      rankedGames: MODES.reduce((a, [m]) => a + M[n][m].g, 0),
+      reason: 'Only ' + Math.round(h * 10) / 10 + ' hours played, but rated up to ' + bestRating });
+  }
   const exSet = new Set(excluded.map((x) => x.player));
   const N = N0.filter((n) => !exSet.has(n));
-  const R = score(N);
 
   // Robots
   const robots = []; const bestBot = {};
   for (const n of N) {
-    const sr = PR[n].stats.rebuilt || {}; const cand = {}; const g = (t) => cand[t] = cand[t] || { team: String(t), use: 0, pb: null, r: { '1v1': [0, 0], '2v2': [0, 0], '3v3': [0, 0] } };
+    const sr = PR[n].stats?.rebuilt || {}; const cand = {}; const g = (t) => cand[t] = cand[t] || { team: String(t), use: 0, pb: null, r: { '1v1': [0, 0], '2v2': [0, 0], '3v3': [0, 0] } };
     for (const r of sr.robots || []) g(r.team).use = r.games; for (const r of sr.bests || []) g(r.team).pb = r.points;
     for (const a of app[n] || []) { const c = g(a.team); if (!c.r[a.mode]) continue; if (a.won) c.r[a.mode][0]++; else if (!a.draw) c.r[a.mode][1]++; }
     const L = Object.values(cand).filter((c) => c.pb || Object.values(c.r).some((x) => x[0] + x[1]));
@@ -233,19 +134,16 @@ window.FP_SCORE_RANKED = function (names, PRall, PEall, boards) {
   for (const n of N) {
     const pr = PR[n], pe = PE[n];
     const rec = (pr.rebuiltRanked && pr.rebuiltRanked.recent) || []; const last = rec.reduce((a, r) => Math.max(a, r.at || 0), 0) || pr.lastOnline || 0;
-    const days = last ? (now - last) / 864e5 : 99; const pen = days <= 3 ? 0 : Math.min(4, Math.round((days - 3) * 0.5));
+    const days = last ? Math.max(0, (now - last) / 864e5) : null;
     // Previous names (FRSim profile "was": one {name, until} or a list), so renamed drivers can be merged across seasons
     const was = [].concat(pr.was || []).map((w) => (typeof w === 'string' ? w : w && w.name)).filter((x) => x && x !== n);
-    const row = { player: n, wv: 3, was: was.length ? was : null, region: pr.region, lastPlayed: last ? new Date(last).toISOString().slice(0, 10) : null, daysInactive: Math.round(days), inactivityPenalty: pen, hoursPlayed: Math.round(hours(n)), playersMet: pe.players, highScore: (pr.stats.rebuilt || {}).high };
+    const row = { player: n, was: was.length ? was : null, region: pr.region, lastPlayed: last ? new Date(last).toISOString().slice(0, 10) : null, daysInactive: days == null ? null : Math.round(days), hoursPlayed: Math.round(hours(n)), playersMet: pe.players, highScore: pr.stats?.rebuilt?.high };
     for (const [m, k] of MODES) {
-      const s = M[n][m], r = R[m][n], b = BT[m], c = b.cnt[n] || 0;
+      const s = M[n][m], b = BT[m], c = b.cnt[n] || 0;
       Object.assign(row, { [k + 'board']: (boardPlace[n] || {})[m] ?? null, [k + 'rating']: s.rating, [k + 'peak']: s.peak, [k + 'wins']: s.w, [k + 'losses']: s.l, [k + 'draws']: s.d, [k + 'games']: s.g, [k + 'winPct']: s.winPct,
         [k + 'fairWinPct']: Math.round(1000 * s.fair) / 10, [k + 'bestRobot']: (bestBot[n][m] || {}).bot ?? null, [k + 'bestRobotScore']: (bestBot[n][m] || {}).score ?? null, [k + 'mostPlayed']: bot(s.fav), [k + 'bestStreak']: s.streak,
-        [k + 'skill']: r ? Math.max(1, r.skill - pen) : null, [k + 'avgMargin']: s.margin == null ? null : Math.round(1000 * s.margin) / 10, [k + 'marginGames']: s.marginN, [k + 'mvpRate']: s.mvpRate, [k + 'trend']: s.form,
-        [k + 'h2hGames']: c, [k + 'h2hWins']: b.w[n] || 0, [k + 'h2hLosses']: b.l[n] || 0, [k + 'bestWin']: b.bestWin[n] || null, [k + 'strength']: c >= 3 ? Math.round(b.s[n] * 100) / 100 : null,
-        [k + 'oppExp']: ADJ[m][n] ? Math.round(ADJ[m][n].e * 1000) / 10 : null, [k + 'oppExpGames']: ADJ[m][n] ? ADJ[m][n].n : 0 });
-      const sc = (f) => (r && r.comp[f] != null ? clamp(r.comp[f]) : null);
-      Object.assign(row, { [k + 'cRating']: sc('rating'), [k + 'cPeak']: sc('peak'), [k + 'cWin']: sc('win'), [k + 'cAdj']: sc('adj'), [k + 'cH2H']: sc('h2h'), [k + 'cMargin']: sc('margin'), [k + 'cForm']: sc('form'), [k + 'cMech']: sc('mech'), [k + 'cMvp']: sc('mvp') });
+        [k + 'avgMargin']: s.margin == null ? null : Math.round(1000 * s.margin) / 10, [k + 'marginGames']: s.marginN, [k + 'mvpRate']: s.mvpRate, [k + 'trend']: s.form,
+        [k + 'h2hGames']: c, [k + 'h2hWins']: b.w[n] || 0, [k + 'h2hLosses']: b.l[n] || 0, [k + 'bestWin']: b.bestWin[n] || null });
       const vs = {}, wi = {};
       for (const g of b.games) { const side = g.A.includes(n) ? 'A' : g.B.includes(n) ? 'B' : null; if (!side) continue; const mine = side === 'A' ? g.A : g.B, opp = side === 'A' ? g.B : g.A;
         const won = side === 'A' ? g.y === 1 : g.y === 0, lost = side === 'A' ? g.y === 0 : g.y === 1;
@@ -267,11 +165,8 @@ window.FP_SCORE_RANKED = function (names, PRall, PEall, boards) {
     Object.assign(row, { bestPartner: withs[0] ? withs[0].name : null, bestPartnerRecord: withs[0] ? withs[0].with.w + '-' + withs[0].with.l : null, toughest: tough ? tough.name : null, toughestRecord: tough ? tough.vs.w + '-' + tough.vs.l : null });
     players.push(row);
   }
-  for (const [m, k] of MODES) { const q = players.filter((p) => p[k + 'skill'] != null).sort((a, b) => b[k + 'skill'] - a[k + 'skill'] || b[k + 'rating'] - a[k + 'rating']); players.forEach((p) => p[k + 'rank'] = null); q.forEach((p, i) => p[k + 'rank'] = i + 1); }
-  for (const p of players) { let ws = 0, wt = 0; for (const [, k] of MODES) if (p[k + 'skill'] != null) { const w = Math.min(p[k + 'games'], 100); ws += p[k + 'skill'] * w; wt += w; } p.rankedOverall = wt ? Math.round(ws / wt) : null; }
+  window.FP_OVR.applyRanked(players, games, now);
   // Official results of earlier seasons (from FRSim) and the records subtracted for this season, per driver
   const seasons = N0.map((n) => ({ player: n, current: SEA[n].cur, base: SEA[n].base, history: SEA[n].history }));
-  // Recent ranked games (for the prediction check: did OVR pick the winner of games played after the last update?)
-  const games = []; for (const [m] of MODES) for (const g of G[m].values()) if (g.at && g.y !== 0.5) games.push({ id: g.id, at: g.at, mode: m, A: g.A, B: g.B, y: g.y });
   return { players, robots, teammates, rivals, excluded, seasons, games };
 };
