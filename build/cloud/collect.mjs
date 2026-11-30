@@ -107,7 +107,8 @@ try {
         if (pr.name && pr.name !== n) { delete known[n]; addName(pr.name); }
         known[pr.name || n] = [Date.now(), pr.lastOnline || 0]; swept++;
         const gs = toGames(pr.name || n, (pr.rebuiltRanked && pr.rebuiltRanked.recent) || []);
-        for (const g of gs) { found.push(g); [...g.a, ...g.b].forEach(addName); }
+        // New names found in these games join this run's queue too, so the sweep keeps spreading while time is left
+        for (const g of gs) { found.push(g); for (const x of [...g.a, ...g.b]) if (x && typeof x === 'string' && !(x in known)) { addName(x); queue.push(x); } }
       } catch (e) { await sleep(1000); }
       await sleep(150);
     }
