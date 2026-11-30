@@ -17,7 +17,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://firstpicks.github.io/og.png">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/style.css?v=202611300308">
+  <link rel="stylesheet" href="css/style.css?v=202611300339">
 </head>
 <body>
 <div class="fs">
@@ -486,15 +486,15 @@
     var prev = q === 'all' ? null : String(Number(q) - 1);
     window.FP_SEASON_SEL = { id: q, ids: ids, prev: prev && C.withData.indexOf(prev) >= 0 ? prev : null };
     if (window.FP_SEASON_SEL.prev) document.write('<script src="seasons/' + prev + '/players.js?v="><\/script>');
-    ids.forEach(function (id) { if (C.withData.indexOf(id) < 0) return; ['players','robots','teammates','rivals','tournament','events','playerEvents','excluded','eventQuals','eventPlayoffs','meta','history'].forEach(function (s) { document.write('<script src="seasons/' + id + '/' + s + '.js?v=202611300308"><\/script>'); }); });
+    ids.forEach(function (id) { if (C.withData.indexOf(id) < 0) return; ['players','robots','teammates','rivals','tournament','events','playerEvents','excluded','eventQuals','eventPlayoffs','meta','history'].forEach(function (s) { document.write('<script src="seasons/' + id + '/' + s + '.js?v=202611300339"><\/script>'); }); });
   })();
   </script>
-  <script src="js/aliases.js?v=202611300308"></script>
-  <script src="js/seasons.js?v=202611300308"></script>
-  <script src="js/predictions.js?v=202611300308"></script>
-  <script src="js/config.js?v=202611300308"></script>
-  <script src="js/runtime.js?v=202611300308"></script>
-  <script src="js/app.js?v=202611300308"></script>
+  <script src="js/aliases.js?v=202611300339"></script>
+  <script src="js/seasons.js?v=202611300339"></script>
+  <script src="js/predictions.js?v=202611300339"></script>
+  <script src="js/config.js?v=202611300339"></script>
+  <script src="js/runtime.js?v=202611300339"></script>
+  <script src="js/app.js?v=202611300339"></script>
   <script>FP_START();</script>
 </body>
 </html>
