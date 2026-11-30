@@ -95,7 +95,7 @@ Work on a redesign or new scoring in a branch called `preview`, check it at **ht
 | **Promote preview to live** (`promote.yml`) | From the Actions tab, type `PROMOTE`. Copies the preview's code onto `main` in one commit, keeps main's saved data, game archive and workflows, and starts a full update so the live site is rescored with the new scoring. The live site switches over when that update finishes. |
 
 - **The preview is unlisted, not private.** Search engines are told to skip it (`robots.txt` and a `noindex` tag), but anyone who has the link can open it. GitHub Pages has no passwords.
-- **Before promoting,** merge `main` into `preview` and push it. Promoting copies the preview over main's code, so the workflow refuses if main has code changes the preview doesn't (the data updates don't count).
+- **Before promoting,** bring the preview up to date with main: `powershell -ExecutionPolicy Bypass -File ".\build\preview-sync.ps1"` merges main into preview, keeps the preview's own data where both changed, rebuilds and pushes. Promoting copies the preview over main's code, so the workflow refuses if main has code changes the preview doesn't (the data updates don't count).
 - **Workflow changes** go on `main` directly. Promoting never copies `.github/` from the preview, and only `main`'s copy of the update workflow can publish.
 - **To undo a promotion,** revert the "Promote preview ... to the live site" commit on `main` and run **Update First Pick** with mode `full`.
 
