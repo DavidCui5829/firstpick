@@ -18,13 +18,13 @@ function Invoke-GitHub($method, $path, $body) {
   Invoke-RestMethod @p
 }
 # Data folders GitHub keeps updated (only uploaded with -All)
-$state = @('build\data\', 'build\seasons\', 'build\pipeline\last-full.json', 'build\pipeline\cloud-out.json')
+$state = @('build\data\', 'build\seasons\', 'build\pipeline\last-full.json', 'build\pipeline\cloud-out.json', 'build\archive\')
 $files = @()
 foreach ($f in 'README.md', '.gitignore') { if (Test-Path "$root\$f") { $files += Get-Item "$root\$f" } }
 $files += Get-ChildItem "$root\.github" -Recurse -File
 $files += Get-ChildItem $b -Recurse -File | Where-Object {
   $rel = $_.FullName.Substring($root.Length + 1)
-  $rel -notmatch '^build\\backup-' -and $rel -notmatch '\\node_modules\\' -and ($All -or -not ($state | Where-Object { $rel.StartsWith($_) }))
+  $rel -notmatch '^build\\backup-' -and $rel -notmatch '\\node_modules\\' -and -not $rel.StartsWith('build\archive\') -and ($All -or -not ($state | Where-Object { $rel.StartsWith($_) }))
 }
 if ($WithSite) {
   # The built site too (only needed while GitHub Pages still publishes straight from the repository files)
@@ -39,6 +39,10 @@ foreach ($f in $files) {
   $blob = Invoke-GitHub Post '/git/blobs' @{ content = [Convert]::ToBase64String([IO.File]::ReadAllBytes($f.FullName)); encoding = 'base64' }
   $tree += @{ path = $rel; mode = '100644'; type = 'blob'; sha = $blob.sha }
 }
+# The game and scoreboard archive only exists on GitHub (the cloud and the scoreboard reader add to it), so it is never
+# uploaded from this PC, and -All keeps it as it is instead of deleting it
+if ($All) { $pt = Invoke-GitHub Get "/git/trees/$($parent.tree.sha)?recursive=1" $null
+  foreach ($e in @($pt.tree | Where-Object { $_.type -eq 'blob' -and $_.path -like 'build/archive/*' })) { $tree += @{ path = $e.path; mode = $e.mode; type = 'blob'; sha = $e.sha } } }
 $body = @{ tree = $tree }; if (-not $All) { $body.base_tree = $parent.tree.sha }
 $t = Invoke-GitHub Post '/git/trees' $body
 $msg = if ($Message) { $Message } elseif ($All) { 'First Pick source and data' } else { 'First Pick source update' }

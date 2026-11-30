@@ -2,7 +2,7 @@
 // events are all public), and writes the collector output to a file for build/update.ps1 -From.
 //   node build/cloud/collect.mjs <full|light> <output.json>
 import { chromium } from 'playwright';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -53,6 +53,29 @@ try {
   if (mode === 'full' && !(o.players && o.players.length >= 100)) throw new Error('Too few drivers scored: ' + (o.players || []).length);
   writeFileSync(outFile, out);
   log('saved', outFile, out.length, 'bytes,', (o.players || []).length, 'drivers');
+
+  // Game archive: profiles only show each driver's last 30 ranked games, so every game seen on any profile is kept for
+  // good in build/archive/ranked/<day>.json (one file per UTC day, one game per line). Runs every 30 minutes, and nobody
+  // can play 30 games in 30 minutes, so no game is missed from now on.
+  const games = await page.evaluate(() => {
+    const L = [];
+    for (const pr of Object.values((window.__FP && window.__FP.profiles) || {})) for (const g of ((pr && pr.rebuiltRanked && pr.rebuiltRanked.recent) || [])) {
+      if (!g.game || g.forfeit || !Array.isArray(g.score)) continue;
+      L.push({ id: g.game, at: g.at, m: g.mode, r: g.outcome, s: g.score, a: [pr.name, ...(g.mates || []).map((x) => x.name)], b: (g.opponents || []).map((x) => x.name), mvp: g.mvp ? pr.name : null });
+    }
+    return L;
+  });
+  const dir = join(here, '..', 'archive', 'ranked'); mkdirSync(dir, { recursive: true });
+  const byDay = {}; for (const g of games) (byDay[new Date(g.at).toISOString().slice(0, 10)] ||= []).push(g);
+  let added = 0;
+  for (const [day, list] of Object.entries(byDay)) {
+    const f = join(dir, day + '.json'); const have = new Map();
+    if (existsSync(f)) for (const g of JSON.parse(readFileSync(f, 'utf8'))) have.set(g.id, g);
+    for (const g of list) if (!have.has(g.id)) { have.set(g.id, g); added++; }
+    const rows = [...have.values()].sort((x, y) => x.at - y.at || (x.id < y.id ? -1 : 1));
+    writeFileSync(f, '[\n' + rows.map((g) => JSON.stringify(g)).join(',\n') + '\n]\n');
+  }
+  log('game archive:', added, 'new games from', games.length, 'seen on profiles');
 } finally {
   await browser.close();
 }
