@@ -61,7 +61,9 @@ try {
     const L = [];
     for (const pr of Object.values((window.__FP && window.__FP.profiles) || {})) for (const g of ((pr && pr.rebuiltRanked && pr.rebuiltRanked.recent) || [])) {
       if (!g.game || g.forfeit || !Array.isArray(g.score)) continue;
-      L.push({ id: g.game, at: g.at, m: g.mode, r: g.outcome, s: g.score, a: [pr.name, ...(g.mates || []).map((x) => x.name)], b: (g.opponents || []).map((x) => x.name), mvp: g.mvp ? pr.name : null });
+      // a/b: drivers on each side (a[0] is the profile's driver); ra/rb: the robot (team number) each of them used
+      L.push({ id: g.game, at: g.at, m: g.mode, r: g.outcome, s: g.score, a: [pr.name, ...(g.mates || []).map((x) => x.name)], b: (g.opponents || []).map((x) => x.name),
+        ra: [g.team ?? null, ...(g.mates || []).map((x) => x.team ?? null)], rb: (g.opponents || []).map((x) => x.team ?? null), mvp: g.mvp ? pr.name : null });
     }
     return L;
   });
@@ -71,7 +73,7 @@ try {
   for (const [day, list] of Object.entries(byDay)) {
     const f = join(dir, day + '.json'); const have = new Map();
     if (existsSync(f)) for (const g of JSON.parse(readFileSync(f, 'utf8'))) have.set(g.id, g);
-    for (const g of list) if (!have.has(g.id)) { have.set(g.id, g); added++; }
+    for (const g of list) { const o = have.get(g.id); if (!o) { have.set(g.id, g); added++; } else if (!o.ra && g.ra) have.set(g.id, g); }   // older rows get robots filled in
     const rows = [...have.values()].sort((x, y) => x.at - y.at || (x.id < y.id ? -1 : 1));
     writeFileSync(f, '[\n' + rows.map((g) => JSON.stringify(g)).join(',\n') + '\n]\n');
   }
