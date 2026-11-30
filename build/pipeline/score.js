@@ -115,14 +115,20 @@ window.FP_SCORE_RANKED = function (names, PRall, PEall, boards) {
 
   // Per-mode basics
   const M = {};
-  // Longest win streak in this season's recent ranked games (profile "best streak" is lifetime)
-  const seasonStreak = (n, m) => { let best = 0, run = 0; for (const r of ((PR[n].rebuiltRanked || {}).recent || []).filter((r) => r.mode === m && !r.forfeit && inSeason(n, r.at)).sort((a, b) => (a.at || 0) - (b.at || 0))) { if (r.outcome === 'win') { run++; best = Math.max(best, run); } else run = 0; } return best; };
+  // Longest win streak this season. Each recent game carries FRSim's own streak count (forfeit wins included), which can
+  // carry over from last season, so it is capped at this season's wins; unbeaten drivers' streak is all their wins.
+  const seasonStreak = (n, m, w, l, cur) => {
+    let best = 0; for (const r of ((PR[n].rebuiltRanked || {}).recent || [])) if (r.mode === m && r.outcome === 'win' && inSeason(n, r.at)) best = Math.max(best, r.streak || 0);
+    best = Math.max(best, cur || 0); if (!l) best = Math.max(best, w); return Math.min(best, w);
+  };
   for (const n of N0) { M[n] = {}; for (const [m] of MODES) { const x = (PR[n].rebuiltRanked.modes || {})[m] || {}; const b = (SEA[n] && SEA[n].base[m]) || { g: 0, w: 0, l: 0, d: 0 };
-    const g = Math.max(0, (x.games || 0) - b.g), w = Math.max(0, (x.wins || 0) - b.w), l = Math.max(0, (x.losses || 0) - b.l), d = Math.max(0, (x.draws || 0) - b.d);
+    // This season's record: FRSim's own season totals when the profile has them, otherwise lifetime minus past seasons
+    const sx = x.season && typeof x.season === 'object' && x.season.games != null ? x.season : null;
+    const g = sx ? sx.games || 0 : Math.max(0, (x.games || 0) - b.g), w = sx ? sx.wins || 0 : Math.max(0, (x.wins || 0) - b.w), l = sx ? sx.losses || 0 : Math.max(0, (x.losses || 0) - b.l), d = sx ? sx.draws || 0 : Math.max(0, (x.draws || 0) - b.d);
     const elo = (x.elo || []).filter((e) => !b.g || e[0] > b.g); let form = null; if (elo.length >= 15) form = elo[elo.length - 1][1] - elo[Math.max(0, elo.length - 21)][1];
     const hasBase = b.g > 0; const seasonPeak = hasBase ? Math.max(x.rating || 0, ...elo.map((e) => e[1])) || null : null;
     const ms = mar[m][n] || [], mv = mvp[m][n] || [0, 0];
-    M[n][m] = { rating: g ? (x.rating ?? null) : null, peak: hasBase ? seasonPeak : (x.peakRating ?? null), w, l, d, g, winPct: (w + l + d) ? Math.round(1000 * (w + 0.5 * d) / (w + l + d)) / 10 : null, fair: (w + 0.5 * d + K * 0.5) / (g + K), fav: x.favourite ? x.favourite.team : null, streak: hasBase ? seasonStreak(n, m) : (x.bestStreak ?? null), form,
+    M[n][m] = { rating: g ? (x.rating ?? null) : null, peak: hasBase ? seasonPeak : (x.peakRating ?? null), w, l, d, g, winPct: (w + l + d) ? Math.round(1000 * (w + 0.5 * d) / (w + l + d)) / 10 : null, fair: (w + 0.5 * d + K * 0.5) / (g + K), fav: x.favourite ? x.favourite.team : null, streak: hasBase || sx ? seasonStreak(n, m, w, l, x.streak) : (x.bestStreak ?? null), form,
       margin: ms.length ? ms.reduce((a, b) => a + b, 0) / ms.length : null, marginN: ms.length, mvp: mv[1] ? (mv[0] + 0.9) / (mv[1] + 3) : null, mvpN: mv[1], mvpRate: mv[1] ? Math.round(100 * mv[0] / mv[1]) : null }; } }
 
   /* Weights checked against the last 3 official tournaments (qual records and playoff winners, which this formula never sees).
