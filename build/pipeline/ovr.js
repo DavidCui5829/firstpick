@@ -48,9 +48,11 @@
   // with team defense starting from each driver's other modes (XDEF_PULL), the light pull no longer leaks defense to
   // regular teammates as much, and predictions and the owner's list both improved.
   const SCORING_PRIOR = { offense: 2, defense: 1, robot: 8 };
-  // Ranked fit: the pull toward average aims below it, at this share of the average points (offense and defense). Players
-  // with few games are weaker than average, so a random opponent counts as weak until their games say otherwise.
+  // Ranked fit: for players with few games the pull toward average aims below it, at this share of the average points
+  // (offense and defense), fading with their games. Players with few games score well under average, so a random
+  // opponent counts as weak until their games say otherwise.
   const LOW_TARGET = { offense: 0, defense: 0 };
+  const LOW_GAMES = 10;
   // Tournaments: a driver's tournament games are few, so the fit there keeps a light pull
   const TOURNAMENT_PRIOR = { offense: 1, defense: 1 };
   // A tournament OVR from little recent evidence counts less in Overall: its share (none since model 26) is scaled by w / (w + this), where w
@@ -298,7 +300,10 @@
     ids.forEach(([kind, id], j) => { ridge[j + 1] = lambda[kind] + (kind === 'defense' && targets?.has(id) ? XDEF_PULL : 0); });
     rows.forEach((r, i) => { for (const [v, c, fit] of entries[i]) if (fit) { diag[v] += r.w * c * c; b[v] += r.w * c * r.y; } });
     ids.forEach(([kind, id], j) => { if (kind === 'defense' && targets?.has(id)) b[j + 1] += XDEF_PULL * targets.get(id); });
-    if (prior.low) ids.forEach(([kind, id], j) => { if (LOW_TARGET[kind]) b[j + 1] += lambda[kind] * LOW_TARGET[kind] * mu; });
+    // Low-game target: full for a player with no games in their window, fading as games / (games + LOW_GAMES) grows
+    if (prior.low) ids.forEach(([kind, id], j) => { if (!LOW_TARGET[kind]) return;
+      let n = 0; for (const [, fit] of terms[kind].get(id).values()) if (fit) n++;
+      b[j + 1] += lambda[kind] * LOW_TARGET[kind] * mu * LOW_GAMES / (n + LOW_GAMES); });
     for (let v = 0; v < size; v++) diag[v] = diag[v] + ridge[v] || 1;
     const predict = (x) => rows.map((r, i) => entries[i].reduce((sum, [v, c]) => sum + c * x[v], 0));
     const apply = (x) => {
