@@ -513,7 +513,8 @@ FS.setupRankingColumns = () => {
     const rank = prefix ? prefix + 'rank' : 'overallRank';
     const columns = [[rank, '#', 'number'], ['player', 'Driver', 'driver']];
     if (!prefix) columns.push(['overall', 'Overall OVR', 'skill'], ['rankedOverall', 'Ranked OVR', 'ovr'],
-      ['tourneyScore', 'Tournament OVR', 'ovr'], ...FS.MODES.map(([name, k]) => [k + 'skill', name, 'ovr']));
+      ['tourneyScore', 'Tournament OVR', 'ovr'], ...FS.MODES.map(([name, k]) => [k + 'skill', name, 'ovr']),
+      ...(FS.modern ? [['scoringOverall', 'Scoring OVR', 'ovr']] : []));
     else {
       columns.push([prefix + 'skill', FS.modern ? 'Mode OVR' : 'Archived OVR', 'skill']);
       if (FS.modern) {
@@ -543,10 +544,9 @@ FS.modeRankingShares = (p, k) => {
 FS.overallRankingShares = (p) => {
   if (!FS.modern) return {};
   const { rankedWeight, rankedModeWeights } = window.FP_OVR;
-  const modes = FS.MODES.filter(([, k]) => p[k + 'skill'] != null);
-  const total = modes.reduce((sum, [mode]) => sum + rankedModeWeights[mode], 0);
+  // Every mode keeps its weight: one not played counts as an average driver (75)
   return { rankedOverall: p.tourneyScore == null ? 1 : rankedWeight, tourneyScore: 1 - rankedWeight,
-    ...Object.fromEntries(modes.map(([mode, k]) => [k + 'skill', rankedModeWeights[mode] / total])) };
+    ...Object.fromEntries(FS.MODES.map(([mode, k]) => [k + 'skill', rankedModeWeights[mode]])) };
 };
 
 FS.lb = (tb, mode, draw) => {
@@ -586,11 +586,13 @@ FS.lb = (tb, mode, draw) => {
         if (kind === 'ovr') cell.append(FS.heat(value, true));
         else cell.textContent = value == null ? '—' : kind === 'rating' ? FS.fmt(value) : kind === 'adjustment' && value > 0 ? '+' + value : value;
         const share = p[field + 'Share'] ?? overallShares[field];
-        if (value != null && share > 0) {
+        // On the overall board a mode with no score still counts in Ranked OVR, as an average driver (75)
+        const asAverage = value == null && !k && FS.modern && /^m[123]_skill$/.test(field) && p.rankedOverall != null;
+        if ((value != null || asAverage) && share > 0) {
           const weight = document.createElement('small'); weight.className = 'fs-ranking-weight';
           const pct = Math.round(share * 1000) / 10 + '%';
-          const label = document.createElement('span'); label.className = 'label'; label.textContent = ' weight';
-          weight.title = pct + ' weight';
+          const label = document.createElement('span'); label.className = 'label'; label.textContent = asAverage ? ' weight as 75' : ' weight';
+          weight.title = asAverage ? pct + ' weight. No score in this mode, so it counts as average (75).' : pct + ' weight';
           weight.append(pct, label); cell.append(weight);
         }
       }
@@ -731,14 +733,15 @@ dash.draw('accuracy', (el) => {
 FS.HELP_LIST = [
   ['Overall', 'Overall OVR', 'Overall is 70% ranked and 30% tournaments when both scores are available. With ranked evidence alone, Overall uses Ranked OVR.', ['Overall', 'Overall OVR', 'Average skill']],
   ['Overall', 'Overall rank', 'Where your Overall OVR places you among the top drivers on First Pick. Only drivers with 100 or more ranked games in total (all modes and seasons) get a rank.', ['#']],
-  ['Overall', 'Ranked', 'Ranked OVR combines placed modes. The 1v1, 2v2 and 3v3 weights are 40%, 30% and 30% before accounting for missing modes.', ['Ranked OVR', 'Ranked skill']],
+  ['Overall', 'Ranked', 'Ranked OVR combines the three modes: 25% 1v1, 40% 2v2 and 35% 3v3. A mode with no score counts as average (75).', ['Ranked OVR', 'Ranked skill']],
+  ['Overall', 'Scoring OVR', 'Your scoring (Active) across the three modes, with the same 25%, 40% and 35% weights. A mode with no score counts as average (75).', ['Scoring overall']],
   ['Overall', 'Tournaments', 'Tournament OVR uses the same model as ranked on every scored qualification and playoff game. It contributes 30% of Overall when available.', ['Tournament OVR', 'Event score']],
   ['Overall', '1v1 / 2v2 / 3v3', 'Your score in that mode comes from your last 50 games in 1v1 or your last 70 in 2v2 and 3v3: measured actions, plus an adjustment for results and the strength of each side.', ['1v1', '2v2', '3v3', 'Skill']],
   ['Overall', 'This week', 'How much your Overall OVR went up or down in the last 7 days. The line shows your OVR day by day.', ['7 days', 'Change in 7 days']],
   ['Overall', 'Last played', 'The date of your most recent ranked game.', ['Days since played', 'Points lost to inactivity']],
 
   ['Mode stats', 'Rating', 'Your FRSim ranked rating. On the OVR scale it stands in for anything not measured yet, such as feeding before a driver has passing data. A rating from an earlier season is marked with that season.', ['Rating score', 'Average rating', 'FRSim rating']],
-  ['Mode stats', 'Active', 'Scoring: what you add to your side\'s score with an average robot against average defense, compared with the other rated drivers. 50% of the mix in 1v1, 60% in 2v2 and 3v3.', ['Scoring OVR', 'Active contribution']],
+  ['Mode stats', 'Active', 'Scoring: what you add to your side\'s score with an average robot against average defense, compared with the other rated drivers. 50% of the mix in 1v1, 60% in 2v2 and 3v3.', ['Active contribution']],
   ['Mode stats', 'Inactive', 'Defense (points prevented) plus feeding (fuel passed). 50% of the mix in 1v1, 40% in 2v2 and 3v3. Defense counts more than feeding. Blocks don\'t count.', ['Inactive contribution']],
   ['Mode stats', 'Rating stand-in', 'Your FRSim rating on the OVR scale, standing in for the parts not measured yet (feeding before a driver has passing data, for example). Its weight is whatever those parts would carry.', []],
   ['Mode stats', 'Results', 'OVR added or taken away for winning more or less than both sides\' scoring, defense and robots predicted. Small samples count less.', []],

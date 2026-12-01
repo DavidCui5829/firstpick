@@ -7,7 +7,10 @@ strength, robot choice, ranked 70% / tournaments 30%, recent games weighted more
 total (all modes and seasons) are ranked. Seasons are not shown apart: the site has one ranking. Since model 11 the
 scoring itself runs over every season's games (the last 50 / 70 can come from any season), and drivers from earlier
 seasons who are not on a top board now are scored too (`carriedDrivers`, `build/pipeline/earlier.js`).
-`build/seasons.js` only adds up records across seasons.
+`build/seasons.js` only adds up records across seasons. Model 12 set the free settings to agree with top drivers' own
+ranking of the best drivers, as long as game predictions got no worse: Ranked OVR is 1v1 25%, 2v2 40%, 3v3 35%, a mode
+with no score counts as 75, and in ranked a part from few games leans more on the FRSim rating (`RANKED_RATING_PULL`).
+The overall board's Scoring OVR (`scoringOverall`) mixes each mode's active part with the same weights.
 
 ## Branches
 - `main` is the live site. A bot commits "Data update" about every 30 minutes. Only workflow and collector-infrastructure

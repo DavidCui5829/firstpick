@@ -17,7 +17,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://firstpicks.github.io/og.png">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/style.css?v=202612010745">
+  <link rel="stylesheet" href="css/style.css?v=202612011414">
 </head>
 <body>
 <div class="fs">
@@ -400,8 +400,9 @@
           <li><b>Scoring and defense.</b> Each season's scored games are fitted together: a side's points come from each driver's scoring, the robot each one used, and the other side's defense. In 2v2 and 3v3 each driver's own points (from the match feed) split their alliance's score, so a carried teammate isn't credited with a partner's points. Scoring is what you add with an average robot against average defense. Defense is points prevented: how far below their usual your opponents score. Blocks don't count.</li>
           <li><b>Results.</b> Each game's expected result comes from both sides' scoring, defense and robots, teammates included. Beating a stronger lineup earns more; losing to a weaker one costs more.</li>
           <li><b>Tournaments.</b> The same model on every scored qualification and playoff game.</li>
-          <li><b>Recent games.</b> Each driver is rated on their last 50 games in 1v1 and their last 70 in 2v2 and 3v3. Within those, game weight halves every 7 days. In tournaments it halves every 30 days. Drivers with few games are pulled toward average.</li>
-          <li><b>Overall.</b> Ranked makes up 70% and tournaments 30% when both are available. Ranked OVR uses 40% for 1v1, 30% for 2v2 and 30% for 3v3 across the modes you have placed in.</li>
+          <li><b>Recent games.</b> Each driver is rated on their last 50 games in 1v1 and their last 70 in 2v2 and 3v3. Within those, game weight halves every 7 days. In tournaments it halves every 30 days. A part measured from few games leans on the driver's FRSim rating.</li>
+          <li><b>Overall.</b> Ranked makes up 70% and tournaments 30% when both are available. Ranked OVR uses 25% for 1v1, 40% for 2v2 and 35% for 3v3. A mode with no score counts as average (75). Scoring OVR mixes each mode's Active part the same way.</li>
+          <li><b>Checked against top drivers.</b> These weights were picked to agree with a ranking of the best drivers made by top drivers, as long as game predictions got no worse.</li>
           <li><b>Who is ranked.</b> Only drivers with 100 or more ranked games in total, across all modes and seasons, get a rank. Others still have a score and show up when you search for them.</li>
           <li><b>Seasons.</b> All seasons count together as one ranking. Each mode uses the driver's last 50 or 70 games from any season, newest first, and older games count less. A mode not played lately keeps its last score. Records add up across seasons. Season 1 was re-scored with this formula from its last 11 days of archived games (Nov 17-27).</li>
         </ul>
@@ -446,16 +447,16 @@
     var C = window.FP_SEASONS = {"current":"2","withData":["1","2"],"seasons":[{"id":"1","name":"Season 1","status":"ended","ranks":"s1","start":null,"ends":null,"ended":"2026-11-28"},{"id":"2","name":"Season 2","status":"live","ranks":"s2","start":"2026-11-28","ends":"2026-12-12","ended":null}]};
     // Seasons are no longer shown apart: every season with data is loaded and js/seasons.js combines them into one ranking
     window.FP_SEASON_SEL = { id: 'all', ids: C.withData, prev: null };
-    C.withData.forEach(function (id) { ['players','robots','teammates','rivals','tournament','events','playerEvents','excluded','eventQuals','eventPlayoffs','meta','history'].forEach(function (s) { document.write('<script src="seasons/' + id + '/' + s + '.js?v=202612010745"><\/script>'); }); });
+    C.withData.forEach(function (id) { ['players','robots','teammates','rivals','tournament','events','playerEvents','excluded','eventQuals','eventPlayoffs','meta','history'].forEach(function (s) { document.write('<script src="seasons/' + id + '/' + s + '.js?v=202612011414"><\/script>'); }); });
   })();
   </script>
-  <script src="js/aliases.js?v=202612010745"></script>
-  <script src="pipeline/ovr.js?v=202612010745"></script>
-  <script src="js/seasons.js?v=202612010745"></script>
-  <script src="js/predictions.js?v=202612010745"></script>
-  <script src="js/config.js?v=202612010745"></script>
-  <script src="js/runtime.js?v=202612010745"></script>
-  <script src="js/app.js?v=202612010745"></script>
+  <script src="js/aliases.js?v=202612011414"></script>
+  <script src="pipeline/ovr.js?v=202612011414"></script>
+  <script src="js/seasons.js?v=202612011414"></script>
+  <script src="js/predictions.js?v=202612011414"></script>
+  <script src="js/config.js?v=202612011414"></script>
+  <script src="js/runtime.js?v=202612011414"></script>
+  <script src="js/app.js?v=202612011414"></script>
   <script>FP_START();</script>
 </body>
 </html>

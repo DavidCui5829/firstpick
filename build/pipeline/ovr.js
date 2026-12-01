@@ -2,12 +2,19 @@
 (() => {
   // 11: seasons don't matter. One scoring pass over every game from any season; drivers from earlier seasons who are
   // not on a top board now are scored too (carriedDrivers).
-  const VERSION = 11;
+  // 12: settings picked to agree with a ranking of the best drivers made by top drivers, as long as predicting game
+  // winners got no worse: 2v2 and 3v3 count more, a mode a driver has no score in counts as an average driver, and in
+  // ranked a part measured from few games leans more on the FRSim rating. The structure (active / inactive split,
+  // windows, opponents, teammates, robots, recency, results) is unchanged.
+  const VERSION = 12;
   const MODES = [['1v1', 'm1_'], ['2v2', 'm2_'], ['3v3', 'm3_']];
-  const rankedModeWeights = { '1v1': 0.40, '2v2': 0.30, '3v3': 0.30 };
+  const rankedModeWeights = { '1v1': 0.25, '2v2': 0.40, '3v3': 0.35 };
   const rankedWeight = 0.70;
   const RANKED_HALF_LIFE = 7;
   const TOURNAMENT_HALF_LIFE = 30;
+  // Ranked only (tournaments keep 5): how much game weight a measured part needs before it counts as much as the FRSim
+  // rating it starts from
+  const RANKED_RATING_PULL = 10;
   // Each driver's ranked OVR in a mode uses only their most recent games there (the owner's spec): 50 in 1v1, 70 in 2v2
   // and 3v3, counted back from now, from any season. Older games still help rate the other drivers in them, with this
   // driver's current values.
@@ -304,6 +311,7 @@
     ]));
     const rows = new Map();
     const strength = new Map();
+    const pull = timing.ratingPull ?? 5;
     for (const d of drivers) {
       const actions = {};
       const rating = observed(d.rating) ? ratingField(d.rating) : null;
@@ -313,7 +321,7 @@
         const weight = sample?.weight ?? sample?.n;
         actions[metric] = Number.isFinite(sample?.avg) && sample.n > 0 ? {
           avg: round(sample.avg), n: sample.n,
-          raw: start + (fields[metric](sample.avg) - start) * weight / (weight + 5)
+          raw: start + (fields[metric](sample.avg) - start) * weight / (weight + pull)
         } : null;
         // Part scores are kept off the 40-99 cap so they add up to the starting OVR; the site shows 99+ / <40
         if (actions[metric]) actions[metric].score = round(actions[metric].raw);
@@ -388,6 +396,7 @@
         // Every measured part starts from the FRSim-rating stand-in and moves to the measurement as games build up, so a
         // part measured from a game or two (new passing data, say) doesn't drag a strong driver toward average
         asOf, halfLife: RANKED_HALF_LIFE, shrinkToRating: true, fillMissing: true, windows,
+        ratingPull: RANKED_RATING_PULL,
         expected: model ? (g) => model.winChance(g) : null
       }) }];
     }));
@@ -440,6 +449,7 @@
         p[k + 'oppExpGames'] = row?.games ?? 0;
       }
       p.rankedOverall = rankedOverall(p);
+      p.scoringOverall = scoringOverall(p);
     }
     // Drivers from earlier seasons (carriedDrivers): last played is their newest game in hand, which can be this season's
     const carried = new Map(players.filter((p) => p.carried).map((p) => [key(p.player), p]));
@@ -466,9 +476,15 @@
     }
   }
 
-  function rankedOverall(player) {
-    return round(weighted(MODES.map(([mode, k]) => [player[k + 'skill'], rankedModeWeights[mode]])));
+  // The three modes with rankedModeWeights. A mode the driver has no score in counts as an average driver (75), so the
+  // overall ranking favours drivers who are strong in every mode; with no score in any mode there is none.
+  function acrossModes(player, field) {
+    if (!MODES.some(([, k]) => Number.isFinite(player[k + field]))) return null;
+    return round(weighted(MODES.map(([mode, k]) => [Number.isFinite(player[k + field]) ? player[k + field] : neutral, rankedModeWeights[mode]])));
   }
+  const rankedOverall = (player) => acrossModes(player, 'skill');
+  // Scoring across modes (the overall board's Scoring column): each mode's active part, mixed the same way
+  const scoringOverall = (player) => acrossModes(player, 'pointsScore');
 
   function overall(ranked, tournament) {
     return round(weighted([[ranked, rankedWeight], [tournament, 1 - rankedWeight]]));
@@ -512,7 +528,8 @@
     return out;
   }
 
-  const api = { VERSION, MODES, rankedModeWeights, rankedWeight, RANKED_HALF_LIFE, TOURNAMENT_HALF_LIFE, RANKED_WINDOW, recentWindows,
+  const api = { VERSION, MODES, rankedModeWeights, rankedWeight, RANKED_HALF_LIFE, TOURNAMENT_HALF_LIFE, RANKED_WINDOW,
+    RANKED_RATING_PULL, recentWindows, scoringOverall,
     actionShares, inactiveSplit, actionWeights, observed, validScore, completeGame, archiveGame, feedGame, attachFeedStats, robotId, scoreRows, scoringModel,
     feedingModel, rateMode, applyRanked, carriedDrivers,
     rankPositions, rankedOverall, overall, archivedScale, weighted, round, recency };
