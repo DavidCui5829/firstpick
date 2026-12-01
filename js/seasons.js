@@ -156,7 +156,12 @@
   if (modern) D.rankingSeasons = partIds;
   const seasonAt = new Map(partIds.map((id) => [id, Date.parse(S[id].meta?.fullAt)]));
   const asOf = seasonAt.get(partIds[partIds.length - 1]);
+  const current = partIds[partIds.length - 1];
   const by = {}, sid = new Map(); compatiblePlayers.forEach((rows, pi) => rows.forEach((r) => { sid.set(r, partIds[pi]); (by[r.player] = by[r.player] || []).push(r); }));
+  // Model 11 scores each driver once over every season's games (their last 50 / 70 from any season), so a current-season
+  // row from model 11 already holds the whole score and its parts: nothing is blended in from earlier seasons' rows.
+  const ALL_GAMES = 11;
+  const allGames = (r) => r && sid.get(r) === current && r.wv >= ALL_GAMES;
   // Each driver's mode score uses only their last 50 games in 1v1 and last 70 in 2v2 and 3v3 (OVR.RANKED_WINDOW), across
   // seasons: the newest season takes its games first and an earlier season counts only for what is left of the window.
   // entries: newest first, [games on record, games behind the score, when they were played]. windowFit gives how many of
@@ -190,7 +195,8 @@
   const addSeasonInputs = (player, rows) => {
     if (!modern) return;
     for (const [mode, k] of OVR.MODES) {
-      const scored = rows.filter((r) => Number.isFinite(r[k + 'skill'])).reverse();   // newest season first
+      const scored = allGames(rows[rows.length - 1]) ? [rows[rows.length - 1]].filter((r) => Number.isFinite(r[k + 'skill']))
+        : rows.filter((r) => Number.isFinite(r[k + 'skill'])).reverse();   // newest season first
       const evidence = windowWeights(mode, scored.map((r) => seasonEntry(r, k)), asOf);
       const inputs = scored.map((r, i) => [r, rows.length === 1 ? 1 : evidence[i]]).filter(([, w]) => w > 0);
       const total = inputs.reduce((sum, [, w]) => sum + w, 0);
@@ -218,11 +224,14 @@
     }
     const o = Object.assign({}, rows[rows.length - 1]);
     const keys = new Set(rows.flatMap((r) => Object.keys(r)));
-    const fit = modern ? windowShares(rows) : null;
+    const whole = allGames(rows[rows.length - 1]) ? rows[rows.length - 1] : null;
+    const fit = modern ? windowShares(whole ? [whole] : rows) : null;
     const inWindow = (f, r) => fit[f.slice(0, 3)].get(r) || { share: 0, recency: 0 };
     for (const f of keys) {
       const vals = rows.map((r) => r[f]);
       if (modern && /^m[123]_skill$/.test(f)) continue;
+      // The games behind a model 11 score and their per-game stats: that row's own (records still add up below)
+      if (whole && (WINDOW_SUM.test(f) || SAMPLE_WEIGHT[f.slice(3)] || /^m[123]_(c[A-Z][A-Za-z0-9]*|gamesAt|startingOvr|ratingOvr|action)$/.test(f))) { o[f] = whole[f] ?? null; continue; }
       if (SUM.test(f)) {
         o[f] = modern && WINDOW_SUM.test(f) ? rows.reduce((s, r) => s + Math.round((r[f] || 0) * inWindow(f, r).share), 0)
           : vals.reduce((s, v) => s + (v || 0), 0);
@@ -270,16 +279,16 @@
       if (!archivedTournaments.has(key)) archivedTournaments.set(key, []);
       archivedTournaments.get(key).push(row);
     }
-    const current = partIds[partIds.length - 1];
     D.history = Object.fromEntries(Object.entries(last.history || {}).map(([day, snap]) => {
       const scores = {};
       const date = Math.min(Date.parse(day + 'T23:59:59Z'), asOf);
       for (const [name, row] of Object.entries(snap)) {
         if (row[7] !== OVR.VERSION || row[0] == null) continue;
         const driver = AL[name] || name;
-        const earlier = (by[driver] || []).filter((p) => sid.get(p) !== current);
-        // Same window as above: that day's games first, then earlier seasons for what is left
+        const earlier = row[7] >= ALL_GAMES ? [] : (by[driver] || []).filter((p) => sid.get(p) !== current);
+        // Model 11 snapshots already cover every season. Older ones: same window as above: that day's games first, then earlier seasons for what is left
         const modeScores = Object.fromEntries(OVR.MODES.map(([mode, k], i) => {
+          if (row[7] >= ALL_GAMES) return [k + 'skill', Number.isFinite(row[i + 1]) ? row[i + 1] : null];
           const before = earlier.filter((p) => Number.isFinite(p[k + 'skill'])).reverse();
           const now = Number.isFinite(row[i + 1]) ? row[i + 9] || 0 : 0;
           const w = windowWeights(mode, [[now, now, date], ...before.map((p) => seasonEntry(p, k))], date);

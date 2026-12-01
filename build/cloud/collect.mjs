@@ -7,6 +7,7 @@ import vm from 'node:vm';
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { createRequire } from 'node:module';
 import { updateFeed } from './feed.mjs';
 
 const mode = process.argv[2] || 'full';
@@ -27,16 +28,19 @@ for (const kind of ['light', 'full']) {
     log('Ranked replay cache unavailable:', error.message);
   }
 }
-// This season's games from the permanent game archive, so scoring sees the whole season rather than each profile's last
-// 30 games. FP_ARCHIVE_DIR points elsewhere (the preview refresh reads the live archive that way).
+// Every game in the permanent game archive, from any season (model 11: seasons don't matter, each driver's last 50 / 70
+// games count back from now), so scoring sees far more than each profile's last 30 games. FP_ARCHIVE_DIR points elsewhere
+// (the preview refresh reads the live archive that way).
 const archive = [];
 const archiveDir = process.env.FP_ARCHIVE_DIR || join(here, '..', 'archive', 'ranked');
-if (mode === 'full' && cur.start && existsSync(archiveDir)) {
-  for (const f of readdirSync(archiveDir).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f) && f.slice(0, 10) >= cur.start)) {
+if (mode === 'full' && existsSync(archiveDir)) {
+  for (const f of readdirSync(archiveDir).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f))) {
     try { archive.push(...JSON.parse(readFileSync(join(archiveDir, f), 'utf8'))); } catch (error) { log('archive file skipped:', f, error.message); }
   }
 }
-log('archive games this season:', archive.length);
+log('archive games, all seasons:', archive.length);
+// Renamed drivers and earlier seasons' drivers: drivers not on a top board now are scored too, from their archived games
+const earlier = createRequire(import.meta.url)('../pipeline/earlier.js').earlierSeasons(join(here, '..'));
 
 const key = process.env.FRSIM_API_KEY;
 if (!key) {
@@ -110,6 +114,8 @@ for (const script of ['ovr.js', 'replay-stats.js', 'ranked-stats.js', 'event-ovr
   vm.runInContext(readFileSync(join(pipe, script), 'utf8'), ctx, { filename: script });
 }
 ctx.FP_SEASON_START = cur.start || null;
+ctx.FP_ALIASES = Object.fromEntries(earlier.aliases);
+ctx.FP_EARLIER = earlier.players;
 try {
   log('collecting (' + mode + ')');
   let last = '';

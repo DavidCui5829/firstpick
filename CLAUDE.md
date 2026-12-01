@@ -4,8 +4,10 @@ Static scouting site for FRSim Rebuilt, published by GitHub Actions to https://f
 the owner's spec: active (scoring) / inactive (defense + feeding) 50/50 in 1v1 and 60/40 in team modes, defense is points
 prevented (blocks don't count), each driver's last 50 games in 1v1 and last 70 in team modes, opponent and teammate
 strength, robot choice, ranked 70% / tournaments 30%, recent games weighted more. Only drivers with 100+ ranked games in
-total (all modes and seasons) are ranked. Seasons are not shown apart: the site has one ranking, and the last 50 / 70
-games can come from any season (`build/seasons.js` combines them).
+total (all modes and seasons) are ranked. Seasons are not shown apart: the site has one ranking. Since model 11 the
+scoring itself runs over every season's games (the last 50 / 70 can come from any season), and drivers from earlier
+seasons who are not on a top board now are scored too (`carriedDrivers`, `build/pipeline/earlier.js`).
+`build/seasons.js` only adds up records across seasons.
 
 ## Branches
 - `main` is the live site. A bot commits "Data update" about every 30 minutes. Only workflow and collector-infrastructure

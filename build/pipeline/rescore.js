@@ -1,7 +1,7 @@
 // Re-scores saved data with the current driver OVR, without collecting again. Use it after changing the scoring.
 //
-// Current season: re-scores the last full collection (build/pipeline/last-full.json) as of its own time, with this
-// season's games from the game archive up to then, and writes it as collector output for build/update.ps1:
+// Current season: re-scores the last full collection (build/pipeline/last-full.json) as of its own time, with every
+// season's games from the game archive up to then (plus earlier seasons' drivers not on a top board now), and writes it as collector output for build/update.ps1:
 //   node build/pipeline/rescore.js <output.json>
 //   powershell -ExecutionPolicy Bypass -File .\build\update.ps1 -From <output.json> -NoDeploy
 //
@@ -16,24 +16,10 @@ const root = path.join(__dirname, '..');
 const season = JSON.parse(fs.readFileSync(path.join(root, 'season.json'), 'utf8'));
 const dir = process.env.FP_ARCHIVE_DIR || path.join(root, 'archive', 'ranked');
 
-// Renamed drivers: FRSim lists a driver's old names in their profile ("was"), and games keep the name used at the time,
-// so old names become the current one before scoring (e.g. Pongo -> Homeless_Gamer).
-const ALIAS = (() => {
-  const map = new Map();
-  const files = [path.join(root, 'data', 'players.json'), ...season.seasons.map((s) => path.join(root, 'seasons', String(s.id), 'players.json'))];
-  for (const f of files) {
-    if (!fs.existsSync(f)) continue;
-    for (const p of JSON.parse(fs.readFileSync(f, 'utf8').replace(/^\uFEFF/, ''))) {
-      for (const w of [].concat(p.was || [])) if (typeof w === 'string' && w && w !== p.player) map.set(w.toLowerCase(), p.player);
-    }
-  }
-  return map;
-})();
-const currentName = (name) => {
-  let n = name;
-  for (let i = 0; i < 10 && ALIAS.has(String(n).toLowerCase()); i++) n = ALIAS.get(String(n).toLowerCase());
-  return n;
-};
+// Renamed drivers (old names become the current one before scoring, e.g. Pongo -> Homeless_Gamer) and earlier seasons'
+// saved drivers, newest season first
+const EARLIER = require('./earlier').earlierSeasons(root);
+const currentName = EARLIER.currentName;
 // Games carry current names, so saved rows are scored under their current name too, then keep the name they were saved
 // with (an ended season's rows can still hold the old name, e.g. AidoPotatoe in Season 1 for Burgers)
 function applyRanked(players, games, asOf) {
@@ -138,12 +124,14 @@ if (at >= 0) {
   if (!outFile) { console.error('Usage: node build/pipeline/rescore.js <output.json>  |  --season <ended season id>'); process.exit(1); }
   const out = JSON.parse(fs.readFileSync(path.join(__dirname, 'last-full.json'), 'utf8').replace(/^﻿/, ''));
   if (out.mode !== 'full' || !Array.isArray(out.players)) throw new Error('last-full.json has no full collection to re-score');
-  const cur = season.seasons.find((s) => String(s.id) === String(season.current)) || {};
   const asOf = Date.parse(out.generatedAt);
-  const from = cur.start ? day(cur.start) : 0;
-  const { games: archived, added } = archiveGames(from, asOf + 1, out.games || []);
-  const { games, joined, added: fromFeed } = withFeed(archived, from, asOf + 1);
+  // Model 11: games from every season; each driver's last 50 / 70 count back from the collection's time
+  const { games: archived, added } = archiveGames(0, asOf + 1, out.games || []);
+  const { games, joined, added: fromFeed } = withFeed(archived, 0, asOf + 1);
+  // Earlier rows saved by an older re-score are replaced, then drivers from earlier seasons not on a top board are added
+  out.players = out.players.filter((p) => !p.carried);
+  out.players.push(...OVR.carriedDrivers(out.players, EARLIER.players));
   applyRanked(out.players, games, asOf);
   fs.writeFileSync(outFile, JSON.stringify(out));
-  console.log(`Re-scored ${out.players.length} drivers as of ${out.generatedAt} with model ${OVR.VERSION}: ${games.length} games (${added} from the archive; feed stats on ${joined}, ${fromFeed} more from the feed).`);
+  console.log(`Re-scored ${out.players.length} drivers (${out.players.filter((p) => p.carried).length} from earlier seasons) as of ${out.generatedAt} with model ${OVR.VERSION}: ${games.length} games (${added} from the archive; feed stats on ${joined}, ${fromFeed} more from the feed).`);
 }

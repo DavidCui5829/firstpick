@@ -36,114 +36,92 @@ test('overall and action weights use available sources only', () => {
   assert.equal(a.action, OVR.round((w1.points * a.actions.points.raw + w1.stops * a.actions.stops.raw) / (w1.points + w1.stops)));
 });
 
-test('All Seasons places archived seasons on the current scale before blending', () => {
-  const archive = [
-    { player: 'A', m1_skill: 90, m1_games: 50, m1_rating: 1200 },
-    { player: 'B', m1_skill: 80, m1_games: 50, m1_rating: 1250 },
-    { player: 'David', m1_skill: 75, m1_games: 104, m1_rating: 1577 },
-    { player: 'NV_', m1_skill: 65, m1_games: 383, m1_rating: 1625 },
-    { player: 'Few', m1_skill: 99, m1_games: 6, m1_rating: 1100 }
-  ];
-  const active = [
-    { player: 'David', m1_skill: 92.3, m1_games: 28, wv: OVR.VERSION },
-    { player: 'NV_', m1_skill: 85.7, m1_games: 44, wv: OVR.VERSION }
-  ];
-  const dates = ['2026-11-28T20:00:00Z', '2026-11-30T04:00:00Z'];
-  const window = { FP_OVR: OVR, FP_SEASON_SEL: { id: 'all', ids: ['1', '2'] }, FP_S: {
-    1: { players: archive, meta: { fullAt: dates[0] } },
-    2: { players: active, meta: { fullAt: dates[1] } }
-  } };
-  const seasons = fs.readFileSync(path.join(__dirname, '..', 'seasons.js'), 'utf8');
-  vm.runInNewContext(seasons, { window });
-  const place = OVR.archivedScale(archive.map((p) => p.m1_skill));
-  const decay = OVR.recency(Date.parse(dates[0]), Date.parse(dates[1]), OVR.RANKED_HALF_LIFE);
-  const scores = new Map(window.FP_DATA.players.map((p) => [p.player, p]));
-  assert.equal(scores.get('David').m1_season1, place(75, 104));
-  // Last 50 1v1 games: this season's 28 (David) and 44 (NV_) first, then Season 1 fills what is left (22 and 6)
-  assert.equal(scores.get('David').m1_skill, OVR.round(OVR.weighted([[place(75, 104), 22 * decay], [92.3, 28]])));
-  assert.equal(scores.get('NV_').m1_skill, OVR.round(OVR.weighted([[place(65, 383), 6 * decay], [85.7, 44]])));
-  assert.equal(scores.get('David').m1_season1Share, 22 * decay / (22 * decay + 28));
-  assert.equal(scores.get('David').m1_season2, 92.3);
-  // A top score from a handful of games no longer lands at the top of the scale
-  assert.ok(scores.get('Few').m1_skill < scores.get('A').m1_skill);
-  assert.ok(Math.max(...window.FP_DATA.players.map((p) => p.m1_skill)) < 99);
-});
-
-test('All Seasons weighs each season by the games behind its score and how long ago they were played', () => {
+test('model 11: the current score covers every season; records add up across seasons', () => {
   const day = 864e5, now = Date.parse('2026-12-01T00:00:00Z');
-  // Season 1: 250 games on record, but the score rests on 60 games played about 10 days ago. Season 2: 30 recent games.
-  const s1 = [{ player: 'Matt', m2_skill: 96, m2_games: 250, m2_resultGames: 60, m2_gamesAt: now - 10 * day, wv: OVR.VERSION }];
-  const s2 = [{ player: 'Matt', m2_skill: 83, m2_games: 38, m2_resultGames: 30, m2_gamesAt: now - 1 * day, wv: OVR.VERSION }];
-  for (let i = 0; i < 5; i++) { s1.push({ player: 'X' + i, m2_skill: 75, m2_games: 50, wv: OVR.VERSION }); s2.push({ player: 'X' + i, m2_skill: 75, m2_games: 50, wv: OVR.VERSION }); }
-  const window = { FP_OVR: OVR, FP_SEASON_SEL: { id: 'all', ids: ['1', '2'] }, FP_S: {
-    1: { players: s1, meta: { fullAt: '2026-11-28T00:00:00Z' } }, 2: { players: s2, meta: { fullAt: '2026-12-01T00:00:00Z' } } } };
-  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'seasons.js'), 'utf8'), { window });
-  const matt = window.FP_DATA.players.find((p) => p.player === 'Matt');
-  // Last 70 games: this season's 38 come first, so Season 1 counts for the 32 left (fewer than the 60 behind its score)
-  const w1 = 32 * OVR.recency(now - 10 * day, now, OVR.RANKED_HALF_LIFE), w2 = 30 * OVR.recency(now - day, now, OVR.RANKED_HALF_LIFE);
-  near(matt.m2_season1Share, w1 / (w1 + w2));
-  assert.equal(matt.m2_skill, OVR.round((96 * w1 + 83 * w2) / (w1 + w2)));
-  assert.ok(matt.m2_season1Share < 0.5);   // weighted by season totals (250 vs 38 games), Season 1 would have counted ~85%
-});
-
-test('a mode played only in an earlier season keeps its last score', () => {
-  const day = 864e5, now = Date.parse('2026-12-01T00:00:00Z');
-  // Matt: 3v3 only last season (99, 56 games ~10 days ago); this season he plays 1v1 and 2v2 (Ranked OVR 85)
-  const s1 = [{ player: 'Matt', m3_skill: 99, m3_games: 208, m3_resultGames: 56, m3_gamesAt: now - 10 * day, m2_skill: 96, m2_games: 247, m2_resultGames: 65, m2_gamesAt: now - 11 * day, wv: OVR.VERSION },
-    { player: 'Gone', m3_skill: 95, m3_games: 120, m3_resultGames: 40, m3_gamesAt: now - 10 * day, wv: OVR.VERSION }];
-  const s2 = [{ player: 'Matt', m1_skill: 86, m1_games: 46, m1_resultGames: 39, m1_gamesAt: now - day, m2_skill: 84, m2_games: 38, m2_resultGames: 30, m2_gamesAt: now - day, rankedOverall: 85, wv: OVR.VERSION }];
-  for (let i = 0; i < 5; i++) { s1.push({ player: 'X' + i, m3_skill: 75, m3_games: 50, wv: OVR.VERSION }); s2.push({ player: 'X' + i, m3_skill: 75, m3_games: 50, wv: OVR.VERSION }); }
+  // Season 1 rows come from model 10. Season 2 rows are scored over every season's games, so their score stands as is.
+  const s1 = [{ player: 'Burgers', m1_skill: 95, m1_pointsScore: 97, m1_pointsAvg: 700, m1_pointsAdjustedN: 50, m1_resultGames: 50,
+      m1_wins: 150, m1_losses: 50, m1_games: 200, m1_rating: 1700, m2_skill: 90, m2_games: 80, m2_wins: 60, m2_losses: 20, wv: 10 },
+    { player: 'Gone', m3_skill: 95, m3_games: 120, m3_wins: 90, m3_losses: 30, m3_rating: 1500, region: 'EU', wv: 10 }];
+  const s2 = [{ player: 'Burgers', m1_skill: 88, m1_pointsScore: 85, m1_pointsAvg: 820, m1_pointsAdjustedN: 50, m1_resultGames: 50,
+      m1_shares: { points: 0.5, stops: 0.3, feeds: 0.2 }, m1_wins: 15, m1_losses: 5, m1_games: 20, m1_rating: 1400, m1_gamesAt: now - 2 * day,
+      m2_skill: 91, m2_resultGames: 70, m2_games: 0, m2_wins: 0, m2_losses: 0, wv: OVR.VERSION },
+    // Not on a top board this season: carried over with no record of its own, scored from archived games
+    { player: 'Gone', carried: true, m3_skill: 93, m3_resultGames: 70, m3_rating: 1350, m3_games: 0, m3_wins: 0, m3_losses: 0, lastPlayed: '2026-11-27', wv: OVR.VERSION }];
+  for (let i = 0; i < 5; i++) { s1.push({ player: 'X' + i, m1_skill: 75, m1_games: 50, wv: 10 }); s2.push({ player: 'X' + i, m1_skill: 75, m1_games: 50, wv: OVR.VERSION }); }
   const window = { FP_OVR: OVR, FP_SEASON_SEL: { id: 'all', ids: ['1', '2'] }, FP_S: {
     1: { players: s1, meta: { fullAt: '2026-11-28T00:00:00Z' } }, 2: { players: s2, meta: { fullAt: '2026-12-01T00:00:00Z' } } } };
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'seasons.js'), 'utf8'), { window });
   const by = new Map(window.FP_DATA.players.map((p) => [p.player, p]));
-  const e = (games, age) => games * OVR.recency(now - age * day, now, OVR.RANKED_HALF_LIFE);
-  // Its last 70 games all come from Season 1, so the Season 1 score stands; the same with no games this season at all
-  assert.equal(by.get('Matt').m3_skill, 99);
-  assert.equal(by.get('Matt').m3_season1Share, 1);
-  assert.equal(by.get('Gone').m3_skill, 95);
-  // A mode with games this season: this season's 38 games first, then Season 1 for the 32 left of the 70
-  const w1 = e(32, 11), w2 = e(30, 1);
-  near(by.get('Matt').m2_skill, OVR.round((96 * w1 + 84 * w2) / (w1 + w2)), 0.05);
-  assert.equal(by.get('Matt').m3_faded, undefined);
+  const b = by.get('Burgers'), g = by.get('Gone');
+  // Scores and their parts: this season's row only, nothing blended in from Season 1
+  assert.equal(b.m1_skill, 88);
+  assert.equal(b.m1_pointsScore, 85);
+  assert.equal(b.m1_season1, undefined);
+  assert.equal(b.m1_season2Share, 1);
+  assert.deepEqual({ ...b.m1_shares }, { points: 0.5, stops: 0.3, feeds: 0.2 });
+  // A mode played only last season still has its score from those games
+  assert.equal(b.m2_skill, 91);
+  assert.equal(g.m3_skill, 93);
+  // The card's per-game stats and game counts are the score's own games; records add up across seasons
+  assert.equal(b.m1_pointsAvg, 820);
+  assert.equal(b.m1_pointsAdjustedN, 50);
+  assert.equal(b.m1_resultGames, 50);
+  assert.equal(b.m1_wins, 165);
+  assert.equal(b.m1_games, 220);
+  assert.equal(b.m2_wins, 60);
+  assert.equal(g.m3_wins, 90);
+  // Ratings: the newest season the mode was played in. A carried driver has no games this season, so Season 1's.
+  assert.equal(b.m1_rating, 1400);
+  assert.equal(g.m3_rating, 1500);
+  assert.equal(g.m3_ratingSeason, '1');
+  assert.equal(g.region, 'EU');
+  assert.equal(g.lastPlayed, '2026-11-27');
 });
 
-test('All Seasons counts an earlier season only for what is left of the last 50 / 70 games', () => {
-  const day = 864e5, now = Date.parse('2026-12-01T00:00:00Z');
-  // Chromey: 77 1v1 games this season fill the last 50, so Season 1's 1v1 doesn't count. Burgers: 20 this season, so
-  // Season 1 fills the other 30.
-  const s1 = [{ player: 'Chromey', m1_skill: 70, m1_pointsScore: 66, m1_pointsAvg: 500, m1_pointsAdjustedN: 90, m1_wins: 80, m1_losses: 40,
-      m1_games: 120, m1_resultGames: 90, m1_gamesAt: now - 8 * day, wv: OVR.VERSION },
-    { player: 'Burgers', m1_skill: 95, m1_pointsScore: 97, m1_shares: { points: 0.5, stops: 0.32, feeds: 0 }, m1_baselineOvrShare: 0.18,
-      m1_pointsAvg: 700, m1_pointsAdjustedN: 150, m1_games: 200, m1_resultGames: 150, m1_gamesAt: now - 8 * day, wv: OVR.VERSION }];
-  const s2 = [{ player: 'Chromey', m1_skill: 94, m1_pointsScore: 92, m1_pointsAvg: 800, m1_pointsAdjustedN: 70, m1_wins: 60, m1_losses: 17,
-      m1_games: 77, m1_resultGames: 70, m1_gamesAt: now - day, wv: OVR.VERSION },
-    { player: 'Burgers', m1_skill: 85, m1_pointsScore: 83, m1_shares: { points: 0.5, stops: 0.32, feeds: 0.18 }, m1_baselineOvrShare: 0,
-      m1_pointsAvg: 900, m1_pointsAdjustedN: 18, m1_games: 20, m1_resultGames: 18, m1_gamesAt: now - day, wv: OVR.VERSION }];
+test('model 11 history snapshots are used as they are', () => {
+  const s1 = [{ player: 'Matt', m2_skill: 96, m2_games: 250, m2_resultGames: 60, wv: 10 }];
+  const s2 = [{ player: 'Matt', m2_skill: 84, m2_games: 38, m2_resultGames: 70, wv: OVR.VERSION }];
+  for (let i = 0; i < 5; i++) { s1.push({ player: 'X' + i, m2_skill: 75, m2_games: 50, wv: 10 }); s2.push({ player: 'X' + i, m2_skill: 75, m2_games: 50, wv: OVR.VERSION }); }
+  const history = { '2026-11-30': { Matt: [84, null, 84, null, null, 1200, null, OVR.VERSION, null, 0, 38, 0, 0] }, '2026-11-29': { Matt: [70, null, 70, null, null, 1200, null, 10, null, 0, 30, 0, 0] } };
   const window = { FP_OVR: OVR, FP_SEASON_SEL: { id: 'all', ids: ['1', '2'] }, FP_S: {
-    1: { players: s1, meta: { fullAt: '2026-11-28T00:00:00Z' } }, 2: { players: s2, meta: { fullAt: '2026-12-01T00:00:00Z' } } } };
+    1: { players: s1, meta: { fullAt: '2026-11-28T00:00:00Z' } }, 2: { players: s2, history, meta: { fullAt: '2026-12-01T00:00:00Z' } } } };
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'seasons.js'), 'utf8'), { window });
-  const by = new Map(window.FP_DATA.players.map((p) => [p.player, p]));
-  const e = (games, age) => games * OVR.recency(now - age * day, now, OVR.RANKED_HALF_LIFE);
-  assert.equal(by.get('Chromey').m1_skill, 94);
-  assert.equal(by.get('Chromey').m1_season1, undefined);
-  // Burgers: 18 games behind this season's score, then 30 of Season 1's
-  const w2 = e(18, 1), w1 = e(30, 8);
-  near(by.get('Burgers').m1_skill, OVR.round((85 * w2 + 95 * w1) / (w1 + w2)), 0.05);
-  near(by.get('Burgers').m1_season1Share, w1 / (w1 + w2));
-  // The parts behind the score use the same games and weights
-  assert.equal(by.get('Chromey').m1_pointsScore, 92);
-  near(by.get('Burgers').m1_pointsScore, OVR.round((83 * w2 + 97 * w1) / (w1 + w2)), 0.05);
-  near(by.get('Burgers').m1_shares.feeds, 0.18 * w2 / (w1 + w2));
-  near(by.get('Burgers').m1_baselineOvrShare, 0.18 * w1 / (w1 + w2));
-  // The card's per-game stats and game counts describe those same games; records still add up
-  assert.equal(by.get('Chromey').m1_pointsAvg, 800);
-  assert.equal(by.get('Chromey').m1_pointsAdjustedN, 50);
-  assert.equal(by.get('Chromey').m1_resultGames, 50);
-  assert.equal(by.get('Chromey').m1_wins, 140);
-  assert.equal(by.get('Burgers').m1_resultGames, 48);
-  assert.equal(by.get('Burgers').m1_pointsAdjustedN, 48);
-  near(by.get('Burgers').m1_pointsAvg, OVR.round((900 * w2 + 700 * w1) / (w1 + w2)), 0.05);
+  assert.equal(window.FP_DATA.history['2026-11-30'].Matt[2], 84);
+  // Snapshots from another model version are left out
+  assert.equal(window.FP_DATA.history['2026-11-29'].Matt, undefined);
+});
+
+test('drivers from earlier seasons are carried over, with their rating on this season\'s scale', () => {
+  // 12 drivers played both seasons: Season 1 ratings run 1000..1550, this season's are half as spread around 1200
+  const now = [], earlier = [];
+  for (let i = 0; i < 12; i++) {
+    now.push({ player: 'P' + i, m1_rating: 1200 + 25 * (i - 5.5) });
+    earlier.push({ player: 'p' + i, m1_rating: 1000 + 50 * i });
+  }
+  earlier.push({ player: 'Gone', m1_rating: 1550, m3_rating: 1400, region: 'NA', was: ['Old'], m1_wins: 70 });
+  earlier.push({ player: 'Gone', m1_rating: 900 });   // an older season's row for the same driver: the newest one counts
+  const carried = OVR.carriedDrivers(now, earlier);
+  assert.equal(carried.length, 1);
+  const g = carried[0];
+  assert.equal(g.player, 'Gone');
+  assert.equal(g.carried, true);
+  assert.equal(g.region, 'NA');
+  // Top of Season 1's spread lands at the top of this season's: 1550 -> 1337.5 (rounded)
+  assert.equal(g.m1_rating, 1338);
+  assert.equal(g.m3_rating, 1400);   // too few drivers to line 3v3 up: kept as it was
+  assert.equal(g.m1_wins, 0);        // records come from the saved seasons on the site
+  assert.equal(g.m1_games, 0);
+
+  // Scored from games in hand even with no record this season; last played is the newest game
+  const t0 = Date.parse('2026-11-20T00:00:00Z'), asOf = Date.parse('2026-12-01T00:00:00Z');
+  const games = [];
+  for (let i = 0; i < 12; i++) games.push({ id: 'g' + i, mode: '1v1', at: t0 + i * 36e5, A: ['Gone'], B: ['P' + (i % 12)], y: i % 3 ? 1 : 0, score: [600, 500] });
+  const players = [...now.map((p) => ({ ...p, m1_games: 30 })), g];
+  OVR.applyRanked(players, games, asOf);
+  assert.ok(Number.isFinite(g.m1_skill));
+  assert.equal(g.m1_resultGames, 12);
+  assert.equal(g.lastPlayed, '2026-11-20');
+  assert.equal(g.daysInactive, 11);
 });
 
 test('ranked games add up across seasons under the current name', () => {
