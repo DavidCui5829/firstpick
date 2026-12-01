@@ -9,7 +9,7 @@
   // 13: the FRSim rating is no longer part of OVR, and recent games no longer count more (the owner's calls). OVR comes
   // only from scoring, defense, feeding and results. A part measured from few games sits near average (75); missing
   // feeding leaves inactive to defense. Every game in a driver's last 50 / 70 counts the same; results count a bit more.
-  const VERSION = 14;
+  const VERSION = 15;
   const MODES = [['1v1', 'm1_'], ['2v2', 'm2_'], ['3v3', 'm3_']];
   const rankedModeWeights = { '1v1': 1 / 3, '2v2': 1 / 3, '3v3': 1 / 3 };
   const rankedWeight = 0.70;
@@ -23,8 +23,12 @@
   const RESULT_SCALE = 45;
   // Games of results needed before the result adjustment reaches its full size
   const RESULT_PULL = 8;
-  // How hard the scoring and defense fit pulls a driver with few games toward average (in games), and the robot effects
-  const SCORING_PRIOR = { offense: 4, defense: 6, robot: 8 };
+  // How hard the scoring and defense fit pulls a driver toward average (in games), and the robot effects. Kept light: in
+  // 2v2 and 3v3 a heavier pull splits a driver's defense and scoring with the teammates they queue with. In a test that
+  // replays every real lineup with known values, model 14 (4 and 6) gave a driver 29% of their 2v2 teammates' defense
+  // and 53% in 3v3; this gives 17% and 38%, and 1v1 defense is measured more accurately too. Few-game drivers are
+  // pulled toward 75 one by one afterwards (PART_PULL), which shares nothing with teammates.
+  const SCORING_PRIOR = { offense: 1, defense: 1, robot: 8 };
   // A mode with no score counts this far from average (75) toward the driver's own average in the modes they play
   // (0: counts as 75; 1: counts as their own average). Used in Ranked OVR and Scoring OVR.
   const MISSING_KEEP = 0.5;
@@ -195,26 +199,55 @@
       r.off.forEach(([driver, team], j) => { addTerm('offense', driver, i, 1, r.offFit?.[j] ?? true); if (team) addTerm('robot', team, i, 1); });
       r.def.forEach((driver, j) => addTerm('defense', driver, i, -(r.defScale ?? 1), r.defFit?.[j] ?? true));
     });
-    const value = { offense: new Map(), robot: new Map(), defense: new Map() };
-    const update = (kind) => {
-      for (const [id, list] of terms[kind]) {
-        const old = value[kind].get(id) ?? 0;
-        let num = 0, den = lambda[kind];
-        for (const [i, [c, fit]] of list) { if (!fit) continue; const w = rows[i].w; num += w * c * (rows[i].y - pred[i] + c * old); den += w * c * c; }
-        const next = num / den, step = next - old;
-        if (!step) continue;
-        for (const [i, [c]] of list) pred[i] += c * step;
-        value[kind].set(id, next);
-      }
+    // Every value at once (BiCGSTAB with a diagonal preconditioner): the average, then each driver's scoring, each robot's
+    // effect and each driver's defense. Each value's equation uses only the rows it is fitted from (its driver's window),
+    // so the system is not symmetric. Solving it fully matters: drivers who always play together settle slowly when solved
+    // one at a time, and stopping early leaves more of their shared credit with whoever happens to be solved first.
+    const kinds = ['offense', 'robot', 'defense'], ids = [], index = new Map();
+    for (const kind of kinds) for (const id of terms[kind].keys()) { index.set(kind + '|' + id, ids.length + 1); ids.push([kind, id]); }
+    const size = ids.length + 1, entries = rows.map((r) => [[0, r.off.length, true]]);
+    ids.forEach(([kind, id], j) => { for (const [i, [c, fit]] of terms[kind].get(id)) entries[i].push([j + 1, c, fit]); });
+    const ridge = new Float64Array(size), diag = new Float64Array(size), b = new Float64Array(size);
+    ids.forEach(([kind], j) => { ridge[j + 1] = lambda[kind]; });
+    rows.forEach((r, i) => { for (const [v, c, fit] of entries[i]) if (fit) { diag[v] += r.w * c * c; b[v] += r.w * c * r.y; } });
+    for (let v = 0; v < size; v++) diag[v] = diag[v] + ridge[v] || 1;
+    const predict = (x) => rows.map((r, i) => entries[i].reduce((sum, [v, c]) => sum + c * x[v], 0));
+    const apply = (x) => {
+      const out = new Float64Array(size), p = predict(x);
+      for (let v = 1; v < size; v++) out[v] = ridge[v] * x[v];
+      rows.forEach((r, i) => { for (const [v, c, fit] of entries[i]) if (fit) out[v] += r.w * c * p[i]; });
+      return out;
     };
-    for (let pass = 0; pass < 30; pass++) {
-      let num = 0, den = 0;
-      rows.forEach((r, i) => { num += r.w * r.off.length * (r.y - pred[i]); den += r.w * r.off.length ** 2; });
-      const step = num / den;
-      mu += step;
-      rows.forEach((r, i) => { pred[i] += r.off.length * step; });
-      update('offense'); update('robot'); update('defense');
+    const dot = (a, c) => { let t = 0; for (let v = 0; v < size; v++) t += a[v] * c[v]; return t; };
+    const precond = (a) => a.map((t, v) => t / diag[v]);
+    // Converged when no value's equation is off by more than 0.001 points
+    const done = (res) => res.every((t, v) => Math.abs(t / diag[v]) < 1e-3);
+    let x = new Float64Array(size); x[0] = mu;
+    const ax = apply(x);
+    let r = b.map((t, v) => t - ax[v]);
+    const r0 = r.slice();
+    let rho = 1, alpha = 1, omega = 1, vv = new Float64Array(size), pp = new Float64Array(size);
+    for (let it = 0; it < 2000 && !done(r); it++) {
+      const rhoNext = dot(r0, r);
+      if (!rhoNext) break;
+      const beta = (rhoNext / rho) * (alpha / omega);
+      rho = rhoNext;
+      pp = pp.map((t, v) => r[v] + beta * (t - omega * vv[v]));
+      const y = precond(pp);
+      vv = apply(y);
+      alpha = rho / dot(r0, vv);
+      const h = x.map((t, v) => t + alpha * y[v]), sres = r.map((t, v) => t - alpha * vv[v]);
+      if (done(sres)) { x = h; r = sres; break; }
+      const z = precond(sres), t = apply(z);
+      omega = dot(t, sres) / dot(t, t);
+      x = h.map((u, v) => u + omega * z[v]);
+      r = sres.map((u, v) => u - omega * t[v]);
+      if (!omega) break;
     }
+    mu = x[0];
+    const value = { offense: new Map(), robot: new Map(), defense: new Map() };
+    ids.forEach(([kind, id], j) => value[kind].set(id, x[j + 1]));
+    predict(x).forEach((v, i) => { pred[i] = v; });
 
     // Spread of game margins the model can't explain, used to turn a predicted margin into a win chance. A side can be one
     // row or one row per driver, so margins are side totals.

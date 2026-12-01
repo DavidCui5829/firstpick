@@ -241,6 +241,20 @@ test('model 14: modes count the same; a mode not played counts halfway to the dr
   assert.equal(players[0].scoringOverall, OVR.round((one + 2 * (75 + (one - 75) / 2)) / 3));
 });
 
+test('model 15: a driver does not take the defense of the teammate they queue with', () => {
+  // Wall prevents 60 points a game and Rider none. They play 40 games together and 6 each apart; others fill the pool.
+  const pool = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'P8'], def = { Wall: 60 }, games = [];
+  const play = (A, B) => { const at = games.length + 1, sa = 600 - B.reduce((s, n) => s + (def[n] || 0), 0), sb = 600 - A.reduce((s, n) => s + (def[n] || 0), 0);
+    games.push({ id: 'g' + at, mode: '2v2', A, B, y: sa > sb ? 1 : sa < sb ? 0 : 0.5, score: [sa, sb], at }); };
+  for (let k = 0; k < 40; k++) play(['Wall', 'Rider'], [pool[k % 8], pool[(k + 3) % 8]]);
+  for (let k = 0; k < 6; k++) { play(['Wall', pool[k % 8]], [pool[(k + 1) % 8], pool[(k + 5) % 8]]); play(['Rider', pool[(k + 2) % 8]], [pool[(k + 4) % 8], pool[(k + 6) % 8]]); }
+  for (let k = 0; k < 60; k++) play([pool[k % 8], pool[(k + 1) % 8]], [pool[(k + 2) % 8], pool[(k + 5) % 8]]);
+  const m = OVR.scoringModel(OVR.scoreRows(games, '2v2', () => 1));
+  // Model 14's heavier pull gave Wall 37 and Rider 7 (Rider took part of Wall's defense)
+  assert.ok(m.defense.get('wall') > 45, 'Wall keeps most of their 60');
+  assert.ok(Math.abs(m.defense.get('rider')) < 5, 'Rider gets about none of it');
+});
+
 test('model 13: the FRSim rating plays no part in OVR', () => {
   const names = ['A', 'B', 'C', 'D'];
   const games = []; let id = 0;

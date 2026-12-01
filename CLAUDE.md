@@ -14,7 +14,11 @@ ranking of the best drivers, as long as game predictions got no worse. Model 13:
 results scale 45 (`RESULT_SCALE`). Model 14 (same check, tuned in a lab over every free setting): Ranked OVR counts the
 three modes the same, and a mode with no score counts halfway between 75 and the driver's own average in their other
 modes (`MISSING_KEEP`). The other free settings sit on a plateau: changing them moves agreement with the list by under
-2 points, which is noise. The overall board's Scoring OVR (`scoringOverall`) mixes each mode's active part the same way.
+2 points, which is noise. Model 15: the scoring and defense fit is solved fully (BiCGSTAB in `scoringModel`) and its
+pull toward average is light (`SCORING_PRIOR` 1/1), so a driver doesn't take a regular teammate's defense or scoring; a
+test replaying real lineups with known values cut that from 29% to 17% in 2v2 and 53% to 38% in 3v3. Team defense has no
+per-driver data, so always-together drivers still share it. The overall board's Scoring OVR (`scoringOverall`) mixes each
+mode's active part the same way.
 
 ## Branches
 - `main` is the live site. A bot commits "Data update" about every 30 minutes. Only workflow and collector-infrastructure
