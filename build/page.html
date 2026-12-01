@@ -1046,7 +1046,7 @@ FS.conf = (g) => (!g ? 'None' : g >= 150 ? 'High' : g >= 50 ? 'Medium' : 'Low');
 FS.LEADERS = [
   ['Longest win streak', 'Best streak in any mode.', (p) => Math.max(p.m1_bestStreak || 0, p.m2_bestStreak || 0, p.m3_bestStreak || 0), (p, v) => v + ' straight'],
   ['Highest peak rating', 'Best rating ever reached in any mode.', (p) => Math.max(p.m1_peak || 0, p.m2_peak || 0, p.m3_peak || 0), (p, v) => FS.fmt(v)],
-  ['Head-to-head kings', 'Strongest results against the people they actually played (1v1).', (p) => (p.m1_h2hGames >= 10 ? p.m1_cH2H : null), (p, v) => v + ' · ' + p.m1_h2hWins + '-' + p.m1_h2hLosses],
+  ['Head-to-head kings', 'Best win rate against other top drivers (1v1, 10+ games).', (p) => ((p.m1_h2hWins || 0) + (p.m1_h2hLosses || 0) >= 10 ? Math.round(1000 * p.m1_h2hWins / (p.m1_h2hWins + p.m1_h2hLosses)) / 10 : null), (p, v) => v + '% · ' + p.m1_h2hWins + '-' + p.m1_h2hLosses],
   ['Biggest margins', 'Win by the most, on average (1v1).', (p) => (p.m1_marginGames >= 8 ? p.m1_avgMargin : null), (p, v) => '+' + v + '% of points'],
   ['Hottest right now', 'Most rating gained over the last 20 games (1v1).', (p) => p.m1_trend, (p, v) => (v > 0 ? '+' : '') + v],
   ['Best all-rounders', 'Highest lowest-mode skill across 1v1, 2v2 and 3v3.', (p) => (p.m1_skill != null && p.m2_skill != null && p.m3_skill != null ? Math.min(p.m1_skill, p.m2_skill, p.m3_skill) : null), (p, v) => p.m1_skill + ' / ' + p.m2_skill + ' / ' + p.m3_skill],
@@ -1146,11 +1146,13 @@ FS.setupRankingColumns = () => {
           const label = seasons.find((s) => s.id === id)?.name || 'Season ' + id;
           columns.push([prefix + 'season' + id, label + ' OVR', 'ovr']);
         }
+        // A mode with no games this season fades toward the driver's current level; that pull is its own column
+        columns.push([prefix + 'fadeLevel', 'Current level', 'ovr']);
       } else if (FS.modern) {
-        columns.push([prefix + 'pointsScore', 'Scoring OVR', 'ovr'], [prefix + 'defenseScore', 'Defense OVR', 'ovr'], [prefix + 'baselineOvr', 'FRSim rating OVR', 'ovr'],
-          [prefix + 'startingOvr', 'Starting OVR', 'ovr'], [prefix + 'resultAdjustment', 'Result adjustment', 'adjustment']);
+        // Exactly what the Mode OVR is built from: each part with its weight for that driver, then the result adjustment
+        columns.push([prefix + 'pointsScore', 'Scoring', 'ovr'], [prefix + 'defenseScore', 'Defense', 'ovr'], [prefix + 'feedsScore', 'Feeding', 'ovr'],
+          [prefix + 'baselineOvr', 'Rating stand-in', 'ovr'], [prefix + 'resultAdjustment', 'Results', 'adjustment']);
       }
-      if (FS.modern) columns.push([prefix + 'rating', 'FRSim rating', 'rating']);
     }
     FS.rankingColumns.set(mode, columns);
     const header = section.querySelector('thead tr');
@@ -1164,6 +1166,12 @@ FS.setupRankingColumns = () => {
   }
 };
 
+/* Each part's weight in a driver's Mode OVR (parts not measured hand their weight to the rating stand-in) */
+FS.modeRankingShares = (p, k) => {
+  const s = p[k + 'shares'];
+  if (!FS.modern || !s) return {};
+  return { [k + 'pointsScore']: s.points, [k + 'defenseScore']: (s.stops || 0) + (s.blocks || 0), [k + 'feedsScore']: s.feeds };
+};
 FS.overallRankingShares = (p) => {
   if (!FS.modern) return {};
   const { rankedWeight, rankedModeWeights } = window.FP_OVR;
@@ -1192,7 +1200,7 @@ FS.lb = (tb, mode, draw) => {
     tr.classList.toggle('me', p.player === FS.me);
     tr.classList.toggle('sel', p.player === FS.sel);
     tr.classList.toggle('dim', p[rankKey] == null);
-    const overallShares = k ? {} : FS.overallRankingShares(p);
+    const overallShares = k ? FS.modeRankingShares(p, k) : FS.overallRankingShares(p);
     for (const [field, , kind] of columns) {
       const cell = document.createElement('td');
       const value = p[field];
@@ -1356,6 +1364,9 @@ FS.HELP_LIST = [
   ['Mode stats', 'Rating', 'Your FRSim ranked rating. On the OVR scale it stands in for anything not measured yet, such as feeding before a driver has passing data. A rating from an earlier season is marked with that season.', ['Rating score', 'Average rating', 'FRSim rating']],
   ['Mode stats', 'Scoring OVR', 'What you add to your side\'s score with an average robot against average defense, compared with the other rated drivers. 45% of the mix in 1v1, 50% in 2v2 and 3v3.', []],
   ['Mode stats', 'Defense OVR', 'Mostly points held down (how far below their usual your opponents score), plus 25% FRSim\'s block count. 35% of the mix in 1v1, 30% in 2v2 and 3v3.', []],
+  ['Mode stats', 'Rating stand-in', 'Your FRSim rating on the OVR scale, standing in for the parts not measured yet (feeding before a driver has passing data, for example). Its weight is whatever those parts would carry.', []],
+  ['Mode stats', 'Results', 'OVR added or taken away for winning more or less than both sides\' scoring, defense and robots predicted. Small samples count less.', []],
+  ['Mode stats', 'Current level', 'All Seasons: a mode with no games this season fades toward the driver\'s current level (this season\'s Ranked OVR, or 75), more as last season\'s games age.', []],
   ['Mode stats', 'Baseline OVR', 'Your FRSim rating on the OVR scale. It carries the weight of anything not measured yet, such as feeding before a driver has passing data.', []],
   ['Mode stats', 'Starting OVR', 'The weighted mix of the driver’s measured actions and the baseline, before applying the result adjustment.', []],
   ['Mode stats', 'Best rating', 'The driver\'s highest current rating in any of the three modes, with the in-game rank it gives.', []],
@@ -1417,7 +1428,7 @@ FS.HELP_LIST = [
   ['Robots', 'Recent record', 'Ranked wins and losses with this robot in the driver\'s last 30 ranked games. FRSim only keeps the last 30, so this is a small sample and counts very little.', ['Recent win %', 'Ranked record', 'Ranked win %']],
   ['Robots', 'Best score', 'The driver\'s highest score with this robot.', []],
   ['Robots', 'Score vs field', 'That best score compared with the typical best score of top drivers on the same robot. 100% = typical; 120% = 20% higher.', []],  ['Tools', '1v1 win chance', 'Who would likely win a 1v1, from rating (45%), head-to-head (35%) and OVR (20%).', []],
-  ['Overall', 'Season', 'Pick what to show with the Overall / Season 2 / Season 1 toggle at the top (or the gold menu). The current season is the default. Overall adds every season together; Season 1 was re-scored with the current formula. Season 1 ended Nov 28 and shows its final standings, which never change. Season 2 is live and updates every 30 minutes. In Overall: records add up, OVR uses games from every season, and tournaments from every season count. Rank badges follow each season\'s own rank names.', ['All seasons', 'Season 1', 'Season 2']],
+  ['Overall', 'Season', 'Pick what to show with the All seasons / Season 2 / Season 1 toggle at the top (or the gold menu). The current season is the default. All seasons adds every season together; Season 1 was re-scored with the current formula. Season 1 ended Nov 28 and shows its final standings, which never change. Season 2 is live and updates every 30 minutes. In Overall: records add up, OVR uses games from every season, and tournaments from every season count. Rank badges follow each season\'s own rank names.', ['All seasons', 'Season 1', 'Season 2']],
   ['Tools', 'Alliance OVR', 'The average OVR of the three drivers, plus or minus a little for how well each pair has done together.', ['Chemistry']],
 ];
 FS.HELP = {};
@@ -2562,7 +2573,7 @@ document.querySelectorAll('#rb-mode button').forEach((b) => b.addEventListener('
 {
   const C = window.FP_SEASONS || { current: '1', seasons: [{ id: '1', name: 'Season 1', status: 'live' }], withData: ['1'] };
   const sel = (window.FP_SEASON_SEL || {}).id || 'all';
-  const nameOf = (id) => (id === 'all' ? 'Overall' : ((C.seasons.find((s) => s.id === id) || {}).name || 'Season ' + id));
+  const nameOf = (id) => (id === 'all' ? 'All seasons' : ((C.seasons.find((s) => s.id === id) || {}).name || 'Season ' + id));
   // Switching season reloads the page with the other season's data; the page you're on, the mode tab and where you
   // had scrolled to are kept.
   const go = (id) => { try { sessionStorage.setItem('fp-keep', JSON.stringify({ mode: FS.mode, y: window.scrollY })); } catch (e) { /* private mode */ }

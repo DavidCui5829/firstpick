@@ -163,7 +163,23 @@
         player[field] = r[k + 'skill'];
         player[field + 'Share'] = w / total;
       }
-      player[k + 'skill'] = OVR.round(OVR.weighted(inputs.map(([r, w]) => [r[k + 'skill'], w])));
+      let skill = OVR.weighted(inputs.map(([r, w]) => [r[k + 'skill'], w]));
+      // A mode with no games this season fades: its earlier-season score is pulled toward the driver's current level (this
+      // season's Ranked OVR, or 75 if they haven't played this season) by how much old evidence there is, which shrinks as
+      // those games age. A mode with games this season stays the plain blend.
+      const current = partIds[partIds.length - 1];
+      if (skill != null && !inputs.some(([r]) => sid.get(r) === current)) {
+        const now = rows.find((r) => sid.get(r) === current);
+        const level = Number.isFinite(now?.rankedOverall) ? now.rankedOverall : 75;
+        const old = inputs.reduce((sum, [r]) => sum + evidence(r, k, asOf), 0), keep = old / (old + 10);
+        skill = level + (skill - level) * keep;
+        player[k + 'faded'] = true;
+        // Shown as its own part, so the seasons' weights and the current level add up to the mode's score
+        for (const [r] of inputs) player[k + 'season' + sid.get(r) + 'Share'] *= keep;
+        player[k + 'fadeLevel'] = OVR.round(level);
+        player[k + 'fadeLevelShare'] = 1 - keep;
+      }
+      player[k + 'skill'] = OVR.round(skill);
     }
   };
   D.players = Object.values(by).map((rows) => {

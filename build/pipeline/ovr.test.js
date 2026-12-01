@@ -76,6 +76,28 @@ test('All Seasons weighs each season by the games behind its score and how long 
   assert.ok(matt.m2_season1Share < 0.5);   // weighted by season totals (250 vs 38 games), Season 1 would have counted ~85%
 });
 
+test('a mode played only in an earlier season fades toward the driver\'s current level as those games age', () => {
+  const day = 864e5, now = Date.parse('2026-12-01T00:00:00Z');
+  // Matt: 3v3 only last season (99, 56 games ~10 days ago); this season he plays 1v1 and 2v2 (Ranked OVR 85)
+  const s1 = [{ player: 'Matt', m3_skill: 99, m3_games: 208, m3_resultGames: 56, m3_gamesAt: now - 10 * day, m2_skill: 96, m2_games: 247, m2_resultGames: 65, m2_gamesAt: now - 11 * day, wv: OVR.VERSION },
+    { player: 'Gone', m3_skill: 95, m3_games: 120, m3_resultGames: 40, m3_gamesAt: now - 10 * day, wv: OVR.VERSION }];
+  const s2 = [{ player: 'Matt', m1_skill: 86, m1_games: 46, m1_resultGames: 39, m1_gamesAt: now - day, m2_skill: 84, m2_games: 38, m2_resultGames: 30, m2_gamesAt: now - day, rankedOverall: 85, wv: OVR.VERSION }];
+  for (let i = 0; i < 5; i++) { s1.push({ player: 'X' + i, m3_skill: 75, m3_games: 50, wv: OVR.VERSION }); s2.push({ player: 'X' + i, m3_skill: 75, m3_games: 50, wv: OVR.VERSION }); }
+  const window = { FP_OVR: OVR, FP_SEASON_SEL: { id: 'all', ids: ['1', '2'] }, FP_S: {
+    1: { players: s1, meta: { fullAt: '2026-11-28T00:00:00Z' } }, 2: { players: s2, meta: { fullAt: '2026-12-01T00:00:00Z' } } } };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'seasons.js'), 'utf8'), { window });
+  const by = new Map(window.FP_DATA.players.map((p) => [p.player, p]));
+  const e = (games, age) => games * OVR.recency(now - age * day, now, OVR.RANKED_HALF_LIFE);
+  // Toward this season's Ranked OVR (85) by how much old evidence there is
+  near(by.get('Matt').m3_skill, OVR.round(85 + (99 - 85) * e(56, 10) / (e(56, 10) + 10)), 0.05);
+  // No games at all this season: toward average (75)
+  near(by.get('Gone').m3_skill, OVR.round(75 + (95 - 75) * e(40, 10) / (e(40, 10) + 10)), 0.05);
+  // A mode with games this season is the plain blend, unchanged
+  const w1 = e(65, 11), w2 = e(30, 1);
+  near(by.get('Matt').m2_skill, OVR.round((96 * w1 + 84 * w2) / (w1 + w2)), 0.05);
+  assert.ok(by.get('Matt').m3_faded);
+});
+
 test('earlier seasons keep their own order but sit on the current scale, small samples pulled to 75', () => {
   const place = OVR.archivedScale([40, 50, 60, 70, 80]);
   assert.equal(place(60, 1e9), 75);
