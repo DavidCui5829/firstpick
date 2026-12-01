@@ -49,7 +49,8 @@
     return keys;
   }
 
-  // ratingOf(name, mode): the driver's FRSim-rating strength in that mode, used where an action can't be measured
+  // ratingOf(name, mode): the driver's FRSim ranked rating in that mode. Only whether there is one counts: drivers who play
+  // ranked set the OVR scale. The rating itself isn't part of OVR.
   async function collect(events, fetchMatch, asOf = Date.now(), replay = {}, ratingOf = null) {
     const halfLife = OVR.TOURNAMENT_HALF_LIFE;
     const distinct = new Map(events.map((entry) => [entry.id, entry]));
@@ -203,8 +204,8 @@
       if (robots?.length) game.robots = robots;
     }
 
-    // Same model as ranked: scoring and points prevented from every scored qualification and playoff game, and the
-    // driver's FRSim-rating strength for anything that can't be measured. Block counts stay in the data but aren't shown or counted.
+    // Same model as ranked: scoring and points prevented from every scored qualification and playoff game. Block counts
+    // stay in the data but aren't shown or counted.
     const byDriver = new Map();
     for (const [mode] of OVR.MODES) {
       const bucket = rated.get(mode);
@@ -215,11 +216,11 @@
         if (fit?.points) actions.points = fit.points;
         if (fit?.stops) actions.stops = fit.stops;
         const rating = ratingOf ? ratingOf(name, mode) : null;
-        return { name, rating: OVR.observed(rating) ? rating : null, actions };
+        return { name, playsRanked: OVR.observed(rating), actions };
       });
       const rows = OVR.rateMode(mode, drivers, bucket.games, {
-        asOf, halfLife, fillMissing: true, shrinkToRating: true, expected: model ? (g) => model.winChance(g) : null,
-        reference: (d) => d.rating != null
+        asOf, halfLife, expected: model ? (g) => model.winChance(g) : null,
+        reference: (d) => d.playsRanked
       });
       for (const [key, row] of rows) {
         if (row.ovr == null) continue;

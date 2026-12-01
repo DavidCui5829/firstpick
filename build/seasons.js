@@ -191,7 +191,7 @@
   // Ratings (and the board place and rank name that go with them) come from the newest season the mode was played in,
   // and remember which season, so rank names follow that season's rank system.
   const rateFrom = (o, rows) => { for (const k of ['m1_', 'm2_', 'm3_']) { const r = rows.slice().reverse().find((x) => x[k + 'rating'] != null && x[k + 'games']); if (!r) continue; o[k + 'rating'] = r[k + 'rating']; o[k + 'board'] = r[k + 'board'] ?? null; o[k + 'finalRank'] = r[k + 'finalRank'] ?? null; o[k + 'ratingSeason'] = sid.get(r); } return o; };
-  const MODE_PARTS = ['pointsScore', 'stopsScore', 'feedsScore', 'defenseScore', 'inactiveScore', 'baselineOvr', 'resultAdjustment'];
+  const MODE_PARTS = ['pointsScore', 'stopsScore', 'feedsScore', 'defenseScore', 'inactiveScore', 'resultAdjustment'];
   const addSeasonInputs = (player, rows) => {
     if (!modern) return;
     for (const [mode, k] of OVR.MODES) {
@@ -207,12 +207,11 @@
       }
       // A mode not played this season keeps its last score, since its last 50 / 70 games all come from earlier seasons
       player[k + 'skill'] = OVR.round(OVR.weighted(inputs.map(([r, w]) => [r[k + 'skill'], w])));
-      // The parts behind it (active, inactive, the rating stand-in, results) come from the same games: same weights
+      // The parts behind it (active, inactive, results) come from the same games: same weights
       for (const f of MODE_PARTS) player[k + f] = OVR.round(OVR.weighted(inputs.map(([r, w]) => [r[k + f], w])));
       if (inputs.some(([r]) => r[k + 'shares'])) {
         const mean = (get) => inputs.reduce((sum, [r, w]) => sum + w * (get(r) || 0), 0) / total;
         player[k + 'shares'] = Object.fromEntries(['points', 'stops', 'feeds'].map((f) => [f, mean((r) => r[k + 'shares'] && r[k + 'shares'][f])]));
-        player[k + 'baselineOvrShare'] = mean((r) => r[k + 'baselineOvrShare']);
       }
     }
   };

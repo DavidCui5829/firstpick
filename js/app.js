@@ -282,22 +282,20 @@ FS.parts = (p, k, color) => {
       return box;
     }
     // The parts add up to the starting OVR: active (scoring) and inactive (defense, which is points prevented, and
-    // feeding, which is passing from FRSim's match feed), and the FRSim rating standing in for whatever isn't measured yet
-    const w = window.FP_OVR.actionWeights(FS.MODES.find(([, prefix]) => prefix === k)[0]);
+    // feeding, which is passing from FRSim's match feed), each at the share it had for this driver
+    const w = p[k + 'shares'] || {};
     const parts = [
-      ['Active', 'pointsScore', has('pointsScore') ? w.points : 0],
-      ['Inactive', 'inactiveScore', (has('stopsScore') ? w.stops : 0) + (has('feedsScore') ? w.feeds : 0)],
-      ['Defense', 'defenseScore', has('stopsScore') ? w.stops : 0, true],
-      ['Feeding', 'feedsScore', has('feedsScore') ? w.feeds : 0, true],
-      ['FRSim rating', 'baselineOvr', p[k + 'baselineOvrShare'] || 0]
+      ['Active', 'pointsScore', w.points || 0],
+      ['Inactive', 'inactiveScore', (w.stops || 0) + (w.feeds || 0)],
+      ['Defense', 'defenseScore', w.stops || 0, true],
+      ['Feeding', 'feedsScore', w.feeds || 0, true]
     ];
     for (const [label, field, share, sub] of parts) {
-      if (field === 'baselineOvr' && !share) continue;   // everything measured: no stand-in needed
       const value = share ? p[k + field] : null;
       const r = document.createElement('div'); r.className = 'fs-part' + (sub ? ' sub' : '') + (value == null ? ' off' : '');
       const a = document.createElement('span'); a.textContent = label;
       const note = document.createElement('small'); note.className = 'fs-part-w';
-      note.textContent = share ? ' ' + Math.round(share * 100) + '%' + (field === 'baselineOvr' ? ' (stands in for what isn\'t measured)' : '') : ' not measured yet';
+      note.textContent = share ? ' ' + Math.round(share * 100) + '%' : ' not measured yet';
       a.append(note);
       r.append(a, FS.bar(value, color), FS.mark('span', FS.scoreText(value), k + field, p.player, 'pv'));
       box.append(r);
@@ -519,9 +517,9 @@ FS.setupRankingColumns = () => {
       columns.push([prefix + 'skill', FS.modern ? 'Mode OVR' : 'Archived OVR', 'skill']);
       if (FS.modern) {
         // Exactly what the Mode OVR is built from: active (scoring) and inactive (defense and feeding), each with its
-        // weight for that driver, the rating standing in for what isn't measured, then the result adjustment
+        // weight for that driver, then the result adjustment
         columns.push([prefix + 'pointsScore', 'Active', 'ovr'], [prefix + 'inactiveScore', 'Inactive', 'ovr'],
-          [prefix + 'baselineOvr', 'Rating stand-in', 'ovr'], [prefix + 'resultAdjustment', 'Results', 'adjustment']);
+          [prefix + 'resultAdjustment', 'Results', 'adjustment']);
       }
     }
     FS.rankingColumns.set(mode, columns);
@@ -535,7 +533,7 @@ FS.setupRankingColumns = () => {
   }
 };
 
-/* Each part's weight in a driver's Mode OVR (parts not measured hand their weight to the rating stand-in) */
+/* Each part's weight in a driver's Mode OVR (inactive is defense alone until feeding has data) */
 FS.modeRankingShares = (p, k) => {
   const s = p[k + 'shares'];
   if (!FS.modern || !s) return {};
@@ -740,12 +738,10 @@ FS.HELP_LIST = [
   ['Overall', 'This week', 'How much your Overall OVR went up or down in the last 7 days. The line shows your OVR day by day.', ['7 days', 'Change in 7 days']],
   ['Overall', 'Last played', 'The date of your most recent ranked game.', ['Days since played', 'Points lost to inactivity']],
 
-  ['Mode stats', 'Rating', 'Your FRSim ranked rating. On the OVR scale it stands in for anything not measured yet, such as feeding before a driver has passing data. A rating from an earlier season is marked with that season.', ['Rating score', 'Average rating', 'FRSim rating']],
+  ['Mode stats', 'Rating', 'Your FRSim ranked rating. It is shown for reference and is not part of OVR. A rating from an earlier season is marked with that season.', ['Rating score', 'Average rating', 'FRSim rating']],
   ['Mode stats', 'Active', 'Scoring: what you add to your side\'s score with an average robot against average defense, compared with the other rated drivers. 50% of the mix in 1v1, 60% in 2v2 and 3v3.', ['Active contribution']],
   ['Mode stats', 'Inactive', 'Defense (points prevented) plus feeding (fuel passed). 50% of the mix in 1v1, 40% in 2v2 and 3v3. Defense counts more than feeding. Blocks don\'t count.', ['Inactive contribution']],
-  ['Mode stats', 'Rating stand-in', 'Your FRSim rating on the OVR scale, standing in for the parts not measured yet (feeding before a driver has passing data, for example). Its weight is whatever those parts would carry.', []],
   ['Mode stats', 'Results', 'OVR added or taken away for winning more or less than both sides\' scoring, defense and robots predicted. Small samples count less.', []],
-  ['Mode stats', 'Baseline OVR', 'Your FRSim rating on the OVR scale. It carries the weight of anything not measured yet, such as feeding before a driver has passing data.', []],
   ['Mode stats', 'Starting OVR', 'The weighted mix of the driver’s measured actions and the baseline, before applying the result adjustment.', []],
   ['Mode stats', 'Best rating', 'The driver\'s highest current rating in any of the three modes, with the in-game rank it gives.', []],
   ['Mode stats', 'Peak rating', 'The highest rating you have ever reached in that mode.', []],
@@ -759,18 +755,17 @@ FS.HELP_LIST = [
   ['Mode stats', 'MVP rate', 'How often FRSim named you MVP in the sampled ranked games.', ['MVP']],
   ['Mode stats', 'Result adjustment', 'OVR gained or lost from results compared with what both sides\' scoring, defense and robots predicted. Small samples count less.', []],
   ['Mode stats', 'Games sampled', 'Completed ranked games with both lineups available.', []],
-  ['Mode stats', 'Points / game', 'Your average points per ranked game, with more weight on recent games. In 2v2 and 3v3 it\'s your own share of your alliance\'s points wherever the match feed lists each driver\'s points.', []],
-  ['Mode stats', 'Replay fuel / game', 'Your alliance\'s average score per driver in ranked 2v2 or 3v3, with more weight on recent games.', []],
+  ['Mode stats', 'Points / game', 'Your average points per ranked game, over your last 50 games in 1v1 or 70 in 2v2 and 3v3. Every game counts the same. In 2v2 and 3v3 it\'s your own share of your alliance\'s points wherever the match feed lists each driver\'s points.', []],
+  ['Mode stats', 'Replay fuel / game', 'Your alliance\'s average score per driver in ranked 2v2 or 3v3, over your last 50 games in 1v1 or 70 in 2v2 and 3v3. Every game counts the same.', []],
   ['Mode stats', 'Robot baseline / game', 'Points per game the robots you used would score for an average driver. Drivers who switch robots show how much each robot adds.', []],
   ['Mode stats', 'Robot-adjusted scoring', 'Your points per game with the robot effect and the defense you faced taken out.', []],
   ['Tournaments', 'Own points / game', 'Individual points per qualification game as reported in official standings.', []],
   ['Mode stats', 'Defense', 'Points prevented per game: how far below their usual your opponents score against you, compared with an average defender. Blocks don\'t count. Part of inactive: about 32% of the mix in 1v1 and 24% in 2v2 and 3v3.', ['Defense OVR']],
   ['Mode stats', 'Points prevented / game', 'How many points below their usual your opponents score against you, compared with an average defender. Their usual already accounts for their robot.', []],
-  ['Mode stats', 'Alliance points / driver', 'Your alliance\'s average score divided by its drivers, with more weight on recent games.', []],
-  ['Mode stats', 'FRSim rating OVR', 'Your FRSim rating on the OVR scale. It carries the weight of anything not measured yet, such as feeding before a driver has passing data.', []],
-  ['Mode stats', 'Seasons', 'How much of this mode score comes from each season. Each mode uses your last 50 games in 1v1 or last 70 in 2v2 and 3v3, newest first, and older games count less.', []],
-  ['Mode stats', 'Fuel fed / game', 'Fuel you passed per ranked game, from FRSim\'s match feed (Dec 1, 2026 on), with more weight on recent games. Robot-adjusted takes out how much your robot usually adds.', []],
-  ['Mode stats', 'Feeding', 'Fuel passed per game, from FRSim\'s official match feed (it records passing from Dec 1, 2026), with the robot\'s effect taken out. Part of inactive: about 18% of the mix in 1v1 and 16% in 2v2 and 3v3. Until a driver has passing data, their FRSim rating stands in.', []],
+  ['Mode stats', 'Alliance points / driver', 'Your alliance\'s average score divided by its drivers, over your last 50 games in 1v1 or 70 in 2v2 and 3v3. Every game counts the same.', []],
+  ['Mode stats', 'Seasons', 'How much of this mode score comes from each season. Each mode uses your last 50 games in 1v1 or last 70 in 2v2 and 3v3, newest first.', []],
+  ['Mode stats', 'Fuel fed / game', 'Fuel you passed per ranked game, from FRSim\'s match feed (Dec 1, 2026 on), over your last 50 games in 1v1 or 70 in 2v2 and 3v3. Every game counts the same. Robot-adjusted takes out how much your robot usually adds.', []],
+  ['Mode stats', 'Feeding', 'Fuel passed per game, from FRSim\'s official match feed (it records passing from Dec 1, 2026), with the robot\'s effect taken out. Part of inactive: up to about 18% of the mix in 1v1 and 16% in 2v2 and 3v3. It gets that full weight as passing data builds up. Until then, defense makes up all of inactive.', []],
   ['Mode stats', 'Confidence', 'How sure the numbers are, from how many games you have played: Low under 50, Medium 50-149, High 150+.', []],
   ['Mode stats', 'Top-100 board', 'Your place on FRSim\'s own top-100 leaderboard for that mode.', ['Board #']],
   ['Mode stats', 'Best win streak', 'Your longest run of wins in a row.', []],

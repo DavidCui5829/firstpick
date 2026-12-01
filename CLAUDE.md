@@ -3,13 +3,15 @@
 Static scouting site for FRSim Rebuilt, published by GitHub Actions to https://firstpicks.github.io/. Driver OVR follows
 the owner's spec: active (scoring) / inactive (defense + feeding) 50/50 in 1v1 and 60/40 in team modes, defense is points
 prevented (blocks don't count), each driver's last 50 games in 1v1 and last 70 in team modes, opponent and teammate
-strength, robot choice, ranked 70% / tournaments 30%, recent games weighted more. Only drivers with 100+ ranked games in
+strength, robot choice, ranked 70% / tournaments 30%. Since model 13 every game in those windows counts the same (the owner's
+call: recent games no longer count more) and the FRSim rating is not part of OVR anywhere (no stand-in, no pull toward it). Only drivers with 100+ ranked games in
 total (all modes and seasons) are ranked. Seasons are not shown apart: the site has one ranking. Since model 11 the
 scoring itself runs over every season's games (the last 50 / 70 can come from any season), and drivers from earlier
 seasons who are not on a top board now are scored too (`carriedDrivers`, `build/pipeline/earlier.js`).
 `build/seasons.js` only adds up records across seasons. Model 12 set the free settings to agree with top drivers' own
 ranking of the best drivers, as long as game predictions got no worse: Ranked OVR is 1v1 25%, 2v2 40%, 3v3 35%, a mode
-with no score counts as 75, and in ranked a part from few games leans more on the FRSim rating (`RANKED_RATING_PULL`).
+with no score counts as 75. Model 13: a part from few games sits near 75 (`PART_PULL` games), missing feeding leaves
+inactive to defense (feeding gains weight with passing data, `FEED_PULL`), results scale 45 (`RESULT_SCALE`).
 The overall board's Scoring OVR (`scoringOverall`) mixes each mode's active part with the same weights.
 
 ## Branches

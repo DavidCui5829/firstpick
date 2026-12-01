@@ -6,15 +6,23 @@
   // winners got no worse: 2v2 and 3v3 count more, a mode a driver has no score in counts as an average driver, and in
   // ranked a part measured from few games leans more on the FRSim rating. The structure (active / inactive split,
   // windows, opponents, teammates, robots, recency, results) is unchanged.
-  const VERSION = 12;
+  // 13: the FRSim rating is no longer part of OVR, and recent games no longer count more (the owner's calls). OVR comes
+  // only from scoring, defense, feeding and results. A part measured from few games sits near average (75); missing
+  // feeding leaves inactive to defense. Every game in a driver's last 50 / 70 counts the same; results count a bit more.
+  const VERSION = 13;
   const MODES = [['1v1', 'm1_'], ['2v2', 'm2_'], ['3v3', 'm3_']];
   const rankedModeWeights = { '1v1': 0.25, '2v2': 0.40, '3v3': 0.35 };
   const rankedWeight = 0.70;
-  const RANKED_HALF_LIFE = 7;
-  const TOURNAMENT_HALF_LIFE = 30;
-  // Ranked only (tournaments keep 5): how much game weight a measured part needs before it counts as much as the FRSim
-  // rating it starts from
-  const RANKED_RATING_PULL = 10;
+  // Every game counts the same, however old (the owner's call). The windows below still keep each driver's most recent
+  // games only. Infinity turns the recency weight off everywhere it is used.
+  const RANKED_HALF_LIFE = Infinity;
+  const TOURNAMENT_HALF_LIFE = Infinity;
+  // How many games a measured part needs before it counts as much as the average (75) it starts from
+  const PART_PULL = 5;
+  // Results: OVR points for winning more than expected against those opponents with those teammates
+  const RESULT_SCALE = 45;
+  // How many games of passing data feeding needs to carry half its weight inside inactive
+  const FEED_PULL = 10;
   // Each driver's ranked OVR in a mode uses only their most recent games there (the owner's spec): 50 in 1v1, 70 in 2v2
   // and 3v3, counted back from now, from any season. Older games still help rate the other drivers in them, with this
   // driver's current values.
@@ -300,46 +308,46 @@
 
   function rateMode(mode, drivers, games, timing = {}) {
     const weights = actionWeights(mode);
+    const shares = actionShares(mode);
     const metrics = Object.keys(weights);
-    // The scale (75 = average, 10 = one spread) comes from a reference group when given: tournaments use drivers with a
-    // ranked rating, so a field full of newer players doesn't push the top drivers' scores far above ranked ones
+    // The scale (75 = average, 10 = one spread) comes from a reference group when given: tournaments use drivers who
+    // also play ranked, so a field full of newer players doesn't push the top drivers' scores far above ranked ones
     const picked = timing.reference ? drivers.filter(timing.reference) : drivers;
     const ref = picked.length >= 5 ? picked : drivers;
-    const ratingField = standardize(ref.map((d) => d.rating).filter(observed), 100);
     const fields = Object.fromEntries(metrics.map((metric) => [
       metric, standardize(ref.map((d) => d.actions?.[metric]?.avg).filter(Number.isFinite), MIN_SPREAD[metric])
     ]));
     const rows = new Map();
     const strength = new Map();
-    const pull = timing.ratingPull ?? 5;
+    const pull = timing.pull ?? PART_PULL;
     for (const d of drivers) {
       const actions = {};
-      const rating = observed(d.rating) ? ratingField(d.rating) : null;
-      const start = timing.shrinkToRating ? (rating ?? neutral) : neutral;
       for (const metric of metrics) {
         const sample = d.actions?.[metric];
-        const weight = sample?.weight ?? sample?.n;
+        // A part measured from few games sits near average (75) and moves to the measurement as games build up
         actions[metric] = Number.isFinite(sample?.avg) && sample.n > 0 ? {
           avg: round(sample.avg), n: sample.n,
-          raw: start + (fields[metric](sample.avg) - start) * weight / (weight + pull)
+          raw: neutral + (fields[metric](sample.avg) - neutral) * sample.n / (sample.n + pull)
         } : null;
         // Part scores are kept off the 40-99 cap so they add up to the starting OVR; the site shows 99+ / <40
         if (actions[metric]) actions[metric].score = round(actions[metric].raw);
       }
-      const action = weighted(metrics.map((m) => [actions[m]?.raw, weights[m]]));
-      const priorShare = timing.fillMissing ? metrics.reduce((sum, m) => sum + (actions[m] ? 0 : weights[m]), 0) : 0;
-      const prior = priorShare > 0 ? rating ?? neutral : null;
-      const startingOvr = priorShare > 0 && (action != null || rating != null)
-        ? weighted(metrics.map((m) => [actions[m]?.raw ?? prior, weights[m]]))
-        : action ?? rating;
-      // Inactive contribution: defense and feeding, whichever of them are measured, at their weights
-      const inactive = weighted([[actions.stops?.raw, weights.stops], [actions.feeds?.raw, weights.feeds]]);
+      // Inactive is defense and feeding, whichever are measured. Feeding gains its full weight as passing data builds up
+      // (FRSim records passing from Dec 1, 2026); until then defense carries inactive.
+      const inStops = actions.stops ? weights.stops : 0;
+      const inFeeds = actions.feeds ? weights.feeds * actions.feeds.n / (actions.feeds.n + FEED_PULL) : 0;
+      const inactive = inStops + inFeeds > 0
+        ? (inStops * (actions.stops?.raw ?? 0) + inFeeds * (actions.feeds?.raw ?? 0)) / (inStops + inFeeds) : null;
+      const active = actions.points?.raw ?? null;
+      const used = active != null && inactive != null ? shares : { active: active != null ? 1 : 0, inactive: inactive != null ? 1 : 0 };
+      const startingOvr = active == null && inactive == null ? null : (active ?? 0) * used.active + (inactive ?? 0) * used.inactive;
+      // Each part's share of the starting OVR, as used for this driver
+      const inSum = inStops + inFeeds || 1;
+      const partShares = { points: used.active, stops: used.inactive * inStops / inSum, feeds: used.inactive * inFeeds / inSum };
       const name = key(d.name);
       strength.set(name, startingOvr ?? neutral);
-      // rating: the FRSim rating on the OVR scale, where every measured part starts before its games build up
-      rows.set(name, { actions, action: round(action), defenseScore: actions.stops?.score ?? null, inactiveScore: round(inactive), rating: round(rating),
-        startingOvr, prior: round(prior), priorShare,
-        residual: 0, expected: 0, games: 0, weight: 0, atSum: 0, atN: 0 });
+      rows.set(name, { actions, action: round(startingOvr), defenseScore: actions.stops?.score ?? null, inactiveScore: round(inactive), partShares,
+        startingOvr, residual: 0, expected: 0, games: 0, weight: 0, atSum: 0, atN: 0 });
     }
 
     const seen = new Set();
@@ -363,10 +371,10 @@
       }
     }
     for (const row of rows.values()) {
-      row.adjustment = row.weight ? round(30 * row.residual / (row.weight + 8)) : null;
+      row.adjustment = row.weight ? round(RESULT_SCALE * row.residual / (row.weight + 8)) : null;
       row.expected = row.weight ? round(100 * row.expected / row.weight) : null;
       if (row.startingOvr == null && row.games) row.startingOvr = neutral;
-      // A mode needs something measured: an action or a result. A rating alone isn't an OVR.
+      // A mode needs something measured: an action or a result
       const measured = row.action != null || row.games > 0;
       row.ovr = row.startingOvr == null || !measured ? null : round(bounded(row.startingOvr + (row.adjustment ?? 0)));
       row.startingOvr = round(row.startingOvr);
@@ -390,13 +398,10 @@
         if (fit?.points) actions.points = fit.points;
         if (fit?.stops) actions.stops = fit.stops;
         if (fed) actions.feeds = { avg: fed.avg, n: fed.n, weight: fed.weight };
-        return { name: p.player, rating: p[k + 'rating'], actions };
+        return { name: p.player, actions };
       });
       return [k, { model, feeding, rated: rateMode(mode, drivers, modeGames, {
-        // Every measured part starts from the FRSim-rating stand-in and moves to the measurement as games build up, so a
-        // part measured from a game or two (new passing data, say) doesn't drag a strong driver toward average
-        asOf, halfLife: RANKED_HALF_LIFE, shrinkToRating: true, fillMissing: true, windows,
-        ratingPull: RANKED_RATING_PULL,
+        asOf, halfLife: RANKED_HALF_LIFE, windows,
         expected: model ? (g) => model.winChance(g) : null
       }) }];
     }));
@@ -412,14 +417,10 @@
         const row = modes[k].rated.get(name);
         const fit = row ? modes[k].model?.driver(name) : null;
         const fed = row ? modes[k].feeding?.driver(name) : null;
-        const w = actionWeights(mode);
         // Older field names are cleared so snapshots never mix versions
-        for (const f of ['pointsScoreShare', 'blocksScoreShare', 'pointsN', 'blocksScore', 'blocksAvg', 'blocksN']) delete p[k + f];
+        for (const f of ['baselineOvr', 'baselineOvrShare', 'ratingOvr', 'pointsScoreShare', 'blocksScoreShare', 'pointsN', 'blocksScore', 'blocksAvg', 'blocksN']) delete p[k + f];
         p[k + 'skill'] = row?.ovr ?? null;
         p[k + 'startingOvr'] = row?.startingOvr ?? null;
-        p[k + 'baselineOvr'] = row?.ovr == null ? null : row.prior;
-        p[k + 'baselineOvrShare'] = row?.ovr == null ? null : round(row.priorShare * 1000) / 1000;
-        p[k + 'ratingOvr'] = row?.ovr == null ? null : row.rating;
         p[k + 'action'] = row?.action ?? null;
         // Active contribution is scoring; inactive is defense and feeding together
         p[k + 'pointsScore'] = row?.actions.points?.score ?? null;
@@ -438,9 +439,8 @@
         p[k + 'feedsAvg'] = row?.actions.feeds?.avg ?? null;
         p[k + 'feedsRaw'] = round(fed?.raw);
         p[k + 'feedsN'] = row?.actions.feeds?.n ?? 0;
-        p[k + 'shares'] = row?.ovr == null ? null : {
-          points: row.actions.points ? w.points : 0, stops: row.actions.stops ? w.stops : 0, feeds: row.actions.feeds ? w.feeds : 0
-        };
+        // Each part's share of the starting OVR for this driver: they add up to 1 (feeding's grows with passing data)
+        p[k + 'shares'] = row?.ovr == null ? null : Object.fromEntries(['points', 'stops', 'feeds'].map((f) => [f, round(row.partShares[f] * 1000) / 1000]));
         p[k + 'resultAdjustment'] = row?.adjustment ?? null;
         p[k + 'resultGames'] = row?.games ?? 0;
         // When this mode's games were played on average
@@ -469,7 +469,7 @@
   function rankPositions(players) {
     for (const [, k] of MODES) {
       const ranks = players.filter((p) => p[k + 'skill'] != null).sort((a, b) =>
-        b[k + 'skill'] - a[k + 'skill'] || (b[k + 'rating'] ?? 0) - (a[k + 'rating'] ?? 0) ||
+        b[k + 'skill'] - a[k + 'skill'] || (b[k + 'games'] ?? 0) - (a[k + 'games'] ?? 0) ||
         a.player.localeCompare(b.player));
       players.forEach((p) => { p[k + 'rank'] = null; });
       ranks.forEach((p, i) => { p[k + 'rank'] = i + 1; });
@@ -529,7 +529,7 @@
   }
 
   const api = { VERSION, MODES, rankedModeWeights, rankedWeight, RANKED_HALF_LIFE, TOURNAMENT_HALF_LIFE, RANKED_WINDOW,
-    RANKED_RATING_PULL, recentWindows, scoringOverall,
+    PART_PULL, FEED_PULL, recentWindows, scoringOverall,
     actionShares, inactiveSplit, actionWeights, observed, validScore, completeGame, archiveGame, feedGame, attachFeedStats, robotId, scoreRows, scoringModel,
     feedingModel, rateMode, applyRanked, carriedDrivers,
     rankPositions, rankedOverall, overall, archivedScale, weighted, round, recency };
