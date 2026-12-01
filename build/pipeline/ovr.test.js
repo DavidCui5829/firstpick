@@ -651,3 +651,27 @@ test('tournament qualification point averages without robot IDs stay out of OVR'
   assert.equal(data.ratings.has('b'), false);
   assert.equal(data.qualifications.get('older/a').ownPoints, 700);
 });
+
+test('tournament OVR comes only from the latest tournament each driver drove in', async () => {
+  const now = Date.UTC(2026, 10, 29);
+  // Every pair meets four times; `order` lists drivers strongest first, and the stronger side always wins
+  const entry = (id, at, order) => {
+    const quals = [];
+    for (let i = 0; i < order.length; i++) for (let j = i + 1; j < order.length; j++) for (let k = 0; k < 4; k++) {
+      const n = quals.length;
+      quals.push({ id: 'q' + n, at: at + n * 6e4, score: [900 - 20 * i, 500 + 20 * j], red: [order[i]], blue: [order[j]], result: 'a' });
+    }
+    return { id, mode: '1v1', event: { ended: new Date(at + 864e5).toISOString(), quals } };
+  };
+  const older = entry('older', now - 30 * 864e5, ['A', 'B', 'C', 'D', 'E', 'F']);
+  const recent = entry('recent', now - 864e5, ['B', 'C', 'D', 'F', 'G', 'A']);
+  const data = await events.collect([older, recent], async () => null, now, {}, () => 1500);
+  const a = data.ratings.get('a'), e = data.ratings.get('e');
+  // A won everything in the older event and lost everything in the latest one: only the latest counts
+  assert.equal(a.ovrEventId, 'recent');
+  assert.ok(a.ovr < 70, 'A is rated from the latest event only: ' + a.ovr);
+  assert.equal(a.ovrGames, 20);
+  // E only drove in the older event, so that one is their latest
+  assert.equal(e.ovrEventId, 'older');
+  assert.ok(Number.isFinite(e.ovr));
+});

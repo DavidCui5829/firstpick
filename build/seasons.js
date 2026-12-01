@@ -250,12 +250,8 @@
     return rateFrom(o, rows);
   });
   // Tournaments: counts add up; schedule strength is averaged by games
-  const tby = {}, tournamentAt = new Map();
-  parts.forEach((p, i) => (p.tournament || []).forEach((r) => {
-    (tby[r.player] = tby[r.player] || []).push(r);
-    tournamentAt.set(r, seasonAt.get(partIds[i]));
-  }));
-  const tournamentWeight = (r, at) => Math.max(1, r.ovrGames || 0) * OVR.recency(tournamentAt.get(r), at, OVR.TOURNAMENT_HALF_LIFE);
+  const tby = {};
+  parts.forEach((p) => (p.tournament || []).forEach((r) => { (tby[r.player] = tby[r.player] || []).push(r); }));
   const TW = { qualSos: ['qualWins', 'qualLosses'], playoffSos: ['playoffWins', 'playoffLosses'], avgOppStrength: ['qualWins', 'qualLosses', 'playoffWins', 'playoffLosses'] };
   D.tournament = Object.values(tby).map((rows) => {
     if (rows.length === 1) return rows[0];
@@ -264,7 +260,10 @@
       if (f === 'pointsPerEvent' || f === 'ovr' || TW[f]) continue;
       if (typeof o[f] === 'number') o[f] = rows.reduce((s, r) => s + (r[f] || 0), 0);
     }
-    o.ovr = OVR.round(OVR.weighted(rows.map((r) => [r.ovr, tournamentWeight(r, asOf)])));
+    // Tournament OVR is from the driver's latest tournament only: the latest season that has one
+    const rated = rows.filter((r) => Number.isFinite(r.ovr));
+    o.ovr = rated.length ? rated[rated.length - 1].ovr : null;
+    o.ovrEventId = rated.length ? rated[rated.length - 1].ovrEventId ?? null : null;
     o.qualOnly = rows.every((r) => r.qualOnly);
     for (const [f, ws] of Object.entries(TW)) { let a = 0, w = 0; rows.forEach((r) => { const n = ws.reduce((s, k) => s + (r[k] || 0), 0); if (r[f] != null && n) { a += r[f] * n; w += n; } }); o[f] = w ? Math.round(a / w) : null; }
     o.pointsPerEvent = o.events ? Math.round(o.points / o.events) : 0;
@@ -293,8 +292,9 @@
           const w = windowWeights(mode, [[now, now, date], ...before.map((p) => seasonEntry(p, k))], date);
           return [k + 'skill', OVR.weighted([[row[i + 1], w[0]], ...before.map((p, j) => [p[k + 'skill'], w[j + 1]])])];
         }));
-        const earlierTournaments = (archivedTournaments.get(driver.toLowerCase()) || []).map((r) => [r.ovr, tournamentWeight(r, date)]);
-        const tournament = OVR.weighted([[row[8], Math.max(1, row[12] || 0)], ...earlierTournaments]);
+        // Latest tournament only: that day's tournament OVR, else the driver's latest earlier season's
+        const earlierTournaments = (archivedTournaments.get(driver.toLowerCase()) || []).filter((r) => Number.isFinite(r.ovr));
+        const tournament = Number.isFinite(row[8]) ? row[8] : earlierTournaments.length ? earlierTournaments[earlierTournaments.length - 1].ovr : null;
         scores[driver] = [OVR.rankedOverall(modeScores), ...row.slice(1, 8), OVR.round(tournament)];
       }
       return [day, scores];

@@ -67,7 +67,7 @@
     }));
 
     const qualifications = new Map(), playerEvents = new Map(), playoffs = new Map();
-    const rated = new Map(), replayGroups = [];
+    const rated = new Map(), replayGroups = [], eventAt = new Map();
     for (const { id, mode, event } of distinct.values()) {
       const size = Number(mode[0]);
       if ((event.config?.game && event.config.game !== 'rebuilt') || !OVR.MODES.some(([m]) => m === mode)) continue;
@@ -162,6 +162,9 @@
           playoffScoringShare: mean(p.playoff, 'share'), playoffShareGames: p.playoff.share?.n ?? 0
         });
       }
+      // When the event was played: its last scored game, or the dates the event gives
+      const lastGame = Math.max(0, ...bucket.games.filter((g) => g.eventId === id).map((g) => g.at || 0));
+      eventAt.set(id, lastGame || Date.parse(event.ended || event.started || 0) || 0);
       const quals = matches.filter((g) => g.qual);
       const playoff = matches.filter((g) => !g.qual);
       // Spread early requests across qualification rounds and the bracket for each division.
@@ -204,13 +207,28 @@
       if (robots?.length) game.robots = robots;
     }
 
+    // Each driver's tournament OVR comes only from the latest tournament they drove in (the owner's call). Every game
+    // still helps rate the other drivers in it, the same way ranked uses each driver's last 50 / 70 games.
+    const latest = new Map();
+    for (const bucket of rated.values()) for (const game of bucket.games) for (const name of [...game.A, ...game.B]) {
+      const key = name.toLowerCase(), at = eventAt.get(game.eventId) ?? 0, have = latest.get(key);
+      if (!have || at > have.at || (at === have.at && game.eventId > have.id)) latest.set(key, { id: game.eventId, at });
+    }
+    const windows = new Map();
+    for (const bucket of rated.values()) for (const game of bucket.games) for (const name of [...game.A, ...game.B]) {
+      const key = name.toLowerCase();
+      if (latest.get(key)?.id !== game.eventId) continue;
+      if (!windows.has(key)) windows.set(key, new Set());
+      windows.get(key).add(game.id);
+    }
+
     // Same model as ranked: scoring and points prevented from every scored qualification and playoff game. Block counts
     // stay in the data but aren't shown or counted.
     const byDriver = new Map();
     for (const [mode] of OVR.MODES) {
       const bucket = rated.get(mode);
       if (!bucket) continue;
-      const model = OVR.scoringModel(OVR.scoreRows(bucket.games, mode, (g) => OVR.recency(g.at, asOf, halfLife)));
+      const model = OVR.scoringModel(OVR.scoreRows(bucket.games, mode, (g) => OVR.recency(g.at, asOf, halfLife), windows));
       const drivers = [...bucket.drivers.values()].map(({ name, samples }) => {
         const actions = {}, fit = model?.driver(name.toLowerCase());
         if (fit?.points) actions.points = fit.points;
@@ -219,7 +237,7 @@
         return { name, playsRanked: OVR.observed(rating), actions };
       });
       const rows = OVR.rateMode(mode, drivers, bucket.games, {
-        asOf, halfLife, expected: model ? (g) => model.winChance(g) : null,
+        asOf, halfLife, windows, expected: model ? (g) => model.winChance(g) : null,
         reference: (d) => d.playsRanked
       });
       for (const [key, row] of rows) {
@@ -231,7 +249,8 @@
     const ratings = new Map([...byDriver].map(([key, rows]) => [key, {
       ovr: OVR.round(OVR.weighted(rows.map((r) => [r.ovr, r.weight]))),
       ovrGames: sum(rows.map((r) => r.games)),
-      ovrScoringGames: sum(rows.map((r) => r.actions.points?.n || 0))
+      ovrScoringGames: sum(rows.map((r) => r.actions.points?.n || 0)),
+      ovrEventId: latest.get(key)?.id ?? null
     }]));
     return { ratings, qualifications, playerEvents, playoffs, scoreSamples };
   }

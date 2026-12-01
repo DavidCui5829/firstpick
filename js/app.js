@@ -733,7 +733,7 @@ FS.HELP_LIST = [
   ['Overall', 'Overall rank', 'Where your Overall OVR places you among the top drivers on First Pick. Only drivers with 100 or more ranked games in total (all modes and seasons) get a rank.', ['#']],
   ['Overall', 'Ranked', 'Ranked OVR combines the three modes, each counting the same. A mode with no score counts halfway between average (75) and your average in the other modes.', ['Ranked OVR', 'Ranked skill']],
   ['Overall', 'Scoring OVR', 'Your scoring (Active) across the three modes, each counting the same. A mode with no score counts halfway between average (75) and your average in the other modes.', ['Scoring overall']],
-  ['Overall', 'Tournaments', 'Tournament OVR uses the same model as ranked on every scored qualification and playoff game. It contributes 30% of Overall when available.', ['Tournament OVR', 'Event score']],
+  ['Overall', 'Tournaments', 'Tournament OVR uses the same model as ranked on the scored qualification and playoff games of the driver\'s latest tournament only. It contributes 30% of Overall when available.', ['Tournament OVR', 'Event score']],
   ['Overall', '1v1 / 2v2 / 3v3', 'Your score in that mode comes from your last 50 games in 1v1 or your last 70 in 2v2 and 3v3: measured actions, plus an adjustment for results and the strength of each side.', ['1v1', '2v2', '3v3', 'Skill']],
   ['Overall', 'This week', 'How much your Overall OVR went up or down in the last 7 days. The line shows your OVR day by day.', ['7 days', 'Change in 7 days']],
   ['Overall', 'Last played', 'The date of your most recent ranked game.', ['Days since played', 'Points lost to inactivity']],

@@ -21,7 +21,9 @@ per-driver data, so always-together drivers still share it. Model 16: per-driver
 `build/feed-earlier` (read by `rescore.js` and the collector), so own points are known in about 94% of in-window team games
 (was 25% / 12%). A separate teammate-support value (feeding seen as teammates' points) was tried and left out: it didn't
 beat defense alone against the list or in the backtest. Inactive stays one score: defense, with feeding gaining weight
-as passing data builds up. The overall board's Scoring OVR (`scoringOverall`) mixes each
+as passing data builds up. Model 17 (the owner's call): tournament OVR comes only from each driver's latest tournament
+(`windows` in `event-ovr.js`; every game still rates the others in it); across seasons the latest season's tournament OVR is
+used, not a blend (`build/seasons.js`). The overall board's Scoring OVR (`scoringOverall`) mixes each
 mode's active part the same way.
 
 ## Branches
