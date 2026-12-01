@@ -94,7 +94,10 @@ try {
   for (const p of fromProfile) known[p.name] = [now, p.lastOnline];
   const due = (n) => { const [ls, lo] = known[n]; return ls + (now - lo < 36 * 3600e3 ? 3600e3 : 12 * 3600e3); };
   const queue = Object.keys(known).filter((n) => due(n) <= now).sort((x, y) => due(x) - due(y));
-  const budget = (first ? 18 : 8) * 60000, ts = Date.now(), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  // OFF since Nov 30, 2026: FRSim's new public API rules say "Don't use the API to ... copy everyone's profiles", so the
+  // sweep of every known driver no longer runs (budget 0). The top-board profiles above are still archived every run.
+  const SWEEP_ON = false;
+  const budget = SWEEP_ON ? (first ? 18 : 8) * 60000 : 0, ts = Date.now(), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const API = 'https://reefscape-ws.frsim.com'; let swept = 0, gone = 0; const found = [];
   const worker = async () => {
     while (queue.length && Date.now() - ts < budget) {
