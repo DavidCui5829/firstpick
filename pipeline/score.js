@@ -57,12 +57,14 @@ window.FP_SCORE_RANKED = function (names, PRall, PEall, boards, now = Date.now()
 
   // FRSim's official match feed (build/feed): each driver's points, blocks, passing and robot are added to the games above
   // when the lineups and score match, and ranked feed matches not seen yet become games of their own.
+  // Unmarked matches (before Dec 1) count when they don't look like a private room (likelyRanked)
+  const likely = window.FP_OVR.likelyRanked(feed);
   for (const f0 of feed || []) {
     if (!G[f0.m]) continue;
     const f = Array.isArray(f0.d) ? { ...f0, d: f0.d.map((x) => [cur(x[0]), ...x.slice(1)]) } : f0;
     const have = G[f.m].get(f.id);
     if (have) window.FP_OVR.attachFeedStats(have, f);
-    else if (f.k === 'ranked') { const g = window.FP_OVR.feedGame(f); if (g) G[f.m].set(g.id, g); }
+    else if (f.k === 'ranked' || likely.has(f.id)) { const g = window.FP_OVR.feedGame(f); if (g) G[f.m].set(g.id, g); }
   }
 
   const games = Object.values(G).flatMap((g) => [...g.values()]);

@@ -67,7 +67,13 @@ predictions; `CLIP` alone left the result-driven drivers in place. Mode boards (
 20 games in that mode (`resultGames`, the games the mode OVR is built from) for a mode rank (`rankPositions`); display only,
 so no VERSION bump. Ranked OVR still counts every mode. The overall board (the owner's call) also needs `OVERALL_MIN_GAMES`
 75 scored games (`scoredGames`, the three modes' `resultGames` added): the 100-game rule counts every FRSim game, but OVR
-is built only from window games, so drivers like RyanD (219 games, 44 scored) were ranked on thin evidence. Display only.
+is built only from window games, so drivers like RyanD (219 games, 44 scored) were ranked on thin evidence. Display only. Model 28 (the owner: Mathew1899 has 266 games
+but 68 scored): the archive only had games seen on top drivers' profiles, about half the ranked games before Dec 1. The feed
+cache now keeps every complete unmarked match (`keepMatch`), and `likelyRanked` counts one unless the same lineup played again
+within `REMATCH_MINUTES` 8 (a private room); on Dec 1, where FRSim marks them, that kept 99% of ranked matches (with archive
+games) and let in 60 of 309 rooms. Games 39,673 -> 76,741. Same-game holdout (10 days): right 4324 -> 4528 of 6709 (archive
+tests 2073 -> 2160 of 3085, error 0.5826 -> 0.5693); built list agreement 77.7% -> 76.5% (top 27 19 -> 20). The feed has no
+games before Nov 17. main's collector doesn't read the feed at all, so the live archive keeps missing these until promotion.
 
 ## Branches
 - `main` is the live site. A bot commits "Data update" about every 30 minutes. Only workflow and collector-infrastructure

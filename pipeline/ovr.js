@@ -15,7 +15,10 @@
   // rated and shown on its own.
   // 27: one freak game can't make a driver (outlier games are pulled in before the fit is final, CLIP), and the result
   // adjustment needs about 40 games, not 8, to reach full size (RESULT_PULL), so a short lucky run doesn't lift a mode.
-  const VERSION = 27;
+  // 28: ranked games from FRSim's match feed before Dec 1 are used even when they never showed up on a top driver's
+  // profile (likelyRanked). The game archive only had about half of them, so drivers outside the top profiles were
+  // scored on far fewer games than they played.
+  const VERSION = 28;
   const MODES = [['1v1', 'm1_'], ['2v2', 'm2_'], ['3v3', 'm3_']];
   const rankedModeWeights = { '1v1': 1 / 3, '2v2': 1 / 3, '3v3': 1 / 3 };
   // Ranked share of Overall. 0.70 until model 26; the owner cut tournaments out (1: Overall is Ranked OVR). The tournament
@@ -171,6 +174,28 @@
     if (!completeGame(game, Number(f.m[0]))) return null;
     attachFeedStats(game, f);
     return game;
+  }
+
+  // Before Dec 1, 2026 the feed doesn't mark ranked matches (k is null). Ranked and private-room matches look the same,
+  // except that a room plays the same lineup again within minutes; ranked matchmaking rarely does. On Dec 1 (marked) this
+  // kept 94% of ranked matches and let in 60 of 309 room matches; games already in the archive count as ranked anyway.
+  // Returns the ids of unmarked matches to treat as ranked.
+  const REMATCH_MINUTES = 8;
+  function likelyRanked(feed) {
+    const lineup = (f) => f.d.map((x) => key(x[0])).sort().join('\n');
+    const by = new Map();
+    for (const f of feed || []) if (f && f.k == null && Array.isArray(f.d)) {
+      const l = f.m + '\n' + lineup(f); if (!by.has(l)) by.set(l, []); by.get(l).push(f);
+    }
+    const ids = new Set();
+    for (const list of by.values()) {
+      list.sort((a, b) => a.at - b.at);
+      list.forEach((f, i) => {
+        const near = (j) => j >= 0 && j < list.length && Math.abs(list[j].at - f.at) < REMATCH_MINUTES * 60000;
+        if (!near(i - 1) && !near(i + 1)) ids.add(f.id);
+      });
+    }
+    return ids;
   }
 
   // Copies a feed match's per-driver points, blocks, passing (fed) and robots onto a game we already have, but only when
@@ -732,7 +757,7 @@
 
   const api = { VERSION, MODES, rankedModeWeights, MISSING_KEEP, rankedWeight, TOURNAMENT_PRIOR, TOURNAMENT_PULL, tournamentShare, RANKED_HALF_LIFE, TOURNAMENT_HALF_LIFE, RANKED_WINDOW,
     PART_PULL, FEED_PULL, RESULT_PULL, CLIP, MODE_MIN_GAMES, modeGames, OVERALL_MIN_GAMES, scoredGames, recentWindows, scoringOverall,
-    actionShares, inactiveSplit, actionWeights, observed, validScore, completeGame, archiveGame, feedGame, attachFeedStats, robotId, scoreRows, scoringModel,
+    actionShares, inactiveSplit, actionWeights, observed, validScore, completeGame, archiveGame, feedGame, attachFeedStats, likelyRanked, REMATCH_MINUTES, robotId, scoreRows, scoringModel,
     feedingModel, rateMode, applyRanked, carriedDrivers, WIN_WEIGHT, EXPECT_SHARP, sharpen, XDEF_RHO, XDEF_PULL,
     rankPositions, rankedOverall, overall, tournamentBlend, archivedScale, weighted, round, recency };
   if (typeof module === 'object' && module.exports) module.exports = api;
