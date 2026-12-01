@@ -105,7 +105,7 @@ Work on a redesign or new scoring in a branch called `preview`, check it at **ht
 | Piece | What it does |
 |---|---|
 | Live updates (`update.yml`) | Every publish also builds the `preview` branch from its own source and data and puts it at `/preview/`, with a yellow "Preview" banner. If the preview fails to build, the live site still publishes. |
-| **Refresh preview** (`preview.yml`) | Every 3 hours, or from the Actions tab, collects fresh data with the preview's own collector and scoring, saves it to the `preview` branch only, then republishes. It skips the game archive and profile sweep, which the live updates already keep. |
+| **Refresh preview** (`preview.yml`) | Every 3 hours, or from the Actions tab, collects fresh data with the preview's own collector and scoring, saves it to the `preview` branch only, then republishes. It skips the game archive, which the live updates already keep. |
 | **Promote preview to live** (`promote.yml`) | From the Actions tab, type `PROMOTE`. Copies the preview's code onto `main` in one commit, keeps main's saved data, game archive and workflows, and starts a full update so the live site is rescored with the new scoring. The live site switches over when that update finishes. |
 
 - **The preview is unlisted, not private.** Search engines are told to skip it (`robots.txt` and a `noindex` tag), but anyone who has the link can open it. GitHub Pages has no passwords.
