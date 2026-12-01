@@ -104,6 +104,6 @@ so no VERSION bump. Ranked OVR still counts every mode.
 - Check scoring changes two ways: the unit tests, and a backtest (score with games up to `last-full.json`'s
   `generatedAt`, then check winners of the archive games played after it). Report both numbers.
 - FRSim data: public endpoints only. The official API is api.frsim.com (120 requests/minute, 20,000/day; the key lives in
-  the GitHub secret `FRSIM_API_KEY`, never in a file). Don't copy every player's profile; FRSim forbids it.
+  the GitHub secret `FRSIM_API_KEY2` and, on this PC, the user environment variable `FRSIM_API_KEY`; never in a file). Don't copy every player's profile; FRSim forbids it.
 - Commit after each working step with a message that says why. Run the tests and build before committing.
 - Site text: plain, short sentences.

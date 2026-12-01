@@ -54,12 +54,12 @@ jobs:
         if: steps.branch.outputs.exists == 'true'
         shell: pwsh
         env:
-          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+          # FRSim official API key (boards and event list); the collector on the preview branch uses it, the older one ignores it
+          FRSIM_API_KEY: ${{ secrets.FRSIM_API_KEY2 }}
           FP_SKIP_ARCHIVE: '1'
         run: |
           $env:FP_ARCHIVE_DIR = "$env:RUNNER_TEMP\live\build\archive\ranked"
           $m = '${{ github.event.inputs.mode }}'; if ($m -ne 'light') { $m = 'full' }
-          npm install --no-save --no-package-lock playwright@1 | Out-Null
           node build/cloud/collect.mjs $m "$env:RUNNER_TEMP\fp-out.json"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Merge and build
@@ -74,7 +74,9 @@ jobs:
         run: |
           git config user.name 'First Pick updater'
           git config user.email 'actions@users.noreply.github.com'
-          git add -A index.html css js data seasons pipeline build/data build/seasons build/pipeline
+          # Only paths that exist: git add stops on a missing one (main has no build/feed) and nothing gets saved.
+          $paths = @('index.html', 'css', 'js', 'data', 'seasons', 'pipeline', 'build/data', 'build/seasons', 'build/pipeline', 'build/feed') | Where-Object { Test-Path $_ }
+          git add -A $paths
           git diff --cached --quiet
           if ($LASTEXITCODE -ne 0) {
             git commit -m "Preview data update $(Get-Date -AsUTC -Format 'yyyy-MM-dd HH:mm') UTC" | Out-Null
