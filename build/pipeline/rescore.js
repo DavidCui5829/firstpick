@@ -48,8 +48,8 @@ function archiveGames(from, to, extra = []) {
 }
 
 // Tournament OVR for an ended season: the season's official events (build/seasons/<id>/events.json) are read again from
-// FRSim's public event data and scored with the current tournament model. Each driver's FRSim rating that season stands
-// in for anything that can't be measured. About one request per event and one per playoff series.
+// FRSim's public event data and scored with the current tournament model. Only whether a driver had a ranked rating
+// that season counts (it sets the OVR scale). About one request per event and one per playoff series.
 async function rescoreEvents(id, players, asOf, rows) {
   const EVENTS = require('./event-ovr');
   const sdir = path.join(root, 'seasons', id);
