@@ -10,12 +10,13 @@ const rankedStats = require('./ranked-stats');
 const near = (a, b, tolerance = 1e-9) => assert.ok(Math.abs(a - b) <= tolerance, a + ' vs ' + b);
 
 test('overall and action weights use available sources only', () => {
-  assert.equal(OVR.overall(80, 100), 86);
+  // Model 26: tournaments don't count toward Overall (the owner's call); a driver with tournaments only keeps that OVR
+  assert.equal(OVR.rankedWeight, 1);
+  assert.equal(OVR.overall(80, 100), 80);
   assert.equal(OVR.overall(80, null), 80);
-  // A tournament OVR from few recent games gives part of its 30% back to ranked: 8 weighted games -> 15%
-  assert.equal(OVR.overall(80, 100, 8), 83);
-  assert.equal(OVR.overall(80, 100, 0), 80);
+  assert.equal(OVR.overall(80, 100, 8), 80);
   assert.equal(OVR.overall(null, 100, 5), 100);
+  assert.equal(OVR.tournamentShare(20), 0);
   // Model 14: the three modes count the same; a mode with no score counts 30% of the way from 75 to the driver's own
   // average (model 23)
   assert.equal(OVR.rankedOverall({ m1_skill: 90, m2_skill: 80, m3_skill: 70 }), 80);
@@ -709,7 +710,8 @@ test('tournament OVRs rated apart are joined by recency-weighted games, aged to 
   const old = OVR.tournamentBlend([{ ovr: 88, ovrWeight: 20, ovrAt: t0 - 21 * day }], t0);
   assert.equal(old.ovr, 88);
   assert.equal(old.ovrWeight, 2.5);
-  assert.ok(OVR.tournamentShare(old.ovrWeight) < OVR.tournamentShare(20) / 2);
+  // (Its share of Overall would fall with that weight; since model 26 tournaments have no share)
+  assert.ok(old.ovrWeight / (old.ovrWeight + OVR.TOURNAMENT_PULL) < 20 / (20 + OVR.TOURNAMENT_PULL) / 2);
   // Rows from before model 20 have no ovrAt: the latest one is used
   assert.equal(OVR.tournamentBlend([{ ovr: 70, ovrGames: 9 }, { ovr: 75, ovrGames: 12 }], t0).ovr, 75);
   assert.equal(OVR.tournamentBlend([{ ovr: null }], t0), null);

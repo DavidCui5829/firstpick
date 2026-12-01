@@ -3,7 +3,7 @@
 Static scouting site for FRSim Rebuilt, published by GitHub Actions to https://firstpicks.github.io/. Driver OVR follows
 the owner's spec: active (scoring) / inactive (defense + feeding) 50/50 in 1v1 and 60/40 in team modes, defense is points
 prevented (blocks don't count), each driver's last 75 games in 1v1 and last 150 in team modes (model 23; the spec said 50 / 70), opponent and teammate
-strength, robot choice, ranked 70% / tournaments 30%. Since model 22 older ranked games count less (the owner's call,
+strength, robot choice, ranked 70% / tournaments 30% (until model 26: Overall is now Ranked OVR alone). Since model 22 older ranked games count less (the owner's call,
 reversing model 13's equal weighting): a game's weight halves every 21 days from now (`RANKED_HALF_LIFE`), and the FRSim rating is not part of OVR anywhere (no stand-in, no pull toward it). Only drivers with 100+ ranked games in
 total (all modes and seasons) are ranked. Seasons are not shown apart: the site has one ranking. Since model 11 the
 scoring itself runs over every season's games (the last 50 / 70 can come from any season), and drivers from earlier
@@ -53,7 +53,10 @@ teammates got a small share of their side's stops. In 2v2 and 3v3 each driver's 
 their defense in their other modes (fit plainly first, weighted by games), worth `XDEF_PULL` 40 games, and team games move
 it from there; 1v1 has no starting point. `SCORING_PRIOR` is 2/1 (was 4/2). Next-day holdout (10 days, 2832 games) error
 0.5860 -> 0.5811, team modes 0.5339 -> 0.5128; backtest 3337 -> 3349; built list agreement 79.2% -> 80.9%. Splitting a side's
-defense by who made the blocks was tried on top and gained nothing, so blocks still don't count.
+defense by who made the blocks was tried on top and gained nothing, so blocks still don't count. Model 26 (the owner: "cut
+tournament"): tournaments no longer count toward Overall (`rankedWeight` 1, so `tournamentShare` is 0); Tournament OVR is
+still rated and shown on its own, and a driver with tournaments only keeps it. Built list agreement 80.9% -> 80.5% (top 15:
+11 -> 12); ranked scoring is unchanged, so the backtest stays 3349. Setting `rankedWeight` back to 0.70 restores the split.
 
 ## Branches
 - `main` is the live site. A bot commits "Data update" about every 30 minutes. Only workflow and collector-infrastructure

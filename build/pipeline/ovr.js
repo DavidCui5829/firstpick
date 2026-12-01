@@ -11,10 +11,14 @@
   // feeding leaves inactive to defense. Every game in a driver's last 50 / 70 counts the same; results count a bit more.
   // 25: team-mode defense starts from half the driver's defense in their other modes (XDEF_RHO, XDEF_PULL), and the
   // scoring fit's pull toward average is halved (SCORING_PRIOR 2/1).
-  const VERSION = 25;
+  // 26: tournaments no longer count toward Overall (the owner's call): Overall is Ranked OVR. Tournament OVR is still
+  // rated and shown on its own.
+  const VERSION = 26;
   const MODES = [['1v1', 'm1_'], ['2v2', 'm2_'], ['3v3', 'm3_']];
   const rankedModeWeights = { '1v1': 1 / 3, '2v2': 1 / 3, '3v3': 1 / 3 };
-  const rankedWeight = 0.70;
+  // Ranked share of Overall. 0.70 until model 26; the owner cut tournaments out (1: Overall is Ranked OVR). The tournament
+  // share below stays so it can be brought back by changing this one number.
+  const rankedWeight = 1;
   // Older ranked games count less (the owner's call, model 22): a game's weight halves every 21 days, counted back from now.
   // This weights the scoring and defense fit, feeding, the result adjustment and win strength. The windows below still keep
   // each driver's most recent games only. 14 and 30 days did no better in the backtest; 7 did worse.
@@ -39,7 +43,7 @@
   const SCORING_PRIOR = { offense: 2, defense: 1, robot: 8 };
   // Tournaments: a driver's tournament games are few, so the fit there keeps a light pull
   const TOURNAMENT_PRIOR = { offense: 1, defense: 1 };
-  // A tournament OVR from little recent evidence counts less in Overall: its 30% share is scaled by w / (w + this), where w
+  // A tournament OVR from little recent evidence counts less in Overall: its share (none since model 26) is scaled by w / (w + this), where w
   // is the driver's tournament games weighted by recency (ovrWeight: a game 7 days before the latest tournament counts half)
   const TOURNAMENT_PULL = 8;
   // A mode with no score counts this far from average (75) toward the driver's own average in the modes they play
@@ -634,7 +638,7 @@
   // Scoring across modes (the overall board's Scoring column): each mode's active part, mixed the same way
   const scoringOverall = (player) => acrossModes(player, 'pointsScore');
 
-  // Ranked 70%, tournaments 30%. A tournament OVR from few games gives part of its share back to ranked; with no game
+  // Ranked rankedWeight, tournaments the rest (0% since model 26). A tournament OVR from few games gives part of its share back to ranked; with no game
   // count given it counts in full.
   const tournamentShare = (games) => (1 - rankedWeight) * (Number.isFinite(games) ? games / (games + TOURNAMENT_PULL) : 1);
   // Joins tournament OVRs rated apart (each season rates its own tournaments). Each one weighs its recency-weighted games,
