@@ -738,3 +738,13 @@ test('model 21: team modes mix in win strength, adjusted for opponents and teamm
   assert.equal(by.A.m1_winOvr, null);
   assert.equal(by.B.m1_winOvr, null);
 });
+
+test('model 24: expected results are sharpened, so the level of opponents and teammates counts more', () => {
+  assert.equal(OVR.EXPECT_SHARP, 2);
+  near(OVR.sharpen(0.5), 0.5);
+  near(OVR.sharpen(0.7), 0.49 / (0.49 + 0.09));
+  near(OVR.sharpen(0.3) + OVR.sharpen(0.7), 1);
+  // An upset (30% expected) earns far more than a routine win (70% expected): 5.5 times, was 2.3 times unsharpened
+  const upset = 1 - OVR.sharpen(0.3), routine = 1 - OVR.sharpen(0.7);
+  assert.ok(upset / routine > 5 && 0.7 / 0.3 < 2.4);
+});

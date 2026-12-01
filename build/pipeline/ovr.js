@@ -9,7 +9,7 @@
   // 13: the FRSim rating is no longer part of OVR, and recent games no longer count more (the owner's calls). OVR comes
   // only from scoring, defense, feeding and results. A part measured from few games sits near average (75); missing
   // feeding leaves inactive to defense. Every game in a driver's last 50 / 70 counts the same; results count a bit more.
-  const VERSION = 23;
+  const VERSION = 24;
   const MODES = [['1v1', 'm1_'], ['2v2', 'm2_'], ['3v3', 'm3_']];
   const rankedModeWeights = { '1v1': 1 / 3, '2v2': 1 / 3, '3v3': 1 / 3 };
   const rankedWeight = 0.70;
@@ -23,7 +23,7 @@
   // How many games a measured part needs before it counts as much as the average (75) it starts from
   const PART_PULL = 5;
   // Results: OVR points for winning more than expected against those opponents with those teammates
-  const RESULT_SCALE = 45;
+  const RESULT_SCALE = 35;
   // Games of results needed before the result adjustment reaches its full size
   const RESULT_PULL = 8;
   // How hard the scoring and defense fit pulls a driver toward average (in games), and the robot effects. Scoring: with
@@ -65,6 +65,12 @@
   const WIN_WEIGHT = { '1v1': 0, '2v2': 0.15, '3v3': 0.15 };
   // How hard the win-strength fit pulls a driver toward average (as a prior on the logit scale), so few games stay modest
   const WIN_PRIOR = 1;
+  // How sharply the expected result of a game follows the gap between the lineups (1: as the scoring fit predicts). Above 1
+  // the level of opponents and teammates counts more: beating a stronger lineup earns more, beating a weaker one less.
+  // 2 (model 24, the owner's ask to strengthen it), with RESULT_SCALE 35 so game predictions hold: an upset of a lineup
+  // you'd beat 30% of the time earns about 5.5 times what beating one you'd beat 70% of the time does (was 2.3).
+  const EXPECT_SHARP = 2;
+  const sharpen = (p) => EXPECT_SHARP === 1 || p <= 0 || p >= 1 ? p : 1 / (1 + ((1 - p) / p) ** EXPECT_SHARP);
   const MIN_SPREAD = { points: 50, stops: 25, feeds: 10 };
   const neutral = 75;
   const bounded = (v) => Math.max(40, Math.min(99, v));
@@ -507,7 +513,7 @@
       });
       return [k, { model, feeding, rated: rateMode(mode, drivers, modeGames, {
         asOf, halfLife: RANKED_HALF_LIFE, windows,
-        expected: model ? (g) => model.winChance(g) : null,
+        expected: model ? (g) => sharpen(model.winChance(g)) : null,
         win: WIN_WEIGHT[mode] > 0 ? winStrength(modeGames, mode, windows, weightOf) : null
       }) }];
     }));
@@ -666,7 +672,7 @@
   const api = { VERSION, MODES, rankedModeWeights, MISSING_KEEP, rankedWeight, TOURNAMENT_PRIOR, TOURNAMENT_PULL, tournamentShare, RANKED_HALF_LIFE, TOURNAMENT_HALF_LIFE, RANKED_WINDOW,
     PART_PULL, FEED_PULL, recentWindows, scoringOverall,
     actionShares, inactiveSplit, actionWeights, observed, validScore, completeGame, archiveGame, feedGame, attachFeedStats, robotId, scoreRows, scoringModel,
-    feedingModel, rateMode, applyRanked, carriedDrivers, WIN_WEIGHT,
+    feedingModel, rateMode, applyRanked, carriedDrivers, WIN_WEIGHT, EXPECT_SHARP, sharpen,
     rankPositions, rankedOverall, overall, tournamentBlend, archivedScale, weighted, round, recency };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else globalThis.FP_OVR = api;

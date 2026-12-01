@@ -763,7 +763,7 @@ FS.HELP_LIST = [
   ['Mode stats', 'Scoring', 'Every scored game is fitted at once. In 2v2 and 3v3 each driver\'s own points from FRSim\'s match feed decide their share of the alliance\'s score, so a teammate isn\'t credited with a partner\'s points.', []],
   ['Mode stats', 'Form', 'Change in FRSim rating over the last 20 games in that mode.', ['Trend']],
   ['Mode stats', 'MVP rate', 'How often FRSim named you MVP in the sampled ranked games.', ['MVP']],
-  ['Mode stats', 'Result adjustment', 'OVR gained or lost from results compared with what both sides\' scoring, defense and robots predicted. Small samples count less.', []],
+  ['Mode stats', 'Result adjustment', 'OVR gained or lost from results compared with what both sides\' scoring, defense and robots predicted. Upsets earn a lot; wins you were expected to get earn little. Small samples count less.', []],
   ['Mode stats', 'Win strength', '2v2 and 3v3 only. Who wins, adjusted for opponents and teammates, on the OVR scale (75 is average). Each driver has one strength and a team is the average of its drivers, fitted over every game in the window at once. Winning with a strong teammate counts less. It makes up 15% of the Mode OVR.', []],
   ['Mode stats', 'Games sampled', 'Completed ranked games with both lineups available.', []],
   ['Mode stats', 'Points / game', 'Your average points per ranked game, over your last 75 games in 1v1 or 150 in 2v2 and 3v3. Older games count less (half every 21 days). In 2v2 and 3v3 it\'s your own share of your alliance\'s points wherever the match feed lists each driver\'s points.', []],

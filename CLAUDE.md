@@ -11,7 +11,7 @@ seasons who are not on a top board now are scored too (`carriedDrivers`, `build/
 `build/seasons.js` only adds up records across seasons. Model 12 set the free settings to agree with top drivers' own
 ranking of the best drivers, as long as game predictions got no worse. Model 13: a part from few games sits near 75
 (`PART_PULL` games), missing feeding leaves inactive to defense (feeding gains weight with passing data, `FEED_PULL`),
-results scale 45 (`RESULT_SCALE`). Model 14 (same check, tuned in a lab over every free setting): Ranked OVR counts the
+results scale 45 (`RESULT_SCALE`, 35 since model 24). Model 14 (same check, tuned in a lab over every free setting): Ranked OVR counts the
 three modes the same, and a mode with no score counts halfway between 75 and the driver's own average in their other
 modes (`MISSING_KEEP`). The other free settings sit on a plateau: changing them moves agreement with the list by under
 2 points, which is noise. Model 15: the scoring and defense fit is solved fully (BiCGSTAB in `scoringModel`) and its
@@ -44,7 +44,10 @@ everything"): a lab sweep of windows x half-life (150 runs), then every other fr
 150 in 2v2/3v3 (`RANKED_WINDOW`, was the spec's 50 / 70), `MISSING_KEEP` 0.3, `WIN_WEIGHT` 15%, half-life kept at 21
 days. Backtest 3315 -> 3335 games right; built list agreement 79.8% -> 79.3% (top 27 / 15 unchanged). Everything else
 (result scale and pull, part pull, scoring prior, active/inactive shares, mode weights, tournament half-life, prior,
-pull and the 70/30 split) sat on a plateau or did worse.
+pull and the 70/30 split) sat on a plateau or did worse. Model 24 (the owner: "strengthen the teammate + opponent level adjustment"): the
+expected result of each ranked game is sharpened (`EXPECT_SHARP` 2: odds squared), so upsets earn much more and expected
+wins little, with `RESULT_SCALE` 35 (was 45) so predictions hold. Backtest 3335 -> 3337; lab list agreement within noise.
+Sharpening alone (1.5-3) or more win strength (35%) cost 17-44 games in the backtest. Tournaments are not sharpened.
 
 ## Branches
 - `main` is the live site. A bot commits "Data update" about every 30 minutes. Only workflow and collector-infrastructure
