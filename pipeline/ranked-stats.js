@@ -39,7 +39,8 @@
     const cached = new Map(cache.map((g) => [g.id, g]));
     const pending = new Map(modeOrder.map((m) => [m, []]));
     for (const game of games) {
-      if (!game.id || !Number.isFinite(game.at) || game.at <= 0 || !pending.has(game.mode)) continue;
+      // Games the official match feed already covered need no lookup
+      if (!game.id || !Number.isFinite(game.at) || game.at <= 0 || !pending.has(game.mode) || Array.isArray(game.playerBlocks)) continue;
       const prior = cachedBlocks(game, cached.get(game.id));
       if (prior) {
         game.score ??= prior.score;

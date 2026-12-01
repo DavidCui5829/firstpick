@@ -90,8 +90,8 @@ Overall is **70% ranked and 30% tournaments** when a driver has both. Ranked OVR
 
 Each mode's OVR is **scoring, defense and feeding at 45/35/20 in 1v1 and 50/30/20 in 2v2 and 3v3**, plus an adjustment for results:
 
-- **Scoring and defense** come from one fit over every scored game this season (the game archive plus profiles): a side's total is each driver's scoring, plus the robot each one used, minus the other side's defense. Scoring is what a driver adds with an average robot against average defense. Defense is 75% points held down (how far below their usual the opponents score) and 25% FRSim's block count. Points held down follows winning far more closely than blocks (correlation 0.41 vs -0.10 with 1v1 win rate).
-- **Feeding** isn't in FRSim's data yet, so the FRSim rating stands in for it, and for anything else not measured.
+- **Scoring and defense** come from one fit over every scored game this season (FRSim's official match feed, the game archive and profiles): a side's total is each driver's scoring, plus the robot each one used, minus the other side's defense. In 2v2 and 3v3 each driver's own points from the match feed split their alliance's score, so a carried teammate isn't credited with a partner's points. Scoring is what a driver adds with an average robot against average defense. Defense is 75% points held down (how far below their usual the opponents score) and 25% FRSim's block count. Points held down follows winning far more closely than blocks (correlation 0.41 vs -0.10 with 1v1 win rate).
+- **Feeding** is fuel passed per game ("fed" in FRSim's official match feed, recorded from Dec 1, 2026), with each robot's effect taken out like scoring. Until a driver has passing data, their FRSim rating stands in for it, and for anything else not measured.
 - **Results** move the score by how much a driver won beyond what both sides' scoring, defense and robots predicted, teammates and opponents outside the top 100 included.
 - Scores are placed among the rated drivers (75 = average, 10 points = one spread), and small samples are pulled toward average. Part scores can run past the 40-99 scale (shown as 99+); the final OVR can't.
 

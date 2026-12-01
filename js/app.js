@@ -267,20 +267,22 @@ FS.parts = (p, k, color) => {
       box.append(note);
       return box;
     }
-    // The parts add up to the starting OVR: scoring, defense (points held down and FRSim blocks), and the FRSim rating,
-    // which stands in for feeding (not measurable yet) and anything else not measured
+    // The parts add up to the starting OVR: scoring, defense (points held down and FRSim blocks), feeding (passing, from
+    // FRSim's match feed), and the FRSim rating, which stands in for whatever isn't measured yet
     const w = window.FP_OVR.actionWeights(FS.MODES.find(([, prefix]) => prefix === k)[0]);
     const parts = [
       ['Scoring', 'pointsScore', has('pointsScore') ? w.points : 0],
       ['Defense', 'defenseScore', (has('stopsScore') ? w.stops : 0) + (has('blocksScore') ? w.blocks : 0)],
+      ['Feeding', 'feedsScore', has('feedsScore') ? w.feeds : 0],
       ['FRSim rating', 'baselineOvr', p[k + 'baselineOvrShare'] || 0]
     ];
     for (const [label, field, share] of parts) {
+      if (field === 'baselineOvr' && !share) continue;   // everything measured: no stand-in needed
       const value = share ? p[k + field] : null;
       const r = document.createElement('div'); r.className = 'fs-part' + (value == null ? ' off' : '');
       const a = document.createElement('span'); a.textContent = label;
       const note = document.createElement('small'); note.className = 'fs-part-w';
-      note.textContent = share ? ' ' + Math.round(share * 100) + '%' + (field === 'baselineOvr' ? ' (stands in for feeding)' : '') : ' not measured';
+      note.textContent = share ? ' ' + Math.round(share * 100) + '%' + (field === 'baselineOvr' ? ' (stands in for what isn\'t measured)' : '') : ' not measured yet';
       a.append(note);
       r.append(a, FS.bar(value, color), FS.mark('span', FS.scoreText(value), k + field, p.player, 'pv'));
       box.append(r);
@@ -346,8 +348,9 @@ FS.modeCard = (p, m, k, color, cmp) => {
     const shares = (window.FP_DATA?.rankingSeasons || []).map((id) => [id, p[k + 'season' + id + 'Share']]).filter(([, s]) => s > 0);
     if (shares.length > 1) row('Seasons', shares.map(([id, s]) => 'Season ' + id + ' ' + Math.round(100 * s) + '%').join(' · '));
     if (!window.FP_DATA?.rankingSeasons) row('Starting OVR', p[k + 'startingOvr'] ?? '—');
-    if (p[k + 'pointsAvg'] != null) row(m === '1v1' ? 'Points / game' : 'Alliance points / driver',
-      p[k + 'pointsAvg'] + ' over ' + p[k + 'pointsAdjustedN'] + ' ranked games');
+    // Team modes: the driver's own share of their alliance's points, where the match feed lists each driver's points
+    if (p[k + 'pointsAvg'] != null) row('Points / game', p[k + 'pointsAvg'] + ' over ' + p[k + 'pointsAdjustedN'] + ' ranked games' +
+      (m !== '1v1' && p[k + 'pointsAdjustedN'] ? ' (own points known in ' + Math.round(100 * (p[k + 'pointsSplitN'] || 0) / p[k + 'pointsAdjustedN']) + '% of them)' : ''));
     if (p[k + 'pointsAdjustedAvg'] != null) {
       row('Robot baseline / game', p[k + 'robotBaseline'] ?? '—');
       row('Robot-adjusted scoring', p[k + 'pointsAdjustedAvg']);
@@ -355,6 +358,7 @@ FS.modeCard = (p, m, k, color, cmp) => {
     // Relative to an average defender: positive means opponents score less than they usually do
     if (p[k + 'stopsN'] > 0) row('Points held down / game', (p[k + 'stopsAvg'] > 0 ? '+' : '') + p[k + 'stopsAvg'] + ' over ' + p[k + 'stopsN'] + ' ranked games');
     if (p[k + 'blocksN'] > 0) row('FRSim blocks / game', p[k + 'blocksAvg'] + ' over ' + p[k + 'blocksN'] + ' ranked games');
+    if (p[k + 'feedsN'] > 0) row('Fuel fed / game', p[k + 'feedsRaw'] + ' over ' + p[k + 'feedsN'] + (p[k + 'feedsN'] === 1 ? ' ranked game' : ' ranked games') + ' (robot-adjusted ' + p[k + 'feedsAvg'] + ')');
     row('Result adjustment', delta == null ? '—' : (delta > 0 ? '+' : '') + delta + ' OVR over ' + p[k + 'resultGames'] + ' ranked games');
   } else if (m !== '1v1') row('Carried check', p[k + 'carry'] ? '−' + p[k + 'carry'] + ' (wins came with strong partners)' : 'No penalty');
   if (m !== '1v1') row('Best with',p[k + 'bestWith'] ? p[k + 'bestWith'] + ' (' + p[k + 'bestWithRec'] + ')' : '—');
@@ -711,10 +715,10 @@ FS.HELP_LIST = [
   ['Overall', 'This week', 'How much your Overall OVR went up or down in the last 7 days. The line shows your OVR day by day.', ['7 days', 'Change in 7 days']],
   ['Overall', 'Last played', 'The date of your most recent ranked game.', ['Days since played', 'Points lost to inactivity']],
 
-  ['Mode stats', 'Rating', 'Your FRSim ranked rating. On the OVR scale it stands in for feeding, which can\'t be measured yet, and for anything else not measured. A rating from an earlier season is marked with that season.', ['Rating score', 'Average rating', 'FRSim rating']],
+  ['Mode stats', 'Rating', 'Your FRSim ranked rating. On the OVR scale it stands in for anything not measured yet, such as feeding before a driver has passing data. A rating from an earlier season is marked with that season.', ['Rating score', 'Average rating', 'FRSim rating']],
   ['Mode stats', 'Scoring OVR', 'What you add to your side\'s score with an average robot against average defense, compared with the other rated drivers. 45% of the mix in 1v1, 50% in 2v2 and 3v3.', []],
   ['Mode stats', 'Defense OVR', 'Mostly points held down (how far below their usual your opponents score), plus 25% FRSim\'s block count. 35% of the mix in 1v1, 30% in 2v2 and 3v3.', []],
-  ['Mode stats', 'Baseline OVR', 'Your FRSim rating on the OVR scale. It carries feeding\'s 20% and the weight of anything else not measured.', []],
+  ['Mode stats', 'Baseline OVR', 'Your FRSim rating on the OVR scale. It carries the weight of anything not measured yet, such as feeding before a driver has passing data.', []],
   ['Mode stats', 'Starting OVR', 'The weighted mix of the driver’s measured actions and the baseline, before applying the result adjustment.', []],
   ['Mode stats', 'Best rating', 'The driver\'s highest current rating in any of the three modes, with the in-game rank it gives.', []],
   ['Mode stats', 'Peak rating', 'The highest rating you have ever reached in that mode.', []],
@@ -723,12 +727,12 @@ FS.HELP_LIST = [
   ['Mode stats', 'Team-adjusted', 'An archived score part based on teammate and opponent strength.', []],
   ['Mode stats', 'Carried check', 'An adjustment from the archived team-mode formula.', []],
   ['Mode stats', 'Win margin','How much you win or lose by on average as a share of the points scored.', ['Margin']],
-  ['Mode stats', 'Scoring', 'Every scored game is fitted at once, so your scoring is separated from your robot, your teammates and the defense you faced.', []],
+  ['Mode stats', 'Scoring', 'Every scored game is fitted at once. In 2v2 and 3v3 each driver\'s own points from FRSim\'s match feed decide their share of the alliance\'s score, so a teammate isn\'t credited with a partner\'s points.', []],
   ['Mode stats', 'Form', 'Change in FRSim rating over the last 20 games in that mode.', ['Trend']],
   ['Mode stats', 'MVP rate', 'How often FRSim named you MVP in the sampled ranked games.', ['MVP']],
   ['Mode stats', 'Result adjustment', 'OVR gained or lost from results compared with what both sides\' scoring, defense and robots predicted. Small samples count less.', []],
   ['Mode stats', 'Games sampled', 'Completed ranked games with both lineups available.', []],
-  ['Mode stats', 'Points / game', 'Your average side score in ranked 1v1, with more weight on recent games.', []],
+  ['Mode stats', 'Points / game', 'Your average points per ranked game, with more weight on recent games. In 2v2 and 3v3 it\'s your own share of your alliance\'s points wherever the match feed lists each driver\'s points.', []],
   ['Mode stats', 'Replay fuel / game', 'Your alliance\'s average score per driver in ranked 2v2 or 3v3, with more weight on recent games.', []],
   ['Mode stats', 'Robot baseline / game', 'Points per game the robots you used would score for an average driver. Drivers who switch robots show how much each robot adds.', []],
   ['Mode stats', 'Robot-adjusted scoring', 'Your points per game with the robot effect and the defense you faced taken out.', []],
@@ -736,9 +740,10 @@ FS.HELP_LIST = [
   ['Mode stats', 'Defense', 'Points held down per game (how far below their usual your opponents score against you) and FRSim\'s block count. Points held down follows winning far more closely than blocks, so it counts for three quarters.', ['FRSim blocks / game']],
   ['Mode stats', 'Points held down / game', 'How many points below their usual your opponents score against you, compared with an average defender. Their usual already accounts for their robot.', []],
   ['Mode stats', 'Alliance points / driver', 'Your alliance\'s average score divided by its drivers, with more weight on recent games.', []],
-  ['Mode stats', 'FRSim rating OVR', 'Your FRSim rating on the OVR scale. It carries feeding\'s 20% and the weight of anything else not measured.', []],
+  ['Mode stats', 'FRSim rating OVR', 'Your FRSim rating on the OVR scale. It carries the weight of anything not measured yet, such as feeding before a driver has passing data.', []],
   ['Mode stats', 'Seasons', 'How much each season counts in this All Seasons score, from games played and how recent they are.', []],
-  ['Mode stats', 'Feeding', 'FRSim\'s data has no feeding stat yet, so your FRSim rating stands in for its 20%.', []],
+  ['Mode stats', 'Fuel fed / game', 'Fuel you passed per ranked game, from FRSim\'s match feed (Dec 1, 2026 on), with more weight on recent games. Robot-adjusted takes out how much your robot usually adds.', []],
+  ['Mode stats', 'Feeding', 'Fuel passed per game, from FRSim\'s official match feed (it records passing from Dec 1, 2026), with the robot\'s effect taken out. It counts 20%; until a driver has passing data, their FRSim rating stands in.', []],
   ['Mode stats', 'Confidence', 'How sure the numbers are, from how many games you have played: Low under 50, Medium 50-149, High 150+.', []],
   ['Mode stats', 'Top-100 board', 'Your place on FRSim\'s own top-100 leaderboard for that mode.', ['Board #']],
   ['Mode stats', 'Best win streak', 'Your longest run of wins in a row.', []],

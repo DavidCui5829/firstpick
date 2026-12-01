@@ -18,6 +18,8 @@ robot choice, ranked 70% / tournaments 30%, recent games weighted more.
 - Generated, never hand-edit: `index.html`, `css/`, `js/`, `data/`, `seasons/`, `pipeline/`. Rebuild with `build.ps1`.
 - Saved data: `build/data/*.json` (current season), `build/seasons/<n>/` (season copies; ended seasons are frozen apart
   from `finalize-season.ps1`), `build/pipeline/last-full.json` (last full collection plus block-count cache).
+- `build/feed/` caches FRSim's official match feed for the current season (ranked matches with each driver's points, blocks,
+  robot and passing); `state.json` holds each day's cursor. Written by the collector, generated: never hand-edit.
 - `build/archive/ranked/*.json` is the permanent game archive, written only by the live collector. Never rewrite or delete it.
 
 ## Commands (PowerShell)
