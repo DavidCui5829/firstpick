@@ -24,6 +24,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   update:
+    # Only main publishes. Started on another branch (e.g. preview), this job would push that branch onto main.
+    if: github.ref == 'refs/heads/main'
     runs-on: windows-latest
     timeout-minutes: 55
     environment:
@@ -90,6 +92,33 @@ jobs:
           foreach ($f in 'index.html', 'favicon.svg', 'og.png') { if (Test-Path $f) { Copy-Item $f $s } }
           foreach ($d in 'css', 'js', 'data', 'pipeline', 'seasons') { if (Test-Path $d) { Copy-Item $d $s -Recurse } }
           New-Item -ItemType File "$s\.nojekyll" -Force | Out-Null
+      # The preview branch, if there is one, is published at /preview/ beside the live site: rebuilt from its own source
+      # and data, kept out of search engines and marked with a strip at the top. It never changes the live pages, and if it
+      # fails to build the live site still publishes. See "Preview site" in the README.
+      - name: Add the preview site
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $s = "$env:RUNNER_TEMP\site"
+          "User-agent: *`nDisallow: /preview/" | Set-Content -Encoding utf8NoBOM "$s\robots.txt"
+          git fetch --depth=1 origin preview 2>$null
+          if ($LASTEXITCODE) { 'No preview branch; nothing to add.'; exit 0 }
+          $w = "$env:RUNNER_TEMP\preview-src"
+          git worktree add --detach $w FETCH_HEAD | Out-Null
+          if ($LASTEXITCODE) { throw 'Could not check out the preview branch.' }
+          powershell -NoProfile -ExecutionPolicy Bypass -File "$w\build\build.ps1"
+          if ($LASTEXITCODE) { throw 'The preview branch did not build.' }
+          $p = "$s\preview"; New-Item -ItemType Directory -Force $p | Out-Null
+          foreach ($f in 'index.html', 'favicon.svg', 'og.png') { if (Test-Path "$w\$f") { Copy-Item "$w\$f" $p } }
+          foreach ($d in 'css', 'js', 'data', 'pipeline', 'seasons') { if (Test-Path "$w\$d") { Copy-Item "$w\$d" $p -Recurse } }
+          $sha = git -C $w rev-parse --short HEAD
+          $i = "$p\index.html"; $h = [IO.File]::ReadAllText($i)
+          $h = $h.Replace('<head>', "<head>`n  <meta name=`"robots`" content=`"noindex, nofollow`">")
+          # A strip in the normal page flow at the very top, so it never covers content (the menu below it is sticky)
+          $bar = '<div id="fp-preview-bar" style="padding:6px 12px;text-align:center;background:#e8b100;color:#000;font:600 13px system-ui,sans-serif">Preview ' + $sha + ' &middot; not the live site &middot; <a href="../" style="color:#000">open live site</a></div>'
+          $h = $h.Replace('<body>', "<body>`n$bar")
+          [IO.File]::WriteAllText($i, $h)
+          "Preview $sha added at /preview/"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ${{ runner.temp }}/site

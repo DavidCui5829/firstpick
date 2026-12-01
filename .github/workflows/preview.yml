@@ -41,6 +41,15 @@ jobs:
         if: steps.branch.outputs.exists == 'true'
         with:
           node-version: 20
+      # Scoring uses this season's games from the game archive, which only the live updates add to. A read-only copy of
+      # main's archive goes in a temp folder, so the preview branch's own files are untouched.
+      - name: Copy the live game archive
+        if: steps.branch.outputs.exists == 'true'
+        shell: pwsh
+        run: |
+          git fetch --depth=1 origin main
+          git archive --format=zip -o "$env:RUNNER_TEMP\live-archive.zip" FETCH_HEAD build/archive/ranked
+          Expand-Archive "$env:RUNNER_TEMP\live-archive.zip" "$env:RUNNER_TEMP\live" -Force
       - name: Collect from FRSim with the preview's collector
         if: steps.branch.outputs.exists == 'true'
         shell: pwsh
@@ -48,6 +57,7 @@ jobs:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
           FP_SKIP_ARCHIVE: '1'
         run: |
+          $env:FP_ARCHIVE_DIR = "$env:RUNNER_TEMP\live\build\archive\ranked"
           $m = '${{ github.event.inputs.mode }}'; if ($m -ne 'light') { $m = 'full' }
           npm install --no-save --no-package-lock playwright@1 | Out-Null
           node build/cloud/collect.mjs $m "$env:RUNNER_TEMP\fp-out.json"
@@ -55,6 +65,8 @@ jobs:
       - name: Merge and build
         if: steps.branch.outputs.exists == 'true'
         shell: powershell
+        env:
+          FP_EVERY_MINUTES: '180'   # the preview refreshes every 3 hours; the site shows this
         run: '& .\build\update.ps1 -From "$env:RUNNER_TEMP\fp-out.json" -NoDeploy'
       - name: Save data to the preview branch
         if: steps.branch.outputs.exists == 'true'
