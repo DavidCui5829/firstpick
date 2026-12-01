@@ -12,8 +12,11 @@ window.FP_COPY_BUTTON = function () {
    - light: reads the 1v1/2v2/3v3 top-100 boards and the public tournament data (about a minute).
    - full:  also opens every top-100 driver's profile and People tab and recomputes every score (5-10 minutes).
    archive: this season's games from build/archive/ranked (the cloud collector passes them), so scoring sees the whole season.
+   src: where the boards, profiles and event list come from. Without it (pasted into a tab) they are read from the page.
+     The cloud collector (build/cloud/collect.mjs) runs this in Node and passes { boards, loadProfile, loadPeople, eventList }:
+     boards from FRSim's official API, profiles and People records read directly.
    Progress is in window.__FP.progress; the finished JSON string is in window.__FP.out. */
-window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [], archive = []) {
+window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [], archive = [], src = {}) {
   const API = 'https://reefscape-ws.frsim.com';
   const ME_MODES = [['1v1', 'm1_', 1], ['2v2', 'm2_', 2], ['3v3', 'm3_', 3]];
   const RANKS = { 'Copper I': 650, 'Copper II': 750, 'Copper III': 850, 'Gold I': 1250, 'Gold II': 1350, 'Gold III': 1450, 'Champs I': 1550, 'Champs II': 1650, 'Champs III': 1750, 'Einstein': 1850, 'Wood I': 50, 'Wood II': 150, 'Wood III': 250, 'Polycarb I': 350, 'Polycarb II': 450, 'Polycarb III': 550, 'Aluminum I': 650, 'Aluminum II': 750, 'Aluminum III': 850, 'Titanium I': 950, 'Titanium II': 1050, 'Titanium III': 1150, 'Champion I': 1250, 'Champion II': 1350, 'Champion III': 1450, 'Einstein I': 1550, 'Einstein II': 1650, 'Einstein III': 1750 };
@@ -23,8 +26,8 @@ window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [
   FP.progress = { mode: MODE, step: 'starting', done: false, error: null };
   const step = (s) => { FP.progress.step = s; };
 
-  // Capture profile/people responses the site itself loads (it adds the sign-in header).
-  if (!FP.patched) {
+  // Capture profile/people responses the site itself loads (it adds the sign-in header). Not needed when they're passed in.
+  if (!FP.patched && !src.loadProfile) {
     FP.patched = true;
     const grab = (u, t) => {
       const m = (u || '').match(/account\/(profile|people)\?name=([^&]+)/); if (!m) return;
@@ -41,14 +44,14 @@ window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [
     // ---------- 1. Leaderboards ----------
     step('opening ranked boards');
     const boardBtns = () => [...document.querySelectorAll("button[title$=\"'s profile\"]")].filter((b) => !b.closest('[role=dialog]'));
-    if (!boardBtns().length) {
+    const tabBtn = (m) => [...document.querySelectorAll('[role=tab]')].find((t) => t.innerText.includes(m) && !t.closest('[role=dialog]'));
+    const boards = src.boards ? await src.boards() : {};
+    if (!src.boards && !boardBtns().length) {
       const r = [...document.querySelectorAll('button,a')].find((e) => /^Ranked/.test((e.innerText || '').trim()));
       if (r) r.click();
       if (!(await wait(() => boardBtns().length, 15000))) throw new Error('Could not open the Ranked page. Make sure this tab is rebuilt.frsim.com and you are signed in.');
     }
-    const tabBtn = (m) => [...document.querySelectorAll('[role=tab]')].find((t) => t.innerText.includes(m) && !t.closest('[role=dialog]'));
-    const boards = {};
-    for (const [m] of ME_MODES) {
+    if (!src.boards) for (const [m] of ME_MODES) {
       step('reading ' + m + ' board');
       const tb = tabBtn(m); if (tb) tb.click(); await sl(1800);
       boards[m] = boardBtns().map((b, i) => {
@@ -66,7 +69,20 @@ window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [
 
     // ---------- 2. Profiles (full only) ----------
     const names = [...new Set(Object.values(boards).flat().map((r) => r.player))];
-    if (MODE === 'full') {
+    if (MODE === 'full' && src.loadProfile) {
+      // Read directly, a few drivers at a time
+      FP.profiles = {}; FP.people = {};
+      let next = 0, done = 0;
+      await Promise.all(Array.from({ length: 2 }, async () => {
+        while (next < names.length) {
+          const n = names[next++];
+          const [pr, pe] = await Promise.all([src.loadProfile(n).catch(() => null), src.loadPeople(n).catch(() => null)]);
+          if (pr) FP.profiles[n] = pr;
+          if (pe) FP.people[n] = pe;
+          step('profile ' + (++done) + ' of ' + names.length + ': ' + n);
+        }
+      }));
+    } else if (MODE === 'full') {
       FP.profiles = {}; FP.people = {};
       for (const [m] of ME_MODES) {
         const tb = tabBtn(m); if (tb) tb.click(); await sl(1500);
@@ -86,7 +102,7 @@ window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [
     step('reading tournaments');
     const EV = {};
     const getEv = async (id) => EV[id] || (EV[id] = (await (await fetch(API + '/events/' + id)).json()).event);
-    const list = (await (await fetch(API + '/events')).json()).events;
+    const list = src.eventList ? await src.eventList() : (await (await fetch(API + '/events')).json()).events;
     const official = [];
     for (const e of list.filter((e) => e.status === 'done' && e.official && !/test/i.test(e.name) && e.teams >= 4)) {
       const d = await getEv(e.id); official.push({ id: e.id, name: e.name, game: e.game, size: e.size, date: new Date(d.started || d.ended).toISOString().slice(0, 10), ended: d.ended || d.started });

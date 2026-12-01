@@ -78,7 +78,7 @@ Without this, updates rebuild the site on your PC but you have to drag the folde
 
 ### How the pieces fit
 
-- `build/cloud/collect.mjs` loads the OVR, replay, event, ranked scoring and collector scripts from `build/pipeline/`. The site publishes the same scripts under `/pipeline/` for browser updates.
+- `build/cloud/collect.mjs` runs the collector in Node, with no browser: the top-100 boards and the event list come from FRSim's official API (key in `FRSIM_API_KEY`), and profiles, People records, event details, block counts and replays from FRSim's public game data, paced to about 8 requests a second. It loads the scoring scripts from `build/pipeline/`; the site publishes the same scripts under `/pipeline/`.
 - `build/update.ps1` merges the result (`pipeline/merge.ps1`), rebuilds (`build.ps1`) and uploads (`deploy.ps1`).
 - `build/page.html` is the page source; edit it, then run `build.ps1`.
 

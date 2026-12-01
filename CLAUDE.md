@@ -26,7 +26,8 @@ robot choice, ranked 70% / tournaments 30%, recent games weighted more.
 - Preview locally: `powershell -ExecutionPolicy Bypass -File .\build\serve.ps1 -Port 8093` (launch config "firstpick")
 - Re-score saved data after a scoring change, without collecting:
   `node build/pipeline/rescore.js <out.json>` then `powershell -ExecutionPolicy Bypass -File .\build\update.ps1 -From <out.json> -NoDeploy`
-- Full collection (Playwright + Chrome): `node build/cloud/collect.mjs full <out.json>`
+- Full collection (no browser; needs `FRSIM_API_KEY`, which on this PC is a user environment variable):
+  `node build/cloud/collect.mjs full <out.json>`. Set `FP_SKIP_ARCHIVE=1` unless it is the live update.
 
 ## Rules
 - Merge conflicts in generated data: keep the branch's own copy of `build/data`, the current season folder and

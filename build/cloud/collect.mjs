@@ -1,7 +1,9 @@
-// Runs the First Pick collector in a hidden Chrome on GitHub's servers, signed out (FRSim's leaderboards, profiles and
-// events are all public), and writes the collector output to a file for build/update.ps1 -From.
+// Runs the First Pick collector in Node on GitHub's servers, with no browser. The top-100 boards and the event list come from
+// FRSim's official API (key in FRSIM_API_KEY); profiles, People records, event details, block counts and replays come from
+// FRSim's public game data, read directly. The same pipeline scripts the site publishes do the scoring. Writes the collector
+// output for build/update.ps1 -From.
 //   node build/cloud/collect.mjs <full|light> <output.json>
-import { chromium } from 'playwright';
+import vm from 'node:vm';
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -35,43 +37,91 @@ if (mode === 'full' && cur.start && existsSync(archiveDir)) {
 }
 log('archive games this season:', archive.length);
 
-const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'] });
+const key = process.env.FRSIM_API_KEY;
+if (!key) {
+  console.error('FRSIM_API_KEY is not set. On GitHub it comes from the secret FRSIM_API_KEY2; on this PC, from the user environment variable FRSIM_API_KEY.');
+  process.exit(1);
+}
+const OFFICIAL = 'https://api.frsim.com/v1', GAME = 'https://reefscape-ws.frsim.com', UA = 'FirstPick (https://firstpicks.github.io)';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// Official API (120 requests a minute, 20,000 a day): a 429 says how long to wait, so wait and try again
+async function official(route) {
+  for (let attempt = 0; ; attempt++) {
+    const r = await fetch(OFFICIAL + route, { headers: { Authorization: 'Bearer ' + key, 'User-Agent': UA }, signal: AbortSignal.timeout(20000) });
+    if (r.status === 429 && attempt < 2) { const s = Number(r.headers.get('retry-after')) || 30; log('API asked to wait', s, 's'); await sleep(s * 1000); continue; }
+    if (!r.ok) throw new Error('FRSim API ' + route + ' answered ' + r.status);
+    return r.json();
+  }
+}
+// FRSim's game data: every request (profiles, People, blocks, events, replays) is paced to about 8 a second in total, and a
+// "too many requests" or server hiccup waits and tries again. A burst of parallel requests gets refused, so pacing matters.
+let nextSlot = 0;
+const pace = async () => {
+  const now = Date.now(), wait = Math.max(0, nextSlot - now);
+  nextSlot = Math.max(now, nextSlot) + 125;
+  if (wait) await sleep(wait);
+};
+async function gameFetch(url, options = {}) {
+  for (let attempt = 0; ; attempt++) {
+    await pace();
+    try {
+      const r = await fetch(url, { ...options, headers: { 'User-Agent': UA, ...(options.headers || {}) } });
+      if ((r.status === 429 || r.status >= 500) && attempt < 3) {
+        await sleep((Number(r.headers.get('retry-after')) || 2 ** attempt * 2) * 1000);
+        continue;
+      }
+      return r;
+    } catch (error) {
+      if (attempt >= 3 || error.name === 'TimeoutError') throw error;
+      await sleep(2 ** attempt * 1000);
+    }
+  }
+}
+async function game(route) {
+  const r = await gameFetch(GAME + route, { signal: AbortSignal.timeout(15000) });
+  if (!r.ok) throw new Error(route + ' answered ' + r.status);
+  return r.json();
+}
+const src = {
+  boards: async () => Object.fromEntries(await Promise.all(['1v1', '2v2', '3v3'].map(async (m) => [m, ((await official('/ranked/rebuilt/' + m)).rows || [])
+    .map((r) => ({ place: r.place, player: r.name, region: r.region ?? null, wins: r.wins ?? 0, losses: r.losses ?? 0, draws: r.draws ?? 0,
+      games: r.games ?? 0, robot: r.robot ?? null, rank: r.rank ?? null, rating: r.rating ?? null }))]))),
+  loadProfile: async (name) => (await game('/account/profile?name=' + encodeURIComponent(name))).profile ?? null,
+  loadPeople: async (name) => (await game('/account/people?name=' + encodeURIComponent(name))).people ?? null,
+  // The official list calls the team size teamSize; the collector reads size
+  eventList: async () => {
+    const all = [];
+    for (let offset = 0; ; offset += 100) {
+      const j = await official('/events?limit=100&offset=' + offset);
+      all.push(...(j.events || []).map((e) => ({ ...e, size: e.size ?? e.teamSize })));
+      if (!(j.events || []).length || all.length >= (j.total ?? all.length)) return all;
+    }
+  }
+};
+
+// The pipeline scripts expect a page's window; a Node context with fetch, timers and streams stands in for it
+const ctx = vm.createContext({ console, setTimeout, clearTimeout, setInterval, clearInterval, AbortSignal, URLSearchParams, TextDecoder, Response, fetch: gameFetch });
+ctx.window = ctx;
+for (const script of ['ovr.js', 'replay-stats.js', 'ranked-stats.js', 'event-ovr.js', 'score.js', 'collect.js']) {
+  vm.runInContext(readFileSync(join(pipe, script), 'utf8'), ctx, { filename: script });
+}
+ctx.FP_SEASON_START = cur.start || null;
 try {
-  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-  page.on('pageerror', (e) => log('page error:', String(e).slice(0, 200)));
-  log('opening rebuilt.frsim.com');
-  await page.goto('https://rebuilt.frsim.com/', { waitUntil: 'domcontentloaded', timeout: 90000 });
-  await page.waitForTimeout(6000);
-  // A "new version" card can appear; reload past it
-  const restart = page.getByRole('button', { name: /^Restart$/ });
-  if (await restart.count()) { await restart.first().click(); await page.waitForTimeout(8000); }
-  log('opening Ranked');
-  const boardRows = () => page.evaluate(() => document.querySelectorAll("button[title$=\"'s profile\"]").length);
-  for (let i = 0; i < 3 && (await boardRows()) < 100; i++) {
-    await page.getByText(/^Ranked$/i).first().click({ timeout: 20000 }).catch(() => {});
-    await page.waitForTimeout(6000);
-  }
-  const n = await boardRows();
-  log('board rows:', n);
-  if (n < 100) throw new Error('The Ranked leaderboard did not load (rows: ' + n + ')');
-  for (const script of ['ovr.js', 'replay-stats.js', 'ranked-stats.js', 'event-ovr.js', 'score.js', 'collect.js']) {
-    await page.addScriptTag({ content: readFileSync(join(pipe, script), 'utf8') });
-  }
-  await page.evaluate(([m, start, replayCache, eventReplayCache, archive]) => {
-    window.FP_SEASON_START = start;
-    window.FP_COLLECT(m, replayCache, eventReplayCache, archive);
-  }, [mode, cur.start || null, replayCache, eventReplayCache, archive]);
-  const t0 = Date.now(); let last = '';
-  for (;;) {
-    await page.waitForTimeout(10000);
-    const p = await page.evaluate(() => window.__FP && window.__FP.progress);
-    if (p && p.step !== last) { log(p.step); last = p.step; }
-    if (p && p.error) throw new Error('Collector error: ' + p.error);
-    if (p && p.done) break;
-    if (Date.now() - t0 > 25 * 60000) throw new Error('Collector took longer than 25 minutes');
-  }
-  const out = await page.evaluate(() => window.__FP.out);
+  log('collecting (' + mode + ')');
+  let last = '';
+  const progress = setInterval(() => { const p = ctx.__FP && ctx.__FP.progress; if (p && p.step !== last) { log(p.step); last = p.step; } }, 10000);
+  const limit = new Promise((_, reject) => setTimeout(() => reject(new Error('Collector took longer than 25 minutes')), 25 * 60000).unref());
+  const result = await Promise.race([ctx.FP_COLLECT(mode, replayCache, eventReplayCache, archive, src), limit]).finally(() => clearInterval(progress));
+  if (!result || !result.ok) throw new Error('Collector error: ' + ((result && result.error) || 'no result'));
+  const out = ctx.__FP.out;
   const o = JSON.parse(out);
+  // A full update needs nearly every top driver's profile; better to fail than to publish a board with drivers missing
+  if (mode === 'full') {
+    const wanted = new Set(Object.values(o.boards || {}).flat().map((r) => r.player)).size;
+    const loaded = Object.values(ctx.__FP.profiles || {}).filter(Boolean).length;
+    log('profiles read:', loaded, 'of', wanted);
+    if (loaded < 0.95 * wanted) throw new Error('Only ' + loaded + ' of ' + wanted + ' top-driver profiles could be read');
+  }
   // Early in a season the 2v2/3v3 boards can be short; the 1v1 board always has the top 100
   if (!o.boards || !(o.boards['1v1'] || []).length || Object.values(o.boards).flat().length < 50) throw new Error('Leaderboards look incomplete');
   log('board sizes:', Object.entries(o.boards).map(([m, b]) => m + ' ' + b.length).join(', '));
@@ -86,7 +136,7 @@ try {
     // ---------- Game archive ----------
     // Profiles only show each driver's last 30 ranked games, so every game seen on any profile is kept for good in
     // build/archive/ranked/<day>.json (one file per UTC day, one game per line).
-    const fromProfile = await page.evaluate(() => Object.values((window.__FP && window.__FP.profiles) || {}).filter(Boolean).map((pr) => ({ name: pr.name, lastOnline: pr.lastOnline || 0, recent: (pr.rebuiltRanked && pr.rebuiltRanked.recent) || [] })));
+    const fromProfile = Object.values((ctx.__FP && ctx.__FP.profiles) || {}).filter(Boolean).map((pr) => ({ name: pr.name, lastOnline: pr.lastOnline || 0, recent: (pr.rebuiltRanked && pr.rebuiltRanked.recent) || [] }));
     const dir = join(here, '..', 'archive', 'ranked'); mkdirSync(dir, { recursive: true });
     const toGames = (name, recent) => recent.filter((g) => g.game && !g.forfeit && Array.isArray(g.score)).map((g) => ({
       // a/b: drivers on each side (a[0] is the profile's driver); ra/rb: the robot (team number) each of them used
@@ -149,6 +199,7 @@ try {
     writeFileSync(namesFile, JSON.stringify(known));
     log('sweep:', swept, 'profiles read,', queue.length, 'still due,', gone, 'gone,', Object.keys(known).length, 'drivers known;', saveGames(found), 'new games');
   }
-} finally {
-  await browser.close();
+} catch (error) {
+  console.error(error.message);
+  process.exit(1);
 }
