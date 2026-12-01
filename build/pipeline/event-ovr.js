@@ -222,7 +222,7 @@
         return { name, rating: OVR.observed(rating) ? rating : null, actions };
       });
       const rows = OVR.rateMode(mode, drivers, bucket.games, {
-        asOf, halfLife, fillMissing: true, shrinkToRating: mode !== '1v1', expected: model ? (g) => model.winChance(g) : null,
+        asOf, halfLife, fillMissing: true, shrinkToRating: true, expected: model ? (g) => model.winChance(g) : null,
         reference: (d) => d.rating != null
       });
       for (const [key, row] of rows) {

@@ -360,7 +360,9 @@
         return { name: p.player, rating: p[k + 'rating'], actions };
       });
       return [k, { model, feeding, rated: rateMode(mode, drivers, modeGames, {
-        asOf, halfLife: RANKED_HALF_LIFE, shrinkToRating: mode !== '1v1', fillMissing: true,
+        // Every measured part starts from the FRSim-rating stand-in and moves to the measurement as games build up, so a
+        // part measured from a game or two (new passing data, say) doesn't drag a strong driver toward average
+        asOf, halfLife: RANKED_HALF_LIFE, shrinkToRating: true, fillMissing: true,
         expected: model ? (g) => model.winChance(g) : null
       }) }];
     }));

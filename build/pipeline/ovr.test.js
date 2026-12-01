@@ -297,6 +297,23 @@ test('measured feeding takes its 20% from the rating stand-in', () => {
   assert.ok(rows.get('a').actions.feeds.score > rows.get('c').actions.feeds.score);
 });
 
+test('a part measured from a game or two starts near the rating stand-in, not at average', () => {
+  // A top-rated 1v1 driver with plenty of games, but passing data from only one of them
+  const names = ['Top', 'P1', 'P2', 'P3', 'P4'], ratings = [1650, 1100, 1050, 1000, 950];
+  const games = []; let id = 0;
+  for (let i = 0; i < 40; i++) {
+    const opp = names[1 + (i % 4)];
+    games.push({ id: 'g' + id++, mode: '1v1', A: ['Top'], B: [opp], y: 1, score: [800, 600], at: 1000 + i,
+      ...(i === 0 ? { playerFed: [['Top', 10], [opp, 10]] } : {}) });
+  }
+  const players = names.map((player, i) => ({ player, m1_games: 40, m1_rating: ratings[i] }));
+  OVR.applyRanked(players, games, 2000);
+  const top = players[0];
+  assert.equal(top.m1_feedsN, 1);
+  assert.ok(Math.abs(top.m1_feedsScore - top.m1_baselineOvr) < Math.abs(75 - top.m1_baselineOvr) / 3,
+    `feeding ${top.m1_feedsScore} should sit near the stand-in ${top.m1_baselineOvr}, not 75`);
+});
+
 test('the official match feed fills in per-driver stats for a known game, whichever side is listed first', () => {
   const feed = { id: 'x', at: 5, m: '2v2', k: 'ranked', s: [800, 1000],
     d: [['C', 'r', 101, 400, 2, 30], ['D', 'r', 102, 380, 1, null], ['A', 'b', 254, 690, 0, 120], ['B', 'b', 2910, 230, 5, 0]] };
@@ -321,31 +338,36 @@ test('the feed cache keeps ranked matches only, resumes where it stopped, and dr
   const driver = (name, alliance, extra = {}) => ({ name, alliance, robot: 254, points: 500, blocked: 2, fed: null, guest: false, left: false, ...extra });
   const match = (id, kind, mode, drivers, at) => ({ id, at, game: 'rebuilt', kind, mode, event: null, drivers,
     score: { red: { total: 900 }, blue: { total: 800 } } });
+  const t = (iso) => Date.parse(iso);
   const pages = {
     '/matches?day=2026-11-30&limit=100': { matches: [
-      match('k1', null, '1v1', [driver('A', 'red'), driver('B', 'blue')], 1),
-      match('c1', null, '1v1', [driver('C', 'red'), driver('D', 'blue')], 2),
-      match('s1', null, '2v0', [driver('E', 'red'), driver('F', 'red')], 3)], next: '2026-11-30.9' },
-    '/matches?after=2026-11-30.9&limit=100': { matches: [], next: '2026-11-30.9' },
+      match('k1', null, '1v1', [driver('A', 'red'), driver('B', 'blue')], t('2026-11-30T10:00:00Z')),
+      match('c1', null, '1v1', [driver('C', 'red'), driver('D', 'blue')], t('2026-11-30T11:00:00Z')),
+      match('s1', null, '2v0', [driver('E', 'red'), driver('F', 'red')], t('2026-11-30T12:00:00Z'))], next: '2026-11-30.9' },
+    // The cursor runs on into the next day; those matches belong to that day's file, and the past day is finished
+    '/matches?after=2026-11-30.9&limit=100': { matches: [
+      match('k2', null, '1v1', [driver('A', 'red'), driver('C', 'blue')], t('2026-11-30T23:59:00Z')),
+      match('r0', 'ranked', '1v1', [driver('B', 'red'), driver('C', 'blue')], t('2026-12-01T00:00:05Z'))], next: '2026-12-01.3' },
     '/matches?day=2026-12-01&limit=100': { matches: [
-      match('r1', 'ranked', '1v1', [driver('A', 'red', { fed: 40 }), driver('C', 'blue', { fed: 0 })], 4),
-      match('room1', 'room', '1v1', [driver('A', 'red'), driver('D', 'blue')], 5),
-      match('left1', 'ranked', '1v1', [driver('B', 'red'), driver('D', 'blue', { left: true })], 6)], next: '2026-12-01.7' },
+      match('r1', 'ranked', '1v1', [driver('A', 'red', { fed: 40 }), driver('C', 'blue', { fed: 0 })], t('2026-12-01T02:10:00Z')),
+      match('room1', 'room', '1v1', [driver('A', 'red'), driver('D', 'blue')], t('2026-12-01T02:11:00Z')),
+      match('left1', 'ranked', '1v1', [driver('B', 'red'), driver('D', 'blue', { left: true })], t('2026-12-01T02:12:00Z'))], next: '2026-12-01.7' },
     '/matches?after=2026-12-01.7&limit=100': { matches: [], next: '2026-12-01.7' }
   };
   const calls = [];
   const get = async (route) => { calls.push(route); if (!pages[route]) throw new Error('unexpected ' + route); return pages[route]; };
-  const first = await updateFeed({ dir, start: '2026-11-30', today: '2026-12-01', known: new Set(['k1']), get });
-  assert.deepEqual(first.map((m) => m.id), ['k1', 'r1']);
-  assert.deepEqual(first[1], { id: 'r1', at: 4, m: '1v1', k: 'ranked', s: [900, 800], d: [['A', 'r', 254, 500, 2, 40], ['C', 'b', 254, 500, 2, 0]] });
+  const first = await updateFeed({ dir, start: '2026-11-30', today: '2026-12-01', known: new Set(['k1', 'k2']), get });
+  assert.deepEqual(first.map((m) => m.id), ['k1', 'k2', 'r1']);
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir, '2026-11-30.json'), 'utf8')).map((m) => m.id), ['k1', 'k2']);
+  assert.deepEqual(first[2], { id: 'r1', at: t('2026-12-01T02:10:00Z'), m: '1v1', k: 'ranked', s: [900, 800], d: [['A', 'r', 254, 500, 2, 40], ['C', 'b', 254, 500, 2, 0]] });
   assert.equal(fs.existsSync(path.join(dir, '2026-11-20.json')), false);
   // Next run: the finished day isn't asked for again; today continues from its saved cursor
-  pages['/matches?after=2026-12-01.7&limit=100'] = { matches: [match('r2', 'ranked', '1v1', [driver('B', 'red'), driver('C', 'blue')], 8)], next: '2026-12-01.8' };
+  pages['/matches?after=2026-12-01.7&limit=100'] = { matches: [match('r2', 'ranked', '1v1', [driver('B', 'red'), driver('C', 'blue')], t('2026-12-01T02:20:00Z'))], next: '2026-12-01.8' };
   pages['/matches?after=2026-12-01.8&limit=100'] = { matches: [], next: '2026-12-01.8' };
   calls.length = 0;
-  const second = await updateFeed({ dir, start: '2026-11-30', today: '2026-12-01', known: new Set(['k1']), get });
+  const second = await updateFeed({ dir, start: '2026-11-30', today: '2026-12-01', known: new Set(['k1', 'k2']), get });
   assert.deepEqual(calls, ['/matches?after=2026-12-01.7&limit=100', '/matches?after=2026-12-01.8&limit=100']);
-  assert.deepEqual(second.map((m) => m.id), ['k1', 'r1', 'r2']);
+  assert.deepEqual(second.map((m) => m.id), ['k1', 'k2', 'r1', 'r2']);
 });
 
 test('archive rows become games with the robot each driver used', () => {

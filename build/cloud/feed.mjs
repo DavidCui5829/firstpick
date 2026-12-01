@@ -41,16 +41,22 @@ export async function updateFeed({ dir, start, today, known = new Set(), get, lo
     if (s.done) continue;
     const file = join(dir, day + '.json');
     const have = new Map(readJson(file, []).map((x) => [x.id, x]));
-    let route = s.next ? `/matches?after=${encodeURIComponent(s.next)}&limit=100` : `/matches?day=${day}&limit=100`;
+    // The cursor runs on into later days, so a day's paging stops at its first match from the next day
+    const end = Date.parse(day + 'T00:00:00Z') + 864e5;
+    let route = s.next ? `/matches?after=${encodeURIComponent(s.next)}&limit=100` : `/matches?day=${day}&limit=100`, crossed = false;
     for (;;) {
       const page = await get(route); requests++;
       const list = page.matches || [];
-      for (const m of list) if (!have.has(m.id) && keepMatch(m, known)) { have.set(m.id, compactMatch(m)); added++; }
+      for (const m of list) {
+        if (m.at >= end) { crossed = true; continue; }
+        if (!have.has(m.id) && keepMatch(m, known)) { have.set(m.id, compactMatch(m)); added++; }
+      }
+      if (crossed) break;
       if (page.next) s.next = page.next;
       if (!list.length || !page.next) break;
       route = `/matches?after=${encodeURIComponent(page.next)}&limit=100`;
     }
-    // A past day whose paging has run dry is complete; today keeps its cursor for the next run
+    // A past day is complete once its paging reaches the next day or runs dry; today keeps its cursor for the next run
     if (day < today) s.done = true;
     const rows = [...have.values()].sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1));
     writeFileSync(file, '[\n' + rows.map((x) => JSON.stringify(x)).join(',\n') + '\n]\n');
@@ -65,5 +71,6 @@ export async function updateFeed({ dir, start, today, known = new Set(), get, lo
   log('match feed:', requests, 'requests,', added, 'new ranked matches');
   const all = [];
   for (const f of readdirSync(dir).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort()) all.push(...readJson(join(dir, f), []));
-  return all.sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1));
+  // One copy of each match, even if an older cache holds a match in two day files
+  return [...new Map(all.map((m) => [m.id, m])).values()].sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1));
 }
