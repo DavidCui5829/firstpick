@@ -238,6 +238,81 @@ test('a mode with no measured games gets no score, even with a rating', () => {
   assert.equal(players[0].rankedOverall, players[0].m2_skill);
 });
 
+test('team points are split by each driver\'s own points when the match lists them', () => {
+  const game = { id: 'g', mode: '2v2', A: ['A', 'B'], B: ['C', 'D'], y: 1, score: [1000, 800], playerPoints: [['A', 690], ['B', 230], ['C', 400], ['D', 380]] };
+  const rows = OVR.scoreRows([game], '2v2', () => 1);
+  assert.equal(rows.length, 4);
+  const a = rows.find((r) => r.off.length === 1 && r.off[0][0] === 'a');
+  near(a.y, 1000 * 690 / 920);
+  near(a.defScale, 0.5);
+  // A side without every driver's points stays one alliance row
+  assert.equal(OVR.scoreRows([{ ...game, playerPoints: [['A', 690], ['C', 400]] }], '2v2', () => 1).length, 2);
+});
+
+test('per-driver points separate a driver from the teammate carrying them', () => {
+  const games = []; let id = 0;
+  for (const [x, y] of [['O1', 'O2'], ['O3', 'O4'], ['O5', 'O6']]) for (let i = 0; i < 8; i++) {
+    games.push({ id: 'g' + id++, mode: '2v2', A: ['Star', 'Carried'], B: [x, y], y: 1, score: [1000, 800],
+      playerPoints: [['Star', 760], ['Carried', 240], [x, 400], [y, 400]] });
+  }
+  const fit = (gs) => OVR.scoringModel(OVR.scoreRows(gs, '2v2', () => 1));
+  const split = fit(games);
+  assert.ok(split.driver('star').points.avg - split.driver('carried').points.avg > 300);
+  // From alliance totals alone the two can't be told apart
+  const blind = fit(games.map(({ playerPoints, ...g }) => g));
+  assert.ok(Math.abs(blind.driver('star').points.avg - blind.driver('carried').points.avg) < 1);
+  // Defense is counted once per game, not once per scoring teammate
+  assert.equal(split.driver('o1').stops.n, 8);
+});
+
+test('feeding counts fuel fed per game, with the robot\'s effect taken out', () => {
+  const games = []; let id = 0;
+  const play = (driver, robot, fed, count) => {
+    for (let i = 0; i < count; i++) games.push({ id: 'g' + id++, mode: '1v1', A: [driver], B: ['Opp' + (id % 4)], y: 1, score: [700, 600],
+      robots: [[driver, robot]], playerFed: [[driver, fed]] });
+  };
+  // Drivers who switch robots show robot 2 adds about 100 fed per game
+  play('bridge1', 1, 50, 20); play('bridge1', 2, 150, 20); play('bridge2', 1, 80, 20); play('bridge2', 2, 180, 20);
+  play('onSlow', 1, 120, 12); play('onFast', 2, 120, 12);
+  const players = ['onSlow', 'onFast', 'bridge1', 'bridge2'].map((player) => ({ player, m1_games: 20, m1_rating: 1200 }));
+  OVR.applyRanked(players, games, 0);
+  const [slow, fast] = players;
+  assert.equal(slow.m1_feedsRaw, 120);
+  assert.equal(fast.m1_feedsRaw, 120);
+  assert.ok(slow.m1_feedsAvg > fast.m1_feedsAvg + 50);
+  assert.ok(slow.m1_feedsScore > fast.m1_feedsScore);
+  assert.equal(slow.m1_feedsN, 12);
+});
+
+test('measured feeding takes its 20% from the rating stand-in', () => {
+  const full = { points: { avg: 700, n: 20 }, stops: { avg: 10, n: 20 }, blocks: { avg: 3, n: 20 }, feeds: { avg: 120, n: 20 } };
+  const drivers = [
+    { name: 'A', rating: 1400, actions: full },
+    { name: 'B', rating: 1200, actions: { ...full, feeds: undefined } },
+    { name: 'C', rating: 1000, actions: { points: { avg: 600, n: 20 }, stops: { avg: -5, n: 20 }, blocks: { avg: 2, n: 20 }, feeds: { avg: 60, n: 20 } } }
+  ];
+  const rows = OVR.rateMode('1v1', drivers, [], { fillMissing: true });
+  near(rows.get('a').priorShare, 0);
+  near(rows.get('b').priorShare, 0.2);
+  assert.ok(rows.get('a').actions.feeds.score > rows.get('c').actions.feeds.score);
+});
+
+test('the official match feed fills in per-driver stats for a known game, whichever side is listed first', () => {
+  const feed = { id: 'x', at: 5, m: '2v2', k: 'ranked', s: [800, 1000],
+    d: [['C', 'r', 101, 400, 2, 30], ['D', 'r', 102, 380, 1, null], ['A', 'b', 254, 690, 0, 120], ['B', 'b', 2910, 230, 5, 0]] };
+  const fromFeed = OVR.feedGame(feed);
+  assert.deepEqual([fromFeed.A, fromFeed.B, fromFeed.y, fromFeed.score], [['C', 'D'], ['A', 'B'], 0, [800, 1000]]);
+  const known = { id: 'x', mode: '2v2', A: ['a', 'b'], B: ['c', 'd'], y: 1, score: [1000, 800], at: 5 };
+  assert.equal(OVR.attachFeedStats(known, feed), true);
+  assert.deepEqual(known.playerPoints, [['C', 400], ['D', 380], ['A', 690], ['B', 230]]);
+  assert.deepEqual(known.playerBlocks, [['C', 2], ['D', 1], ['A', 0], ['B', 5]]);
+  assert.deepEqual(known.playerFed, [['C', 30], ['A', 120], ['B', 0]]);
+  assert.deepEqual(known.robots, [['C', '101'], ['D', '102'], ['A', '254'], ['B', '2910']]);
+  // A different lineup or score is never merged in
+  assert.equal(OVR.attachFeedStats({ ...known, playerPoints: undefined, B: ['c', 'e'] }, feed), false);
+  assert.equal(OVR.attachFeedStats({ ...known, playerPoints: undefined, score: [1000, 799] }, feed), false);
+});
+
 test('archive rows become games with the robot each driver used', () => {
   const row = { id: 'x', at: 5, m: '2v2', r: 'loss', s: [700, 800], a: ['A', 'B'], b: ['C', 'D'], ra: [101, null], rb: [202, 303] };
   const g = OVR.archiveGame(row);
