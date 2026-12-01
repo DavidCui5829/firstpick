@@ -302,9 +302,10 @@ test('model 22: older ranked games count less (half every 21 days); tournaments 
   const recentWin = [players[0].m1_skill, players[0].m1_resultAdjustment];
   [games[0].at, games[1].at] = [games[1].at, games[0].at];
   OVR.applyRanked(players, games, now);
-  // The same two games with the loss recent: lower points average and a smaller result adjustment
+  // The same two games with the loss recent: lower points average and a lower OVR. (The result adjustment is not compared:
+  // since model 25's lighter pull the fit already expects the recent winner to win, so that win earns little.)
   assert.equal(players[0].m1_pointsAvg, 600);
-  assert.ok(players[0].m1_skill < recentWin[0] && players[0].m1_resultAdjustment < recentWin[1]);
+  assert.ok(players[0].m1_skill < recentWin[0]);
 });
 
 test('the points model separates driver skill from robot choice', () => {
@@ -747,4 +748,39 @@ test('model 24: expected results are sharpened, so the level of opponents and te
   // An upset (30% expected) earns far more than a routine win (70% expected): 5.5 times, was 2.3 times unsharpened
   const upset = 1 - OVR.sharpen(0.3), routine = 1 - OVR.sharpen(0.7);
   assert.ok(upset / routine > 5 && 0.7 / 0.3 < 2.4);
+});
+
+test('model 25: team-mode defense starts from the driver\'s defense in their other modes', () => {
+  assert.equal(OVR.XDEF_RHO, 0.5);
+  assert.equal(OVR.XDEF_PULL, 40);
+  const now = Date.UTC(2026, 10, 29), hr = 36e5;
+  const run = (with1v1) => {
+    const games = []; let id = 0, t = now - 400 * hr;
+    const g = (mode, A, B, a, b) => games.push({ id: 'g' + id++, at: t += hr, mode, A, B, y: a > b ? 1 : 0, score: [a, b] });
+    const pool = ['P', 'Q', 'R', 'S'];
+    for (let i = 0; i < 12; i++) for (const o of pool) {
+      // In 1v1, C holds every opponent about 200 under their usual
+      if (with1v1) g('1v1', ['C'], [o], 600, 400 + (i % 3) * 10);
+      g('1v1', [o], [pool[(pool.indexOf(o) + 1) % 4]], 600 + (i % 3) * 10, 590);
+    }
+    // In 3v3, C always plays with D and E, so the fit can't tell whose defense held the other side down
+    for (let i = 0; i < 10; i++) {
+      g('3v3', ['C', 'D', 'E'], ['F', 'G', 'H'], 900, 700);
+      g('3v3', ['D', 'E', 'I'], ['F', 'G', 'H'], 850, 800);
+      g('3v3', ['F', 'G', 'I'], ['P', 'Q', 'H'], 800, 780);
+    }
+    const players = [...new Set(games.flatMap((x) => [...x.A, ...x.B]))].map((p) => ({ player: p }));
+    OVR.applyRanked(players, games, now);
+    return Object.fromEntries(players.map((p) => [p.player, p]));
+  };
+  const known = run(true), unknown = run(false);
+  // His 1v1 defense gives his 3v3 defense a higher starting point, and his regular teammates keep less of the credit
+  assert.ok(known.C.m1_stopsAvg > 100);
+  assert.ok(known.C.m3_stopsAvg > unknown.C.m3_stopsAvg + 10);
+  assert.ok(known.D.m3_stopsAvg < unknown.D.m3_stopsAvg);
+  // 1v1 itself has no starting point from other modes
+  const rows = [{ game: 'a', side: 0, w: 1, y: 500, off: ['x'], def: ['y'] }, { game: 'a', side: 1, w: 1, y: 500, off: ['y'], def: ['x'] }];
+  const plain = OVR.scoringModel(rows), pulled = OVR.scoringModel(rows, {}, new Map([['y', 80]]));
+  assert.ok(Math.abs(plain.driver('y').stops.avg) < 1e-6);
+  assert.ok(pulled.driver('y').stops.avg > 50 && pulled.driver('y').stops.avg < 80);
 });

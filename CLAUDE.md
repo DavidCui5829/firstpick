@@ -47,7 +47,13 @@ days. Backtest 3315 -> 3335 games right; built list agreement 79.8% -> 79.3% (to
 pull and the 70/30 split) sat on a plateau or did worse. Model 24 (the owner: "strengthen the teammate + opponent level adjustment"): the
 expected result of each ranked game is sharpened (`EXPECT_SHARP` 2: odds squared), so upsets earn much more and expected
 wins little, with `RESULT_SCALE` 35 (was 45) so predictions hold. Backtest 3335 -> 3337; lab list agreement within noise.
-Sharpening alone (1.5-3) or more win strength (35%) cost 17-44 games in the backtest. Tournaments are not sharpened.
+Sharpening alone (1.5-3) or more win strength (35%) cost 17-44 games in the backtest. Tournaments are not sharpened. Model 25 (the owner: Chromey1714
+"stops much more than just 5 points" in 3v3): team defense has no per-driver data, so a driver always paired with strong
+teammates got a small share of their side's stops. In 2v2 and 3v3 each driver's defense now starts from `XDEF_RHO` 0.5 of
+their defense in their other modes (fit plainly first, weighted by games), worth `XDEF_PULL` 40 games, and team games move
+it from there; 1v1 has no starting point. `SCORING_PRIOR` is 2/1 (was 4/2). Next-day holdout (10 days, 2832 games) error
+0.5860 -> 0.5811, team modes 0.5339 -> 0.5128; backtest 3337 -> 3349; built list agreement 79.2% -> 80.9%. Splitting a side's
+defense by who made the blocks was tried on top and gained nothing, so blocks still don't count.
 
 ## Branches
 - `main` is the live site. A bot commits "Data update" about every 30 minutes. Only workflow and collector-infrastructure

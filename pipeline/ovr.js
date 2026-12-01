@@ -9,7 +9,9 @@
   // 13: the FRSim rating is no longer part of OVR, and recent games no longer count more (the owner's calls). OVR comes
   // only from scoring, defense, feeding and results. A part measured from few games sits near average (75); missing
   // feeding leaves inactive to defense. Every game in a driver's last 50 / 70 counts the same; results count a bit more.
-  const VERSION = 24;
+  // 25: team-mode defense starts from half the driver's defense in their other modes (XDEF_RHO, XDEF_PULL), and the
+  // scoring fit's pull toward average is halved (SCORING_PRIOR 2/1).
+  const VERSION = 25;
   const MODES = [['1v1', 'm1_'], ['2v2', 'm2_'], ['3v3', 'm3_']];
   const rankedModeWeights = { '1v1': 1 / 3, '2v2': 1 / 3, '3v3': 1 / 3 };
   const rankedWeight = 0.70;
@@ -31,8 +33,10 @@
   // replays every real lineup with known values (teammate leak stays about 0) and agrees better with top drivers' list.
   // Defense has no per-driver data, so its pull is a trade: firmer reads defense more accurately overall (2v2 .81 -> .84,
   // 3v3 .69 -> .73 at 2) but shares more of it with regular teammates. 2 is the middle (model 18). Few-game drivers are
-  // pulled toward 75 one by one afterwards (PART_PULL), which shares nothing with teammates.
-  const SCORING_PRIOR = { offense: 4, defense: 2, robot: 8 };
+  // pulled toward 75 one by one afterwards (PART_PULL), which shares nothing with teammates. Model 25 halved it to 2/1:
+  // with team defense starting from each driver's other modes (XDEF_PULL), the light pull no longer leaks defense to
+  // regular teammates as much, and predictions and the owner's list both improved.
+  const SCORING_PRIOR = { offense: 2, defense: 1, robot: 8 };
   // Tournaments: a driver's tournament games are few, so the fit there keeps a light pull
   const TOURNAMENT_PRIOR = { offense: 1, defense: 1 };
   // A tournament OVR from little recent evidence counts less in Overall: its 30% share is scaled by w / (w + this), where w
@@ -70,6 +74,15 @@
   // 2 (model 24, the owner's ask to strengthen it), with RESULT_SCALE 35 so game predictions hold: an upset of a lineup
   // you'd beat 30% of the time earns about 5.5 times what beating one you'd beat 70% of the time does (was 2.3).
   const EXPECT_SHARP = 2;
+  // Team-mode defense starting point (model 25). Team defense has no per-driver data, so a driver who always plays with
+  // the same strong teammates got a small share of the stops their side made (Chromey1714: 5 points in 3v3 while his
+  // opponents scored about 56 under their usual). In 2v2 and 3v3 each driver's defense now starts from XDEF_RHO of their
+  // defense in their other modes (fit plainly, weighted by games), worth XDEF_PULL games, and the team games move it from
+  // there. A driver with no other-mode defense starts from 0 as before. Tested over 10 days of next-day games: error
+  // 0.5860 -> 0.5811, team-mode error 0.5339 -> 0.5128, list agreement 77.2 -> 80.5, backtest 3337 -> 3349. Splitting the
+  // side's defense by blocks was tried on top and gained nothing.
+  const XDEF_RHO = 0.5;
+  const XDEF_PULL = 40;
   const sharpen = (p) => EXPECT_SHARP === 1 || p <= 0 || p >= 1 ? p : 1 / (1 + ((1 - p) / p) ** EXPECT_SHARP);
   const MIN_SPREAD = { points: 50, stops: 25, feeds: 10 };
   const neutral = 75;
@@ -202,7 +215,7 @@
      A driver's scoring is what they add with an average robot against average defense; their defense is how many points
      opponents score below what those opponents (and their robots) usually would. Ridge priors pull drivers and robots with
      few games toward average. The same fit gives every driver who appears in a game a strength, top 100 or not. */
-  function scoringModel(rows, prior = {}) {
+  function scoringModel(rows, prior = {}, targets = null) {
     const lambda = { ...SCORING_PRIOR, ...prior };
     if (!rows.length) return null;
     const W = rows.reduce((s, r) => s + r.w, 0);
@@ -230,8 +243,9 @@
     const size = ids.length + 1, entries = rows.map((r) => [[0, r.off.length, true]]);
     ids.forEach(([kind, id], j) => { for (const [i, [c, fit]] of terms[kind].get(id)) entries[i].push([j + 1, c, fit]); });
     const ridge = new Float64Array(size), diag = new Float64Array(size), b = new Float64Array(size);
-    ids.forEach(([kind], j) => { ridge[j + 1] = lambda[kind]; });
+    ids.forEach(([kind, id], j) => { ridge[j + 1] = lambda[kind] + (kind === 'defense' && targets?.has(id) ? XDEF_PULL : 0); });
     rows.forEach((r, i) => { for (const [v, c, fit] of entries[i]) if (fit) { diag[v] += r.w * c * c; b[v] += r.w * c * r.y; } });
+    ids.forEach(([kind, id], j) => { if (kind === 'defense' && targets?.has(id)) b[j + 1] += XDEF_PULL * targets.get(id); });
     for (let v = 0; v < size; v++) diag[v] = diag[v] + ridge[v] || 1;
     const predict = (x) => rows.map((r, i) => entries[i].reduce((sum, [v, c]) => sum + c * x[v], 0));
     const apply = (x) => {
@@ -494,12 +508,29 @@
   }
 
   function rankedModes(players, games, asOf) {
-    return Object.fromEntries(MODES.map(([mode, k]) => {
+    const plain = {};
+    for (const [mode] of MODES) {
       const size = Number(mode[0]);
       const modeGames = games.filter((g) => g.mode === mode && completeGame(g, size));
       const weightOf = (g) => recency(g.at, asOf, RANKED_HALF_LIFE);
       const windows = recentWindows(modeGames, mode, RANKED_WINDOW[mode]);
-      const model = scoringModel(scoreRows(modeGames, mode, weightOf, windows));
+      const rows = scoreRows(modeGames, mode, weightOf, windows);
+      plain[mode] = { modeGames, weightOf, windows, rows, model: scoringModel(rows) };
+    }
+    const targetsFor = (mode) => {
+      if (mode === '1v1' || !(XDEF_PULL > 0)) return null;
+      const t = new Map(), acc = new Map();
+      for (const [other] of MODES) { if (other === mode) continue; const m = plain[other].model; if (!m) continue;
+        for (const p of players) { const id = key(p.player); const d = m.driver(id)?.stops; if (!d || !d.n) continue;
+          const a = acc.get(id) ?? [0, 0]; a[0] += d.avg * d.n; a[1] += d.n; acc.set(id, a); } }
+      for (const [id, [s, n]] of acc) t.set(id, XDEF_RHO * s / n);
+      return t;
+    };
+    return Object.fromEntries(MODES.map(([mode, k]) => {
+      const size = Number(mode[0]);
+      const { modeGames, weightOf, windows, rows } = plain[mode];
+      const targets = targetsFor(mode);
+      const model = targets ? scoringModel(rows, {}, targets) : plain[mode].model;
       const feeding = feedingModel(modeGames, mode, weightOf, windows);
       // 5+ games in the mode, from any season: this season's record or the games in hand (the window holds up to 50 / 70)
       const drivers = players.filter((p) => p[k + 'games'] >= 5 || (windows.get(key(p.player))?.size || 0) >= 5).map((p) => {
@@ -672,7 +703,7 @@
   const api = { VERSION, MODES, rankedModeWeights, MISSING_KEEP, rankedWeight, TOURNAMENT_PRIOR, TOURNAMENT_PULL, tournamentShare, RANKED_HALF_LIFE, TOURNAMENT_HALF_LIFE, RANKED_WINDOW,
     PART_PULL, FEED_PULL, recentWindows, scoringOverall,
     actionShares, inactiveSplit, actionWeights, observed, validScore, completeGame, archiveGame, feedGame, attachFeedStats, robotId, scoreRows, scoringModel,
-    feedingModel, rateMode, applyRanked, carriedDrivers, WIN_WEIGHT, EXPECT_SHARP, sharpen,
+    feedingModel, rateMode, applyRanked, carriedDrivers, WIN_WEIGHT, EXPECT_SHARP, sharpen, XDEF_RHO, XDEF_PULL,
     rankPositions, rankedOverall, overall, tournamentBlend, archivedScale, weighted, round, recency };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else globalThis.FP_OVR = api;

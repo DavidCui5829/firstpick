@@ -17,7 +17,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://firstpicks.github.io/og.png">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/style.css?v=202612011947">
+  <link rel="stylesheet" href="css/style.css?v=202612012037">
 </head>
 <body>
 <div class="fs">
@@ -397,7 +397,7 @@
         <p><b>Driver OVR</b> combines measured actions and match results on a 40 to 99 scale.</p>
         <ul class="fp-howlist">
           <li><b>Actions.</b> Active is scoring. Inactive is defense plus feeding. In 1v1 they count 50% each. In 2v2 and 3v3 active counts 60% and inactive 40%. Defense counts more than feeding: about 32% and 18% of the total in 1v1, 24% and 16% in 2v2 and 3v3. Feeding is fuel passed per game, from FRSim's official match feed, which records passing from Dec 1, 2026. Until a driver has passing data, defense makes up all of inactive. Feeding counts more as passing data builds up.</li>
-          <li><b>Scoring and defense.</b> Every scored game is fitted together: a side's points come from each driver's scoring, the robot each one used, and the other side's defense. In 2v2 and 3v3 each driver's own points (from the match feed, known for nearly every game since Nov 17) split their alliance's score, so a carried teammate isn't credited with a partner's points. Scoring is what you add with an average robot against average defense. Defense is points prevented: how far below their usual your opponents score. Blocks don't count. FRSim doesn't say which teammate stopped the points, so in 2v2 and 3v3 each driver's defense comes from their games with different teammates. Drivers who always play together share theirs.</li>
+          <li><b>Scoring and defense.</b> Every scored game is fitted together: a side's points come from each driver's scoring, the robot each one used, and the other side's defense. In 2v2 and 3v3 each driver's own points (from the match feed, known for nearly every game since Nov 17) split their alliance's score, so a carried teammate isn't credited with a partner's points. Scoring is what you add with an average robot against average defense. Defense is points prevented: how far below their usual your opponents score. Blocks don't count. FRSim doesn't say which teammate stopped the points. So in 2v2 and 3v3 each driver's defense starts from half their defense in their other modes, and their team games move it from there. Games with different teammates tell drivers apart. Drivers who always play together still share some of theirs.</li>
           <li><b>Results.</b> Each game's expected result comes from both sides' scoring, defense and robots, teammates included. Beating a stronger lineup earns more; losing to a weaker one costs more. The level of both lineups counts strongly: an upset of a lineup you'd beat 30% of the time earns about 5 times what a win you were expected to get does.</li>
           <li><b>Win strength (2v2 and 3v3).</b> Who wins, adjusted for opponents and teammates. Every driver gets one strength, fitted over all games in the window at once, so winning with a strong teammate counts less than winning with a weak one. It makes up 15% of the 2v2 and 3v3 OVR. Actions keep their 60/40 split in the other 85%. 1v1 doesn't use it: there the result adjustment already covers the only opponent.</li>
           <li><b>Tournaments.</b> The same model on the scored qualification and playoff games of every tournament a driver drove in. Recent tournaments count more: a tournament's weight halves every 7 days before the latest one.</li>
@@ -449,16 +449,16 @@
     var C = window.FP_SEASONS = {"current":"2","withData":["1","2"],"seasons":[{"id":"1","name":"Season 1","status":"ended","ranks":"s1","start":null,"ends":null,"ended":"2026-11-28"},{"id":"2","name":"Season 2","status":"live","ranks":"s2","start":"2026-11-28","ends":"2026-12-12","ended":null}]};
     // Seasons are no longer shown apart: every season with data is loaded and js/seasons.js combines them into one ranking
     window.FP_SEASON_SEL = { id: 'all', ids: C.withData, prev: null };
-    C.withData.forEach(function (id) { ['players','robots','teammates','rivals','tournament','events','playerEvents','excluded','eventQuals','eventPlayoffs','meta','history'].forEach(function (s) { document.write('<script src="seasons/' + id + '/' + s + '.js?v=202612011947"><\/script>'); }); });
+    C.withData.forEach(function (id) { ['players','robots','teammates','rivals','tournament','events','playerEvents','excluded','eventQuals','eventPlayoffs','meta','history'].forEach(function (s) { document.write('<script src="seasons/' + id + '/' + s + '.js?v=202612012037"><\/script>'); }); });
   })();
   </script>
-  <script src="js/aliases.js?v=202612011947"></script>
-  <script src="pipeline/ovr.js?v=202612011947"></script>
-  <script src="js/seasons.js?v=202612011947"></script>
-  <script src="js/predictions.js?v=202612011947"></script>
-  <script src="js/config.js?v=202612011947"></script>
-  <script src="js/runtime.js?v=202612011947"></script>
-  <script src="js/app.js?v=202612011947"></script>
+  <script src="js/aliases.js?v=202612012037"></script>
+  <script src="pipeline/ovr.js?v=202612012037"></script>
+  <script src="js/seasons.js?v=202612012037"></script>
+  <script src="js/predictions.js?v=202612012037"></script>
+  <script src="js/config.js?v=202612012037"></script>
+  <script src="js/runtime.js?v=202612012037"></script>
+  <script src="js/app.js?v=202612012037"></script>
   <script>FP_START();</script>
 </body>
 </html>
