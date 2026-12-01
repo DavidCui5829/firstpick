@@ -313,6 +313,41 @@ test('the official match feed fills in per-driver stats for a known game, whiche
   assert.equal(OVR.attachFeedStats({ ...known, playerPoints: undefined, score: [1000, 799] }, feed), false);
 });
 
+test('the feed cache keeps ranked matches only, resumes where it stopped, and drops earlier seasons', async () => {
+  const { updateFeed } = await import('../cloud/feed.mjs');
+  const os = require('node:os');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fp-feed-'));
+  fs.writeFileSync(path.join(dir, '2026-11-20.json'), '[]');   // a day from before this season
+  const driver = (name, alliance, extra = {}) => ({ name, alliance, robot: 254, points: 500, blocked: 2, fed: null, guest: false, left: false, ...extra });
+  const match = (id, kind, mode, drivers, at) => ({ id, at, game: 'rebuilt', kind, mode, event: null, drivers,
+    score: { red: { total: 900 }, blue: { total: 800 } } });
+  const pages = {
+    '/matches?day=2026-11-30&limit=100': { matches: [
+      match('k1', null, '1v1', [driver('A', 'red'), driver('B', 'blue')], 1),
+      match('c1', null, '1v1', [driver('C', 'red'), driver('D', 'blue')], 2),
+      match('s1', null, '2v0', [driver('E', 'red'), driver('F', 'red')], 3)], next: '2026-11-30.9' },
+    '/matches?after=2026-11-30.9&limit=100': { matches: [], next: '2026-11-30.9' },
+    '/matches?day=2026-12-01&limit=100': { matches: [
+      match('r1', 'ranked', '1v1', [driver('A', 'red', { fed: 40 }), driver('C', 'blue', { fed: 0 })], 4),
+      match('room1', 'room', '1v1', [driver('A', 'red'), driver('D', 'blue')], 5),
+      match('left1', 'ranked', '1v1', [driver('B', 'red'), driver('D', 'blue', { left: true })], 6)], next: '2026-12-01.7' },
+    '/matches?after=2026-12-01.7&limit=100': { matches: [], next: '2026-12-01.7' }
+  };
+  const calls = [];
+  const get = async (route) => { calls.push(route); if (!pages[route]) throw new Error('unexpected ' + route); return pages[route]; };
+  const first = await updateFeed({ dir, start: '2026-11-30', today: '2026-12-01', known: new Set(['k1']), get });
+  assert.deepEqual(first.map((m) => m.id), ['k1', 'r1']);
+  assert.deepEqual(first[1], { id: 'r1', at: 4, m: '1v1', k: 'ranked', s: [900, 800], d: [['A', 'r', 254, 500, 2, 40], ['C', 'b', 254, 500, 2, 0]] });
+  assert.equal(fs.existsSync(path.join(dir, '2026-11-20.json')), false);
+  // Next run: the finished day isn't asked for again; today continues from its saved cursor
+  pages['/matches?after=2026-12-01.7&limit=100'] = { matches: [match('r2', 'ranked', '1v1', [driver('B', 'red'), driver('C', 'blue')], 8)], next: '2026-12-01.8' };
+  pages['/matches?after=2026-12-01.8&limit=100'] = { matches: [], next: '2026-12-01.8' };
+  calls.length = 0;
+  const second = await updateFeed({ dir, start: '2026-11-30', today: '2026-12-01', known: new Set(['k1']), get });
+  assert.deepEqual(calls, ['/matches?after=2026-12-01.7&limit=100', '/matches?after=2026-12-01.8&limit=100']);
+  assert.deepEqual(second.map((m) => m.id), ['k1', 'r1', 'r2']);
+});
+
 test('archive rows become games with the robot each driver used', () => {
   const row = { id: 'x', at: 5, m: '2v2', r: 'loss', s: [700, 800], a: ['A', 'B'], b: ['C', 'D'], ra: [101, null], rb: [202, 303] };
   const g = OVR.archiveGame(row);
