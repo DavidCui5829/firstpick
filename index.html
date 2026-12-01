@@ -17,7 +17,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://firstpicks.github.io/og.png">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/style.css?v=202611301909">
+  <link rel="stylesheet" href="css/style.css?v=202611301919">
 </head>
 <body>
 <div class="fs">
@@ -44,7 +44,7 @@
         <div class="fp-dd">
           <button type="button" class="fp-ddbtn" data-view="tournaments" aria-pressed="false" aria-haspopup="true" aria-expanded="false">Tournaments<i aria-hidden="true"></i></button>
           <div class="fp-ddmenu" role="menu">
-            <button type="button" role="menuitem" data-go="tournaments:standings"><b>Standings</b><span>Tournament power and roles</span></button>
+            <button type="button" role="menuitem" data-go="tournaments:standings"><b>Standings</b><span>Tournament OVR and roles</span></button>
             <button type="button" role="menuitem" data-go="tournaments:results"><b>Event results</b><span>Quals, playoffs and brackets</span></button>
             <button type="button" role="menuitem" data-go="tournaments:events"><b>Events</b><span>Every official event and division</span></button>
           </div>
@@ -195,8 +195,8 @@
       <div class="fs-scroll">
         <table class="fs-table" data-source="tournament" data-row-key="player" data-sort-draw="t-body">
           <thead><tr>
-            <th class="n" data-field="tournamentRank">#</th><th data-field="player">Driver</th><th data-field="tournamentPower">Tournament power</th>
-            <th class="n" data-field="eventScore">Event score</th><th class="n" data-field="overall">Ranked skill</th><th class="n" data-field="points">Points</th>
+            <th class="n" data-field="tournamentRank">#</th><th data-field="player">Driver</th><th data-field="tournamentPower">Tournament OVR</th>
+            <th class="n" data-field="eventScore">Event score</th><th class="n" data-field="overall">Ranked OVR</th><th class="n" data-field="points">Points</th>
             <th class="n" data-field="events">Events</th><th class="n" data-field="titles">Titles</th><th class="n" data-field="finals">Finals</th><th class="n" data-field="top4">Top 4</th>
             <th class="n" data-field="qualWins">Qual W</th><th class="n" data-field="qualLosses">Qual L</th><th class="n" data-field="qualSos">Qual SOS</th>
             <th class="n" data-field="playoffWins">Playoff W</th><th class="n" data-field="playoffLosses">Playoff L</th><th class="n" data-field="playoffSos">Playoff SOS</th>
@@ -401,16 +401,17 @@
         <p><b>Click any stat</b> anywhere on the site (or the little <b>?</b> next to a column name) to see what it means.</p>
         <p><b>Driver OVR</b> combines measured actions and match results on a 40 to 99 scale.</p>
         <ul class="fp-howlist">
-          <li><b>Actions.</b> The scoring, defense and feeding weights are 45%, 35% and 20% in 1v1 and 50%, 30% and 20% in team modes. Ranked assigns missing action weights to a baseline based on FRSim rating. Tournaments share the weight across measured actions.</li>
-          <li><b>Ranked games.</b> Scoring compares your 1v1 side score or verified team replay fuel with a baseline for the robot you used. Defense uses the official block count in ranked match history. Results account for opponent strength and teammate strength.</li>
-          <li><b>Tournaments.</b> Defense uses official FRSim blocks. Scoring uses verified replays that identify the driver and robot. Official match results adjust scores for the drivers who played.</li>
-          <li><b>Recent games.</b> Game weight halves every 7 days in ranked and every 30 days in tournaments. This applies to measured actions and results.</li>
-          <li><b>Overall.</b> Ranked makes up 70% and tournaments make up 30% when both are available. Ranked OVR uses 40% for 1v1, 30% for 2v2 and 30% for 3v3 across the modes you have placed in.</li>
-          <li><b>All Seasons.</b> The blend uses the mode OVR shown in each season. Games played and recency determine each season’s weight.</li>
+          <li><b>Actions.</b> Scoring, defense and feeding count 45%, 35% and 20% in 1v1 and 50%, 30% and 20% in 2v2 and 3v3. Feeding can't be measured from FRSim's data yet, so your FRSim rating stands in for it (and for anything else not measured).</li>
+          <li><b>Scoring and defense.</b> Every scored game this season is fitted at once: a side's points come from each driver's scoring, the robot each one used, and the other side's defense. Scoring is what you add with an average robot against average defense. Defense is mostly points held down (how far below their usual your opponents score), plus 25% FRSim's block count.</li>
+          <li><b>Results.</b> Each game's expected result comes from both sides' scoring, defense and robots, teammates included. Beating a stronger lineup earns more; losing to a weaker one costs more.</li>
+          <li><b>Tournaments.</b> The same model on every scored qualification and playoff game, with FRSim blocks from the standings and match details.</li>
+          <li><b>Recent games.</b> Game weight halves every 7 days in ranked and every 30 days in tournaments. Drivers with few games are pulled toward average.</li>
+          <li><b>Overall.</b> Ranked makes up 70% and tournaments 30% when both are available. Ranked OVR uses 40% for 1v1, 30% for 2v2 and 30% for 3v3 across the modes you have placed in.</li>
+          <li><b>All Seasons.</b> Earlier seasons are placed on this season's scale by their own average and spread, with small samples pulled toward average, then blended by games played and how recent they are.</li>
         </ul>
         <p><b>Prediction check.</b> <span data-draw="predcheck" data-source="players">—</span></p>
         <p><b>Tested against real results.</b> <span data-draw="accuracy" data-source="players eventQuals eventPlayoffs">—</span></p>
-        <p><b>Updates:</b> every 30 minutes, around the clock, every top-100 profile is re-read and every rating, record, tournament and score is recalculated.</p>
+        <p><b>Updates:</b> <span data-draw="cadence" data-source="meta">every top-100 profile is re-read and every rating, record, tournament and score is recalculated.</span></p>
         <p><b>Fair play.</b> The ranked board filters accounts with under 15 recorded hours and a ranked rating of at least 1,250.</p>
       </div>
     </section>
@@ -420,7 +421,7 @@
     </section>
     <section class="fs-head" id="about-smurfs">
       <h2>Left out as likely smurfs</h2>
-    <p>Drivers with under 15 hours played who are rated 1,250 or higher in some mode, or score 60+ skill, are left out of every ranking.</p>
+    <p>Drivers with under 15 hours played who are rated 1,250 or higher in some mode are left out of every ranking.</p>
     <div class="fs-wrap">
       <table class="fs-mini" data-source="excluded" data-row-key="player">
         <thead><tr><th data-field="player">Driver</th><th class="n" data-field="hoursPlayed">Hours</th><th class="n" data-field="accountAgeDays">Account age (days)</th><th class="n" data-field="bestRating">Best rating</th><th class="n" data-field="rankedGames">Ranked games</th><th data-field="reason">Why</th></tr></thead>
@@ -442,28 +443,28 @@
     </section>
   </div>
 
-  <p class="fs-foot">First Pick · Fan-made scouting board for FRSim Rebuilt · Data from rebuilt.frsim.com, Nov 28, 2026 · Not affiliated with FRSim</p>
+  <p class="fs-foot">First Pick · Fan-made scouting board for FRSim Rebuilt · Data from rebuilt.frsim.com<span data-draw="datadate" data-source="meta"></span> · Not affiliated with FRSim</p>
 </div>
   <script>
   (function () {
     var C = window.FP_SEASONS = {"current":"2","withData":["1","2"],"seasons":[{"id":"1","name":"Season 1","status":"ended","ranks":"s1","start":null,"ends":null,"ended":"2026-11-28"},{"id":"2","name":"Season 2","status":"live","ranks":"s2","start":"2026-11-28","ends":"2026-12-12","ended":null}]};
-    // Default view is Overall (every season combined); ?season=1 / ?season=2 pick a single season
-    var q = (new URLSearchParams(location.search).get('season') || 'all').toLowerCase();
+    // Default view is the current season (who's best now); ?season=all adds every season together, ?season=1 picks one
+    var q = (new URLSearchParams(location.search).get('season') || C.current).toLowerCase();
     if (q !== 'all' && !C.seasons.some(function (s) { return s.id === q; })) q = 'all';
     var ids = q === 'all' ? C.withData : [q];
     var prev = q === 'all' ? null : String(Number(q) - 1);
     window.FP_SEASON_SEL = { id: q, ids: ids, prev: prev && C.withData.indexOf(prev) >= 0 ? prev : null };
     if (window.FP_SEASON_SEL.prev) document.write('<script src="seasons/' + prev + '/players.js?v="><\/script>');
-    ids.forEach(function (id) { if (C.withData.indexOf(id) < 0) return; ['players','robots','teammates','rivals','tournament','events','playerEvents','excluded','eventQuals','eventPlayoffs','meta','history'].forEach(function (s) { document.write('<script src="seasons/' + id + '/' + s + '.js?v=202611301909"><\/script>'); }); });
+    ids.forEach(function (id) { if (C.withData.indexOf(id) < 0) return; ['players','robots','teammates','rivals','tournament','events','playerEvents','excluded','eventQuals','eventPlayoffs','meta','history'].forEach(function (s) { document.write('<script src="seasons/' + id + '/' + s + '.js?v=202611301919"><\/script>'); }); });
   })();
   </script>
-  <script src="js/aliases.js?v=202611301909"></script>
-  <script src="pipeline/ovr.js?v=202611301909"></script>
-  <script src="js/seasons.js?v=202611301909"></script>
-  <script src="js/predictions.js?v=202611301909"></script>
-  <script src="js/config.js?v=202611301909"></script>
-  <script src="js/runtime.js?v=202611301909"></script>
-  <script src="js/app.js?v=202611301909"></script>
+  <script src="js/aliases.js?v=202611301919"></script>
+  <script src="pipeline/ovr.js?v=202611301919"></script>
+  <script src="js/seasons.js?v=202611301919"></script>
+  <script src="js/predictions.js?v=202611301919"></script>
+  <script src="js/config.js?v=202611301919"></script>
+  <script src="js/runtime.js?v=202611301919"></script>
+  <script src="js/app.js?v=202611301919"></script>
   <script>FP_START();</script>
 </body>
 </html>

@@ -41,10 +41,12 @@ FS.tshow = (sub) => {
   document.querySelectorAll('[data-tsub-panel]').forEach((s) => { s.hidden = s.getAttribute('data-tsub-panel') !== sub; });
 };
 /* Colored stat badge: one hue per band, so strong numbers stand out at a glance */
+/* Part scores (scoring, defense, rating) can run past the 40-99 OVR scale for the very best or weakest; they show as 99+ or <40 */
+FS.scoreText = (v) => (v == null ? '—' : v > 99 ? '99+' : v < 40 ? '<40' : String(v));
 FS.heat = (v, isOvr) => {
   const s = document.createElement('span'); s.className = 'fp-heat';
   if (v == null) { s.textContent = '—'; s.classList.add('none'); return s; }
-  s.textContent = v;
+  s.textContent = isOvr ? FS.scoreText(v) : v;
   if (isOvr) s.classList.add(v >= 94 ? 'h5' : v >= 88 ? 'h4' : v >= 82 ? 'h3' : v >= 75 ? 'h2' : 'h1');
   else s.classList.add(v >= 85 ? 'h5' : v >= 70 ? 'h4' : v >= 55 ? 'h3' : v >= 40 ? 'h2' : 'h1');
   return s;
@@ -258,15 +260,29 @@ FS.partW = (k, f) => (k === 'm1_' ? FS.PART_W.m1_ : FS.PART_W.team)[f] || 0;
 FS.parts = (p, k, color) => {
   const box = document.createElement('div'); box.className = 'fs-parts';
   if (p.wv === window.FP_OVR.VERSION) {
-    const weights = window.FP_OVR.actionWeights(FS.MODES.find(([, prefix]) => prefix === k)[0]);
-    for (const [metric, label, field] of [['points', 'Scoring', 'pointsScore'], ['blocks', 'Defense', 'blocksScore'], ['feeds', 'Feeding', 'feedsScore']]) {
-      const value = p[k + field];
+    const has = (f) => p[k + f] != null;
+    if (p[k + 'skill'] != null && !has('pointsScore') && !has('stopsScore') && !has('blocksScore')) {
+      const note = document.createElement('p'); note.className = 'fs-muted';
+      note.textContent = 'From earlier seasons only, placed on this season\'s scale. No games this season yet to split into scoring and defense.';
+      box.append(note);
+      return box;
+    }
+    // The parts add up to the starting OVR: scoring, defense (points held down and FRSim blocks), and the FRSim rating,
+    // which stands in for feeding (not measurable yet) and anything else not measured
+    const w = window.FP_OVR.actionWeights(FS.MODES.find(([, prefix]) => prefix === k)[0]);
+    const parts = [
+      ['Scoring', 'pointsScore', has('pointsScore') ? w.points : 0],
+      ['Defense', 'defenseScore', (has('stopsScore') ? w.stops : 0) + (has('blocksScore') ? w.blocks : 0)],
+      ['FRSim rating', 'baselineOvr', p[k + 'baselineOvrShare'] || 0]
+    ];
+    for (const [label, field, share] of parts) {
+      const value = share ? p[k + field] : null;
       const r = document.createElement('div'); r.className = 'fs-part' + (value == null ? ' off' : '');
       const a = document.createElement('span'); a.textContent = label;
       const note = document.createElement('small'); note.className = 'fs-part-w';
-      note.textContent = value == null ? ' unavailable' : ' ' + Math.round(weights[metric] * 100) + '% of full mix';
+      note.textContent = share ? ' ' + Math.round(share * 100) + '%' + (field === 'baselineOvr' ? ' (stands in for feeding)' : '') : ' not measured';
       a.append(note);
-      r.append(a, FS.bar(value, color), FS.mark('span', value == null ? '—' : String(value), k + field, p.player, 'pv'));
+      r.append(a, FS.bar(value, color), FS.mark('span', FS.scoreText(value), k + field, p.player, 'pv'));
       box.append(r);
     }
     return box;
@@ -312,10 +328,12 @@ FS.modeCard = (p, m, k, color, cmp) => {
   sk.append(FS.mark('span', p[k + 'skill'] == null ? '—' : String(p[k + 'skill']), k + 'skill', p.player));
   const fr = p[k + 'finalRank'];
   const tr = fr ? [fr, ((FS.rankSet().bands.find(([n]) => fr.startsWith(n)) || [, '#e8b100'])[1])] : FS.rank(p[k + 'rating'], p[k + 'board'], p[k + 'ratingSeason']);
-  if (tr) { const chip = document.createElement('span'); chip.className = 'fs-tier'; chip.textContent = tr[0]; chip.style.setProperty('--tc', tr[1]); sk.append(chip); }
+  if (tr) { const chip = document.createElement('span'); chip.className = 'fs-tier'; chip.textContent = tr[0] + (p[k + 'ratingSeason'] && String(p[k + 'ratingSeason']) !== String(window.FP_SEASONS?.current) ? ' (S' + p[k + 'ratingSeason'] + ')' : ''); chip.style.setProperty('--tc', tr[1]); sk.append(chip); }
   const dl = document.createElement('dl'); dl.className = 'fs-kv';
   const row = (a, text) => { const dt = document.createElement('dt'); dt.textContent = a; const dd = document.createElement('dd'); dd.textContent = text; dl.append(dt, dd); };
-  row('Rating', p[k + 'rating'] == null ? '—' : FS.fmt(p[k + 'rating']) + (p[k + 'peak'] && p[k + 'peak'] !== p[k + 'rating'] ? ' (peak ' + FS.fmt(p[k + 'peak']) + ')' : ''));
+  // A rating from an earlier season says so, since rank names and rating scales change between seasons
+  const ratingFrom = p[k + 'ratingSeason'] && String(p[k + 'ratingSeason']) !== String(window.FP_SEASONS?.current) ? ' · Season ' + p[k + 'ratingSeason'] : '';
+  row('Rating', p[k + 'rating'] == null ? '—' : FS.fmt(p[k + 'rating']) + (p[k + 'peak'] && p[k + 'peak'] !== p[k + 'rating'] ? ' (peak ' + FS.fmt(p[k + 'peak']) + ')' : '') + ratingFrom);
   row('Record', p[k + 'wins'] + '-' + p[k + 'losses'] + (p[k + 'draws'] ? '-' + p[k + 'draws'] : '') + (p[k + 'winPct'] == null ? '' : ' · ' + p[k + 'winPct'] + '%'));
   row('Top-100 board', p[k + 'board'] ? '#' + p[k + 'board'] : '—');
   row('Confidence', FS.conf(p[k + 'games']) + ' · ' + (p[k + 'games'] || 0) + ' games');
@@ -325,20 +343,24 @@ FS.modeCard = (p, m, k, color, cmp) => {
   row('Win margin', p[k + 'avgMargin'] == null ? '—' : (p[k + 'avgMargin'] > 0 ? '+' : '') + p[k + 'avgMargin'] + '% of points');
   if (p.wv === window.FP_OVR.VERSION) {
     const delta = p[k + 'resultAdjustment'];
+    const shares = (window.FP_DATA?.rankingSeasons || []).map((id) => [id, p[k + 'season' + id + 'Share']]).filter(([, s]) => s > 0);
+    if (shares.length > 1) row('Seasons', shares.map(([id, s]) => 'Season ' + id + ' ' + Math.round(100 * s) + '%').join(' · '));
     if (!window.FP_DATA?.rankingSeasons) row('Starting OVR', p[k + 'startingOvr'] ?? '—');
-    if (p[k + 'pointsAvg'] != null) row(m === '1v1' ? 'Points / game' : 'Replay fuel / game',
-      p[k + 'pointsAvg'] + ' over ' + p[k + 'pointsN'] + (m === '1v1' ? ' ranked games' : ' verified ranked replays'));
+    if (p[k + 'pointsAvg'] != null) row(m === '1v1' ? 'Points / game' : 'Alliance points / driver',
+      p[k + 'pointsAvg'] + ' over ' + p[k + 'pointsAdjustedN'] + ' ranked games');
     if (p[k + 'pointsAdjustedAvg'] != null) {
-      row('Robot baseline / game', p[k + 'robotBaseline'] + ' across ' + p[k + 'pointsAdjustedN'] + ' games');
+      row('Robot baseline / game', p[k + 'robotBaseline'] ?? '—');
       row('Robot-adjusted scoring', p[k + 'pointsAdjustedAvg']);
     }
+    // Relative to an average defender: positive means opponents score less than they usually do
+    if (p[k + 'stopsN'] > 0) row('Points held down / game', (p[k + 'stopsAvg'] > 0 ? '+' : '') + p[k + 'stopsAvg'] + ' over ' + p[k + 'stopsN'] + ' ranked games');
     if (p[k + 'blocksN'] > 0) row('FRSim blocks / game', p[k + 'blocksAvg'] + ' over ' + p[k + 'blocksN'] + ' ranked games');
     row('Result adjustment', delta == null ? '—' : (delta > 0 ? '+' : '') + delta + ' OVR over ' + p[k + 'resultGames'] + ' ranked games');
   } else if (m !== '1v1') row('Carried check', p[k + 'carry'] ? '−' + p[k + 'carry'] + ' (wins came with strong partners)' : 'No penalty');
   if (m !== '1v1') row('Best with',p[k + 'bestWith'] ? p[k + 'bestWith'] + ' (' + p[k + 'bestWithRec'] + ')' : '—');
   row('Best against', p[k + 'bestVs'] ? p[k + 'bestVs'] + ' (' + p[k + 'bestVsRec'] + ')' : '—');
   row('Worst against', p[k + 'worstVs'] ? p[k + 'worstVs'] + ' (' + p[k + 'worstVsRec'] + ')' : '—');
-  if (cmp && cmp.player !== p.player && p[k + 'skill'] != null && cmp[k + 'skill'] != null) row('vs you', (p[k + 'skill'] >= cmp[k + 'skill'] ? '+' : '') + (p[k + 'skill'] - cmp[k + 'skill']) + ' skill');
+  if (cmp && cmp.player !== p.player && p[k + 'skill'] != null && cmp[k + 'skill'] != null) row('vs you', (p[k + 'skill'] >= cmp[k + 'skill'] ? '+' : '') + Math.round((p[k + 'skill'] - cmp[k + 'skill']) * 10) / 10 + ' OVR');
   const sw = document.createElement('p'); sw.className = 'fs-muted'; sw.textContent = FS.sw(p, k);
   c.append(t, sk, FS.bar(p[k + 'skill'], color));
   if (sw.textContent) c.append(sw);
@@ -429,13 +451,15 @@ dash.draw('you-top', (el) => {
   }
   el.classList.remove('dash-skeleton');
   el.append(FS.nameBlock('You', me.player));
-  FS.big(el, 'Overall skill', String(me.overall), me.tourneyScore != null ? 'ranked ' + me.rankedOverall + ' · tournaments ' + me.tourneyScore : 'ranked only · no recent events', 'overall', me.player);
+  FS.big(el, 'Overall OVR', String(me.overall), me.tourneyScore != null ? 'ranked ' + me.rankedOverall + ' · tournaments ' + me.tourneyScore : 'ranked only · no recent events', 'overall', me.player);
   FS.big(el, 'Overall rank', '#' + me.overallRank, 'of ' + FS.count + ' drivers', 'overallRank', me.player);
   FS.trendBox(el, me);
   FS.big(el, 'Total record', FS.recStr(me.tot_wins, me.tot_losses, me.tot_draws), (me.tot_games || 0) + ' games · ' + (me.tot_winPct != null ? me.tot_winPct + '% win' : 'no games'), 'tot_wins', me.player);
   FS.big(el, 'Last played', me.lastPlayed ? d3.utcFormat('%b %-d')(new Date(me.lastPlayed + 'T00:00:00Z')) : '—', me.inactivityPenalty ? '-' + me.inactivityPenalty + ' inactivity' : '', 'lastPlayed', me.player);
   FS.quick(el, me);
-  { const above = FS.rows('players').find((x) => x.overallRank === me.overallRank - 1); if (above) { const w = document.createElement('p'); w.className = 'fp-whyline'; w.append('Just above you: ' + above.player + ' (' + above.overall + ' overall). '); w.append(FS.whyLink(above.player, 'Why are they ahead?')); el.append(w); } }
+  { const above = FS.rows('players').find((x) => x.overallRank === me.overallRank - 1); if (above) { const w = document.createElement('p'); w.className = 'fp-whyline'; const level = above.overall === me.overall;
+      // Equal scores are ordered by the unrounded value, so a tie says so instead of calling them "ahead"
+      w.append((level ? 'Level with you: ' : 'Just above you: ') + above.player + ' (' + above.overall + ' overall). '); w.append(FS.whyLink(above.player, level ? 'How do you compare?' : 'Why are they ahead?')); el.append(w); } }
 });
 
 dash.draw('you-modes', (el) => {
@@ -481,7 +505,7 @@ FS.setupRankingColumns = () => {
           columns.push([prefix + 'season' + id, label + ' OVR', 'ovr']);
         }
       } else if (FS.modern) {
-        columns.push([prefix + 'pointsScore', 'Scoring OVR', 'ovr'], [prefix + 'blocksScore', 'Defense OVR', 'ovr'], [prefix + 'baselineOvr', 'Baseline OVR', 'ovr'],
+        columns.push([prefix + 'pointsScore', 'Scoring OVR', 'ovr'], [prefix + 'defenseScore', 'Defense OVR', 'ovr'], [prefix + 'baselineOvr', 'FRSim rating OVR', 'ovr'],
           [prefix + 'startingOvr', 'Starting OVR', 'ovr'], [prefix + 'resultAdjustment', 'Result adjustment', 'adjustment']);
       }
       if (FS.modern) columns.push([prefix + 'rating', 'FRSim rating', 'rating']);
@@ -653,6 +677,10 @@ FS.accuracy = () => {
 };
 /* Prediction check: after every update, the games played since the previous update are checked against the OVRs the
    site showed at that update. Results come from build/cloud/predict.mjs (window.FP_PRED). */
+/* How often the data refreshes, from the data itself (the live site every 30 minutes; the preview less often) */
+FS.cadence = () => { const m = (FS.meta() || {}).lightEveryMinutes || 30; return m >= 60 && m % 60 === 0 ? (m === 60 ? 'hour' : m / 60 + ' hours') : m + ' minutes'; };
+dash.draw('cadence', (el) => { el.textContent = 'every ' + FS.cadence() + ', around the clock, every top-100 profile is re-read and every rating, record, tournament and score is recalculated.'; });
+dash.draw('datadate', (el) => { const m = FS.meta(); el.textContent = m && m.fullAt ? ', updated ' + new Date(m.fullAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : ''; });
 dash.draw('predcheck', (el) => {
   FS.prep();
   const P = window.FP_PRED;
@@ -667,26 +695,26 @@ dash.draw('predcheck', (el) => {
 dash.draw('accuracy', (el) => {
   const a = FS.accuracy(); const pct = (x) => Math.round(x * 100) + '%';
   if (!a.ovr) { el.textContent = 'Not enough tournament data yet.'; return; }
-  el.textContent = 'Every update, ranked skill is checked against the last 3 official tournaments, which it never sees when scoring. Right now the higher-skill driver had the better qualification record ' + pct(a.ovr[0]) + ' of the time (' + FS.fmt(a.ovr[1]) + ' pairs)'
+  el.textContent = 'Every update, Ranked OVR is checked against the last 3 official tournaments, which it never sees when scoring. Right now the driver with the higher Ranked OVR had the better qualification record ' + pct(a.ovr[0]) + ' of the time (' + FS.fmt(a.ovr[1]) + ' pairs)'
     + (a.rating ? ', against ' + pct(a.rating[0]) + ' for 3v3 rating alone' : '') + '.'
-    + (a.po ? ' The alliance with the higher average skill won ' + pct(a.po[0]) + ' of ' + a.po[1] + ' playoff matches.' : '') + ' A coin flip would be 50%.';
+    + (a.po ? ' The alliance with the higher average Ranked OVR won ' + pct(a.po[0]) + ' of ' + a.po[1] + ' playoff matches.' : '') + ' A coin flip would be 50%.';
 });
 
 /* ===== Stat explanations: one plain-words entry per stat. Used by the click-to-explain popups and by "How it works". =====
    [section, name, explanation, other labels the same stat appears under] */
 FS.HELP_LIST = [
-  ['Overall', 'Overall skill', 'Overall is 70% ranked and 30% tournaments when both scores are available. With ranked evidence alone, Overall uses Ranked OVR. Archived season views use their original formula.', ['Overall', 'Overall OVR', 'Average skill']],
-  ['Overall', 'Overall rank', 'Where your Overall skill places you among every top driver on First Pick.', ['#']],
+  ['Overall', 'Overall OVR', 'Overall is 70% ranked and 30% tournaments when both scores are available. With ranked evidence alone, Overall uses Ranked OVR. Archived season views use their original formula.', ['Overall', 'Overall OVR', 'Average skill']],
+  ['Overall', 'Overall rank', 'Where your Overall OVR places you among every top driver on First Pick.', ['#']],
   ['Overall', 'Ranked', 'Ranked OVR combines placed modes. The 1v1, 2v2 and 3v3 weights are 40%, 30% and 30% before accounting for missing modes.', ['Ranked OVR', 'Ranked skill']],
-  ['Overall', 'Tournaments', 'Tournament OVR uses individual points, FRSim blocks and official results. It contributes 30% of Overall when available.', ['Tournament OVR', 'Event score']],
+  ['Overall', 'Tournaments', 'Tournament OVR uses the same model as ranked on every scored qualification and playoff game, plus FRSim blocks. It contributes 30% of Overall when available.', ['Tournament OVR', 'Event score']],
   ['Overall', '1v1 / 2v2 / 3v3', 'Your ranking in that mode comes from observed actions with an adjustment for results and the strength of each side.', ['1v1', '2v2', '3v3', 'Skill']],
-  ['Overall', 'This week', 'How much your Overall skill went up or down in the last 7 days. The line shows your OVR day by day.', ['7 days', 'Change in 7 days']],
+  ['Overall', 'This week', 'How much your Overall OVR went up or down in the last 7 days. The line shows your OVR day by day.', ['7 days', 'Change in 7 days']],
   ['Overall', 'Last played', 'The date of your most recent ranked game.', ['Days since played', 'Points lost to inactivity']],
 
-  ['Mode stats', 'Rating', 'FRSim ranked rating supplies the baseline for missing ranked action stats and breaks ties in mode OVR.', ['Rating score', 'Average rating', 'FRSim rating']],
-  ['Mode stats', 'Scoring OVR', 'The score from robot-adjusted scoring. Its weight is 45% in 1v1 and 50% in 2v2 and 3v3 when scoring evidence is available.', []],
-  ['Mode stats', 'Defense OVR', 'The score from verified FRSim block counts in ranked match history. Its weight is 35% in 1v1 and 30% in team modes when block counts are available.', []],
-  ['Mode stats', 'Baseline OVR', 'The FRSim rating converted to the OVR scale, or 75 if a rating is unavailable. It carries the weight for ranked actions without verified data.', []],
+  ['Mode stats', 'Rating', 'Your FRSim ranked rating. On the OVR scale it stands in for feeding, which can\'t be measured yet, and for anything else not measured. A rating from an earlier season is marked with that season.', ['Rating score', 'Average rating', 'FRSim rating']],
+  ['Mode stats', 'Scoring OVR', 'What you add to your side\'s score with an average robot against average defense, compared with the other rated drivers. 45% of the mix in 1v1, 50% in 2v2 and 3v3.', []],
+  ['Mode stats', 'Defense OVR', 'Mostly points held down (how far below their usual your opponents score), plus 25% FRSim\'s block count. 35% of the mix in 1v1, 30% in 2v2 and 3v3.', []],
+  ['Mode stats', 'Baseline OVR', 'Your FRSim rating on the OVR scale. It carries feeding\'s 20% and the weight of anything else not measured.', []],
   ['Mode stats', 'Starting OVR', 'The weighted mix of the driver’s measured actions and the baseline, before applying the result adjustment.', []],
   ['Mode stats', 'Best rating', 'The driver\'s highest current rating in any of the three modes, with the in-game rank it gives.', []],
   ['Mode stats', 'Peak rating', 'The highest rating you have ever reached in that mode.', []],
@@ -695,18 +723,22 @@ FS.HELP_LIST = [
   ['Mode stats', 'Team-adjusted', 'An archived score part based on teammate and opponent strength.', []],
   ['Mode stats', 'Carried check', 'An adjustment from the archived team-mode formula.', []],
   ['Mode stats', 'Win margin','How much you win or lose by on average as a share of the points scored.', ['Margin']],
-  ['Mode stats', 'Scoring', 'Scoring compares drivers after adjusting for the robot used in each game. Only games with enough evidence to estimate that robot’s baseline affect the score.', []],
+  ['Mode stats', 'Scoring', 'Every scored game is fitted at once, so your scoring is separated from your robot, your teammates and the defense you faced.', []],
   ['Mode stats', 'Form', 'Change in FRSim rating over the last 20 games in that mode.', ['Trend']],
   ['Mode stats', 'MVP rate', 'How often FRSim named you MVP in the sampled ranked games.', ['MVP']],
-  ['Mode stats', 'Result adjustment', 'OVR gained or lost from actual results compared with the expected result for each lineup. Small samples have less impact.', []],
+  ['Mode stats', 'Result adjustment', 'OVR gained or lost from results compared with what both sides\' scoring, defense and robots predicted. Small samples count less.', []],
   ['Mode stats', 'Games sampled', 'Completed ranked games with both lineups available.', []],
-  ['Mode stats', 'Points / game', 'Average ranked 1v1 side score, with more weight on recent games.', []],
-  ['Mode stats', 'Replay fuel / game', 'Average individual fuel scored from ranked 2v2 or 3v3 replays with verified lineups and final scores. More recent games carry more weight.', []],
-  ['Mode stats', 'Robot baseline / game', 'Expected points across the robots you used. The model compares drivers who played more than one robot to estimate how much robot choice affects scoring.', []],
-  ['Mode stats', 'Robot-adjusted scoring', 'Each score is shifted by the difference between the robot baseline and the mode average. The result is averaged with more weight on recent games.', []],
+  ['Mode stats', 'Points / game', 'Your average side score in ranked 1v1, with more weight on recent games.', []],
+  ['Mode stats', 'Replay fuel / game', 'Your alliance\'s average score per driver in ranked 2v2 or 3v3, with more weight on recent games.', []],
+  ['Mode stats', 'Robot baseline / game', 'Points per game the robots you used would score for an average driver. Drivers who switch robots show how much each robot adds.', []],
+  ['Mode stats', 'Robot-adjusted scoring', 'Your points per game with the robot effect and the defense you faced taken out.', []],
   ['Tournaments', 'Own points / game', 'Individual points per qualification game as reported in official standings.', []],
-  ['Mode stats', 'Defense', 'Measured using official FRSim blocks where individual stats are available.', ['FRSim blocks / game']],
-  ['Mode stats', 'Feeding', 'Individual feeding data is currently unavailable.', []],
+  ['Mode stats', 'Defense', 'Points held down per game (how far below their usual your opponents score against you) and FRSim\'s block count. Points held down follows winning far more closely than blocks, so it counts for three quarters.', ['FRSim blocks / game']],
+  ['Mode stats', 'Points held down / game', 'How many points below their usual your opponents score against you, compared with an average defender. Their usual already accounts for their robot.', []],
+  ['Mode stats', 'Alliance points / driver', 'Your alliance\'s average score divided by its drivers, with more weight on recent games.', []],
+  ['Mode stats', 'FRSim rating OVR', 'Your FRSim rating on the OVR scale. It carries feeding\'s 20% and the weight of anything else not measured.', []],
+  ['Mode stats', 'Seasons', 'How much each season counts in this All Seasons score, from games played and how recent they are.', []],
+  ['Mode stats', 'Feeding', 'FRSim\'s data has no feeding stat yet, so your FRSim rating stands in for its 20%.', []],
   ['Mode stats', 'Confidence', 'How sure the numbers are, from how many games you have played: Low under 50, Medium 50-149, High 150+.', []],
   ['Mode stats', 'Top-100 board', 'Your place on FRSim\'s own top-100 leaderboard for that mode.', ['Board #']],
   ['Mode stats', 'Best win streak', 'Your longest run of wins in a row.', []],
@@ -742,7 +774,7 @@ FS.HELP_LIST = [
   ['Robots', 'Recent record', 'Ranked wins and losses with this robot in the driver\'s last 30 ranked games. FRSim only keeps the last 30, so this is a small sample and counts very little.', ['Recent win %', 'Ranked record', 'Ranked win %']],
   ['Robots', 'Best score', 'The driver\'s highest score with this robot.', []],
   ['Robots', 'Score vs field', 'That best score compared with the typical best score of top drivers on the same robot. 100% = typical; 120% = 20% higher.', []],  ['Tools', '1v1 win chance', 'Who would likely win a 1v1, from rating (45%), head-to-head (35%) and OVR (20%).', []],
-  ['Overall', 'Season', 'Pick what to show with the Overall / Season 2 / Season 1 toggle at the top (or the gold menu). Overall is the default and adds every season together. Season 1 ended Nov 28 and shows its final standings, which never change. Season 2 is live and updates every 30 minutes. In Overall: records add up, OVR uses games from every season, and tournaments from every season count. Rank badges follow each season\'s own rank names.', ['All seasons', 'Season 1', 'Season 2']],
+  ['Overall', 'Season', 'Pick what to show with the Overall / Season 2 / Season 1 toggle at the top (or the gold menu). The current season is the default. Overall adds every season together, with last season scored by its own (older) formula. Season 1 ended Nov 28 and shows its final standings, which never change. Season 2 is live and updates every 30 minutes. In Overall: records add up, OVR uses games from every season, and tournaments from every season count. Rank badges follow each season\'s own rank names.', ['All seasons', 'Season 1', 'Season 2']],
   ['Tools', 'Alliance OVR', 'The average OVR of the three drivers, plus or minus a little for how well each pair has done together.', ['Chemistry']],
 ];
 FS.HELP = {};
@@ -948,7 +980,7 @@ FS.quick = (el, p) => {
   el.append(dl);
 };
 
-/* "Why is X ahead of you?" - plain-words explanation of the gap between two drivers' Overall skill */
+/* "Why is X ahead of you?" - plain-words explanation of the gap between two drivers' Overall OVR */
 FS.PART_WORDS = { cRating: ['have a higher rating', 'rating score'], cWin: ['win a bigger share of their games', 'win score'], cAdj: ['win more than their partners and opponents would predict', 'team-adjusted score'], cH2H: ['beat stronger drivers more often', 'head-to-head score'], cForm: ['are in better recent form', 'form score'], cMvp: ['get MVP more often', 'MVP score'] };
 FS.whyReasons = (a, b) => {
   const reasons = [], youAhead = [];
@@ -1090,7 +1122,7 @@ dash.draw('compare', (el) => {
     row('Best robot', FS.bestRobotOf(A, k), FS.bestRobotOf(B, k), 0);
   }
   sec('Tournaments (last 3 official)');
-  row('Tournament power', ta.tournamentPower, tb.tournamentPower, 1);
+  row(FS.modern ? 'Tournament OVR' : 'Tournament power', ta.tournamentPower, tb.tournamentPower, 1);
   row('Titles', ta.titles, tb.titles, 1);
   row('Points', ta.points, tb.points, 1);
   row('Playoff record', ta.events ? ta.playoffWins + '-' + ta.playoffLosses : null, tb.events ? tb.playoffWins + '-' + tb.playoffLosses : null, 0);
@@ -1656,7 +1688,8 @@ dash.draw('update-timer', (el) => {
   const dot = document.createElement('span'); dot.className = 'fs-live' + (left < -15 * 6e4 ? ' late' : ''); el.append(dot);
   el.append('Updated ' + (ago < 1 ? 'just now' : ago < 60 ? ago + ' min ago' : Math.round(ago / 60) + ' h ago'));
   const n = document.createElement('b');
-  n.textContent = left > 0 ? ' · next update in ' + Math.floor(left / 6e4) + ':' + pad(Math.floor((left % 6e4) / 1000)) : ' · update due now';
+  const mins = Math.floor(left / 6e4);
+  n.textContent = left <= 0 ? ' · update due now' : ' · next update in ' + (mins >= 60 ? Math.floor(mins / 60) + ' h ' + pad(mins % 60) + ' min' : mins + ':' + pad(Math.floor((left % 6e4) / 1000)));
   el.append(n);
   el.append(' · every update recalculates all scores');
   if (si.ends && si.status === 'live') el.append(' · ' + (si.name || 'season') + ' ends ' + d3.utcFormat('%b %-d')(new Date(si.ends + 'T00:00:00Z')));
@@ -1890,11 +1923,11 @@ document.querySelectorAll('#rb-mode button').forEach((b) => b.addEventListener('
   // Switching season reloads the page with the other season's data; the page you're on, the mode tab and where you
   // had scrolled to are kept.
   const go = (id) => { try { sessionStorage.setItem('fp-keep', JSON.stringify({ mode: FS.mode, y: window.scrollY })); } catch (e) { /* private mode */ }
-    const u = new URL(location.href); const v = document.querySelector('[data-view-panel]:not([hidden])'); if (v) u.hash = v.getAttribute('data-view-panel'); if (id === 'all') u.searchParams.delete('season'); else u.searchParams.set('season', id); location.href = u.toString(); };
+    const u = new URL(location.href); const v = document.querySelector('[data-view-panel]:not([hidden])'); if (v) u.hash = v.getAttribute('data-view-panel'); if (id === String((window.FP_SEASONS || {}).current)) u.searchParams.delete('season'); else u.searchParams.set('season', id); location.href = u.toString(); };
   FS.seasonName = nameOf(sel);
   document.querySelectorAll('#fp-season-name').forEach((e) => { e.textContent = nameOf(sel); });
   const order = ['all', ...C.seasons.slice().sort((a, b) => Number(b.id) - Number(a.id)).map((s) => s.id)];
-  const subOf = (id) => { if (id === 'all') return 'Every season added together'; const s = C.seasons.find((x) => x.id === id) || {}; return s.status === 'live' ? 'This season · updates every hour' : s.status === 'ended' ? 'Final results' : 'Not started yet'; };
+  const subOf = (id) => { if (id === 'all') return 'Every season added together'; const s = C.seasons.find((x) => x.id === id) || {}; return s.status === 'live' ? 'This season · updates every ' + FS.cadence() : s.status === 'ended' ? 'Final results' : 'Not started yet'; };
   document.querySelectorAll('#fp-season-menu').forEach((menu) => {
     for (const id of order) {
       const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'menuitem'); if (id === sel) b.classList.add('on');

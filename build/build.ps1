@@ -64,8 +64,8 @@ $tags += @"
   <script>
   (function () {
     var C = window.FP_SEASONS = $seasonInfo;
-    // Default view is Overall (every season combined); ?season=1 / ?season=2 pick a single season
-    var q = (new URLSearchParams(location.search).get('season') || 'all').toLowerCase();
+    // Default view is the current season (who's best now); ?season=all adds every season together, ?season=1 picks one
+    var q = (new URLSearchParams(location.search).get('season') || C.current).toLowerCase();
     if (q !== 'all' && !C.seasons.some(function (s) { return s.id === q; })) q = 'all';
     var ids = q === 'all' ? C.withData : [q];
     var prev = q === 'all' ? null : String(Number(q) - 1);

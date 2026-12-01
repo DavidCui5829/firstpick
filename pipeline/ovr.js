@@ -20,7 +20,6 @@
   const neutral = 75;
   const bounded = (v) => Math.max(40, Math.min(99, v));
   const round = (v) => v == null || !Number.isFinite(v) ? null : Math.round(v * 10) / 10;
-  const shown = (v) => v == null ? null : round(bounded(v));
   const observed = (v) => Number.isFinite(v) && v >= 0;
   const mean = (values) => values.reduce((sum, v) => sum + v, 0) / values.length;
   const key = (name) => name.toLowerCase();
@@ -188,7 +187,8 @@
           avg: round(sample.avg), n: sample.n,
           raw: start + (fields[metric](sample.avg) - start) * weight / (weight + 5)
         } : null;
-        if (actions[metric]) actions[metric].score = shown(actions[metric].raw);
+        // Part scores are kept off the 40-99 cap so they add up to the starting OVR; the site shows 99+ / <40
+        if (actions[metric]) actions[metric].score = round(actions[metric].raw);
       }
       const action = weighted(metrics.map((m) => [actions[m]?.raw, weights[m]]));
       const priorShare = timing.fillMissing ? metrics.reduce((sum, m) => sum + (actions[m] ? 0 : weights[m]), 0) : 0;
@@ -199,7 +199,7 @@
       const defense = weighted([[actions.stops?.raw, DEFENSE_SPLIT.stops], [actions.blocks?.raw, DEFENSE_SPLIT.blocks]]);
       const name = key(d.name);
       strength.set(name, startingOvr ?? neutral);
-      rows.set(name, { actions, action: shown(action), defenseScore: shown(defense), startingOvr, prior: shown(prior), priorShare,
+      rows.set(name, { actions, action: round(action), defenseScore: round(defense), startingOvr, prior: round(prior), priorShare,
         residual: 0, expected: 0, games: 0, weight: 0 });
     }
 
@@ -227,7 +227,7 @@
       row.expected = row.weight ? round(100 * row.expected / row.weight) : null;
       if (row.startingOvr == null && row.games) row.startingOvr = neutral;
       row.ovr = row.startingOvr == null ? null : round(bounded(row.startingOvr + (row.adjustment ?? 0)));
-      row.startingOvr = shown(row.startingOvr);
+      row.startingOvr = round(row.startingOvr);
     }
     return rows;
   }
