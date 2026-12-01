@@ -54,9 +54,10 @@ try {
   writeFileSync(outFile, out);
   log('saved', outFile, out.length, 'bytes,', (o.players || []).length, 'drivers');
 
-  // Preview refreshes (.github/workflows/preview.yml) set FP_SKIP_ARCHIVE: the live updates already keep the game archive
-  // and sweep, and a second copy would double the profile reads.
-  if (process.env.FP_SKIP_ARCHIVE) log('game archive and sweep skipped (FP_SKIP_ARCHIVE)');
+  // Preview refreshes (.github/workflows/preview.yml) set FP_SKIP_ARCHIVE: the live updates already keep the game archive,
+  // and a second copy would only repeat it. (A sweep of every known driver's profile was removed: it added games with no
+  // top-100 driver, which didn't change the rankings, and FRSim asks apps not to copy everyone's profiles.)
+  if (process.env.FP_SKIP_ARCHIVE) log('game archive skipped (FP_SKIP_ARCHIVE)');
   else {
     // ---------- Game archive ----------
     // Profiles only show each driver's last 30 ranked games, so every game seen on any profile is kept for good in
@@ -81,45 +82,6 @@ try {
     };
     const games = fromProfile.flatMap((p) => toGames(p.name, p.recent));
     log('game archive:', saveGames(games), 'new games from', games.length, 'seen on top profiles');
-  
-    // ---------- Sweep: every known driver, not just the top boards ----------
-    // build/archive/names.json remembers every driver ever seen (name -> [last checked, last online]). Each run reads the
-    // public profiles that are due - active drivers (online in the last 36 h) every hour, everyone else every 12 hours -
-    // and adds every teammate and opponent in their games to the list, so it spreads to every ranked player. Signed out,
-    // public data only. First run gets extra time to grab everything still visible before it drops off.
-    const namesFile = join(dir, '..', 'names.json');
-    const known = existsSync(namesFile) ? JSON.parse(readFileSync(namesFile, 'utf8')) : {};
-    const first = !Object.keys(known).length;
-    const addName = (n) => { if (n && typeof n === 'string' && !(n in known)) known[n] = [0, 0]; };
-    for (const f of readdirSync(dir)) if (f.endsWith('.json')) for (const g of JSON.parse(readFileSync(join(dir, f), 'utf8'))) [...(g.a || []), ...(g.b || [])].forEach(addName);
-    Object.values(o.boards || {}).flat().forEach((r) => addName(r.player));
-    (o.playerEvents || []).forEach((r) => addName(r.player));
-    const now = Date.now();
-    for (const p of fromProfile) known[p.name] = [now, p.lastOnline];
-    const due = (n) => { const [ls, lo] = known[n]; return ls + (now - lo < 36 * 3600e3 ? 3600e3 : 12 * 3600e3); };
-    const queue = Object.keys(known).filter((n) => due(n) <= now).sort((x, y) => due(x) - due(y));
-    const budget = (first ? 18 : 8) * 60000, ts = Date.now(), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-    const API = 'https://reefscape-ws.frsim.com'; let swept = 0, gone = 0; const found = [];
-    const worker = async () => {
-      while (queue.length && Date.now() - ts < budget) {
-        const n = queue.shift();
-        try {
-          const r = await fetch(API + '/account/profile?name=' + encodeURIComponent(n), { headers: { 'user-agent': 'FirstPick-archive (public profiles)' } });
-          if (r.status === 404) { delete known[n]; gone++; continue; }
-          if (!r.ok) { await sleep(3000); continue; }
-          const pr = (await r.json()).profile; if (!pr) continue;
-          if (pr.name && pr.name !== n) { delete known[n]; addName(pr.name); }
-          known[pr.name || n] = [Date.now(), pr.lastOnline || 0]; swept++;
-          const gs = toGames(pr.name || n, (pr.rebuiltRanked && pr.rebuiltRanked.recent) || []);
-          // New names found in these games join this run's queue too, so the sweep keeps spreading while time is left
-          for (const g of gs) { found.push(g); for (const x of [...g.a, ...g.b]) if (x && typeof x === 'string' && !(x in known)) { addName(x); queue.push(x); } }
-        } catch (e) { await sleep(1000); }
-        await sleep(150);
-      }
-    };
-    await Promise.all([worker(), worker(), worker()]);
-    writeFileSync(namesFile, JSON.stringify(known));
-    log('sweep:', swept, 'profiles read,', queue.length, 'still due,', gone, 'gone,', Object.keys(known).length, 'drivers known;', saveGames(found), 'new games');
   }
 } finally {
   await browser.close();
