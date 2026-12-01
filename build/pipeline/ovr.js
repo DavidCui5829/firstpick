@@ -48,6 +48,9 @@
   // with team defense starting from each driver's other modes (XDEF_PULL), the light pull no longer leaks defense to
   // regular teammates as much, and predictions and the owner's list both improved.
   const SCORING_PRIOR = { offense: 2, defense: 1, robot: 8 };
+  // Ranked fit: the pull toward average aims below it, at this share of the average points (offense and defense). Players
+  // with few games are weaker than average, so a random opponent counts as weak until their games say otherwise.
+  const LOW_TARGET = { offense: 0, defense: 0 };
   // Tournaments: a driver's tournament games are few, so the fit there keeps a light pull
   const TOURNAMENT_PRIOR = { offense: 1, defense: 1 };
   // A tournament OVR from little recent evidence counts less in Overall: its share (none since model 26) is scaled by w / (w + this), where w
@@ -56,6 +59,9 @@
   // A mode with no score counts this far from average (75) toward the driver's own average in the modes they play
   // (0: counts as 75; 1: counts as their own average). Used in Ranked OVR and Scoring OVR.
   const MISSING_KEEP = 0.3;
+  // A mode from few games counts partly as a missing mode in Ranked OVR: its score keeps games / (games + this) of its
+  // distance from the missing-mode value (0: every mode counts in full)
+  const MODE_PULL = 0;
   // How many games of passing data feeding needs to carry half its weight inside inactive
   const FEED_PULL = 10;
   // Each driver's ranked OVR in a mode uses only their most recent games there: 75 in 1v1, 150 in 2v2
@@ -292,6 +298,7 @@
     ids.forEach(([kind, id], j) => { ridge[j + 1] = lambda[kind] + (kind === 'defense' && targets?.has(id) ? XDEF_PULL : 0); });
     rows.forEach((r, i) => { for (const [v, c, fit] of entries[i]) if (fit) { diag[v] += r.w * c * c; b[v] += r.w * c * r.y; } });
     ids.forEach(([kind, id], j) => { if (kind === 'defense' && targets?.has(id)) b[j + 1] += XDEF_PULL * targets.get(id); });
+    if (prior.low) ids.forEach(([kind, id], j) => { if (LOW_TARGET[kind]) b[j + 1] += lambda[kind] * LOW_TARGET[kind] * mu; });
     for (let v = 0; v < size; v++) diag[v] = diag[v] + ridge[v] || 1;
     const predict = (x) => rows.map((r, i) => entries[i].reduce((sum, [v, c]) => sum + c * x[v], 0));
     const apply = (x) => {
@@ -561,7 +568,7 @@
       const weightOf = (g) => recency(g.at, asOf, RANKED_HALF_LIFE);
       const windows = recentWindows(modeGames, mode, RANKED_WINDOW[mode]);
       const rows = scoreRows(modeGames, mode, weightOf, windows);
-      plain[mode] = { modeGames, weightOf, windows, rows, model: clippedModel(rows) };
+      plain[mode] = { modeGames, weightOf, windows, rows, model: clippedModel(rows, { low: true }) };
     }
     const targetsFor = (mode) => {
       if (mode === '1v1' || !(XDEF_PULL > 0)) return null;
@@ -576,7 +583,7 @@
       const size = Number(mode[0]);
       const { modeGames, weightOf, windows, rows } = plain[mode];
       const targets = targetsFor(mode);
-      const model = targets ? clippedModel(rows, {}, targets) : plain[mode].model;
+      const model = targets ? clippedModel(rows, { low: true }, targets) : plain[mode].model;
       const feeding = feedingModel(modeGames, mode, weightOf, windows);
       // 5+ games in the mode, from any season: this season's record or the games in hand (the window holds up to 50 / 70)
       const drivers = players.filter((p) => p[k + 'games'] >= 5 || (windows.get(key(p.player))?.size || 0) >= 5).map((p) => {
@@ -683,7 +690,10 @@
     const played = MODES.map(([, k]) => player[k + field]).filter(Number.isFinite);
     if (!played.length) return null;
     const missing = 75 + (played.reduce((a, b) => a + b, 0) / played.length - 75) * MISSING_KEEP;
-    return round(weighted(MODES.map(([mode, k]) => [Number.isFinite(player[k + field]) ? player[k + field] : missing, rankedModeWeights[mode]])));
+    const value = (k) => { const v = player[k + field], g = player[k + 'resultGames'];
+      if (!Number.isFinite(v)) return missing;
+      return MODE_PULL > 0 && Number.isFinite(g) ? missing + (v - missing) * g / (g + MODE_PULL) : v; };
+    return round(weighted(MODES.map(([mode, k]) => [value(k), rankedModeWeights[mode]])));
   }
   const rankedOverall = (player) => acrossModes(player, 'skill');
   // Scoring across modes (the overall board's Scoring column): each mode's active part, mixed the same way
@@ -755,7 +765,7 @@
     return out;
   }
 
-  const api = { VERSION, MODES, rankedModeWeights, MISSING_KEEP, rankedWeight, TOURNAMENT_PRIOR, TOURNAMENT_PULL, tournamentShare, RANKED_HALF_LIFE, TOURNAMENT_HALF_LIFE, RANKED_WINDOW,
+  const api = { VERSION, MODES, rankedModeWeights, MISSING_KEEP, MODE_PULL, LOW_TARGET, rankedWeight, TOURNAMENT_PRIOR, TOURNAMENT_PULL, tournamentShare, RANKED_HALF_LIFE, TOURNAMENT_HALF_LIFE, RANKED_WINDOW,
     PART_PULL, FEED_PULL, RESULT_PULL, CLIP, MODE_MIN_GAMES, modeGames, OVERALL_MIN_GAMES, scoredGames, recentWindows, scoringOverall,
     actionShares, inactiveSplit, actionWeights, observed, validScore, completeGame, archiveGame, feedGame, attachFeedStats, likelyRanked, REMATCH_MINUTES, robotId, scoreRows, scoringModel,
     feedingModel, rateMode, applyRanked, carriedDrivers, WIN_WEIGHT, EXPECT_SHARP, sharpen, XDEF_RHO, XDEF_PULL,
