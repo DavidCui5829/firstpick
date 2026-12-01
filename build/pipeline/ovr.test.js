@@ -244,7 +244,36 @@ test('model 14: modes count the same; a mode not played counts part of the way t
   const players = [{ player: 'A', m1_games: 5, m1_rating: 1000 }, { player: 'B', m1_games: 5, m1_rating: 1000 }];
   OVR.applyRanked(players, [{ id: 'g', mode: '1v1', A: ['A'], B: ['B'], y: 1, score: [800, 600] }], 0);
   const one = players[0].m1_pointsScore;
-  assert.equal(players[0].scoringOverall, OVR.round((one + 2 * (75 + (one - 75) * 0.3)) / 3));
+  // One game in 1v1 keeps 1 / 11 of its distance from the missing-mode value (MODE_PULL)
+  const miss = 75 + (one - 75) * 0.3;
+  assert.equal(players[0].scoringOverall, OVR.round((miss + (one - miss) / 11 + 2 * miss) / 3));
+});
+
+test('model 29: a mode from few games counts partly as a missing mode in Ranked OVR', () => {
+  assert.equal(OVR.MODE_PULL, 10);
+  const full = { m1_skill: 80, m1_resultGames: 75, m2_skill: 80, m2_resultGames: 150, m3_skill: 95, m3_resultGames: 150 };
+  // Each mode keeps games / (games + 10) of its distance from the missing-mode value (75 + (85 - 75) * 0.3 = 78)
+  const keep = (v, g) => 78 + (v - 78) * g / (g + 10);
+  assert.equal(OVR.rankedOverall(full), OVR.round((keep(80, 75) + keep(80, 150) + keep(95, 150)) / 3));
+  assert.equal(OVR.rankedOverall({ ...full, m3_resultGames: 10 }), OVR.round((keep(80, 75) + keep(80, 150) + keep(95, 10)) / 3));
+  assert.ok(OVR.rankedOverall({ ...full, m3_resultGames: 10 }) < OVR.rankedOverall(full));
+  // A weak thin mode costs less too
+  assert.ok(OVR.rankedOverall({ ...full, m3_skill: 60, m3_resultGames: 10 }) > OVR.rankedOverall({ ...full, m3_skill: 60 }));
+});
+
+test('model 29: a player with few games is taken as a weak defender until their games say otherwise', () => {
+  assert.ok(OVR.LOW_TARGET.defense < 0);
+  // Scorers put up 600 against ordinary defenders over many games, and 600 against New in one game each
+  const games = []; let id = 0;
+  for (const scorer of ['S1', 'S2', 'S3', 'S4']) {
+    for (const opp of ['D1', 'D2', 'D3']) for (let i = 0; i < 10; i++) games.push({ id: 'g' + id++, mode: '1v1', A: [scorer], B: [opp], y: 1, score: [600, 550] });
+    games.push({ id: 'g' + id++, mode: '1v1', A: [scorer], B: ['New'], y: 1, score: [600, 550] });
+  }
+  const rows = OVR.scoreRows(games, '1v1', () => 1);
+  const gap = (m) => m.driver('new').stops.avg - m.driver('d1').stops.avg;
+  const plain = OVR.scoringModel(rows), low = OVR.scoringModel(rows, { low: true });
+  // New (4 games) is aimed further below average than D1 (40 games)
+  assert.ok(gap(low) < gap(plain) - 5);
 });
 
 test('model 15: a driver does not take the defense of the teammate they queue with', () => {
@@ -372,9 +401,10 @@ test('a mode with no measured games gets no score, even with a rating', () => {
   OVR.applyRanked(players, games, 0);
   assert.equal(players[0].m1_skill, null);
   assert.ok(players[0].m2_skill != null);
-  // The modes without a score count 30% of the way from 75 to the one mode played
-  const m2 = players[0].m2_skill;
-  assert.equal(players[0].rankedOverall, OVR.round((m2 + 2 * (75 + (m2 - 75) * 0.3)) / 3));
+  // The modes without a score count 30% of the way from 75 to the one mode played; 2v2 from 6 games keeps 6 / 16 of its
+  // distance from that (MODE_PULL)
+  const m2 = players[0].m2_skill, miss = 75 + (m2 - 75) * 0.3;
+  assert.equal(players[0].rankedOverall, OVR.round((miss + (m2 - miss) * 6 / 16 + 2 * miss) / 3));
 });
 
 test('each driver counts only their last 75 games in 1v1 and last 150 in 2v2 and 3v3', () => {

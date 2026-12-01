@@ -73,7 +73,16 @@ cache now keeps every complete unmarked match (`keepMatch`), and `likelyRanked` 
 within `REMATCH_MINUTES` 8 (a private room); on Dec 1, where FRSim marks them, that kept 99% of ranked matches (with archive
 games) and let in 60 of 309 rooms. Games 39,673 -> 76,741. Same-game holdout (10 days): right 4324 -> 4528 of 6709 (archive
 tests 2073 -> 2160 of 3085, error 0.5826 -> 0.5693); built list agreement 77.7% -> 76.5% (top 27 19 -> 20). The feed has no
-games before Nov 17. main's collector doesn't read the feed at all, so the live archive keeps missing these until promotion.
+games before Nov 17. main's collector doesn't read the feed at all, so the live archive keeps missing these until promotion. Model 29 (the owner: why are fzun and mry so high;
+an inactivity penalty was proposed but no board driver had gone more than 8 days without a game, so it would change nothing): thin
+evidence counts less. A mode keeps games / (games + `MODE_PULL` 10) of its distance from the missing-mode value in Ranked and
+Scoring OVR (fzun's 9-game 3v3 counted a full third: overall #25 -> #33). Players with few games are taken as weak defenders:
+the ranked fit's pull aims at `LOW_TARGET` defense -0.2 x the average points, fading as 10 / (games + `LOW_GAMES` 10), since
+players with 1-3 games score far under average (1v1: 446 vs 624 for 100+) yet were fit near average on defense. A target
+the same for everyone only shifts all values and does nothing. The offense side made predictions worse (1v1 error
+0.6063 -> 0.6087) and is off. Holdout (10 days) error 0.5902 -> 0.5901, team modes right 74.9% -> 75.1%; backtest on the 28
+rated archive games after 22:20: 21 right for both; built list agreement 76.5% -> 76.3% (top 27 / 15 unchanged). mry (1v1 #8)
+stays: 56-19 in their last 75 1v1 games.
 
 ## Branches
 - `main` is the live site. A bot commits "Data update" about every 30 minutes. Only workflow and collector-infrastructure

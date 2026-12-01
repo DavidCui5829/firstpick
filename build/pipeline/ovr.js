@@ -18,7 +18,10 @@
   // 28: ranked games from FRSim's match feed before Dec 1 are used even when they never showed up on a top driver's
   // profile (likelyRanked). The game archive only had about half of them, so drivers outside the top profiles were
   // scored on far fewer games than they played.
-  const VERSION = 28;
+  // 29: thin evidence counts less (the owner's ask). A mode from few games counts partly as a missing mode in Ranked OVR
+  // (MODE_PULL), and players with few games are taken as weak defenders until their games say otherwise (LOW_TARGET), so
+  // big scores against random lobbies earn less.
+  const VERSION = 29;
   const MODES = [['1v1', 'm1_'], ['2v2', 'm2_'], ['3v3', 'm3_']];
   const rankedModeWeights = { '1v1': 1 / 3, '2v2': 1 / 3, '3v3': 1 / 3 };
   // Ranked share of Overall. 0.70 until model 26; the owner cut tournaments out (1: Overall is Ranked OVR). The tournament
@@ -51,7 +54,7 @@
   // Ranked fit: for players with few games the pull toward average aims below it, at this share of the average points
   // (offense and defense), fading with their games. Players with few games score well under average, so a random
   // opponent counts as weak until their games say otherwise.
-  const LOW_TARGET = { offense: 0, defense: 0 };
+  const LOW_TARGET = { offense: 0, defense: -0.2 };
   const LOW_GAMES = 10;
   // Tournaments: a driver's tournament games are few, so the fit there keeps a light pull
   const TOURNAMENT_PRIOR = { offense: 1, defense: 1 };
@@ -63,7 +66,7 @@
   const MISSING_KEEP = 0.3;
   // A mode from few games counts partly as a missing mode in Ranked OVR: its score keeps games / (games + this) of its
   // distance from the missing-mode value (0: every mode counts in full)
-  const MODE_PULL = 0;
+  const MODE_PULL = 10;
   // How many games of passing data feeding needs to carry half its weight inside inactive
   const FEED_PULL = 10;
   // Each driver's ranked OVR in a mode uses only their most recent games there: 75 in 1v1, 150 in 2v2
@@ -689,7 +692,7 @@
   }
 
   // The three modes with rankedModeWeights. A mode the driver has no score in counts 30% of the way from average (75) toward
-  // their own average in the modes they play, so playing every mode well still ranks above skipping one; with no score
+  // their own average in the modes they play (a mode from few games keeps games / (games + MODE_PULL) of its distance from that), so playing every mode well still ranks above skipping one; with no score
   // in any mode there is none.
   function acrossModes(player, field) {
     const played = MODES.map(([, k]) => player[k + field]).filter(Number.isFinite);

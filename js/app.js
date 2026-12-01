@@ -556,7 +556,8 @@ FS.modeRankingShares = (p, k) => {
 FS.overallRankingShares = (p) => {
   if (!FS.modern) return {};
   const { tournamentShare, rankedModeWeights } = window.FP_OVR;
-  // Every mode keeps its weight: one not played counts 30% of the way from 75 to the driver's other modes. Tournaments have
+  // Every mode keeps its weight: one not played counts 30% of the way from 75 to the driver's other modes (one from few games
+  // partly so, MODE_PULL; the shares shown stay the mode weights). Tournaments have
   // no share since model 26 (tournamentShare is 0).
   const t = p.tourneyScore == null ? 0 : tournamentShare(p.tourneyGames);
   return { rankedOverall: 1 - t, tourneyScore: t,
@@ -750,7 +751,7 @@ dash.draw('accuracy', (el) => {
 FS.HELP_LIST = [
   ['Overall', 'Overall OVR', 'Overall is Ranked OVR. Tournament OVR is shown on its own but doesn\'t count toward it. A driver with tournament games only uses Tournament OVR.', ['Overall', 'Overall OVR', 'Average skill']],
   ['Overall', 'Overall rank', 'Where your Overall OVR places you among the top drivers on First Pick. Only drivers with 100 or more ranked games in total (all modes and seasons) get a rank.', ['#']],
-  ['Overall', 'Ranked', 'Ranked OVR combines the three modes, each counting the same. A mode with no score counts 30% of the way from average (75) to your average in the other modes.', ['Ranked OVR', 'Ranked skill']],
+  ['Overall', 'Ranked', 'Ranked OVR combines the three modes, each counting the same. A mode with no score counts 30% of the way from average (75) to your average in the other modes. A mode from few games counts partly like a missing one: 10 games count half.', ['Ranked OVR', 'Ranked skill']],
   ['Overall', 'Scoring OVR', 'Your scoring (Active) across the three modes, each counting the same. A mode with no score counts 30% of the way from average (75) to your average in the other modes.', ['Scoring overall']],
   ['Overall', 'Tournaments', 'Tournament OVR uses the same model as ranked on the scored qualification and playoff games of every tournament the driver drove in. A tournament\'s weight halves every 7 days before the latest one. It is shown on its own and doesn\'t count toward Overall.', ['Tournament OVR', 'Event score']],
   ['Overall', '1v1 / 2v2 / 3v3', 'Your score in that mode comes from your last 75 games in 1v1 or your last 150 in 2v2 and 3v3: measured actions, plus an adjustment for results and the strength of each side.', ['1v1', '2v2', '3v3', 'Skill']],
