@@ -84,21 +84,6 @@ Without this, updates rebuild the site on your PC but you have to drag the folde
 
 Player profiles on FRSim only load while you're signed in, so pulling fresh data can't be fully automated without the FRSim developers' help. Before promoting the site widely, ask them for permission or an official data feed. It's their game and their data, and they may want to help.
 
-## Preview site
-
-Work on a redesign or new scoring in a branch called `preview`, check it at **https://firstpicks.github.io/preview/**, and make it the live site when it's ready. Visitors to the main address keep seeing `main` the whole time.
-
-| Piece | What it does |
-|---|---|
-| Live updates (`update.yml`) | Every publish also builds the `preview` branch from its own source and data and puts it at `/preview/`, with a yellow "Preview" banner. If the preview fails to build, the live site still publishes. |
-| **Refresh preview** (`preview.yml`) | Every 3 hours, or from the Actions tab, collects fresh data with the preview's own collector and scoring, saves it to the `preview` branch only, then republishes. It skips the game archive, which the live updates already keep. |
-| **Promote preview to live** (`promote.yml`) | From the Actions tab, type `PROMOTE`. Copies the preview's code onto `main` in one commit, keeps main's saved data, game archive and workflows, and starts a full update so the live site is rescored with the new scoring. The live site switches over when that update finishes. |
-
-- **The preview is unlisted, not private.** Search engines are told to skip it (`robots.txt` and a `noindex` tag), but anyone who has the link can open it. GitHub Pages has no passwords.
-- **Before promoting,** bring the preview up to date with main: `powershell -ExecutionPolicy Bypass -File ".\build\preview-sync.ps1"` merges main into preview, keeps the preview's own data where both changed, rebuilds and pushes. Promoting copies the preview over main's code, so the workflow refuses if main has code changes the preview doesn't (the data updates don't count).
-- **Workflow changes** go on `main` directly. Promoting never copies `.github/` from the preview, and only `main`'s copy of the update workflow can publish.
-- **To undo a promotion,** revert the "Promote preview ... to the live site" commit on `main` and run **Update First Pick** with mode `full`.
-
 ## Fair-use note
 
 First Pick is fan-made and not affiliated with FRSim. Keep the footer note that says so.

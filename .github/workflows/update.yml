@@ -24,13 +24,11 @@ concurrency:
   cancel-in-progress: false
 jobs:
   update:
-    # Only main publishes. Started on another branch (e.g. preview), this job would push that branch onto main.
-    if: github.ref == 'refs/heads/main'
     runs-on: windows-latest
     timeout-minutes: 55
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.deploy2.outputs.page_url }}
     steps:
       - name: Note start time
         shell: pwsh
@@ -92,36 +90,20 @@ jobs:
           foreach ($f in 'index.html', 'favicon.svg', 'og.png') { if (Test-Path $f) { Copy-Item $f $s } }
           foreach ($d in 'css', 'js', 'data', 'pipeline', 'seasons') { if (Test-Path $d) { Copy-Item $d $s -Recurse } }
           New-Item -ItemType File "$s\.nojekyll" -Force | Out-Null
-      # The preview branch, if there is one, is published at /preview/ beside the live site: rebuilt from its own source
-      # and data, kept out of search engines and marked with a banner. It never changes the live pages, and if it fails
-      # to build the live site still publishes. See "Preview site" in the README.
-      - name: Add the preview site
-        continue-on-error: true
-        shell: pwsh
-        run: |
-          $s = "$env:RUNNER_TEMP\site"
-          "User-agent: *`nDisallow: /preview/" | Set-Content -Encoding utf8NoBOM "$s\robots.txt"
-          git fetch --depth=1 origin preview 2>$null
-          if ($LASTEXITCODE) { 'No preview branch; nothing to add.'; exit 0 }
-          $w = "$env:RUNNER_TEMP\preview-src"
-          git worktree add --detach $w FETCH_HEAD | Out-Null
-          if ($LASTEXITCODE) { throw 'Could not check out the preview branch.' }
-          powershell -NoProfile -ExecutionPolicy Bypass -File "$w\build\build.ps1"
-          if ($LASTEXITCODE) { throw 'The preview branch did not build.' }
-          $p = "$s\preview"; New-Item -ItemType Directory -Force $p | Out-Null
-          foreach ($f in 'index.html', 'favicon.svg', 'og.png') { if (Test-Path "$w\$f") { Copy-Item "$w\$f" $p } }
-          foreach ($d in 'css', 'js', 'data', 'pipeline', 'seasons') { if (Test-Path "$w\$d") { Copy-Item "$w\$d" $p -Recurse } }
-          $sha = git -C $w rev-parse --short HEAD
-          $i = "$p\index.html"; $h = [IO.File]::ReadAllText($i)
-          $h = $h.Replace('<head>', "<head>`n  <meta name=`"robots`" content=`"noindex, nofollow`">")
-          $bar = '<div id="fp-preview-bar" style="position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:2147483647;padding:6px 14px;border-radius:999px;background:#e8b100;color:#000;font:600 13px system-ui,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.35)">Preview ' + $sha + ' &middot; not the live site &middot; <a href="../" style="color:#000">open live site</a></div>'
-          $h = $h.Replace('</body>', "$bar`n</body>")
-          [IO.File]::WriteAllText($i, $h)
-          "Preview $sha added at /preview/"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ${{ runner.temp }}/site
+      # GitHub sometimes can't find the just-uploaded site package yet ("No artifacts named github-pages"), so a failed
+      # publish waits a moment and tries once more
       - id: deploy
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - name: Wait before retrying the publish
+        if: steps.deploy.outcome == 'failure'
+        shell: pwsh
+        run: Start-Sleep -Seconds 45
+      - id: deploy2
+        if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v4
       # GitHub's own schedule (cron above) often skips or delays runs, so each update hands off to the timer workflow,
       # which waits until 30 minutes after this update started and then starts the next one. The cron stays as a backup.
