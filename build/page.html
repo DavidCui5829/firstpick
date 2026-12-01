@@ -641,6 +641,8 @@ if (!window.FS) {
   window.FS = { me: saved, sel: saved, tsel: saved, q: '', tq: '', mode: 'overall', pmode: 1, sort: {} };
 }
 const FS = window.FS;
+// '1 title', '2 titles'
+FS.plural = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
 FS.ME_DRAWS = ['me-note', 'leaders', 'lede', 'you-top', 'you-modes', 'you-partners', 'you-rivals', 'you-robots', 'lb-overall', 'lb-1v1', 'lb-2v2', 'lb-3v3', 'detail', 't-you', 't-awards', 't-body', 't-detail', 'predict', 'compare', 'alliance', 'rb-sum', 'rb-body', 'rec-body'];
 FS.setMe = (typed) => {
   const lc = (typed || '').trim().toLowerCase();
@@ -2158,14 +2160,14 @@ dash.draw('t-you', (el) => {
 });
 
 FS.AWARDS = [
-  ['titles', 'Most titles', 'Events won.', (r) => r.titles + ' titles · ' + r.events + ' events'],
+  ['titles', 'Most titles', 'Events won.', (r) => FS.plural(r.titles, 'title') + ' · ' + FS.plural(r.events, 'event')],
   ['captainTitles', 'Best captains', 'Titles won as alliance captain.', (r) => r.captainTitles + ' as captain'],
   ['firstPickTitles', 'Best 1st picks', 'Titles won as the first pick.', (r) => r.firstPickTitles + ' as 1st pick'],
   ['secondPickTitles', 'Best 2nd picks', 'Titles won as the second pick.', (r) => r.secondPickTitles + ' as 2nd pick'],
-  ['comebackSeries', 'Comeback kings', 'Series won after losing game 1.', (r) => r.comebackSeries + ' comebacks'],
-  ['lowerBracketWins', 'Lower bracket runs', 'Wins after dropping to the lower bracket.', (r) => r.lowerBracketWins + ' wins · ' + r.lowerBracketTitles + ' titles'],
-  ['clutchWins', 'Clutch', 'Wins decided by under 3% of the score.', (r) => r.clutchWins + ' clutch wins'],
-  ['upsetWins', 'Giant slayers', 'Wins as the underdog.', (r) => r.upsetWins + ' upsets'],
+  ['comebackSeries', 'Comeback kings', 'Series won after losing game 1.', (r) => FS.plural(r.comebackSeries, 'comeback')],
+  ['lowerBracketWins', 'Lower bracket runs', 'Wins after dropping to the lower bracket.', (r) => FS.plural(r.lowerBracketWins, 'win') + ' · ' + FS.plural(r.lowerBracketTitles, 'title')],
+  ['clutchWins', 'Clutch', 'Wins decided by under 3% of the score.', (r) => FS.plural(r.clutchWins, 'clutch win')],
+  ['upsetWins', 'Giant slayers', 'Wins as the underdog.', (r) => FS.plural(r.upsetWins, 'upset')],
   ['playoffWins', 'Playoff machines', 'Most playoff match wins.', (r) => r.playoffWins + '-' + r.playoffLosses],
   ['avgOppStrength', 'Toughest schedule', 'Strongest average opponents (3+ events).', (r) => FS.fmt(r.avgOppStrength) + ' avg opponent'],
   ['pointsPerEvent', 'Best per event', 'Most points per event (3+ events).', (r) => r.pointsPerEvent + ' per event']
@@ -2260,8 +2262,9 @@ dash.draw('t-detail', (el) => {
   const note = document.createElement('p'); note.className = 'fs-muted'; note.textContent = '★ marks an official event.';
   evWrap.append(eh, wrap, note);
   el.append(head, two, evWrap);
-  FS.list(al, [['Captain', t.captain + ' events · ' + t.captainTitles + ' titles · ' + t.captainWins + ' wins'], ['1st pick', t.firstPick + ' events · ' + t.firstPickTitles + ' titles · ' + t.firstPickWins + ' wins'], ['2nd pick', t.secondPick + ' events · ' + t.secondPickTitles + ' titles · ' + t.secondPickWins + ' wins'], ['Backup', t.backup + ' events']]);
-  FS.list(bl, [['Best win', t.bestWin || '—'], ['Comebacks', String(t.comebackSeries)], ['Lower bracket', t.lowerBracketWins + ' wins · ' + t.lowerBracketTitles + ' titles'], ['Clutch wins', String(t.clutchWins)], ['Upset wins', String(t.upsetWins)], ['Avg opponent', t.avgOppStrength == null ? '—' : FS.fmt(t.avgOppStrength)], ['Best qual rank', t.bestQualRank || '—']]);
+  const role = (events, titles, wins) => FS.plural(events, 'event') + ' · ' + FS.plural(titles, 'title') + ' · ' + FS.plural(wins, 'win');
+  FS.list(al, [['Captain', role(t.captain, t.captainTitles, t.captainWins)], ['1st pick', role(t.firstPick, t.firstPickTitles, t.firstPickWins)], ['2nd pick', role(t.secondPick, t.secondPickTitles, t.secondPickWins)], ['Backup', FS.plural(t.backup, 'event')]]);
+  FS.list(bl, [['Best win', t.bestWin || '—'], ['Comebacks', String(t.comebackSeries)], ['Lower bracket', FS.plural(t.lowerBracketWins, 'win') + ' · ' + FS.plural(t.lowerBracketTitles, 'title')], ['Clutch wins', String(t.clutchWins)], ['Upset wins', String(t.upsetWins)], ['Avg opponent', t.avgOppStrength == null ? '—' : FS.fmt(t.avgOppStrength)], ['Best qual rank', t.bestQualRank || '—']]);
   FS.list(cl, [['Best teammate', t.bestEventTeammate ? t.bestEventTeammate + ' (' + t.bestEventTeammateRec + ')' : '—'], ['Best matchup', t.bestEventMatchup ? t.bestEventMatchup + ' (' + t.bestEventMatchupRec + ')' : '—'], ['Toughest matchup', t.toughestEventMatchup ? t.toughestEventMatchup + ' (' + t.toughestEventMatchupRec + ')' : '—']]);
 });
 
