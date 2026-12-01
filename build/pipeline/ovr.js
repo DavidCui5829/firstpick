@@ -632,9 +632,14 @@
     rankPositions(players);
   }
 
+  // A mode board ranks only drivers with this many games in that mode (the owner's call): the games the mode OVR is built
+  // from (resultGames, inside the window, any season), or the season's games where that isn't recorded. Display only: a
+  // mode from fewer games still counts toward Ranked OVR.
+  const MODE_MIN_GAMES = 20;
+  const modeGames = (p, k) => p[k + 'resultGames'] ?? p[k + 'games'] ?? 0;
   function rankPositions(players) {
     for (const [, k] of MODES) {
-      const ranks = players.filter((p) => p[k + 'skill'] != null).sort((a, b) =>
+      const ranks = players.filter((p) => p[k + 'skill'] != null && modeGames(p, k) >= MODE_MIN_GAMES).sort((a, b) =>
         b[k + 'skill'] - a[k + 'skill'] || (b[k + 'games'] ?? 0) - (a[k + 'games'] ?? 0) ||
         a.player.localeCompare(b.player));
       players.forEach((p) => { p[k + 'rank'] = null; });
@@ -722,7 +727,7 @@
   }
 
   const api = { VERSION, MODES, rankedModeWeights, MISSING_KEEP, rankedWeight, TOURNAMENT_PRIOR, TOURNAMENT_PULL, tournamentShare, RANKED_HALF_LIFE, TOURNAMENT_HALF_LIFE, RANKED_WINDOW,
-    PART_PULL, FEED_PULL, RESULT_PULL, CLIP, recentWindows, scoringOverall,
+    PART_PULL, FEED_PULL, RESULT_PULL, CLIP, MODE_MIN_GAMES, modeGames, recentWindows, scoringOverall,
     actionShares, inactiveSplit, actionWeights, observed, validScore, completeGame, archiveGame, feedGame, attachFeedStats, robotId, scoreRows, scoringModel,
     feedingModel, rateMode, applyRanked, carriedDrivers, WIN_WEIGHT, EXPECT_SHARP, sharpen, XDEF_RHO, XDEF_PULL,
     rankPositions, rankedOverall, overall, tournamentBlend, archivedScale, weighted, round, recency };

@@ -63,7 +63,9 @@ has only won against weak opponents up this high"): drivers with 6-20 1v1 games 
 runs twice: after the first pass each side's points are pulled to within `CLIP` 2 spreads of the prediction (`clippedModel`;
 tournaments don't use it), and `RESULT_PULL` is 40. Holdout error 0.5811 -> 0.5752, backtest 3349 -> 3358, built list
 agreement 80.5% -> 79.1% (dani drops). Tried and worse: a stronger `PART_PULL` (15/25) squeezes everyone and hurt
-predictions; `CLIP` alone left the result-driven drivers in place.
+predictions; `CLIP` alone left the result-driven drivers in place. Mode boards (the owner's call): a driver needs `MODE_MIN_GAMES`
+20 games in that mode (`resultGames`, the games the mode OVR is built from) for a mode rank (`rankPositions`); display only,
+so no VERSION bump. Ranked OVR still counts every mode.
 
 ## Branches
 - `main` is the live site. A bot commits "Data update" about every 30 minutes. Only workflow and collector-infrastructure

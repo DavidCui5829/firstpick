@@ -807,3 +807,16 @@ test('model 27: one freak game is tamed, and a short lucky run moves results lit
   assert.ok(freak.m1_stopsAvg > normal.m1_stopsAvg);
   assert.ok(freak.m1_stopsAvg - normal.m1_stopsAvg < 50, freak.m1_stopsAvg + ' vs ' + normal.m1_stopsAvg);
 });
+
+test('mode boards rank only drivers with 20+ games in that mode', () => {
+  assert.equal(OVR.MODE_MIN_GAMES, 20);
+  const players = [
+    { player: 'Few', m1_skill: 90, m1_resultGames: 6, m2_skill: 80, m2_resultGames: 40 },
+    { player: 'Many', m1_skill: 85, m1_resultGames: 75 },
+    { player: 'Edge', m1_skill: 84, m1_resultGames: 20 },
+    { player: 'Old', m1_skill: 83, m1_games: 30 }
+  ];
+  OVR.rankPositions(players);
+  assert.deepEqual(players.map((p) => p.m1_rank), [null, 1, 2, 3]);
+  assert.equal(players[0].m2_rank, 1);
+});

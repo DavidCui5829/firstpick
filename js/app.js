@@ -203,6 +203,7 @@ FS.prep = () => {
   P.filter((p) => p.overall != null && p.rankable).sort((a, b) => b.raw_overall - a.raw_overall ||
     (modern ? b.rankedOverall - a.rankedOverall || a.player.localeCompare(b.player) : 0)).forEach((p, i) => { p.overallRank = i + 1; });
   FS.count = P.filter((p) => p.overallRank).length;
+  FS.modeCount = Object.fromEntries(MK.map((k) => [k, P.filter((p) => p[k + 'rank']).length]));
   /* Total record across 1v1, 2v2 and 3v3; win % counts games with a result (draws as half a win) */
   for (const p of P) {
     p.tot_wins = MK.reduce((s, k) => s + (p[k + 'wins'] || 0), 0); p.tot_losses = MK.reduce((s, k) => s + (p[k + 'losses'] || 0), 0);
@@ -340,7 +341,7 @@ FS.modeCard = (p, m, k, color, cmp) => {
   const c = document.createElement('div'); c.className = 'fs-mode';
   const t = document.createElement('div'); t.className = 't';
   const b = document.createElement('b'); b.textContent = m;
-  const r = FS.mark('span', p[k + 'rank'] ? '#' + p[k + 'rank'] + ' of ' + FS.count : 'not ranked', k + 'rank', p.player, 'fs-muted');
+  const r = FS.mark('span', p[k + 'rank'] ? '#' + p[k + 'rank'] + ' of ' + FS.modeCount[k] : 'not ranked', k + 'rank', p.player, 'fs-muted');
   t.append(b, r);
   const sk = document.createElement('div'); sk.className = 'sk';
   sk.append(FS.mark('span', p[k + 'skill'] == null ? '—' : String(p[k + 'skill']), k + 'skill', p.player));
@@ -568,7 +569,8 @@ FS.lb = (tb, mode, draw) => {
   const rating = (p) => k ? p[k + 'rating'] : Math.max(p.m1_rating || 0, p.m2_rating || 0, p.m3_rating || 0) || null;
   const games = (p) => k ? p[k + 'games'] || 0 : (p.m1_games || 0) + (p.m2_games || 0) + (p.m3_games || 0);
   // Drivers under 100 ranked games aren't ranked, so they're left out unless searched for by name
-  const filtered = D.data.filter((p) => (p.rankable || (q && p.player.toLowerCase().includes(q)))
+  // Mode boards also need MODE_MIN_GAMES games in that mode (no mode rank without them)
+  const filtered = D.data.filter((p) => ((p.rankable && (!k || p[k + 'rank'] != null)) || (q && p.player.toLowerCase().includes(q)))
     && (!q || [p.player, p.m1_bestRobot, p.m2_bestRobot, p.m3_bestRobot, p.bestPartner].some((v) => v && String(v).toLowerCase().includes(q)))
     && (!FS.region || p.region === FS.region) && (!FS.tier || FS.tierOf(rating(p)) === FS.tier) && games(p) >= (FS.ming || 0));
   const rows = FS.sorted(filtered, draw, rankKey, 'asc');
@@ -614,7 +616,8 @@ dash.draw('lb-note', (el) => {
   const P = FS.rows('players');
   const out = P.filter((p) => !p.rankable).length;
   el.textContent = P.length ? 'Only drivers with ' + FS.MIN_GAMES + '+ ranked games in total (every season, 1v1, 2v2 and 3v3 added together) are ranked.' +
-    (out ? ' ' + out + ' with fewer are left out; search a name to see them.' : '') : '';
+    (out ? ' ' + out + ' with fewer are left out; search a name to see them.' : '') +
+    ' A mode board also needs ' + window.FP_OVR.MODE_MIN_GAMES + '+ games in that mode.' : '';
 });
 dash.draw('lb-overall', (tb) => FS.lb(tb, 'overall', 'lb-overall'));
 dash.draw('lb-1v1', (tb) => FS.lb(tb, '1v1', 'lb-1v1'));
