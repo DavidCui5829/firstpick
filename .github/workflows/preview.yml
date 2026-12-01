@@ -55,6 +55,8 @@ jobs:
         shell: pwsh
         env:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+          # FRSim official API key (boards and event list); the collector on the preview branch uses it, the older one ignores it
+          FRSIM_API_KEY: ${{ secrets.FRSIM_API_KEY2 }}
           FP_SKIP_ARCHIVE: '1'
         run: |
           $env:FP_ARCHIVE_DIR = "$env:RUNNER_TEMP\live\build\archive\ranked"
