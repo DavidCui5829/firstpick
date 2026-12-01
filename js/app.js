@@ -218,7 +218,7 @@ FS.prep = () => {
   for (const p of P) {
     const h = p.ovrHist; if (!modern && h.length) h[h.length - 1][1] = p.overall;
     const base = h.find(([d]) => d >= weekAgo);
-    p.ovrDelta7 = h.length > 1 && base && base !== h[h.length - 1] ? p.overall - base[1] : null;
+    p.ovrDelta7 = h.length > 1 && base && base !== h[h.length - 1] ? Math.round((p.overall - base[1]) * 10) / 10 : null;   // rounded: OVRs have one decimal
   }
 };
 FS.meta = () => { if (window.FP_DATA && window.FP_DATA.meta) return window.FP_DATA.meta; const d = dash.data('meta'); return d.status === 'ok' && d.data && !Array.isArray(d.data) ? d.data : null; };
