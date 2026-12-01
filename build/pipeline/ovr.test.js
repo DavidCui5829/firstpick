@@ -14,18 +14,26 @@ test('overall and action weights use available sources only', () => {
   assert.equal(OVR.overall(80, null), 80);
   assert.equal(OVR.rankedOverall({ m1_skill: 90, m2_skill: 80, m3_skill: 70 }), 81);
   assert.equal(OVR.rankedOverall({ m1_skill: 80, m2_skill: 93 }), 85.6);
-  // Defense keeps the spec's 35% (1v1) / 30% (team) share, split 75/25 between points held down and FRSim blocks
+  // Active (scoring) vs inactive (defense + feeding): 50/50 in 1v1, 60/40 in team modes. Inside inactive, defense and
+  // feeding keep the earlier 35:20 / 30:20 ratio. Defense is points prevented; blocks don't count.
+  assert.deepEqual(OVR.actionShares('1v1'), { active: 0.50, inactive: 0.50 });
+  assert.deepEqual(OVR.actionShares('2v2'), { active: 0.60, inactive: 0.40 });
   const w1 = OVR.actionWeights('1v1'), w3 = OVR.actionWeights('3v3');
-  near(w1.points, 0.45); near(w1.stops + w1.blocks, 0.35); near(w1.feeds, 0.20); near(w1.stops / (w1.stops + w1.blocks), 0.75);
-  near(w3.points, 0.50); near(w3.stops + w3.blocks, 0.30); near(w3.feeds, 0.20);
+  assert.deepEqual(Object.keys(w1), ['points', 'stops', 'feeds']);
+  near(w1.points, 0.50); near(w1.stops, 0.50 * 35 / 55); near(w1.feeds, 0.50 * 20 / 55);
+  near(w3.points, 0.60); near(w3.stops, 0.24); near(w3.feeds, 0.16);
+  for (const w of [w1, w3]) near(w.points + w.stops + w.feeds, 1);
   const drivers = [
-    { name: 'A', actions: { points: { avg: 800, n: 15 }, blocks: { avg: 0, n: 15 } } },
-    { name: 'B', actions: { points: { avg: 600, n: 15 }, blocks: { avg: 4, n: 15 } } }
+    { name: 'A', actions: { points: { avg: 800, n: 15 }, stops: { avg: -20, n: 15 }, blocks: { avg: 9, n: 15 } } },
+    { name: 'B', actions: { points: { avg: 600, n: 15 }, stops: { avg: 40, n: 15 }, blocks: { avg: 0, n: 15 } } }
   ];
   const a = OVR.rateMode('1v1', drivers, []).get('a');
-  assert.equal(a.actions.blocks.avg, 0);
+  assert.equal(a.actions.blocks, undefined);
   assert.equal(a.actions.feeds, null);
-  assert.equal(a.action, OVR.round((w1.points * a.actions.points.raw + w1.blocks * a.actions.blocks.raw) / (w1.points + w1.blocks)));
+  assert.equal(a.defenseScore, a.actions.stops.score);
+  // Feeding not measured: inactive contribution is the defense score alone
+  assert.equal(a.inactiveScore, a.actions.stops.score);
+  assert.equal(a.action, OVR.round((w1.points * a.actions.points.raw + w1.stops * a.actions.stops.raw) / (w1.points + w1.stops)));
 });
 
 test('All Seasons places archived seasons on the current scale before blending', () => {
@@ -51,9 +59,10 @@ test('All Seasons places archived seasons on the current scale before blending',
   const decay = OVR.recency(Date.parse(dates[0]), Date.parse(dates[1]), OVR.RANKED_HALF_LIFE);
   const scores = new Map(window.FP_DATA.players.map((p) => [p.player, p]));
   assert.equal(scores.get('David').m1_season1, place(75, 104));
-  assert.equal(scores.get('David').m1_skill, OVR.round(OVR.weighted([[place(75, 104), 104 * decay], [92.3, 28]])));
-  assert.equal(scores.get('NV_').m1_skill, OVR.round(OVR.weighted([[place(65, 383), 383 * decay], [85.7, 44]])));
-  assert.equal(scores.get('David').m1_season1Share, 104 * decay / (104 * decay + 28));
+  // Last 50 1v1 games: this season's 28 (David) and 44 (NV_) first, then Season 1 fills what is left (22 and 6)
+  assert.equal(scores.get('David').m1_skill, OVR.round(OVR.weighted([[place(75, 104), 22 * decay], [92.3, 28]])));
+  assert.equal(scores.get('NV_').m1_skill, OVR.round(OVR.weighted([[place(65, 383), 6 * decay], [85.7, 44]])));
+  assert.equal(scores.get('David').m1_season1Share, 22 * decay / (22 * decay + 28));
   assert.equal(scores.get('David').m1_season2, 92.3);
   // A top score from a handful of games no longer lands at the top of the scale
   assert.ok(scores.get('Few').m1_skill < scores.get('A').m1_skill);
@@ -70,13 +79,14 @@ test('All Seasons weighs each season by the games behind its score and how long 
     1: { players: s1, meta: { fullAt: '2026-11-28T00:00:00Z' } }, 2: { players: s2, meta: { fullAt: '2026-12-01T00:00:00Z' } } } };
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'seasons.js'), 'utf8'), { window });
   const matt = window.FP_DATA.players.find((p) => p.player === 'Matt');
-  const w1 = 60 * OVR.recency(now - 10 * day, now, OVR.RANKED_HALF_LIFE), w2 = 30 * OVR.recency(now - day, now, OVR.RANKED_HALF_LIFE);
+  // Last 70 games: this season's 38 come first, so Season 1 counts for the 32 left (fewer than the 60 behind its score)
+  const w1 = 32 * OVR.recency(now - 10 * day, now, OVR.RANKED_HALF_LIFE), w2 = 30 * OVR.recency(now - day, now, OVR.RANKED_HALF_LIFE);
   near(matt.m2_season1Share, w1 / (w1 + w2));
   assert.equal(matt.m2_skill, OVR.round((96 * w1 + 83 * w2) / (w1 + w2)));
   assert.ok(matt.m2_season1Share < 0.5);   // weighted by season totals (250 vs 38 games), Season 1 would have counted ~85%
 });
 
-test('a mode played only in an earlier season fades toward the driver\'s current level as those games age', () => {
+test('a mode played only in an earlier season keeps its last score', () => {
   const day = 864e5, now = Date.parse('2026-12-01T00:00:00Z');
   // Matt: 3v3 only last season (99, 56 games ~10 days ago); this season he plays 1v1 and 2v2 (Ranked OVR 85)
   const s1 = [{ player: 'Matt', m3_skill: 99, m3_games: 208, m3_resultGames: 56, m3_gamesAt: now - 10 * day, m2_skill: 96, m2_games: 247, m2_resultGames: 65, m2_gamesAt: now - 11 * day, wv: OVR.VERSION },
@@ -88,14 +98,63 @@ test('a mode played only in an earlier season fades toward the driver\'s current
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'seasons.js'), 'utf8'), { window });
   const by = new Map(window.FP_DATA.players.map((p) => [p.player, p]));
   const e = (games, age) => games * OVR.recency(now - age * day, now, OVR.RANKED_HALF_LIFE);
-  // Toward this season's Ranked OVR (85) by how much old evidence there is
-  near(by.get('Matt').m3_skill, OVR.round(85 + (99 - 85) * e(56, 10) / (e(56, 10) + 10)), 0.05);
-  // No games at all this season: toward average (75)
-  near(by.get('Gone').m3_skill, OVR.round(75 + (95 - 75) * e(40, 10) / (e(40, 10) + 10)), 0.05);
-  // A mode with games this season is the plain blend, unchanged
-  const w1 = e(65, 11), w2 = e(30, 1);
+  // Its last 70 games all come from Season 1, so the Season 1 score stands; the same with no games this season at all
+  assert.equal(by.get('Matt').m3_skill, 99);
+  assert.equal(by.get('Matt').m3_season1Share, 1);
+  assert.equal(by.get('Gone').m3_skill, 95);
+  // A mode with games this season: this season's 38 games first, then Season 1 for the 32 left of the 70
+  const w1 = e(32, 11), w2 = e(30, 1);
   near(by.get('Matt').m2_skill, OVR.round((96 * w1 + 84 * w2) / (w1 + w2)), 0.05);
-  assert.ok(by.get('Matt').m3_faded);
+  assert.equal(by.get('Matt').m3_faded, undefined);
+});
+
+test('All Seasons counts an earlier season only for what is left of the last 50 / 70 games', () => {
+  const day = 864e5, now = Date.parse('2026-12-01T00:00:00Z');
+  // Chromey: 77 1v1 games this season fill the last 50, so Season 1's 1v1 doesn't count. Burgers: 20 this season, so
+  // Season 1 fills the other 30.
+  const s1 = [{ player: 'Chromey', m1_skill: 70, m1_pointsScore: 66, m1_pointsAvg: 500, m1_pointsAdjustedN: 90, m1_wins: 80, m1_losses: 40,
+      m1_games: 120, m1_resultGames: 90, m1_gamesAt: now - 8 * day, wv: OVR.VERSION },
+    { player: 'Burgers', m1_skill: 95, m1_pointsScore: 97, m1_shares: { points: 0.5, stops: 0.32, feeds: 0 }, m1_baselineOvrShare: 0.18,
+      m1_pointsAvg: 700, m1_pointsAdjustedN: 150, m1_games: 200, m1_resultGames: 150, m1_gamesAt: now - 8 * day, wv: OVR.VERSION }];
+  const s2 = [{ player: 'Chromey', m1_skill: 94, m1_pointsScore: 92, m1_pointsAvg: 800, m1_pointsAdjustedN: 70, m1_wins: 60, m1_losses: 17,
+      m1_games: 77, m1_resultGames: 70, m1_gamesAt: now - day, wv: OVR.VERSION },
+    { player: 'Burgers', m1_skill: 85, m1_pointsScore: 83, m1_shares: { points: 0.5, stops: 0.32, feeds: 0.18 }, m1_baselineOvrShare: 0,
+      m1_pointsAvg: 900, m1_pointsAdjustedN: 18, m1_games: 20, m1_resultGames: 18, m1_gamesAt: now - day, wv: OVR.VERSION }];
+  const window = { FP_OVR: OVR, FP_SEASON_SEL: { id: 'all', ids: ['1', '2'] }, FP_S: {
+    1: { players: s1, meta: { fullAt: '2026-11-28T00:00:00Z' } }, 2: { players: s2, meta: { fullAt: '2026-12-01T00:00:00Z' } } } };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'seasons.js'), 'utf8'), { window });
+  const by = new Map(window.FP_DATA.players.map((p) => [p.player, p]));
+  const e = (games, age) => games * OVR.recency(now - age * day, now, OVR.RANKED_HALF_LIFE);
+  assert.equal(by.get('Chromey').m1_skill, 94);
+  assert.equal(by.get('Chromey').m1_season1, undefined);
+  // Burgers: 18 games behind this season's score, then 30 of Season 1's
+  const w2 = e(18, 1), w1 = e(30, 8);
+  near(by.get('Burgers').m1_skill, OVR.round((85 * w2 + 95 * w1) / (w1 + w2)), 0.05);
+  near(by.get('Burgers').m1_season1Share, w1 / (w1 + w2));
+  // The parts behind the score use the same games and weights
+  assert.equal(by.get('Chromey').m1_pointsScore, 92);
+  near(by.get('Burgers').m1_pointsScore, OVR.round((83 * w2 + 97 * w1) / (w1 + w2)), 0.05);
+  near(by.get('Burgers').m1_shares.feeds, 0.18 * w2 / (w1 + w2));
+  near(by.get('Burgers').m1_baselineOvrShare, 0.18 * w1 / (w1 + w2));
+  // The card's per-game stats and game counts describe those same games; records still add up
+  assert.equal(by.get('Chromey').m1_pointsAvg, 800);
+  assert.equal(by.get('Chromey').m1_pointsAdjustedN, 50);
+  assert.equal(by.get('Chromey').m1_resultGames, 50);
+  assert.equal(by.get('Chromey').m1_wins, 140);
+  assert.equal(by.get('Burgers').m1_resultGames, 48);
+  assert.equal(by.get('Burgers').m1_pointsAdjustedN, 48);
+  near(by.get('Burgers').m1_pointsAvg, OVR.round((900 * w2 + 700 * w1) / (w1 + w2)), 0.05);
+});
+
+test('ranked games add up across seasons under the current name', () => {
+  // Season 1 lists both names (FRSim kept the old one for a while): the row with more games counts
+  const window = { FP_OVR: OVR, FP_SEASON_SEL: { id: '2', ids: ['2'] }, FP_ALIAS_BASE: { Pongo: 'Homeless_Gamer' },
+    FP_CAREER_BASE: { 1: { Pongo: 70, Homeless_Gamer: 10, Few: 40 }, 2: { Homeless_Gamer: 45, Few: 30 } },
+    FP_S: { 2: { players: [{ player: 'Homeless_Gamer', was: ['Pongo'], m1_skill: 80, m1_games: 45, wv: OVR.VERSION }], meta: {} } } };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'seasons.js'), 'utf8'), { window });
+  assert.equal(window.FP_CAREER.Homeless_Gamer, 115);
+  assert.equal(window.FP_CAREER.Pongo, undefined);
+  assert.equal(window.FP_CAREER.Few, 70);   // under 100: shown, not ranked
 });
 
 test('earlier seasons keep their own order but sit on the current scale, small samples pulled to 75', () => {
@@ -113,11 +172,11 @@ test('missing ranked defense and feeding retain their weights in the rating base
     { name: 'B', rating: 1000, actions: { points: { avg: 800, n: 15 } } }
   ];
   const a = OVR.rateMode('1v1', drivers, [], { fillMissing: true }).get('a');
-  assert.equal(a.actions.blocks, null);
   assert.equal(a.actions.stops, null);
   assert.equal(a.actions.feeds, null);
-  near(a.priorShare, 0.55);
-  near(a.startingOvr, a.actions.points.raw * 0.45 + a.prior * 0.55, 0.1);
+  near(a.priorShare, 0.50);
+  near(a.startingOvr, a.actions.points.raw * 0.50 + a.prior * 0.50, 0.1);
+  assert.equal(a.inactiveScore, null);
   const tournament = OVR.rateMode('1v1', drivers, []).get('a');
   assert.equal(tournament.startingOvr, tournament.actions.points.score);
 });
@@ -135,12 +194,14 @@ test('official ranked block counts are matched to their drivers and retain zeroe
   await rankedStats.collect([match], async () => detail);
   assert.deepEqual(match.playerBlocks, [['B', 2], ['A', 0]]);
   const players = [{ player: 'A', m1_games: 5, m1_rating: 1200 }, { player: 'B', m1_games: 5, m1_rating: 1200 }];
-  OVR.applyRanked(players, [match, match], 5000);
-  assert.equal(players[0].m1_blocksAvg, 0);
-  assert.equal(players[0].m1_blocksN, 1);
-  assert.equal(players[1].m1_blocksAvg, 2);
-  near(players[1].m1_shares.blocks, 0.35 * 0.25);
-  assert.ok(players[1].m1_blocksScore > players[0].m1_blocksScore);
+  // Block counts are still read, but they no longer count toward OVR: drivers alike except blocks rate alike
+  const twin = { ...match, id: 'twin', at: 4000, playerBlocks: [['A', 9], ['B', 0]] };
+  const alike = [{ player: 'A', m1_games: 5, m1_rating: 1200 }, { player: 'B', m1_games: 5, m1_rating: 1200 }];
+  OVR.applyRanked(players, [match], 5000);
+  OVR.applyRanked(alike, [twin], 5000);
+  assert.equal(players[0].m1_skill, alike[0].m1_skill);
+  assert.equal(players[0].m1_blocksScore, undefined);
+  assert.equal(players[0].m1_shares.blocks, undefined);
   const swapped = { ...match, A: match.B, B: match.A, y: 0, score: [770, 874], playerBlocks: undefined };
   await rankedStats.collect([swapped], async () => null, [match], 0);
   assert.deepEqual(swapped.playerBlocks, match.playerBlocks);
@@ -209,7 +270,7 @@ test('the points model separates driver skill from robot choice', () => {
   assert.ok(fast.baseline > slow.baseline + 60);
 });
 
-test('defense counts points held down, even with no blocks', () => {
+test('defense counts points prevented, even with no blocks', () => {
   // Scorers put up 700 against three ordinary defenders who block often, and 500 against Wall, who never blocks
   const games = []; let id = 0;
   for (const scorer of ['S1', 'S2', 'S3', 'S4']) {
@@ -220,7 +281,6 @@ test('defense counts points held down, even with no blocks', () => {
   OVR.applyRanked(players, games, 0);
   const [wall, d1] = players;
   assert.ok(wall.m1_stopsAvg - d1.m1_stopsAvg > 100);
-  assert.ok(wall.m1_blocksScore < d1.m1_blocksScore);
   assert.ok(wall.m1_defenseScore > d1.m1_defenseScore);
   assert.ok(wall.m1_skill > d1.m1_skill);
 });
@@ -258,6 +318,36 @@ test('a mode with no measured games gets no score, even with a rating', () => {
   assert.equal(players[0].m1_skill, null);
   assert.ok(players[0].m2_skill != null);
   assert.equal(players[0].rankedOverall, players[0].m2_skill);
+});
+
+test('each driver counts only their last 50 games in 1v1 and last 70 in 2v2 and 3v3', () => {
+  assert.deepEqual(OVR.RANKED_WINDOW, { '1v1': 50, '2v2': 70, '3v3': 70 });
+  // Hot and Steady play the same 50 recent games (600 against the same opponents); Hot also had 30 older games at 1000.
+  // Only each driver's last 50 count, so the old streak doesn't lift Hot above Steady.
+  const games = [], pool = ['P1', 'P2', 'P3', 'P4'];
+  const play = (driver, points, at, opp) => games.push({ id: driver + at, mode: '1v1', A: [driver], B: [opp], y: points > 600 ? 1 : 0.5, score: [points, 600], at });
+  for (let i = 0; i < 30; i++) play('Hot', 1000, 1000 + i, pool[i % 4]);
+  for (let i = 0; i < 50; i++) { play('Hot', 600, 2000 + i, pool[i % 4]); play('Steady', 600, 2000 + i, pool[i % 4]); }
+  const windows = OVR.recentWindows(games, '1v1', OVR.RANKED_WINDOW['1v1']);
+  assert.equal(windows.get('hot').size, 50);
+  assert.ok([...windows.get('hot')].every((id) => games.find((g) => g.id === id).at >= 2000));
+  // Without windows the old games would count
+  const all = OVR.scoringModel(OVR.scoreRows(games, '1v1', () => 1));
+  assert.ok(all.driver('hot').points.avg > all.driver('steady').points.avg + 50);
+  const players = ['Hot', 'Steady', ...pool].map((player) => ({ player, m1_games: 80, m1_rating: 1200 }));
+  OVR.applyRanked(players, games, 3000);
+  const [hot, steady] = players;
+  assert.equal(hot.m1_resultGames, 50);
+  assert.equal(hot.m1_pointsAdjustedN, 50);
+  near(hot.m1_pointsScore, steady.m1_pointsScore, 0.6);
+  near(hot.m1_skill, steady.m1_skill, 0.6);
+  // Team modes keep 70
+  const team = [];
+  for (let i = 0; i < 90; i++) team.push({ id: 't' + i, mode: '2v2', A: ['T1', 'T2'], B: ['T3', 'T4'], y: 1, score: [700, 600], at: i });
+  assert.equal(OVR.recentWindows(team, '2v2', OVR.RANKED_WINDOW['2v2']).get('t1').size, 70);
+  const four = ['T1', 'T2', 'T3', 'T4'].map((player) => ({ player, m2_games: 90, m2_rating: 1200 }));
+  OVR.applyRanked(four, team, 100);
+  assert.equal(four[0].m2_resultGames, 70);
 });
 
 test('team points are split by each driver\'s own points when the match lists them', () => {
@@ -306,7 +396,7 @@ test('feeding counts fuel fed per game, with the robot\'s effect taken out', () 
   assert.equal(slow.m1_feedsN, 12);
 });
 
-test('measured feeding takes its 20% from the rating stand-in', () => {
+test('measured feeding takes its share of inactive from the rating stand-in', () => {
   const full = { points: { avg: 700, n: 20 }, stops: { avg: 10, n: 20 }, blocks: { avg: 3, n: 20 }, feeds: { avg: 120, n: 20 } };
   const drivers = [
     { name: 'A', rating: 1400, actions: full },
@@ -315,8 +405,11 @@ test('measured feeding takes its 20% from the rating stand-in', () => {
   ];
   const rows = OVR.rateMode('1v1', drivers, [], { fillMissing: true });
   near(rows.get('a').priorShare, 0);
-  near(rows.get('b').priorShare, 0.2);
+  near(rows.get('b').priorShare, OVR.actionWeights('1v1').feeds);
   assert.ok(rows.get('a').actions.feeds.score > rows.get('c').actions.feeds.score);
+  // Inactive contribution weighs defense and feeding 35:20 in 1v1
+  const a = rows.get('a');
+  near(a.inactiveScore, OVR.round((35 * a.actions.stops.raw + 20 * a.actions.feeds.raw) / 55), 0.051);
 });
 
 test('a part measured from a game or two starts near the rating stand-in, not at average', () => {
@@ -332,8 +425,8 @@ test('a part measured from a game or two starts near the rating stand-in, not at
   OVR.applyRanked(players, games, 2000);
   const top = players[0];
   assert.equal(top.m1_feedsN, 1);
-  assert.ok(Math.abs(top.m1_feedsScore - top.m1_baselineOvr) < Math.abs(75 - top.m1_baselineOvr) / 3,
-    `feeding ${top.m1_feedsScore} should sit near the stand-in ${top.m1_baselineOvr}, not 75`);
+  assert.ok(Math.abs(top.m1_feedsScore - top.m1_ratingOvr) < Math.abs(75 - top.m1_ratingOvr) / 3,
+    `feeding ${top.m1_feedsScore} should sit near the rating stand-in ${top.m1_ratingOvr}, not 75`);
 });
 
 test('the official match feed fills in per-driver stats for a known game, whichever side is listed first', () => {
@@ -502,6 +595,8 @@ test('tournament qualification point averages without robot IDs stay out of OVR'
   const earlier = entry('older', now - 30 * 864e5, [['A', 700], ['B', 500]]);
   const recent = entry('recent', now, [['A', 500], ['B', 700]]);
   const data = await events.collect([earlier, recent], async () => null, now);
-  assert.equal(data.ratings.get('b').ovr, data.ratings.get('a').ovr);
+  // Standings averages alone (own points without robots, blocks) measure nothing that counts, so no tournament OVR
+  assert.equal(data.ratings.has('a'), false);
+  assert.equal(data.ratings.has('b'), false);
   assert.equal(data.qualifications.get('older/a').ownPoints, 700);
 });

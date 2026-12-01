@@ -1,22 +1,26 @@
 /* Driver OVR shared by collection, rescoring and the site. */
 (() => {
-  const VERSION = 9;
+  const VERSION = 10;
   const MODES = [['1v1', 'm1_'], ['2v2', 'm2_'], ['3v3', 'm3_']];
   const rankedModeWeights = { '1v1': 0.40, '2v2': 0.30, '3v3': 0.30 };
   const rankedWeight = 0.70;
   const RANKED_HALF_LIFE = 7;
   const TOURNAMENT_HALF_LIFE = 30;
-  // Defense is split between points held down (how far opponents score below what they usually would) and FRSim's
-  // block count. Points held down follows winning far more closely than blocks do, so it carries most of the weight.
-  const DEFENSE_SPLIT = { stops: 0.75, blocks: 0.25 };
-  const actionShares = (mode) => mode === '1v1'
-    ? { points: 0.45, defense: 0.35, feeds: 0.20 }
-    : { points: 0.50, defense: 0.30, feeds: 0.20 };
+  // Each driver's ranked OVR in a mode uses only their most recent games there (the owner's spec): 50 in 1v1, 70 in 2v2
+  // and 3v3. Older games still help rate the other drivers in them, with this driver's current values.
+  const RANKED_WINDOW = { '1v1': 50, '2v2': 70, '3v3': 70 };
+  // The owner's spec: active contribution (scoring) and inactive contribution (what a driver does while their hub is
+  // inactive: defense and feeding) weigh 50/50 in 1v1 and 60/40 in 2v2 and 3v3.
+  const actionShares = (mode) => mode === '1v1' ? { active: 0.50, inactive: 0.50 } : { active: 0.60, inactive: 0.40 };
+  // Inside inactive, defense and feeding keep the earlier spec's ratio (35:20 in 1v1, 30:20 in team modes). Defense is
+  // points prevented: how far opponents score below what they (and their robots) usually would. FRSim's block count
+  // doesn't count; a block that costs the other side points is already in points prevented.
+  const inactiveSplit = (mode) => mode === '1v1' ? { stops: 35 / 55, feeds: 20 / 55 } : { stops: 30 / 50, feeds: 20 / 50 };
   const actionWeights = (mode) => {
-    const s = actionShares(mode);
-    return { points: s.points, stops: s.defense * DEFENSE_SPLIT.stops, blocks: s.defense * DEFENSE_SPLIT.blocks, feeds: s.feeds };
+    const s = actionShares(mode), split = inactiveSplit(mode);
+    return { points: s.active, stops: s.inactive * split.stops, feeds: s.inactive * split.feeds };
   };
-  const MIN_SPREAD = { points: 50, stops: 25, blocks: 1, feeds: 10 };
+  const MIN_SPREAD = { points: 50, stops: 25, feeds: 10 };
   const neutral = 75;
   const bounded = (v) => Math.max(40, Math.min(99, v));
   const round = (v) => v == null || !Number.isFinite(v) ? null : Math.round(v * 10) / 10;
@@ -55,6 +59,28 @@
       A.length === size && B.length === size && [...A, ...B].every((n) => typeof n === 'string' && n.trim()) &&
       new Set([...A, ...B].map(key)).size === 2 * size;
   }
+
+  // For each driver, the ids of their last "size" games in this mode (newest first)
+  function recentWindows(games, mode, size) {
+    const n = Number(mode[0]), byDriver = new Map(), seen = new Set();
+    for (const g of games) {
+      if (!g.id || seen.has(g.id) || !completeGame(g, n)) continue;
+      seen.add(g.id);
+      for (const name of [...g.A, ...g.B]) {
+        const d = key(name);
+        if (!byDriver.has(d)) byDriver.set(d, []);
+        byDriver.get(d).push(g);
+      }
+    }
+    const out = new Map();
+    for (const [d, list] of byDriver) {
+      list.sort((a, b) => (b.at || 0) - (a.at || 0) || String(b.id).localeCompare(String(a.id)));
+      out.set(d, new Set(list.slice(0, size).map((g) => g.id)));
+    }
+    return out;
+  }
+  // Whether a game counts for this driver (always, when no windows are given)
+  const inWindow = (windows, name, id) => !windows || (windows.get(key(name))?.has(id) ?? false);
 
   // A game from the permanent archive (build/archive/ranked): a/b sides, s score, r result for side a, ra/rb robots
   function archiveGame(r) {
@@ -96,8 +122,9 @@
 
   // Rows of every scored game. A side whose drivers' own points are all known gets one row per driver (the side's total
   // split by those points, each facing the opposing defense shared out); otherwise the side is one row. weightOf(game)
-  // gives the game's weight (recency), or 0 to leave it out.
-  function scoreRows(games, mode, weightOf) {
+  // gives the game's weight (recency), or 0 to leave it out. With windows, offFit/defFit mark which drivers the game
+  // counts for: the others are held at their values from their own recent games.
+  function scoreRows(games, mode, weightOf, windows) {
     const size = Number(mode[0]), rows = [], seen = new Set();
     for (const g of games) {
       if (!g.id || seen.has(g.id) || !completeGame(g, size) || !validScore(g.score)) continue;
@@ -107,12 +134,13 @@
       const robots = new Map((g.robots || []).map(([n, t]) => [key(n), robotId(t)]));
       const points = new Map((g.playerPoints || []).filter(([, v]) => observed(v)).map(([n, v]) => [key(n), v]));
       const scorer = (n) => [key(n), robots.get(key(n)) || null];
+      const fits = (n) => inWindow(windows, n, g.id);
       [[g.A, g.B, g.score[0], 0], [g.B, g.A, g.score[1], 1]].forEach(([own, other, total, side]) => {
-        const def = other.map(key), split = own.map((n) => points.get(key(n)));
+        const def = other.map(key), defFit = other.map(fits), split = own.map((n) => points.get(key(n)));
         const sum = split.reduce((a, v) => a + (v ?? 0), 0);
         if (size > 1 && split.every((v) => v != null) && sum > 0) {
-          own.forEach((n, i) => rows.push({ game: g.id, side, w, y: total * split[i] / sum, off: [scorer(n)], def, defScale: 1 / size }));
-        } else rows.push({ game: g.id, side, w, y: total, off: own.map(scorer), def, defScale: 1 });
+          own.forEach((n, i) => rows.push({ game: g.id, side, w, y: total * split[i] / sum, off: [scorer(n)], offFit: [fits(n)], def, defFit, defScale: 1 / size }));
+        } else rows.push({ game: g.id, side, w, y: total, off: own.map(scorer), offFit: own.map(fits), def, defFit, defScale: 1 });
       });
     }
     return rows;
@@ -130,24 +158,27 @@
     let mu = rows.reduce((s, r) => s + r.w * r.y / r.off.length, 0) / W;
     const pred = rows.map((r) => r.off.length * mu);
     const terms = { offense: new Map(), robot: new Map(), defense: new Map() };
-    const addTerm = (kind, id, i, c) => {
+    // Each term lists its rows as [coefficient, fit]: every row moves the prediction, but a driver's value is fitted only
+    // from the rows inside their window (fit). Robots and the average use every row.
+    const addTerm = (kind, id, i, c, fit = true) => {
       const list = terms[kind].get(id) ?? new Map();
-      list.set(i, (list.get(i) ?? 0) + c);
+      const [old] = list.get(i) ?? [0];
+      list.set(i, [old + c, fit]);
       terms[kind].set(id, list);
     };
     rows.forEach((r, i) => {
-      for (const [driver, team] of r.off) { addTerm('offense', driver, i, 1); if (team) addTerm('robot', team, i, 1); }
-      for (const driver of r.def) addTerm('defense', driver, i, -(r.defScale ?? 1));
+      r.off.forEach(([driver, team], j) => { addTerm('offense', driver, i, 1, r.offFit?.[j] ?? true); if (team) addTerm('robot', team, i, 1); });
+      r.def.forEach((driver, j) => addTerm('defense', driver, i, -(r.defScale ?? 1), r.defFit?.[j] ?? true));
     });
     const value = { offense: new Map(), robot: new Map(), defense: new Map() };
     const update = (kind) => {
       for (const [id, list] of terms[kind]) {
         const old = value[kind].get(id) ?? 0;
         let num = 0, den = lambda[kind];
-        for (const [i, c] of list) { const w = rows[i].w; num += w * c * (rows[i].y - pred[i] + c * old); den += w * c * c; }
+        for (const [i, [c, fit]] of list) { if (!fit) continue; const w = rows[i].w; num += w * c * (rows[i].y - pred[i] + c * old); den += w * c * c; }
         const next = num / den, step = next - old;
         if (!step) continue;
-        for (const [i, c] of list) pred[i] += c * step;
+        for (const [i, [c]] of list) pred[i] += c * step;
         value[kind].set(id, next);
       }
     };
@@ -176,14 +207,19 @@
 
     const drivers = new Map(), defended = new Set();
     const stat = (id) => { if (!drivers.has(id)) drivers.set(id, { pts: 0, base: 0, w: 0, n: 0, dw: 0, dn: 0, split: 0 }); return drivers.get(id); };
+    // Each driver's sample: only the games inside their window
     for (const r of rows) {
-      for (const [driver, team] of r.off) {
+      r.off.forEach(([driver, team], j) => {
+        if (r.offFit && !r.offFit[j]) return;
         const s = stat(driver);
         s.pts += r.w * r.y / r.off.length; s.base += r.w * (mu + (team ? value.robot.get(team) ?? 0 : 0)); s.w += r.w; s.n++;
         if ((r.defScale ?? 1) < 1) s.split++;
-      }
+      });
       // Defense counts once per game, even when the other side is one row per driver
-      for (const driver of r.def) { if (defended.has(r.game + '|' + driver)) continue; defended.add(r.game + '|' + driver); const s = stat(driver); s.dw += r.w; s.dn++; }
+      r.def.forEach((driver, j) => {
+        if (r.defFit && !r.defFit[j] || defended.has(r.game + '|' + driver)) return;
+        defended.add(r.game + '|' + driver); const s = stat(driver); s.dw += r.w; s.dn++;
+      });
     }
     const strength = (names) => names.reduce((sum, n) => sum + (value.offense.get(key(n)) ?? 0) + (value.defense.get(key(n)) ?? 0), 0);
     return {
@@ -210,7 +246,7 @@
 
   /* Feeding: fuel passed per game ("fed", in FRSim's official match feed from Dec 1, 2026), with each robot's effect taken
      out the same way as scoring: fed = average + driver effect + robot effect, priors pulling small samples toward average. */
-  function feedingModel(games, mode, weightOf) {
+  function feedingModel(games, mode, weightOf, windows) {
     const size = Number(mode[0]), rows = [], seen = new Set();
     for (const g of games) {
       if (!g.id || seen.has(g.id) || !Array.isArray(g.playerFed) || !completeGame(g, size)) continue;
@@ -221,7 +257,7 @@
       const roster = new Set([...g.A, ...g.B].map(key)), counted = new Set();
       for (const [name, fed] of g.playerFed) {
         const driver = key(name);
-        if (!roster.has(driver) || counted.has(driver) || !observed(fed)) continue;
+        if (!roster.has(driver) || counted.has(driver) || !observed(fed) || !inWindow(windows, driver, g.id)) continue;
         counted.add(driver);
         rows.push({ driver, robot: robots.get(driver) || null, y: fed, w });
       }
@@ -285,10 +321,13 @@
       const startingOvr = priorShare > 0 && (action != null || rating != null)
         ? weighted(metrics.map((m) => [actions[m]?.raw ?? prior, weights[m]]))
         : action ?? rating;
-      const defense = weighted([[actions.stops?.raw, DEFENSE_SPLIT.stops], [actions.blocks?.raw, DEFENSE_SPLIT.blocks]]);
+      // Inactive contribution: defense and feeding, whichever of them are measured, at their weights
+      const inactive = weighted([[actions.stops?.raw, weights.stops], [actions.feeds?.raw, weights.feeds]]);
       const name = key(d.name);
       strength.set(name, startingOvr ?? neutral);
-      rows.set(name, { actions, action: round(action), defenseScore: round(defense), startingOvr, prior: round(prior), priorShare,
+      // rating: the FRSim rating on the OVR scale, where every measured part starts before its games build up
+      rows.set(name, { actions, action: round(action), defenseScore: actions.stops?.score ?? null, inactiveScore: round(inactive), rating: round(rating),
+        startingOvr, prior: round(prior), priorShare,
         residual: 0, expected: 0, games: 0, weight: 0, atSum: 0, atN: 0 });
     }
 
@@ -303,7 +342,7 @@
       for (const [side, result, expected] of [[a, game.y, pA], [b, 1 - game.y, 1 - pA]]) {
         for (const name of side) {
           const row = rows.get(name);
-          if (!row) continue;
+          if (!row || !inWindow(timing.windows, name, game.id)) continue;
           row.games++;
           if (game.at > 0) { row.atSum += game.at; row.atN++; }
           row.weight += weight;
@@ -328,41 +367,23 @@
     return Object.fromEntries(MODES.map(([mode, k]) => {
       const size = Number(mode[0]);
       const modeGames = games.filter((g) => g.mode === mode && completeGame(g, size));
-      const seen = new Set(), blocks = new Map();
-      for (const g of modeGames) {
-        if (!g.id || seen.has(g.id)) continue;
-        seen.add(g.id);
-        const weight = recency(g.at, asOf, RANKED_HALF_LIFE);
-        const roster = new Set([...g.A, ...g.B].map(key));
-        const counted = new Set();
-        for (const [name, count] of g.playerBlocks || []) {
-          const driver = key(name);
-          if (!roster.has(driver) || counted.has(driver) || !Number.isSafeInteger(count) || count < 0) continue;
-          counted.add(driver);
-          const sample = blocks.get(driver) ?? { total: 0, weight: 0, n: 0 };
-          sample.total += count * weight;
-          sample.weight += weight;
-          sample.n++;
-          blocks.set(driver, sample);
-        }
-      }
       const weightOf = (g) => recency(g.at, asOf, RANKED_HALF_LIFE);
-      const model = scoringModel(scoreRows(modeGames, mode, weightOf));
-      const feeding = feedingModel(modeGames, mode, weightOf);
+      const windows = recentWindows(modeGames, mode, RANKED_WINDOW[mode]);
+      const model = scoringModel(scoreRows(modeGames, mode, weightOf, windows));
+      const feeding = feedingModel(modeGames, mode, weightOf, windows);
       const drivers = players.filter((p) => p[k + 'games'] >= 5).map((p) => {
         const id = key(p.player);
-        const sample = blocks.get(id), fit = model?.driver(id), fed = feeding?.driver(id);
+        const fit = model?.driver(id), fed = feeding?.driver(id);
         const actions = {};
         if (fit?.points) actions.points = fit.points;
         if (fit?.stops) actions.stops = fit.stops;
-        if (sample?.weight) actions.blocks = { avg: sample.total / sample.weight, n: sample.n, weight: sample.weight };
         if (fed) actions.feeds = { avg: fed.avg, n: fed.n, weight: fed.weight };
         return { name: p.player, rating: p[k + 'rating'], actions };
       });
       return [k, { model, feeding, rated: rateMode(mode, drivers, modeGames, {
         // Every measured part starts from the FRSim-rating stand-in and moves to the measurement as games build up, so a
         // part measured from a game or two (new passing data, say) doesn't drag a strong driver toward average
-        asOf, halfLife: RANKED_HALF_LIFE, shrinkToRating: true, fillMissing: true,
+        asOf, halfLife: RANKED_HALF_LIFE, shrinkToRating: true, fillMissing: true, windows,
         expected: model ? (g) => model.winChance(g) : null
       }) }];
     }));
@@ -380,13 +401,16 @@
         const fed = row ? modes[k].feeding?.driver(name) : null;
         const w = actionWeights(mode);
         // Older field names are cleared so snapshots never mix versions
-        for (const f of ['pointsScoreShare', 'blocksScoreShare', 'pointsN']) delete p[k + f];
+        for (const f of ['pointsScoreShare', 'blocksScoreShare', 'pointsN', 'blocksScore', 'blocksAvg', 'blocksN']) delete p[k + f];
         p[k + 'skill'] = row?.ovr ?? null;
         p[k + 'startingOvr'] = row?.startingOvr ?? null;
         p[k + 'baselineOvr'] = row?.ovr == null ? null : row.prior;
         p[k + 'baselineOvrShare'] = row?.ovr == null ? null : round(row.priorShare * 1000) / 1000;
+        p[k + 'ratingOvr'] = row?.ovr == null ? null : row.rating;
         p[k + 'action'] = row?.action ?? null;
+        // Active contribution is scoring; inactive is defense and feeding together
         p[k + 'pointsScore'] = row?.actions.points?.score ?? null;
+        p[k + 'inactiveScore'] = row?.inactiveScore ?? null;
         p[k + 'pointsAvg'] = round(fit?.rawAvg);
         p[k + 'pointsAdjustedAvg'] = row?.actions.points?.avg ?? null;
         p[k + 'pointsAdjustedN'] = row?.actions.points?.n ?? 0;
@@ -397,16 +421,12 @@
         p[k + 'stopsScore'] = row?.actions.stops?.score ?? null;
         p[k + 'stopsAvg'] = row?.actions.stops?.avg ?? null;
         p[k + 'stopsN'] = row?.actions.stops?.n ?? 0;
-        p[k + 'blocksScore'] = row?.actions.blocks?.score ?? null;
-        p[k + 'blocksAvg'] = row?.actions.blocks?.avg ?? null;
-        p[k + 'blocksN'] = row?.actions.blocks?.n ?? 0;
         p[k + 'feedsScore'] = row?.actions.feeds?.score ?? null;
         p[k + 'feedsAvg'] = row?.actions.feeds?.avg ?? null;
         p[k + 'feedsRaw'] = round(fed?.raw);
         p[k + 'feedsN'] = row?.actions.feeds?.n ?? 0;
         p[k + 'shares'] = row?.ovr == null ? null : {
-          points: row.actions.points ? w.points : 0, stops: row.actions.stops ? w.stops : 0, blocks: row.actions.blocks ? w.blocks : 0,
-          feeds: row.actions.feeds ? w.feeds : 0
+          points: row.actions.points ? w.points : 0, stops: row.actions.stops ? w.stops : 0, feeds: row.actions.feeds ? w.feeds : 0
         };
         p[k + 'resultAdjustment'] = row?.adjustment ?? null;
         p[k + 'resultGames'] = row?.games ?? 0;
@@ -448,8 +468,8 @@
       ? round(bounded(neutral + 10 * (x - center) / spread * (games > 0 ? games / (games + 15) : 1))) : null;
   }
 
-  const api = { VERSION, MODES, rankedModeWeights, rankedWeight, RANKED_HALF_LIFE, TOURNAMENT_HALF_LIFE, DEFENSE_SPLIT,
-    actionShares, actionWeights, observed, validScore, completeGame, archiveGame, feedGame, attachFeedStats, robotId, scoreRows, scoringModel,
+  const api = { VERSION, MODES, rankedModeWeights, rankedWeight, RANKED_HALF_LIFE, TOURNAMENT_HALF_LIFE, RANKED_WINDOW, recentWindows,
+    actionShares, inactiveSplit, actionWeights, observed, validScore, completeGame, archiveGame, feedGame, attachFeedStats, robotId, scoreRows, scoringModel,
     feedingModel, rateMode, applyRanked,
     rankPositions, rankedOverall, overall, archivedScale, weighted, round, recency };
   if (typeof module === 'object' && module.exports) module.exports = api;

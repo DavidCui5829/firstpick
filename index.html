@@ -17,7 +17,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://firstpicks.github.io/og.png">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/style.css?v=202611302039">
+  <link rel="stylesheet" href="css/style.css?v=202612010114">
 </head>
 <body>
 <div class="fs">
@@ -66,10 +66,6 @@
           </div>
         </div>
       </nav>
-      <div class="fp-dd fp-season">
-        <button type="button" class="fp-ddbtn fp-seasonbtn" id="fp-season-btn" aria-haspopup="true" aria-expanded="false"><span id="fp-season-name">Season 1</span><i aria-hidden="true"></i></button>
-        <div class="fp-ddmenu right" role="menu" id="fp-season-menu"></div>
-      </div>
       <div class="fp-you" id="who">
         <label for="fs-me" class="fp-sr">Your FRSim username</label>
         <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="10" cy="7" r="3.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 17c1.2-3 3.6-4.5 6.5-4.5s5.3 1.5 6.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
@@ -77,7 +73,6 @@
       </div>
     </div>
     <div class="fp-sub">
-      <div class="fs-seg fp-season-seg" role="group" aria-label="Which season to show" id="fp-season-seg"></div>
       <p class="fs-update" id="fs-update" data-draw="update-timer" data-source="meta">—</p>
       <span class="fs-muted" id="fs-me-note" data-draw="me-note" data-source="players tournament excluded">—</span>
     </div>
@@ -85,9 +80,8 @@
   </header>
 
   <section class="fs-card fp-empty-note" id="fp-empty-note" hidden>
-    <h2 id="fp-empty-title">This season hasn't started yet</h2>
-    <p class="fs-muted" id="fp-empty-text">Its stats will appear here once it begins.</p>
-    <div class="fp-empty-actions" id="fp-empty-actions"></div>
+    <h2 id="fp-empty-title">No games yet</h2>
+    <p class="fs-muted" id="fp-empty-text">Stats will appear here once the season begins.</p>
   </section>
 
   <div class="fs-view" id="view-profile" data-view-panel="profile" hidden>
@@ -119,6 +113,7 @@
         </div>
         <input id="fs-search" type="search" placeholder="Find a driver or robot" aria-label="Find a driver or robot">
       </div>
+      <p class="fs-muted" data-draw="lb-note" data-source="players"></p>
     </section>
 
     <section id="lb-overall" data-lb="overall">
@@ -223,7 +218,7 @@
           <h3>Qualifications</h3>
           <div class="fs-scroll short">
             <table class="fs-table plain" data-source="eventQuals" data-row-key="player">
-              <thead><tr><th class="n">Rank</th><th>Driver</th><th class="n">W-L-T</th><th class="n">Avg RP</th><th class="n">Avg score</th><th class="n">Own points / game</th><th class="n">FRSim blocks / game</th><th class="n">Event rating</th><th class="n">Opponents</th><th class="n">Partners</th><th class="n">Difficulty</th></tr></thead>
+              <thead><tr><th class="n">Rank</th><th>Driver</th><th class="n">W-L-T</th><th class="n">Avg RP</th><th class="n">Avg score</th><th class="n">Own points / game</th><th class="n">Event rating</th><th class="n">Opponents</th><th class="n">Partners</th><th class="n">Difficulty</th></tr></thead>
               <tbody data-draw="ev-quals"></tbody>
             </table>
           </div>
@@ -293,7 +288,7 @@
 
   <div class="fs-view" id="view-records" data-view-panel="records" hidden>
     <section class="fp-pagehead">
-      <div><h2>Records</h2><p class="fs-muted" id="rec-note">Every driver's ranked record for the season picked in the gold menu. Click a column to sort.</p></div>
+      <div><h2>Records</h2><p class="fs-muted" id="rec-note">Every driver's ranked record, all seasons added together. Click a column to sort.</p></div>
       <div class="fp-filters"><input id="rec-search" type="search" placeholder="Find a driver" aria-label="Find a driver in records"></div>
     </section>
     <section class="fs-head">
@@ -401,13 +396,14 @@
         <p><b>Click any stat</b> anywhere on the site (or the little <b>?</b> next to a column name) to see what it means.</p>
         <p><b>Driver OVR</b> combines measured actions and match results on a 40 to 99 scale.</p>
         <ul class="fp-howlist">
-          <li><b>Actions.</b> Scoring, defense and feeding count 45%, 35% and 20% in 1v1 and 50%, 30% and 20% in 2v2 and 3v3. Feeding is fuel passed per game, from FRSim's official match feed, which records passing from Dec 1, 2026. Until a driver has passing data, their FRSim rating stands in for it (and for anything else not measured).</li>
-          <li><b>Scoring and defense.</b> Every scored game this season is fitted at once: a side's points come from each driver's scoring, the robot each one used, and the other side's defense. In 2v2 and 3v3 each driver's own points (from the match feed) split their alliance's score, so a carried teammate isn't credited with a partner's points. Scoring is what you add with an average robot against average defense. Defense is mostly points held down (how far below their usual your opponents score), plus 25% FRSim's block count.</li>
+          <li><b>Actions.</b> Active is scoring. Inactive is defense plus feeding. In 1v1 they count 50% each. In 2v2 and 3v3 active counts 60% and inactive 40%. Defense counts more than feeding: about 32% and 18% of the total in 1v1, 24% and 16% in 2v2 and 3v3. Feeding is fuel passed per game, from FRSim's official match feed, which records passing from Dec 1, 2026. Until a driver has passing data, their FRSim rating stands in for it (and for anything else not measured).</li>
+          <li><b>Scoring and defense.</b> Each season's scored games are fitted together: a side's points come from each driver's scoring, the robot each one used, and the other side's defense. In 2v2 and 3v3 each driver's own points (from the match feed) split their alliance's score, so a carried teammate isn't credited with a partner's points. Scoring is what you add with an average robot against average defense. Defense is points prevented: how far below their usual your opponents score. Blocks don't count.</li>
           <li><b>Results.</b> Each game's expected result comes from both sides' scoring, defense and robots, teammates included. Beating a stronger lineup earns more; losing to a weaker one costs more.</li>
-          <li><b>Tournaments.</b> The same model on every scored qualification and playoff game, with FRSim blocks from the standings and match details.</li>
-          <li><b>Recent games.</b> Game weight halves every 7 days in ranked and every 30 days in tournaments. Drivers with few games are pulled toward average.</li>
+          <li><b>Tournaments.</b> The same model on every scored qualification and playoff game.</li>
+          <li><b>Recent games.</b> Each driver is rated on their last 50 games in 1v1 and their last 70 in 2v2 and 3v3. Within those, game weight halves every 7 days. In tournaments it halves every 30 days. Drivers with few games are pulled toward average.</li>
           <li><b>Overall.</b> Ranked makes up 70% and tournaments 30% when both are available. Ranked OVR uses 40% for 1v1, 30% for 2v2 and 30% for 3v3 across the modes you have placed in.</li>
-          <li><b>All Seasons.</b> Every season uses this same formula. Season 1 was re-scored from its last 11 days of archived games (Nov 17-27), with no block counts, so its defense is points held down only. Seasons are blended by games played and how recent they are.</li>
+          <li><b>Who is ranked.</b> Only drivers with 100 or more ranked games in total, across all modes and seasons, get a rank. Others still have a score and show up when you search for them.</li>
+          <li><b>Seasons.</b> All seasons count together as one ranking. Each mode uses the driver's last 50 or 70 games from any season, newest first, and older games count less. A mode not played lately keeps its last score. Records add up across seasons. Season 1 was re-scored with this formula from its last 11 days of archived games (Nov 17-27).</li>
         </ul>
         <p><b>Prediction check.</b> <span data-draw="predcheck" data-source="players">—</span></p>
         <p><b>Tested against real results.</b> <span data-draw="accuracy" data-source="players eventQuals eventPlayoffs">—</span></p>
@@ -448,23 +444,18 @@
   <script>
   (function () {
     var C = window.FP_SEASONS = {"current":"2","withData":["1","2"],"seasons":[{"id":"1","name":"Season 1","status":"ended","ranks":"s1","start":null,"ends":null,"ended":"2026-11-28"},{"id":"2","name":"Season 2","status":"live","ranks":"s2","start":"2026-11-28","ends":"2026-12-12","ended":null}]};
-    // Default view is the current season (who's best now); ?season=all adds every season together, ?season=1 picks one
-    var q = (new URLSearchParams(location.search).get('season') || C.current).toLowerCase();
-    if (q !== 'all' && !C.seasons.some(function (s) { return s.id === q; })) q = 'all';
-    var ids = q === 'all' ? C.withData : [q];
-    var prev = q === 'all' ? null : String(Number(q) - 1);
-    window.FP_SEASON_SEL = { id: q, ids: ids, prev: prev && C.withData.indexOf(prev) >= 0 ? prev : null };
-    if (window.FP_SEASON_SEL.prev) document.write('<script src="seasons/' + prev + '/players.js?v="><\/script>');
-    ids.forEach(function (id) { if (C.withData.indexOf(id) < 0) return; ['players','robots','teammates','rivals','tournament','events','playerEvents','excluded','eventQuals','eventPlayoffs','meta','history'].forEach(function (s) { document.write('<script src="seasons/' + id + '/' + s + '.js?v=202611302039"><\/script>'); }); });
+    // Seasons are no longer shown apart: every season with data is loaded and js/seasons.js combines them into one ranking
+    window.FP_SEASON_SEL = { id: 'all', ids: C.withData, prev: null };
+    C.withData.forEach(function (id) { ['players','robots','teammates','rivals','tournament','events','playerEvents','excluded','eventQuals','eventPlayoffs','meta','history'].forEach(function (s) { document.write('<script src="seasons/' + id + '/' + s + '.js?v=202612010114"><\/script>'); }); });
   })();
   </script>
-  <script src="js/aliases.js?v=202611302039"></script>
-  <script src="pipeline/ovr.js?v=202611302039"></script>
-  <script src="js/seasons.js?v=202611302039"></script>
-  <script src="js/predictions.js?v=202611302039"></script>
-  <script src="js/config.js?v=202611302039"></script>
-  <script src="js/runtime.js?v=202611302039"></script>
-  <script src="js/app.js?v=202611302039"></script>
+  <script src="js/aliases.js?v=202612010114"></script>
+  <script src="pipeline/ovr.js?v=202612010114"></script>
+  <script src="js/seasons.js?v=202612010114"></script>
+  <script src="js/predictions.js?v=202612010114"></script>
+  <script src="js/config.js?v=202612010114"></script>
+  <script src="js/runtime.js?v=202612010114"></script>
+  <script src="js/app.js?v=202612010114"></script>
   <script>FP_START();</script>
 </body>
 </html>

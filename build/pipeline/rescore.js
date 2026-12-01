@@ -15,6 +15,32 @@ const OVR = require('./ovr');
 const root = path.join(__dirname, '..');
 const season = JSON.parse(fs.readFileSync(path.join(root, 'season.json'), 'utf8'));
 const dir = process.env.FP_ARCHIVE_DIR || path.join(root, 'archive', 'ranked');
+
+// Renamed drivers: FRSim lists a driver's old names in their profile ("was"), and games keep the name used at the time,
+// so old names become the current one before scoring (e.g. Pongo -> Homeless_Gamer).
+const ALIAS = (() => {
+  const map = new Map();
+  const files = [path.join(root, 'data', 'players.json'), ...season.seasons.map((s) => path.join(root, 'seasons', String(s.id), 'players.json'))];
+  for (const f of files) {
+    if (!fs.existsSync(f)) continue;
+    for (const p of JSON.parse(fs.readFileSync(f, 'utf8').replace(/^\uFEFF/, ''))) {
+      for (const w of [].concat(p.was || [])) if (typeof w === 'string' && w && w !== p.player) map.set(w.toLowerCase(), p.player);
+    }
+  }
+  return map;
+})();
+const currentName = (name) => {
+  let n = name;
+  for (let i = 0; i < 10 && ALIAS.has(String(n).toLowerCase()); i++) n = ALIAS.get(String(n).toLowerCase());
+  return n;
+};
+// Games carry current names, so saved rows are scored under their current name too, then keep the name they were saved
+// with (an ended season's rows can still hold the old name, e.g. AidoPotatoe in Season 1 for Burgers)
+function applyRanked(players, games, asOf) {
+  const saved = players.map((p) => p.player);
+  players.forEach((p) => { p.player = currentName(p.player); });
+  try { OVR.applyRanked(players, games, asOf); } finally { players.forEach((p, i) => { p.player = saved[i]; }); }
+}
 const day = (d) => Date.parse(d + 'T00:00:00Z');
 
 // Games from the archive between two times (from inclusive, to exclusive), plus any extra games already in hand
@@ -25,7 +51,8 @@ function archiveGames(from, to, extra = []) {
     for (const f of fs.readdirSync(dir).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f))) {
       const d = day(f.slice(0, 10));
       if (d + 864e5 <= from || d >= to) continue;
-      for (const r of JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'))) {
+      for (const row of JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'))) {
+        const r = Array.isArray(row?.a) && Array.isArray(row?.b) ? { ...row, a: row.a.map(currentName), b: row.b.map(currentName) } : row;
         const g = OVR.archiveGame(r);
         if (g && !games.has(g.id) && g.at >= from && g.at < to) { games.set(g.id, g); added++; }
       }
@@ -75,8 +102,9 @@ function withFeed(games, from, to) {
   const byId = new Map(games.map((g) => [g.id, g]));
   let joined = 0, added = 0;
   for (const f of fs.readdirSync(feedDir).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f))) {
-    for (const m of JSON.parse(fs.readFileSync(path.join(feedDir, f), 'utf8'))) {
-      if (!(m.at >= from && m.at < to)) continue;
+    for (const match of JSON.parse(fs.readFileSync(path.join(feedDir, f), 'utf8'))) {
+      if (!(match.at >= from && match.at < to)) continue;
+      const m = Array.isArray(match.d) ? { ...match, d: match.d.map((x) => [currentName(x[0]), ...x.slice(1)]) } : match;
       const have = byId.get(m.id);
       if (have) { if (OVR.attachFeedStats(have, m)) joined++; }
       else if (m.k === 'ranked') { const g = OVR.feedGame(m); if (g) { byId.set(g.id, g); added++; } }
@@ -98,7 +126,7 @@ if (at >= 0) {
   const from = prev?.ended ? day(prev.ended) : s.start ? day(s.start) : 0;
   const asOf = day(s.ended);
   const { games, added } = archiveGames(from, asOf);
-  OVR.applyRanked(players, games, asOf);
+  applyRanked(players, games, asOf);
   const rows = (list) => '[\n' + list.map((p) => JSON.stringify(p)).join(',\n') + '\n]';
   fs.writeFileSync(file, rows(players));
   const rated = OVR.MODES.map(([mode, k]) => mode + ' ' + players.filter((p) => p[k + 'skill'] != null).length).join(', ');
@@ -115,7 +143,7 @@ if (at >= 0) {
   const from = cur.start ? day(cur.start) : 0;
   const { games: archived, added } = archiveGames(from, asOf + 1, out.games || []);
   const { games, joined, added: fromFeed } = withFeed(archived, from, asOf + 1);
-  OVR.applyRanked(out.players, games, asOf);
+  applyRanked(out.players, games, asOf);
   fs.writeFileSync(outFile, JSON.stringify(out));
   console.log(`Re-scored ${out.players.length} drivers as of ${out.generatedAt} with model ${OVR.VERSION}: ${games.length} games (${added} from the archive; feed stats on ${joined}, ${fromFeed} more from the feed).`);
 }

@@ -1,8 +1,11 @@
 # First Pick: notes for Claude
 
 Static scouting site for FRSim Rebuilt, published by GitHub Actions to https://firstpicks.github.io/. Driver OVR follows
-the owner's spec: scoring/defense/feeding 45/35/20 in 1v1 and 50/30/20 in team modes, opponent and teammate strength,
-robot choice, ranked 70% / tournaments 30%, recent games weighted more.
+the owner's spec: active (scoring) / inactive (defense + feeding) 50/50 in 1v1 and 60/40 in team modes, defense is points
+prevented (blocks don't count), each driver's last 50 games in 1v1 and last 70 in team modes, opponent and teammate
+strength, robot choice, ranked 70% / tournaments 30%, recent games weighted more. Only drivers with 100+ ranked games in
+total (all modes and seasons) are ranked. Seasons are not shown apart: the site has one ranking, and the last 50 / 70
+games can come from any season (`build/seasons.js` combines them).
 
 ## Branches
 - `main` is the live site. A bot commits "Data update" about every 30 minutes. Only workflow and collector-infrastructure

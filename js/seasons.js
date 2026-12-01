@@ -1,5 +1,5 @@
-/* Picks which season's data the page shows (from ?season=1, ?season=2 or ?season=all; default = Overall, all seasons)
-   and, for Overall, combines every season into one data set. Runs before js/runtime.js. */
+/* Combines every season into one data set. Seasons are no longer shown apart, so the site has one ranking: each mode
+   uses a driver's last 50 games in 1v1 and last 70 in 2v2 and 3v3, from any season. Runs before js/runtime.js. */
 (function () {
   const sel = window.FP_SEASON_SEL || { id: '1', ids: ['1'] };
   const S = window.FP_S || {};
@@ -25,6 +25,15 @@
     const olds = {}; for (const [o, n] of Object.entries(AL)) (olds[n] = olds[n] || []).push(o);
     for (const id of Object.keys(S)) for (const p of (S[id] && S[id].players) || []) if (olds[p.player]) p.was = olds[p.player];
   }
+  // Ranked games in every season (1v1 + 2v2 + 3v3) under each driver's current name. Only drivers with 100+ in total are
+  // ranked. Both names in one season: the row with more games, as above.
+  const CAREER = {};
+  for (const games of Object.values(window.FP_CAREER_BASE || {})) {
+    const season = {};
+    for (const [name, n] of Object.entries(games || {})) { const cur = AL[name] || name; season[cur] = Math.max(season[cur] || 0, n || 0); }
+    for (const [name, n] of Object.entries(season)) CAREER[name] = (CAREER[name] || 0) + n;
+  }
+  window.FP_CAREER = CAREER;
   // Seasons scored with older weights (wv below 3) get their mode skill rebuilt from the saved score parts with today's
   // weights (FRSim rating + peak only 5% in total, points scored not counted), then re-spread so 50 = that season's
   // average again. Same weights as pipeline/score.js.
@@ -132,11 +141,15 @@
     for (const p of parts.slice().reverse()) { const rows = (p[k] || []).filter((r) => !have.has(r.player)); rows.forEach((r) => out.push(r)); rows.forEach((r) => have.add(r.player)); }
     D[k] = out;
   }
-  // Drivers: records add up across seasons; skill and its parts are averaged by games played; rating is the newest one
-  const SUM = /^m[123]_(wins|losses|draws|games|h2hGames|h2hWins|h2hLosses|marginGames|pointsN|pointsAdjustedN|blocksN|resultGames|oppExpGames)$/;
+  // Drivers: records add up across seasons; the score, its parts and the card's per-game stats come from the same last
+  // 50 / 70 games; rating is the newest one
+  const SUM = /^m[123]_(wins|losses|draws|games|h2hGames|h2hWins|h2hLosses|marginGames|pointsN|pointsAdjustedN|pointsSplitN|stopsN|feedsN|resultGames|oppExpGames)$/;
+  // Counts of the games behind the score (not records): only the games that fit the window count
+  const WINDOW_SUM = /^m[123]_(pointsN|pointsAdjustedN|pointsSplitN|stopsN|feedsN|resultGames|oppExpGames)$/;
   const AVG = /^m[123]_(skill|c[A-Z][A-Za-z0-9]*|fairWinPct|avgMargin|mvpRate|strength|bestRobotScore)$/;
-  const SAMPLE_WEIGHT = { action: 'pointsAdjustedN', pointsScore: 'pointsAdjustedN', pointsAvg: 'pointsN',
-    pointsAdjustedAvg: 'pointsAdjustedN', robotBaseline: 'pointsAdjustedN', blocksAvg: 'blocksN', blocksScore: 'blocksN',
+  const SAMPLE_WEIGHT = { action: 'pointsAdjustedN', pointsScore: 'pointsAdjustedN', pointsAvg: 'pointsAdjustedN',
+    pointsAdjustedAvg: 'pointsAdjustedN', robotBaseline: 'pointsAdjustedN', stopsAvg: 'stopsN', stopsScore: 'stopsN',
+    defenseScore: 'stopsN', inactiveScore: 'stopsN', feedsAvg: 'feedsN', feedsScore: 'feedsN', feedsRaw: 'feedsN',
     resultAdjustment: 'resultGames', oppExp: 'oppExpGames' };
   const MAX = /^(m[123]_(peak|bestStreak)|hoursPlayed|playersMet|highScore)$/;
   const partIds = sel.ids.filter((i) => S[i] && S[i].players && S[i].players.length);
@@ -144,42 +157,57 @@
   const seasonAt = new Map(partIds.map((id) => [id, Date.parse(S[id].meta?.fullAt)]));
   const asOf = seasonAt.get(partIds[partIds.length - 1]);
   const by = {}, sid = new Map(); compatiblePlayers.forEach((rows, pi) => rows.forEach((r) => { sid.set(r, partIds[pi]); (by[r.player] = by[r.player] || []).push(r); }));
-  const rankedRecency = (row, at) => OVR.recency(seasonAt.get(sid.get(row)), at, OVR.RANKED_HALF_LIFE);
-  // How much a season's mode score counts: the games actually behind it (not the season's total games on record), weighted
-  // by when they were played. Older rows without those fields fall back to total games at the season's last update.
-  const evidence = (row, k, at) => (row[k + 'resultGames'] || row[k + 'games'] || 0) *
-    OVR.recency(row[k + 'gamesAt'] || seasonAt.get(sid.get(row)), at, OVR.RANKED_HALF_LIFE);
+  // Each driver's mode score uses only their last 50 games in 1v1 and last 70 in 2v2 and 3v3 (OVR.RANKED_WINDOW), across
+  // seasons: the newest season takes its games first and an earlier season counts only for what is left of the window.
+  // entries: newest first, [games on record, games behind the score, when they were played]. windowFit gives how many of
+  // each one's games behind the score fit (rows without those fields use games on record); windowWeights weighs those
+  // by how long ago they were played.
+  const windowFit = (mode, entries) => {
+    let left = OVR.RANKED_WINDOW[mode];
+    return entries.map(([onRecord, behind]) => {
+      const fit = Math.min(left, Math.max(onRecord || 0, behind || 0));
+      left -= fit;
+      return Math.min(fit, behind || onRecord || 0);
+    });
+  };
+  const windowWeights = (mode, entries, at) => windowFit(mode, entries).map((n, i) => n * OVR.recency(entries[i][2], at, OVR.RANKED_HALF_LIFE));
+  const seasonEntry = (row, k) => [row[k + 'games'], row[k + 'resultGames'], row[k + 'gamesAt'] || seasonAt.get(sid.get(row))];
+  // For one driver: per mode, each season row's share of its own games behind the score that fit the window, and their
+  // recency, so the card's game counts and per-game stats describe the same games as the score
+  const windowShares = (rows) => Object.fromEntries(OVR.MODES.map(([mode, k]) => {
+    const scored = rows.filter((r) => Number.isFinite(r[k + 'skill'])).reverse();   // newest season first
+    const entries = scored.map((r) => seasonEntry(r, k));
+    const fits = windowFit(mode, entries);
+    return [k, new Map(scored.map((r, i) => {
+      const behind = entries[i][1] || entries[i][0] || 0;
+      return [r, { share: behind ? fits[i] / behind : 0, recency: OVR.recency(entries[i][2], asOf, OVR.RANKED_HALF_LIFE) }];
+    }))];
+  }));
   // Ratings (and the board place and rank name that go with them) come from the newest season the mode was played in,
   // and remember which season, so rank names follow that season's rank system.
   const rateFrom = (o, rows) => { for (const k of ['m1_', 'm2_', 'm3_']) { const r = rows.slice().reverse().find((x) => x[k + 'rating'] != null && x[k + 'games']); if (!r) continue; o[k + 'rating'] = r[k + 'rating']; o[k + 'board'] = r[k + 'board'] ?? null; o[k + 'finalRank'] = r[k + 'finalRank'] ?? null; o[k + 'ratingSeason'] = sid.get(r); } return o; };
+  const MODE_PARTS = ['pointsScore', 'stopsScore', 'feedsScore', 'defenseScore', 'inactiveScore', 'baselineOvr', 'resultAdjustment'];
   const addSeasonInputs = (player, rows) => {
     if (!modern) return;
-    for (const [, k] of OVR.MODES) {
-      const inputs = rows.map((r) => [r, rows.length === 1 ? 1 : evidence(r, k, asOf)])
-        .filter(([r, w]) => Number.isFinite(r[k + 'skill']) && w > 0);
+    for (const [mode, k] of OVR.MODES) {
+      const scored = rows.filter((r) => Number.isFinite(r[k + 'skill'])).reverse();   // newest season first
+      const evidence = windowWeights(mode, scored.map((r) => seasonEntry(r, k)), asOf);
+      const inputs = scored.map((r, i) => [r, rows.length === 1 ? 1 : evidence[i]]).filter(([, w]) => w > 0);
       const total = inputs.reduce((sum, [, w]) => sum + w, 0);
       for (const [r, w] of inputs) {
         const field = k + 'season' + sid.get(r);
         player[field] = r[k + 'skill'];
         player[field + 'Share'] = w / total;
       }
-      let skill = OVR.weighted(inputs.map(([r, w]) => [r[k + 'skill'], w]));
-      // A mode with no games this season fades: its earlier-season score is pulled toward the driver's current level (this
-      // season's Ranked OVR, or 75 if they haven't played this season) by how much old evidence there is, which shrinks as
-      // those games age. A mode with games this season stays the plain blend.
-      const current = partIds[partIds.length - 1];
-      if (skill != null && !inputs.some(([r]) => sid.get(r) === current)) {
-        const now = rows.find((r) => sid.get(r) === current);
-        const level = Number.isFinite(now?.rankedOverall) ? now.rankedOverall : 75;
-        const old = inputs.reduce((sum, [r]) => sum + evidence(r, k, asOf), 0), keep = old / (old + 10);
-        skill = level + (skill - level) * keep;
-        player[k + 'faded'] = true;
-        // Shown as its own part, so the seasons' weights and the current level add up to the mode's score
-        for (const [r] of inputs) player[k + 'season' + sid.get(r) + 'Share'] *= keep;
-        player[k + 'fadeLevel'] = OVR.round(level);
-        player[k + 'fadeLevelShare'] = 1 - keep;
+      // A mode not played this season keeps its last score, since its last 50 / 70 games all come from earlier seasons
+      player[k + 'skill'] = OVR.round(OVR.weighted(inputs.map(([r, w]) => [r[k + 'skill'], w])));
+      // The parts behind it (active, inactive, the rating stand-in, results) come from the same games: same weights
+      for (const f of MODE_PARTS) player[k + f] = OVR.round(OVR.weighted(inputs.map(([r, w]) => [r[k + f], w])));
+      if (inputs.some(([r]) => r[k + 'shares'])) {
+        const mean = (get) => inputs.reduce((sum, [r, w]) => sum + w * (get(r) || 0), 0) / total;
+        player[k + 'shares'] = Object.fromEntries(['points', 'stops', 'feeds'].map((f) => [f, mean((r) => r[k + 'shares'] && r[k + 'shares'][f])]));
+        player[k + 'baselineOvrShare'] = mean((r) => r[k + 'baselineOvrShare']);
       }
-      player[k + 'skill'] = OVR.round(skill);
     }
   };
   D.players = Object.values(by).map((rows) => {
@@ -190,15 +218,20 @@
     }
     const o = Object.assign({}, rows[rows.length - 1]);
     const keys = new Set(rows.flatMap((r) => Object.keys(r)));
+    const fit = modern ? windowShares(rows) : null;
+    const inWindow = (f, r) => fit[f.slice(0, 3)].get(r) || { share: 0, recency: 0 };
     for (const f of keys) {
       const vals = rows.map((r) => r[f]);
       if (modern && /^m[123]_skill$/.test(f)) continue;
-      if (SUM.test(f)) o[f] = vals.reduce((s, v) => s + (v || 0), 0);
-      else if (MAX.test(f)) { const v = vals.filter((x) => x != null); o[f] = v.length ? Math.max(...v) : null; }
+      if (SUM.test(f)) {
+        o[f] = modern && WINDOW_SUM.test(f) ? rows.reduce((s, r) => s + Math.round((r[f] || 0) * inWindow(f, r).share), 0)
+          : vals.reduce((s, v) => s + (v || 0), 0);
+      } else if (MAX.test(f)) { const v = vals.filter((x) => x != null); o[f] = v.length ? Math.max(...v) : null; }
       else if (AVG.test(f) || SAMPLE_WEIGHT[f.slice(3)]) {
         const g = f.slice(0, 3) + (SAMPLE_WEIGHT[f.slice(3)] || 'games');
+        // Per-game stats behind the score: only the games that fit the window, newer ones counting more
         o[f] = OVR.round(OVR.weighted(rows.map((r) => [r[f], (r[g] || 0) *
-          (modern && SAMPLE_WEIGHT[f.slice(3)] ? rankedRecency(r, asOf) : 1)])));
+          (modern && SAMPLE_WEIGHT[f.slice(3)] ? inWindow(f, r).share * inWindow(f, r).recency : 1)])));
       } else if (/^m[123]_(bestRobot|mostPlayed|bestWith|bestWithRec|bestVs|bestVsRec|worstVs|worstVsRec|bestWin)$/.test(f)) {
         // Per-mode picks (best robot, best partner, matchups): from the season with the most games in that mode
         const g = f.slice(0, 3) + 'games'; const r = rows.filter((x) => x[f] != null).sort((a, b) => (b[g] || 0) - (a[g] || 0))[0]; o[f] = r ? r[f] : null;
@@ -245,9 +278,13 @@
         if (row[7] !== OVR.VERSION || row[0] == null) continue;
         const driver = AL[name] || name;
         const earlier = (by[driver] || []).filter((p) => sid.get(p) !== current);
-        const modeScores = Object.fromEntries(OVR.MODES.map(([, k], i) => [k + 'skill', OVR.weighted(
-          [[row[i + 1], row[i + 9]], ...earlier.map((p) => [p[k + 'skill'], evidence(p, k, date)])]
-        )]));
+        // Same window as above: that day's games first, then earlier seasons for what is left
+        const modeScores = Object.fromEntries(OVR.MODES.map(([mode, k], i) => {
+          const before = earlier.filter((p) => Number.isFinite(p[k + 'skill'])).reverse();
+          const now = Number.isFinite(row[i + 1]) ? row[i + 9] || 0 : 0;
+          const w = windowWeights(mode, [[now, now, date], ...before.map((p) => seasonEntry(p, k))], date);
+          return [k + 'skill', OVR.weighted([[row[i + 1], w[0]], ...before.map((p, j) => [p[k + 'skill'], w[j + 1]])])];
+        }));
         const earlierTournaments = (archivedTournaments.get(driver.toLowerCase()) || []).map((r) => [r.ovr, tournamentWeight(r, date)]);
         const tournament = OVR.weighted([[row[8], Math.max(1, row[12] || 0)], ...earlierTournaments]);
         scores[driver] = [OVR.rankedOverall(modeScores), ...row.slice(1, 8), OVR.round(tournament)];

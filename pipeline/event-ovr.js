@@ -203,8 +203,8 @@
       if (robots?.length) game.robots = robots;
     }
 
-    // Same model as ranked: scoring and points held down from every scored qualification and playoff game, FRSim blocks
-    // from the standings and match details, and the driver's FRSim-rating strength for anything that can't be measured.
+    // Same model as ranked: scoring and points prevented from every scored qualification and playoff game, and the
+    // driver's FRSim-rating strength for anything that can't be measured. Block counts stay in the data but aren't shown or counted.
     const byDriver = new Map();
     for (const [mode] of OVR.MODES) {
       const bucket = rated.get(mode);
@@ -212,10 +212,6 @@
       const model = OVR.scoringModel(OVR.scoreRows(bucket.games, mode, (g) => OVR.recency(g.at, asOf, halfLife)));
       const drivers = [...bucket.drivers.values()].map(({ name, samples }) => {
         const actions = {}, fit = model?.driver(name.toLowerCase());
-        if (samples.blocks) {
-          const { total, weight, n } = samples.blocks;
-          actions.blocks = { avg: total / weight, n, weight };
-        }
         if (fit?.points) actions.points = fit.points;
         if (fit?.stops) actions.stops = fit.stops;
         const rating = ratingOf ? ratingOf(name, mode) : null;

@@ -35,8 +35,8 @@ foreach ($s in $sets) {
   [System.IO.File]::WriteAllText("$root\data\$s.js", "(window.FP_DATA = window.FP_DATA || {}).$s = $json;`n", $enc)
 }
 
-# Seasons: every season with saved data gets its own files at seasons/<n>/<set>.js. The page loads the season picked
-# in the menu (?season=1, 2 or all; default = current season) and js/seasons.js combines them for "All seasons".
+# Seasons: every season with saved data gets its own files at seasons/<n>/<set>.js. Seasons are no longer shown apart:
+# the page loads every season and js/seasons.js combines them into one ranking.
 $cfg = Get-Content -Raw "$b\season.json" | ConvertFrom-Json
 $withData = @()
 foreach ($sz in $cfg.seasons) {
@@ -49,12 +49,19 @@ foreach ($sz in $cfg.seasons) {
   }
 }
 [System.IO.File]::WriteAllText("$root\js\seasons.js", [System.IO.File]::ReadAllText("$b\seasons.js"), $enc)
-# Renamed drivers (old name -> current name) from every season's "was" lists, loaded on every page so single-season
-# views also show current names
-$alias = [ordered]@{}
+# Renamed drivers (old name -> current name) from every season's "was" lists, and each driver's ranked games per season
+# (1v1 + 2v2 + 3v3; only drivers with 100+ in total are ranked), loaded on every page so single-season views also show
+# current names and know who is ranked
+$alias = [ordered]@{}; $career = [ordered]@{}
 foreach ($sz in $cfg.seasons) { $f = "$b\seasons\$($sz.id)\players.json"; if (-not (Test-Path $f)) { continue }
-  foreach ($row in @(([System.IO.File]::ReadAllText($f) | ConvertFrom-Json))) { foreach ($w in @($row.was)) { if ($w -and $w -ne $row.player) { $alias[[string]$w] = [string]$row.player } } } }
-[System.IO.File]::WriteAllText("$root\js\aliases.js", "window.FP_ALIAS_BASE = " + $(if ($alias.Count) { $alias | ConvertTo-Json -Compress } else { '{}' }) + ";`n", $enc)
+  $games = [ordered]@{}
+  foreach ($row in @(([System.IO.File]::ReadAllText($f) | ConvertFrom-Json))) {
+    foreach ($w in @($row.was)) { if ($w -and $w -ne $row.player) { $alias[[string]$w] = [string]$row.player } }
+    $games[[string]$row.player] = [int]$row.m1_games + [int]$row.m2_games + [int]$row.m3_games
+  }
+  $career[[string]$sz.id] = $games }
+[System.IO.File]::WriteAllText("$root\js\aliases.js", "window.FP_ALIAS_BASE = " + $(if ($alias.Count) { $alias | ConvertTo-Json -Compress } else { '{}' }) + ";`n" +
+  "window.FP_CAREER_BASE = " + $(if ($career.Count) { $career | ConvertTo-Json -Compress -Depth 3 } else { '{}' }) + ";`n", $enc)
 # Prediction check results (written by build/cloud/predict.mjs on GitHub)
 $pj = if (Test-Path "$b\data\predictions.json") { [System.IO.File]::ReadAllText("$b\data\predictions.json").Trim() } else { 'null' }
 [System.IO.File]::WriteAllText("$root\js\predictions.js", "window.FP_PRED = $pj;`n", $enc)
@@ -64,14 +71,9 @@ $tags += @"
   <script>
   (function () {
     var C = window.FP_SEASONS = $seasonInfo;
-    // Default view is the current season (who's best now); ?season=all adds every season together, ?season=1 picks one
-    var q = (new URLSearchParams(location.search).get('season') || C.current).toLowerCase();
-    if (q !== 'all' && !C.seasons.some(function (s) { return s.id === q; })) q = 'all';
-    var ids = q === 'all' ? C.withData : [q];
-    var prev = q === 'all' ? null : String(Number(q) - 1);
-    window.FP_SEASON_SEL = { id: q, ids: ids, prev: prev && C.withData.indexOf(prev) >= 0 ? prev : null };
-    if (window.FP_SEASON_SEL.prev) document.write('<script src="seasons/' + prev + '/players.js?v="><\/script>');
-    ids.forEach(function (id) { if (C.withData.indexOf(id) < 0) return; [$setList].forEach(function (s) { document.write('<script src="seasons/' + id + '/' + s + '.js?v=$v"><\/script>'); }); });
+    // Seasons are no longer shown apart: every season with data is loaded and js/seasons.js combines them into one ranking
+    window.FP_SEASON_SEL = { id: 'all', ids: C.withData, prev: null };
+    C.withData.forEach(function (id) { [$setList].forEach(function (s) { document.write('<script src="seasons/' + id + '/' + s + '.js?v=$v"><\/script>'); }); });
   })();
   </script>
   <script src="js/aliases.js?v=$v"></script>
