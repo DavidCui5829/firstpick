@@ -17,7 +17,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://firstpicks.github.io/og.png">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/style.css?v=202611301929">
+  <link rel="stylesheet" href="css/style.css?v=202611301933">
 </head>
 <body>
 <div class="fs">
@@ -407,7 +407,7 @@
           <li><b>Tournaments.</b> The same model on every scored qualification and playoff game, with FRSim blocks from the standings and match details.</li>
           <li><b>Recent games.</b> Game weight halves every 7 days in ranked and every 30 days in tournaments. Drivers with few games are pulled toward average.</li>
           <li><b>Overall.</b> Ranked makes up 70% and tournaments 30% when both are available. Ranked OVR uses 40% for 1v1, 30% for 2v2 and 30% for 3v3 across the modes you have placed in.</li>
-          <li><b>All Seasons.</b> Earlier seasons are placed on this season's scale by their own average and spread, with small samples pulled toward average, then blended by games played and how recent they are.</li>
+          <li><b>All Seasons.</b> Every season uses this same formula. Season 1 was re-scored from its last 11 days of archived games (Nov 17-27), with no block counts, so its defense is points held down only. Seasons are blended by games played and how recent they are.</li>
         </ul>
         <p><b>Prediction check.</b> <span data-draw="predcheck" data-source="players">—</span></p>
         <p><b>Tested against real results.</b> <span data-draw="accuracy" data-source="players eventQuals eventPlayoffs">—</span></p>
@@ -455,16 +455,16 @@
     var prev = q === 'all' ? null : String(Number(q) - 1);
     window.FP_SEASON_SEL = { id: q, ids: ids, prev: prev && C.withData.indexOf(prev) >= 0 ? prev : null };
     if (window.FP_SEASON_SEL.prev) document.write('<script src="seasons/' + prev + '/players.js?v="><\/script>');
-    ids.forEach(function (id) { if (C.withData.indexOf(id) < 0) return; ['players','robots','teammates','rivals','tournament','events','playerEvents','excluded','eventQuals','eventPlayoffs','meta','history'].forEach(function (s) { document.write('<script src="seasons/' + id + '/' + s + '.js?v=202611301929"><\/script>'); }); });
+    ids.forEach(function (id) { if (C.withData.indexOf(id) < 0) return; ['players','robots','teammates','rivals','tournament','events','playerEvents','excluded','eventQuals','eventPlayoffs','meta','history'].forEach(function (s) { document.write('<script src="seasons/' + id + '/' + s + '.js?v=202611301933"><\/script>'); }); });
   })();
   </script>
-  <script src="js/aliases.js?v=202611301929"></script>
-  <script src="pipeline/ovr.js?v=202611301929"></script>
-  <script src="js/seasons.js?v=202611301929"></script>
-  <script src="js/predictions.js?v=202611301929"></script>
-  <script src="js/config.js?v=202611301929"></script>
-  <script src="js/runtime.js?v=202611301929"></script>
-  <script src="js/app.js?v=202611301929"></script>
+  <script src="js/aliases.js?v=202611301933"></script>
+  <script src="pipeline/ovr.js?v=202611301933"></script>
+  <script src="js/seasons.js?v=202611301933"></script>
+  <script src="js/predictions.js?v=202611301933"></script>
+  <script src="js/config.js?v=202611301933"></script>
+  <script src="js/runtime.js?v=202611301933"></script>
+  <script src="js/app.js?v=202611301933"></script>
   <script>FP_START();</script>
 </body>
 </html>

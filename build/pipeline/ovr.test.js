@@ -199,6 +199,18 @@ test('expected results use both sides scoring and defense, including drivers out
   assert.ok(Math.abs(model.winChance({ id: 'new', A: ['X'], B: ['Y'] }) - 0.5) < 0.05);
 });
 
+test('a reference group sets the scale, so a weak field does not inflate the top', () => {
+  const drivers = [
+    { name: 'Top', rating: 1500, actions: { points: { avg: 900, n: 40 } } },
+    ...[800, 820, 840, 860].map((avg, i) => ({ name: 'Rated' + i, rating: 1300, actions: { points: { avg, n: 40 } } })),
+    ...Array.from({ length: 30 }, (_, i) => ({ name: 'Weak' + i, actions: { points: { avg: 300, n: 40 } } }))
+  ];
+  const all = OVR.rateMode('3v3', drivers, []).get('top');
+  const rated = OVR.rateMode('3v3', drivers, [], { reference: (d) => d.rating != null }).get('top');
+  assert.ok(all.actions.points.raw > 90);
+  assert.ok(rated.actions.points.raw < 90);
+});
+
 test('a mode with no measured games gets no score, even with a rating', () => {
   const games = [];
   for (let i = 0; i < 6; i++) games.push({ id: 'g' + i, mode: '2v2', A: ['A', 'B'], B: ['C', 'D'], y: 1, score: [900, 800] });

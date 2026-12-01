@@ -86,17 +86,20 @@ The cloud collector uses FRSim's public leaderboards, profiles and event data.
 
 ### Driver OVR
 
-Overall is **70% ranked and 30% tournaments** when a driver has both scores. Ranked OVR blends placed modes using weights of 40% for 1v1, 30% for 2v2 and 30% for 3v3. Each mode uses the available sources. A score based on ranked evidence alone uses Ranked OVR.
+Overall is **70% ranked and 30% tournaments** when a driver has both. Ranked OVR blends the modes a driver has placed in, 40% 1v1, 30% 2v2 and 30% 3v3. A mode with nothing measured (no scored games, no results) gets no score; a rating alone isn't an OVR.
 
-The full scoring, defense and feeding weights are **45/35/20** in 1v1 and **50/30/20** in team modes. In ranked play, missing action weights go to the FRSim rating baseline. Tournament OVR shares the weight across measured actions. Ranked 1v1 uses side scores. Ranked team modes and tournaments use individual fuel from verified replays. For OVR, a score needs a verified robot and a baseline for that robot in that mode. Defense uses official FRSim blocks from ranked match history and tournament standings. Feeding still needs a verified definition. Verified autonomous and teleop breakdowns appear on the event page as alliance totals.
+Each mode's OVR is **scoring, defense and feeding at 45/35/20 in 1v1 and 50/30/20 in 2v2 and 3v3**, plus an adjustment for results:
 
-Each robot baseline accounts for driver strength using results from drivers who switch robots. It requires at least four observations across at least two drivers, including a driver who used another robot. Sparse baselines pull toward the mode average. Each match contributes **points minus robot baseline plus mode average** to the scoring component. Tournament qualification points remain visible in the event standings. The official qualification averages lack game-level robot IDs, so the tournament scoring component uses verified replays.
+- **Scoring and defense** come from one fit over every scored game this season (the game archive plus profiles): a side's total is each driver's scoring, plus the robot each one used, minus the other side's defense. Scoring is what a driver adds with an average robot against average defense. Defense is 75% points held down (how far below their usual the opponents score) and 25% FRSim's block count. Points held down follows winning far more closely than blocks (correlation 0.41 vs -0.10 with 1v1 win rate).
+- **Feeding** isn't in FRSim's data yet, so the FRSim rating stands in for it, and for anything else not measured.
+- **Results** move the score by how much a driver won beyond what both sides' scoring, defense and robots predicted, teammates and opponents outside the top 100 included.
+- Scores are placed among the rated drivers (75 = average, 10 points = one spread), and small samples are pulled toward average. Part scores can run past the 40-99 scale (shown as 99+); the final OVR can't.
 
-The model compares actions within the same mode, pulls small samples toward the field average, and adjusts for results against the expected strength of each lineup. FRSim rated strength supplies a ranked starting point when actions are missing. All Seasons blends the mode OVR displayed in each season, weighted by games played and recency.
+**Tournaments** use the same model on every scored qualification and playoff game, plus FRSim blocks from the standings and match details, measured against drivers with a ranked rating so a big field doesn't inflate the top. Newer games count more: weight halves every **7 days** in ranked and every **30 days** in tournaments.
 
-Newer games count more for both measured actions and results. Ranked game weight halves every **7 days** and tournament game weight halves every **30 days**. Tournament qualification averages use the event date because there is one public average per driver.
+**Seasons:** every season uses this formula. Season 1 was re-scored from its archived games (Nov 17-27; no block counts, so defense is points held down) with `node build/pipeline/rescore.js --season 1 --events`. The site opens on the current season; Overall blends seasons by games played and recency.
 
-Run the model checks with `node --test build/pipeline/ovr.test.js`.
+**Checks:** `node --test build/pipeline/ovr.test.js`, plus a backtest on games played after the data was collected (Nov 30: 72.5% of 1v1 winners, vs 69.3% for the previous model and 70.3% for FRSim rating).
 
 ## Preview site
 

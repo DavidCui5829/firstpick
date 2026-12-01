@@ -596,7 +596,7 @@ section[id], [data-lb] { scroll-margin-top: 110px; }
           <li><b>Tournaments.</b> The same model on every scored qualification and playoff game, with FRSim blocks from the standings and match details.</li>
           <li><b>Recent games.</b> Game weight halves every 7 days in ranked and every 30 days in tournaments. Drivers with few games are pulled toward average.</li>
           <li><b>Overall.</b> Ranked makes up 70% and tournaments 30% when both are available. Ranked OVR uses 40% for 1v1, 30% for 2v2 and 30% for 3v3 across the modes you have placed in.</li>
-          <li><b>All Seasons.</b> Earlier seasons are placed on this season's scale by their own average and spread, with small samples pulled toward average, then blended by games played and how recent they are.</li>
+          <li><b>All Seasons.</b> Every season uses this same formula. Season 1 was re-scored from its last 11 days of archived games (Nov 17-27), with no block counts, so its defense is points held down only. Seasons are blended by games played and how recent they are.</li>
         </ul>
         <p><b>Prediction check.</b> <span data-draw="predcheck" data-source="players">—</span></p>
         <p><b>Tested against real results.</b> <span data-draw="accuracy" data-source="players eventQuals eventPlayoffs">—</span></p>
@@ -1412,7 +1412,7 @@ FS.HELP_LIST = [
   ['Robots', 'Recent record', 'Ranked wins and losses with this robot in the driver\'s last 30 ranked games. FRSim only keeps the last 30, so this is a small sample and counts very little.', ['Recent win %', 'Ranked record', 'Ranked win %']],
   ['Robots', 'Best score', 'The driver\'s highest score with this robot.', []],
   ['Robots', 'Score vs field', 'That best score compared with the typical best score of top drivers on the same robot. 100% = typical; 120% = 20% higher.', []],  ['Tools', '1v1 win chance', 'Who would likely win a 1v1, from rating (45%), head-to-head (35%) and OVR (20%).', []],
-  ['Overall', 'Season', 'Pick what to show with the Overall / Season 2 / Season 1 toggle at the top (or the gold menu). The current season is the default. Overall adds every season together, with last season scored by its own (older) formula. Season 1 ended Nov 28 and shows its final standings, which never change. Season 2 is live and updates every 30 minutes. In Overall: records add up, OVR uses games from every season, and tournaments from every season count. Rank badges follow each season\'s own rank names.', ['All seasons', 'Season 1', 'Season 2']],
+  ['Overall', 'Season', 'Pick what to show with the Overall / Season 2 / Season 1 toggle at the top (or the gold menu). The current season is the default. Overall adds every season together; Season 1 was re-scored with the current formula. Season 1 ended Nov 28 and shows its final standings, which never change. Season 2 is live and updates every 30 minutes. In Overall: records add up, OVR uses games from every season, and tournaments from every season count. Rank badges follow each season\'s own rank names.', ['All seasons', 'Season 1', 'Season 2']],
   ['Tools', 'Alliance OVR', 'The average OVR of the three drivers, plus or minus a little for how well each pair has done together.', ['Chemistry']],
 ];
 FS.HELP = {};

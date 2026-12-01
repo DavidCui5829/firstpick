@@ -170,9 +170,13 @@
   function rateMode(mode, drivers, games, timing = {}) {
     const weights = actionWeights(mode);
     const metrics = Object.keys(weights);
-    const ratingField = standardize(drivers.map((d) => d.rating).filter(observed), 100);
+    // The scale (75 = average, 10 = one spread) comes from a reference group when given: tournaments use drivers with a
+    // ranked rating, so a field full of newer players doesn't push the top drivers' scores far above ranked ones
+    const picked = timing.reference ? drivers.filter(timing.reference) : drivers;
+    const ref = picked.length >= 5 ? picked : drivers;
+    const ratingField = standardize(ref.map((d) => d.rating).filter(observed), 100);
     const fields = Object.fromEntries(metrics.map((metric) => [
-      metric, standardize(drivers.map((d) => d.actions?.[metric]?.avg).filter(Number.isFinite), MIN_SPREAD[metric])
+      metric, standardize(ref.map((d) => d.actions?.[metric]?.avg).filter(Number.isFinite), MIN_SPREAD[metric])
     ]));
     const rows = new Map();
     const strength = new Map();

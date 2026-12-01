@@ -34,6 +34,40 @@ function archiveGames(from, to, extra = []) {
   return { games: [...games.values()], added };
 }
 
+// Tournament OVR for an ended season: the season's official events (build/seasons/<id>/events.json) are read again from
+// FRSim's public event data and scored with the current tournament model. Each driver's FRSim rating that season stands
+// in for anything that can't be measured. About one request per event and one per playoff series.
+async function rescoreEvents(id, players, asOf, rows) {
+  const EVENTS = require('./event-ovr');
+  const sdir = path.join(root, 'seasons', id);
+  const read = (n) => JSON.parse(fs.readFileSync(path.join(sdir, n + '.json'), 'utf8').replace(/^﻿/, ''));
+  const API = 'https://reefscape-ws.frsim.com';
+  let requests = 0;
+  const get = async (url) => {
+    requests++;
+    const r = await fetch(API + url, { headers: { 'user-agent': 'FirstPick (re-scoring saved events)' }, signal: AbortSignal.timeout(15000) });
+    if (!r.ok) throw new Error(url + ' answered ' + r.status);
+    return r.json();
+  };
+  const entries = [];
+  for (const e of read('events').filter((e) => e.game === 'rebuilt')) entries.push({ id: e.eventId, mode: e.mode, event: (await get('/events/' + encodeURIComponent(e.eventId))).event });
+  const byName = new Map(players.map((p) => [p.player.toLowerCase(), p]));
+  const ratingOf = (name, mode) => {
+    const p = byName.get(name.toLowerCase());
+    if (!p) return null;
+    return p['m' + mode[0] + '_rating'] ?? (Math.max(0, ...['m1_', 'm2_', 'm3_'].map((k) => p[k + 'rating'] || 0)) || null);
+  };
+  const data = await EVENTS.collect(entries, (eid, sid) => get('/events/' + encodeURIComponent(eid) + '/match/' + encodeURIComponent(sid)).then((j) => j.match), asOf, {}, ratingOf);
+  // Old tournament OVRs are cleared first, so nobody keeps a score from the earlier formula
+  const out = {
+    tournament: read('tournament').map(({ ovr, ovrGames, ovrScoringGames, ...r }) => r),
+    eventQuals: read('eventQuals'), playerEvents: read('playerEvents'), eventPlayoffs: read('eventPlayoffs')
+  };
+  const next = EVENTS.enrich(out, data);
+  for (const [name, list] of Object.entries(next)) fs.writeFileSync(path.join(sdir, name + '.json'), rows(list));
+  console.log(`Re-scored season ${id} tournaments: ${entries.length} events, ${next.tournament.filter((t) => t.ovr != null).length} drivers with a tournament OVR, ${requests} requests.`);
+}
+
 const args = process.argv.slice(2);
 const at = args.indexOf('--season');
 if (at >= 0) {
@@ -48,9 +82,12 @@ if (at >= 0) {
   const asOf = day(s.ended);
   const { games, added } = archiveGames(from, asOf);
   OVR.applyRanked(players, games, asOf);
-  fs.writeFileSync(file, '[\n' + players.map((p) => JSON.stringify(p)).join(',\n') + '\n]');
+  const rows = (list) => '[\n' + list.map((p) => JSON.stringify(p)).join(',\n') + '\n]';
+  fs.writeFileSync(file, rows(players));
   const rated = OVR.MODES.map(([mode, k]) => mode + ' ' + players.filter((p) => p[k + 'skill'] != null).length).join(', ');
   console.log(`Re-scored season ${id} (${players.length} drivers; rated ${rated}) as of ${s.ended} with model ${OVR.VERSION}: ${added} archived games.`);
+  // --events: also re-score that season's tournaments, reading the official events again from FRSim's public event data
+  if (args.includes('--events')) rescoreEvents(id, players, asOf, rows).catch((error) => { console.error(error); process.exit(1); });
 } else {
   const outFile = args[0];
   if (!outFile) { console.error('Usage: node build/pipeline/rescore.js <output.json>  |  --season <ended season id>'); process.exit(1); }
