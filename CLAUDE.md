@@ -2,7 +2,7 @@
 
 Static scouting site for FRSim Rebuilt, published by GitHub Actions to https://firstpicks.github.io/. Driver OVR follows
 the owner's spec: active (scoring) / inactive (defense + feeding) 50/50 in 1v1 and 60/40 in team modes, defense is points
-prevented (blocks don't count), each driver's last 50 games in 1v1 and last 70 in team modes, opponent and teammate
+prevented (blocks don't count), each driver's last 75 games in 1v1 and last 150 in team modes (model 23; the spec said 50 / 70), opponent and teammate
 strength, robot choice, ranked 70% / tournaments 30%. Since model 22 older ranked games count less (the owner's call,
 reversing model 13's equal weighting): a game's weight halves every 21 days from now (`RANKED_HALF_LIFE`), and the FRSim rating is not part of OVR anywhere (no stand-in, no pull toward it). Only drivers with 100+ ranked games in
 total (all modes and seasons) are ranked. Seasons are not shown apart: the site has one ranking. Since model 11 the
@@ -39,7 +39,12 @@ over the games in the drivers' windows, put on the OVR scale over the mode's rat
 mode OVR; the actions and result adjustment keep the rest. 1v1 doesn't use it. Exposed as `m2_winOvr` / `m3_winOvr`. Model 22 (the owner's call, "punish data from a
 while ago"): ranked games halve every 21 days (scoring and defense fit, feeding, result adjustment, win strength). The
 few-game pull toward 75 still counts games one each; counting them by age gained nothing. 14 and 30 days cost about the
-same in the backtest; 7 days did worse.
+same in the backtest; 7 days did worse. Model 23 (the owner: "optimize the number of games counted too, play around with
+everything"): a lab sweep of windows x half-life (150 runs), then every other free setting. Windows are now 75 in 1v1 and
+150 in 2v2/3v3 (`RANKED_WINDOW`, was the spec's 50 / 70), `MISSING_KEEP` 0.3, `WIN_WEIGHT` 15%, half-life kept at 21
+days. Backtest 3315 -> 3335 games right; built list agreement 79.8% -> 79.3% (top 27 / 15 unchanged). Everything else
+(result scale and pull, part pull, scoring prior, active/inactive shares, mode weights, tournament half-life, prior,
+pull and the 70/30 split) sat on a plateau or did worse.
 
 ## Branches
 - `main` is the live site. A bot commits "Data update" about every 30 minutes. Only workflow and collector-infrastructure

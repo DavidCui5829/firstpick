@@ -375,7 +375,7 @@ FS.modeCard = (p, m, k, color, cmp) => {
     if (p[k + 'stopsN'] > 0) row('Points prevented / game', (p[k + 'stopsAvg'] > 0 ? '+' : '') + p[k + 'stopsAvg'] + ' over ' + p[k + 'stopsN'] + ' ranked games');
     if (p[k + 'feedsN'] > 0) row('Fuel fed / game', p[k + 'feedsRaw'] + ' over ' + p[k + 'feedsN'] + (p[k + 'feedsN'] === 1 ? ' ranked game' : ' ranked games') + ' (robot-adjusted ' + p[k + 'feedsAvg'] + ')');
     row('Result adjustment', delta == null ? '—' : (delta > 0 ? '+' : '') + delta + ' OVR over ' + p[k + 'resultGames'] + ' ranked games');
-    // 2v2 and 3v3: who wins, adjusted for opponents and teammates (25% of the Mode OVR)
+    // 2v2 and 3v3: who wins, adjusted for opponents and teammates (15% of the Mode OVR)
     if (m !== '1v1') row('Win strength', p[k + 'winOvr'] ?? '—');
   } else if (m !== '1v1') row('Carried check', p[k + 'carry'] ? '−' + p[k + 'carry'] + ' (wins came with strong partners)' : 'No penalty');
   if (m !== '1v1') row('Best with',p[k + 'bestWith'] ? p[k + 'bestWith'] + ' (' + p[k + 'bestWithRec'] + ')' : '—');
@@ -550,7 +550,7 @@ FS.modeRankingShares = (p, k) => {
 FS.overallRankingShares = (p) => {
   if (!FS.modern) return {};
   const { tournamentShare, rankedModeWeights } = window.FP_OVR;
-  // Every mode keeps its weight: one not played counts halfway between 75 and the driver's other modes. A tournament OVR
+  // Every mode keeps its weight: one not played counts 30% of the way from 75 to the driver's other modes. A tournament OVR
   // from few games gives part of its 30% back to ranked.
   const t = p.tourneyScore == null ? 0 : tournamentShare(p.tourneyGames);
   return { rankedOverall: 1 - t, tourneyScore: t,
@@ -741,10 +741,10 @@ dash.draw('accuracy', (el) => {
 FS.HELP_LIST = [
   ['Overall', 'Overall OVR', 'Overall is 70% ranked and 30% tournaments when both scores are available. A tournament OVR from few recent games counts less: its 30% is scaled by games / (games + 8), where a game counts half for every 7 days before the latest tournament. With ranked evidence alone, Overall uses Ranked OVR.', ['Overall', 'Overall OVR', 'Average skill']],
   ['Overall', 'Overall rank', 'Where your Overall OVR places you among the top drivers on First Pick. Only drivers with 100 or more ranked games in total (all modes and seasons) get a rank.', ['#']],
-  ['Overall', 'Ranked', 'Ranked OVR combines the three modes, each counting the same. A mode with no score counts halfway between average (75) and your average in the other modes.', ['Ranked OVR', 'Ranked skill']],
-  ['Overall', 'Scoring OVR', 'Your scoring (Active) across the three modes, each counting the same. A mode with no score counts halfway between average (75) and your average in the other modes.', ['Scoring overall']],
+  ['Overall', 'Ranked', 'Ranked OVR combines the three modes, each counting the same. A mode with no score counts 30% of the way from average (75) to your average in the other modes.', ['Ranked OVR', 'Ranked skill']],
+  ['Overall', 'Scoring OVR', 'Your scoring (Active) across the three modes, each counting the same. A mode with no score counts 30% of the way from average (75) to your average in the other modes.', ['Scoring overall']],
   ['Overall', 'Tournaments', 'Tournament OVR uses the same model as ranked on the scored qualification and playoff games of every tournament the driver drove in. A tournament\'s weight halves every 7 days before the latest one. It contributes up to 30% of Overall, less when the driver has few recent tournament games.', ['Tournament OVR', 'Event score']],
-  ['Overall', '1v1 / 2v2 / 3v3', 'Your score in that mode comes from your last 50 games in 1v1 or your last 70 in 2v2 and 3v3: measured actions, plus an adjustment for results and the strength of each side.', ['1v1', '2v2', '3v3', 'Skill']],
+  ['Overall', '1v1 / 2v2 / 3v3', 'Your score in that mode comes from your last 75 games in 1v1 or your last 150 in 2v2 and 3v3: measured actions, plus an adjustment for results and the strength of each side.', ['1v1', '2v2', '3v3', 'Skill']],
   ['Overall', 'This week', 'How much your Overall OVR went up or down in the last 7 days. The line shows your OVR day by day.', ['7 days', 'Change in 7 days']],
   ['Overall', 'Last played', 'The date of your most recent ranked game.', ['Days since played', 'Points lost to inactivity']],
 
@@ -764,18 +764,18 @@ FS.HELP_LIST = [
   ['Mode stats', 'Form', 'Change in FRSim rating over the last 20 games in that mode.', ['Trend']],
   ['Mode stats', 'MVP rate', 'How often FRSim named you MVP in the sampled ranked games.', ['MVP']],
   ['Mode stats', 'Result adjustment', 'OVR gained or lost from results compared with what both sides\' scoring, defense and robots predicted. Small samples count less.', []],
-  ['Mode stats', 'Win strength', '2v2 and 3v3 only. Who wins, adjusted for opponents and teammates, on the OVR scale (75 is average). Each driver has one strength and a team is the average of its drivers, fitted over every game in the window at once. Winning with a strong teammate counts less. It makes up 25% of the Mode OVR.', []],
+  ['Mode stats', 'Win strength', '2v2 and 3v3 only. Who wins, adjusted for opponents and teammates, on the OVR scale (75 is average). Each driver has one strength and a team is the average of its drivers, fitted over every game in the window at once. Winning with a strong teammate counts less. It makes up 15% of the Mode OVR.', []],
   ['Mode stats', 'Games sampled', 'Completed ranked games with both lineups available.', []],
-  ['Mode stats', 'Points / game', 'Your average points per ranked game, over your last 50 games in 1v1 or 70 in 2v2 and 3v3. Older games count less (half every 21 days). In 2v2 and 3v3 it\'s your own share of your alliance\'s points wherever the match feed lists each driver\'s points.', []],
-  ['Mode stats', 'Replay fuel / game', 'Your alliance\'s average score per driver in ranked 2v2 or 3v3, over your last 50 games in 1v1 or 70 in 2v2 and 3v3. Every game counts the same.', []],
+  ['Mode stats', 'Points / game', 'Your average points per ranked game, over your last 75 games in 1v1 or 150 in 2v2 and 3v3. Older games count less (half every 21 days). In 2v2 and 3v3 it\'s your own share of your alliance\'s points wherever the match feed lists each driver\'s points.', []],
+  ['Mode stats', 'Replay fuel / game', 'Your alliance\'s average score per driver in ranked 2v2 or 3v3, over your last 75 games in 1v1 or 150 in 2v2 and 3v3. Every game counts the same.', []],
   ['Mode stats', 'Robot baseline / game', 'Points per game the robots you used would score for an average driver. Drivers who switch robots show how much each robot adds.', []],
   ['Mode stats', 'Robot-adjusted scoring', 'Your points per game with the robot effect and the defense you faced taken out.', []],
   ['Tournaments', 'Own points / game', 'Individual points per qualification game as reported in official standings.', []],
   ['Mode stats', 'Defense', 'Points prevented per game: how far below their usual your opponents score against you, compared with an average defender. Blocks don\'t count. Part of inactive: about 32% of the mix in 1v1 and 24% in 2v2 and 3v3.', ['Defense OVR']],
   ['Mode stats', 'Points prevented / game', 'How many points below their usual your opponents score against you, compared with an average defender. Their usual already accounts for their robot.', []],
-  ['Mode stats', 'Alliance points / driver', 'Your alliance\'s average score divided by its drivers, over your last 50 games in 1v1 or 70 in 2v2 and 3v3. Every game counts the same.', []],
-  ['Mode stats', 'Seasons', 'How much of this mode score comes from each season. Each mode uses your last 50 games in 1v1 or last 70 in 2v2 and 3v3, newest first.', []],
-  ['Mode stats', 'Fuel fed / game', 'Fuel you passed per ranked game, from FRSim\'s match feed (Dec 1, 2026 on), over your last 50 games in 1v1 or 70 in 2v2 and 3v3. Older games count less (half every 21 days). Robot-adjusted takes out how much your robot usually adds.', []],
+  ['Mode stats', 'Alliance points / driver', 'Your alliance\'s average score divided by its drivers, over your last 75 games in 1v1 or 150 in 2v2 and 3v3. Every game counts the same.', []],
+  ['Mode stats', 'Seasons', 'How much of this mode score comes from each season. Each mode uses your last 75 games in 1v1 or last 150 in 2v2 and 3v3, newest first.', []],
+  ['Mode stats', 'Fuel fed / game', 'Fuel you passed per ranked game, from FRSim\'s match feed (Dec 1, 2026 on), over your last 75 games in 1v1 or 150 in 2v2 and 3v3. Older games count less (half every 21 days). Robot-adjusted takes out how much your robot usually adds.', []],
   ['Mode stats', 'Feeding', 'Fuel passed per game, from FRSim\'s official match feed (it records passing from Dec 1, 2026), with the robot\'s effect taken out. Part of inactive: up to about 18% of the mix in 1v1 and 16% in 2v2 and 3v3. It gets that full weight as passing data builds up. Until then, defense makes up all of inactive.', []],
   ['Mode stats', 'Confidence', 'How sure the numbers are, from how many games you have played: Low under 50, Medium 50-149, High 150+.', []],
   ['Mode stats', 'Top-100 board', 'Your place on FRSim\'s own top-100 leaderboard for that mode.', ['Board #']],
@@ -812,7 +812,7 @@ FS.HELP_LIST = [
   ['Robots', 'Recent record', 'Ranked wins and losses with this robot in the driver\'s last 30 ranked games. FRSim only keeps the last 30, so this is a small sample and counts very little.', ['Recent win %', 'Ranked record', 'Ranked win %']],
   ['Robots', 'Best score', 'The driver\'s highest score with this robot.', []],
   ['Robots', 'Score vs field', 'That best score compared with the typical best score of top drivers on the same robot. 100% = typical; 120% = 20% higher.', []],  ['Tools', '1v1 win chance', 'Who would likely win a 1v1, from rating (45%), head-to-head (35%) and OVR (20%).', []],
-  ['Overall', 'Seasons combined', 'All seasons count together as one ranking. Records add up, each mode uses your last 50 games in 1v1 or last 70 in 2v2 and 3v3 from any season, and tournaments from every season count, newer ones more. Season 1 was re-scored with the current formula. Rank badges follow each season\'s own rank names.', ['All seasons', 'Season', 'Season 1', 'Season 2']],
+  ['Overall', 'Seasons combined', 'All seasons count together as one ranking. Records add up, each mode uses your last 75 games in 1v1 or last 150 in 2v2 and 3v3 from any season, and tournaments from every season count, newer ones more. Season 1 was re-scored with the current formula. Rank badges follow each season\'s own rank names.', ['All seasons', 'Season', 'Season 1', 'Season 2']],
   ['Tools', 'Alliance OVR', 'The average OVR of the three drivers, plus or minus a little for how well each pair has done together.', ['Chemistry']],
 ];
 FS.HELP = {};

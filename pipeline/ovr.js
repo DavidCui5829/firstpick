@@ -9,7 +9,7 @@
   // 13: the FRSim rating is no longer part of OVR, and recent games no longer count more (the owner's calls). OVR comes
   // only from scoring, defense, feeding and results. A part measured from few games sits near average (75); missing
   // feeding leaves inactive to defense. Every game in a driver's last 50 / 70 counts the same; results count a bit more.
-  const VERSION = 22;
+  const VERSION = 23;
   const MODES = [['1v1', 'm1_'], ['2v2', 'm2_'], ['3v3', 'm3_']];
   const rankedModeWeights = { '1v1': 1 / 3, '2v2': 1 / 3, '3v3': 1 / 3 };
   const rankedWeight = 0.70;
@@ -40,13 +40,13 @@
   const TOURNAMENT_PULL = 8;
   // A mode with no score counts this far from average (75) toward the driver's own average in the modes they play
   // (0: counts as 75; 1: counts as their own average). Used in Ranked OVR and Scoring OVR.
-  const MISSING_KEEP = 0.5;
+  const MISSING_KEEP = 0.3;
   // How many games of passing data feeding needs to carry half its weight inside inactive
   const FEED_PULL = 10;
-  // Each driver's ranked OVR in a mode uses only their most recent games there (the owner's spec): 50 in 1v1, 70 in 2v2
-  // and 3v3, counted back from now, from any season. Older games still help rate the other drivers in them, with this
+  // Each driver's ranked OVR in a mode uses only their most recent games there: 75 in 1v1, 150 in 2v2
+  // and 3v3 (model 23, tuned with the backtest; the owner's spec was 50 / 70), counted back from now, from any season. Older games still help rate the other drivers in them, with this
   // driver's current values.
-  const RANKED_WINDOW = { '1v1': 50, '2v2': 70, '3v3': 70 };
+  const RANKED_WINDOW = { '1v1': 75, '2v2': 150, '3v3': 150 };
   // The owner's spec: active contribution (scoring) and inactive contribution (what a driver does while their hub is
   // inactive: defense and feeding) weigh 50/50 in 1v1 and 60/40 in 2v2 and 3v3.
   const actionShares = (mode) => mode === '1v1' ? { active: 0.50, inactive: 0.50 } : { active: 0.60, inactive: 0.40 };
@@ -62,7 +62,7 @@
   // a team's is its drivers' average, and the gap sets the chance of winning (Bradley-Terry), fit over the games in the
   // drivers' windows. It is put on the OVR scale (75 average, 10 one spread) and mixed into the mode's OVR with this weight.
   // 1v1 keeps its result adjustment alone: there the opponent is the only other driver, which that adjustment already uses.
-  const WIN_WEIGHT = { '1v1': 0, '2v2': 0.25, '3v3': 0.25 };
+  const WIN_WEIGHT = { '1v1': 0, '2v2': 0.15, '3v3': 0.15 };
   // How hard the win-strength fit pulls a driver toward average (as a prior on the logit scale), so few games stay modest
   const WIN_PRIOR = 1;
   const MIN_SPREAD = { points: 50, stops: 25, feeds: 10 };
@@ -584,7 +584,7 @@
     }
   }
 
-  // The three modes with rankedModeWeights. A mode the driver has no score in counts halfway between average (75) and
+  // The three modes with rankedModeWeights. A mode the driver has no score in counts 30% of the way from average (75) toward
   // their own average in the modes they play, so playing every mode well still ranks above skipping one; with no score
   // in any mode there is none.
   function acrossModes(player, field) {

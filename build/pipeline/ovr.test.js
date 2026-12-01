@@ -16,9 +16,10 @@ test('overall and action weights use available sources only', () => {
   assert.equal(OVR.overall(80, 100, 8), 83);
   assert.equal(OVR.overall(80, 100, 0), 80);
   assert.equal(OVR.overall(null, 100, 5), 100);
-  // Model 14: the three modes count the same; a mode with no score counts halfway between 75 and the driver's own average
+  // Model 14: the three modes count the same; a mode with no score counts 30% of the way from 75 to the driver's own
+  // average (model 23)
   assert.equal(OVR.rankedOverall({ m1_skill: 90, m2_skill: 80, m3_skill: 70 }), 80);
-  assert.equal(OVR.rankedOverall({ m1_skill: 80, m2_skill: 93 }), OVR.round((80 + 93 + 80.75) / 3));
+  assert.equal(OVR.rankedOverall({ m1_skill: 80, m2_skill: 93 }), OVR.round((80 + 93 + 78.45) / 3));
   // Active (scoring) vs inactive (defense + feeding): 50/50 in 1v1, 60/40 in team modes. Inside inactive, defense and
   // feeding keep the earlier 35:20 / 30:20 ratio. Defense is points prevented; blocks don't count.
   assert.deepEqual(OVR.actionShares('1v1'), { active: 0.50, inactive: 0.50 });
@@ -219,15 +220,15 @@ test('ranked scoring deduplicates games and scores team modes from alliance tota
   assert.equal(players[0].m1_resultGames, 1);
 });
 
-test('model 14: modes count the same; a mode not played counts halfway to the driver\'s own average', () => {
+test('model 14: modes count the same; a mode not played counts part of the way to the driver\'s own average', () => {
   const w = OVR.rankedModeWeights;
   assert.deepEqual(w, { '1v1': 1 / 3, '2v2': 1 / 3, '3v3': 1 / 3 });
-  assert.equal(OVR.MISSING_KEEP, 0.5);
+  assert.equal(OVR.MISSING_KEEP, 0.3);
   // Same 2v2 and 3v3: the driver who also plays 1v1 at that level ranks above the one who skips it
   const all = OVR.rankedOverall({ m1_skill: 85, m2_skill: 85, m3_skill: 85 });
   const skips = OVR.rankedOverall({ m2_skill: 85, m3_skill: 85 });
   assert.equal(all, 85);
-  assert.equal(skips, OVR.round((80 + 85 + 85) / 3));
+  assert.equal(skips, OVR.round((78 + 85 + 85) / 3));
   assert.ok(all > skips);
   // A strong driver who skips a mode is not dragged down to an average driver's level there
   assert.ok(OVR.rankedOverall({ m2_skill: 90, m3_skill: 90 }) > OVR.rankedOverall({ m1_skill: 75, m2_skill: 90, m3_skill: 90 }));
@@ -237,12 +238,12 @@ test('model 14: modes count the same; a mode not played counts halfway to the dr
   assert.ok(OVR.rankedOverall({ m1_skill: 60, m2_skill: 85, m3_skill: 85 }) < skips);
   assert.equal(OVR.rankedOverall({}), null);
   // Scoring (overall board): each mode's active part mixed the same way; no active part anywhere, no Scoring
-  assert.equal(OVR.scoringOverall({ m1_pointsScore: 90, m3_pointsScore: 80 }), OVR.round((90 + 80 + 80) / 3));
+  assert.equal(OVR.scoringOverall({ m1_pointsScore: 90, m3_pointsScore: 80 }), OVR.round((90 + 80 + 78) / 3));
   assert.equal(OVR.scoringOverall({ m1_skill: 90 }), null);
   const players = [{ player: 'A', m1_games: 5, m1_rating: 1000 }, { player: 'B', m1_games: 5, m1_rating: 1000 }];
   OVR.applyRanked(players, [{ id: 'g', mode: '1v1', A: ['A'], B: ['B'], y: 1, score: [800, 600] }], 0);
   const one = players[0].m1_pointsScore;
-  assert.equal(players[0].scoringOverall, OVR.round((one + 2 * (75 + (one - 75) / 2)) / 3));
+  assert.equal(players[0].scoringOverall, OVR.round((one + 2 * (75 + (one - 75) * 0.3)) / 3));
 });
 
 test('model 15: a driver does not take the defense of the teammate they queue with', () => {
@@ -369,39 +370,40 @@ test('a mode with no measured games gets no score, even with a rating', () => {
   OVR.applyRanked(players, games, 0);
   assert.equal(players[0].m1_skill, null);
   assert.ok(players[0].m2_skill != null);
-  // The modes without a score count halfway between 75 and the one mode played, so Ranked OVR sits a third of the way
+  // The modes without a score count 30% of the way from 75 to the one mode played
   const m2 = players[0].m2_skill;
-  assert.equal(players[0].rankedOverall, OVR.round((m2 + 2 * (75 + (m2 - 75) / 2)) / 3));
+  assert.equal(players[0].rankedOverall, OVR.round((m2 + 2 * (75 + (m2 - 75) * 0.3)) / 3));
 });
 
-test('each driver counts only their last 50 games in 1v1 and last 70 in 2v2 and 3v3', () => {
-  assert.deepEqual(OVR.RANKED_WINDOW, { '1v1': 50, '2v2': 70, '3v3': 70 });
-  // Hot and Steady play the same 50 recent games (600 against the same opponents); Hot also had 30 older games at 1000.
-  // Only each driver's last 50 count, so the old streak doesn't lift Hot above Steady.
+test('each driver counts only their last 75 games in 1v1 and last 150 in 2v2 and 3v3', () => {
+  assert.deepEqual(OVR.RANKED_WINDOW, { '1v1': 75, '2v2': 150, '3v3': 150 });
+  const n1 = OVR.RANKED_WINDOW['1v1'], nt = OVR.RANKED_WINDOW['2v2'];
+  // Hot and Steady play the same recent games (600 against the same opponents); Hot also had 30 older games at 1000.
+  // Only each driver's last 75 count, so the old streak doesn't lift Hot above Steady.
   const games = [], pool = ['P1', 'P2', 'P3', 'P4'];
   const play = (driver, points, at, opp) => games.push({ id: driver + at, mode: '1v1', A: [driver], B: [opp], y: points > 600 ? 1 : 0.5, score: [points, 600], at });
   for (let i = 0; i < 30; i++) play('Hot', 1000, 1000 + i, pool[i % 4]);
-  for (let i = 0; i < 50; i++) { play('Hot', 600, 2000 + i, pool[i % 4]); play('Steady', 600, 2000 + i, pool[i % 4]); }
-  const windows = OVR.recentWindows(games, '1v1', OVR.RANKED_WINDOW['1v1']);
-  assert.equal(windows.get('hot').size, 50);
+  for (let i = 0; i < n1; i++) { play('Hot', 600, 2000 + i, pool[i % 4]); play('Steady', 600, 2000 + i, pool[i % 4]); }
+  const windows = OVR.recentWindows(games, '1v1', n1);
+  assert.equal(windows.get('hot').size, n1);
   assert.ok([...windows.get('hot')].every((id) => games.find((g) => g.id === id).at >= 2000));
   // Without windows the old games would count
   const all = OVR.scoringModel(OVR.scoreRows(games, '1v1', () => 1));
   assert.ok(all.driver('hot').points.avg > all.driver('steady').points.avg + 50);
-  const players = ['Hot', 'Steady', ...pool].map((player) => ({ player, m1_games: 80, m1_rating: 1200 }));
+  const players = ['Hot', 'Steady', ...pool].map((player) => ({ player, m1_games: 105, m1_rating: 1200 }));
   OVR.applyRanked(players, games, 3000);
   const [hot, steady] = players;
-  assert.equal(hot.m1_resultGames, 50);
-  assert.equal(hot.m1_pointsAdjustedN, 50);
+  assert.equal(hot.m1_resultGames, n1);
+  assert.equal(hot.m1_pointsAdjustedN, n1);
   near(hot.m1_pointsScore, steady.m1_pointsScore, 0.6);
   near(hot.m1_skill, steady.m1_skill, 0.6);
-  // Team modes keep 70
+  // Team modes keep 150
   const team = [];
-  for (let i = 0; i < 90; i++) team.push({ id: 't' + i, mode: '2v2', A: ['T1', 'T2'], B: ['T3', 'T4'], y: 1, score: [700, 600], at: i });
-  assert.equal(OVR.recentWindows(team, '2v2', OVR.RANKED_WINDOW['2v2']).get('t1').size, 70);
-  const four = ['T1', 'T2', 'T3', 'T4'].map((player) => ({ player, m2_games: 90, m2_rating: 1200 }));
-  OVR.applyRanked(four, team, 100);
-  assert.equal(four[0].m2_resultGames, 70);
+  for (let i = 0; i < 180; i++) team.push({ id: 't' + i, mode: '2v2', A: ['T1', 'T2'], B: ['T3', 'T4'], y: 1, score: [700, 600], at: i });
+  assert.equal(OVR.recentWindows(team, '2v2', nt).get('t1').size, nt);
+  const four = ['T1', 'T2', 'T3', 'T4'].map((player) => ({ player, m2_games: 180, m2_rating: 1200 }));
+  OVR.applyRanked(four, team, 200);
+  assert.equal(four[0].m2_resultGames, nt);
 });
 
 test('team points are split by each driver\'s own points when the match lists them', () => {

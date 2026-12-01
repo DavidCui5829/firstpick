@@ -1,5 +1,5 @@
 /* Combines every season into one data set. Seasons are no longer shown apart, so the site has one ranking: each mode
-   uses a driver's last 50 games in 1v1 and last 70 in 2v2 and 3v3, from any season. Runs before js/runtime.js. */
+   uses a driver's last 75 games in 1v1 and last 150 in 2v2 and 3v3, from any season. Runs before js/runtime.js. */
 (function () {
   const sel = window.FP_SEASON_SEL || { id: '1', ids: ['1'] };
   const S = window.FP_S || {};
@@ -162,7 +162,7 @@
   // row from model 11 already holds the whole score and its parts: nothing is blended in from earlier seasons' rows.
   const ALL_GAMES = 11;
   const allGames = (r) => r && sid.get(r) === current && r.wv >= ALL_GAMES;
-  // Each driver's mode score uses only their last 50 games in 1v1 and last 70 in 2v2 and 3v3 (OVR.RANKED_WINDOW), across
+  // Each driver's mode score uses only their last 75 games in 1v1 and last 150 in 2v2 and 3v3 (OVR.RANKED_WINDOW), across
   // seasons: the newest season takes its games first and an earlier season counts only for what is left of the window.
   // entries: newest first, [games on record, games behind the score, when they were played]. windowFit gives how many of
   // each one's games behind the score fit (rows without those fields use games on record); windowWeights weighs those
