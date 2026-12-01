@@ -253,16 +253,21 @@
   const tby = {};
   parts.forEach((p) => (p.tournament || []).forEach((r) => { (tby[r.player] = tby[r.player] || []).push(r); }));
   const TW = { qualSos: ['qualWins', 'qualLosses'], playoffSos: ['playoffWins', 'playoffLosses'], avgOppStrength: ['qualWins', 'qualLosses', 'playoffWins', 'playoffLosses'] };
+  // The newest tournament in any season: older seasons' tournament OVRs are aged from there
+  const newestTournament = Math.max(-Infinity, ...parts.flatMap((p) => (p.tournament || []).map((r) => r.ovrAt)).filter(Number.isFinite));
   D.tournament = Object.values(tby).map((rows) => {
-    if (rows.length === 1) return rows[0];
+    if (rows.length === 1) return Object.assign({}, rows[0], OVR.tournamentBlend(rows, newestTournament) || {});
     const o = Object.assign({}, rows[rows.length - 1]);
     for (const f of Object.keys(o)) {
       if (f === 'pointsPerEvent' || f === 'ovr' || TW[f]) continue;
       if (typeof o[f] === 'number') o[f] = rows.reduce((s, r) => s + (r[f] || 0), 0);
     }
-    // Tournament OVR comes from the latest season that has one (within a season, recent tournaments count more)
+    // Every season's tournaments count, recent ones more (OVR.tournamentBlend)
     const rated = rows.filter((r) => Number.isFinite(r.ovr));
-    o.ovr = rated.length ? rated[rated.length - 1].ovr : null;
+    const blend = OVR.tournamentBlend(rows, newestTournament);
+    o.ovr = blend?.ovr ?? null;
+    o.ovrWeight = blend?.ovrWeight ?? null;
+    o.ovrAt = blend?.ovrAt ?? null;
     o.ovrEventId = rated.length ? rated[rated.length - 1].ovrEventId ?? null : null;
     for (const f of ['ovrGames', 'ovrScoringGames']) o[f] = rated.length ? rated[rated.length - 1][f] ?? null : null;
     o.qualOnly = rows.every((r) => r.qualOnly);
@@ -278,6 +283,8 @@
       if (!archivedTournaments.has(key)) archivedTournaments.set(key, []);
       archivedTournaments.get(key).push(row);
     }
+    const newestEarlier = Math.max(-Infinity, ...[...archivedTournaments.values()].flat().map((r) => r.ovrAt).filter(Number.isFinite));
+    const newestOn = (snap) => Math.max(newestEarlier, ...Object.values(snap).map((row) => row[13]).filter(Number.isFinite));
     D.history = Object.fromEntries(Object.entries(last.history || {}).map(([day, snap]) => {
       const scores = {};
       const date = Math.min(Date.parse(day + 'T23:59:59Z'), asOf);
@@ -293,10 +300,10 @@
           const w = windowWeights(mode, [[now, now, date], ...before.map((p) => seasonEntry(p, k))], date);
           return [k + 'skill', OVR.weighted([[row[i + 1], w[0]], ...before.map((p, j) => [p[k + 'skill'], w[j + 1]])])];
         }));
-        // That day's tournament OVR, else the driver's latest earlier season's
+        // Earlier seasons' tournament OVRs and that day's, joined the same way as the current board
         const earlierTournaments = (archivedTournaments.get(driver.toLowerCase()) || []).filter((r) => Number.isFinite(r.ovr));
-        const latest = Number.isFinite(row[8]) ? { ovr: row[8], ovrGames: row[12] } : earlierTournaments[earlierTournaments.length - 1];
-        scores[driver] = [OVR.rankedOverall(modeScores), ...row.slice(1, 8), OVR.round(latest?.ovr ?? null), latest?.ovrGames ?? null];
+        const joined = OVR.tournamentBlend([...earlierTournaments, ...(Number.isFinite(row[8]) ? [{ ovr: row[8], ovrWeight: row[12], ovrAt: row[13] }] : [])], newestOn(snap));
+        scores[driver] = [OVR.rankedOverall(modeScores), ...row.slice(1, 8), OVR.round(joined?.ovr ?? null), joined?.ovrWeight ?? null];
       }
       return [day, scores];
     }));

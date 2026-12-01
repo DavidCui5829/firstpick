@@ -30,7 +30,10 @@ mode's active part the same way. Model 18 (tuned to the owner's list, prediction
 tournaments keep the light 1/1 (`TOURNAMENT_PRIOR`), and a tournament OVR from few games counts less: its 30% is scaled by
 games / (games + `TOURNAMENT_PULL` 15) and the rest goes to ranked (`tournamentShare`). History rows carry tournament games
 at index 9 for that. Loosening other rules gained nothing (model 19 lab): ranked windows 40-100, active/inactive shares
-40-70%, a ranked half-life of 7-30 days and a 60/40 or 80/20 ranked/tournament split all stayed within noise or did worse.
+40-70%, a ranked half-life of 7-30 days and a 60/40 or 80/20 ranked/tournament split all stayed within noise or did worse. Model 20 (logic fixes): a tournament OVR's share of Overall uses `ovrWeight` (games weighted by the same
+7-day halving), not the raw game count, so old tournament evidence gives its weight back to ranked; `TOURNAMENT_PULL` is 8
+to match. Seasons' tournament OVRs are joined by `tournamentBlend` (weighted by `ovrWeight`, aged from each season's
+`ovrAt` to the newest tournament), not replaced by the latest season's. History rows: index 12 is `ovrWeight`, 13 `ovrAt`.
 
 ## Branches
 - `main` is the live site. A bot commits "Data update" about every 30 minutes. Only workflow and collector-infrastructure

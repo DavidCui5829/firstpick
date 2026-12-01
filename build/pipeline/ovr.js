@@ -9,7 +9,7 @@
   // 13: the FRSim rating is no longer part of OVR, and recent games no longer count more (the owner's calls). OVR comes
   // only from scoring, defense, feeding and results. A part measured from few games sits near average (75); missing
   // feeding leaves inactive to defense. Every game in a driver's last 50 / 70 counts the same; results count a bit more.
-  const VERSION = 19;
+  const VERSION = 20;
   const MODES = [['1v1', 'm1_'], ['2v2', 'm2_'], ['3v3', 'm3_']];
   const rankedModeWeights = { '1v1': 1 / 3, '2v2': 1 / 3, '3v3': 1 / 3 };
   const rankedWeight = 0.70;
@@ -32,10 +32,11 @@
   // 3v3 .69 -> .73 at 2) but shares more of it with regular teammates. 2 is the middle (model 18). Few-game drivers are
   // pulled toward 75 one by one afterwards (PART_PULL), which shares nothing with teammates.
   const SCORING_PRIOR = { offense: 4, defense: 2, robot: 8 };
-  // Tournaments: each driver is measured from one event (their latest), so the fit there keeps a light pull
+  // Tournaments: a driver's tournament games are few, so the fit there keeps a light pull
   const TOURNAMENT_PRIOR = { offense: 1, defense: 1 };
-  // A tournament OVR from few games counts less in Overall: its 30% share is scaled by games / (games + this)
-  const TOURNAMENT_PULL = 15;
+  // A tournament OVR from little recent evidence counts less in Overall: its 30% share is scaled by w / (w + this), where w
+  // is the driver's tournament games weighted by recency (ovrWeight: a game 7 days before the latest tournament counts half)
+  const TOURNAMENT_PULL = 8;
   // A mode with no score counts this far from average (75) toward the driver's own average in the modes they play
   // (0: counts as 75; 1: counts as their own average). Used in Ranked OVR and Scoring OVR.
   const MISSING_KEEP = 0.5;
@@ -539,6 +540,24 @@
   // Ranked 70%, tournaments 30%. A tournament OVR from few games gives part of its share back to ranked; with no game
   // count given it counts in full.
   const tournamentShare = (games) => (1 - rankedWeight) * (Number.isFinite(games) ? games / (games + TOURNAMENT_PULL) : 1);
+  // Joins tournament OVRs rated apart (each season rates its own tournaments). Each one weighs its recency-weighted games,
+  // aged by the time from its latest tournament (ovrAt) to the newest tournament anywhere (newest), the same 7-day halving
+  // as inside a season. Rows from before model 20 (no ovrAt) fall back to the latest one.
+  function tournamentBlend(rows, newest) {
+    const rated = rows.filter((r) => r && Number.isFinite(r.ovr));
+    if (!rated.length) return null;
+    const last = rated[rated.length - 1];
+    if (!Number.isFinite(newest) || !rated.every((r) => Number.isFinite(r.ovrAt) && Number.isFinite(r.ovrWeight))) {
+      return { ovr: last.ovr, ovrWeight: Number.isFinite(last.ovrWeight) ? last.ovrWeight : last.ovrGames ?? null, ovrAt: last.ovrAt ?? null };
+    }
+    const w = rated.map((r) => r.ovrWeight * recency(r.ovrAt, newest, TOURNAMENT_HALF_LIFE));
+    const total = w.reduce((s, x) => s + x, 0);
+    return {
+      ovr: total > 0 ? round(rated.reduce((s, r, i) => s + r.ovr * w[i], 0) / total) : last.ovr,
+      ovrWeight: Math.round(10 * total) / 10,
+      ovrAt: Math.max(...rated.map((r) => r.ovrAt))
+    };
+  }
   function overall(ranked, tournament, games) {
     if (!Number.isFinite(tournament)) return round(ranked);
     if (!Number.isFinite(ranked)) return round(tournament);
@@ -588,7 +607,7 @@
     PART_PULL, FEED_PULL, recentWindows, scoringOverall,
     actionShares, inactiveSplit, actionWeights, observed, validScore, completeGame, archiveGame, feedGame, attachFeedStats, robotId, scoreRows, scoringModel,
     feedingModel, rateMode, applyRanked, carriedDrivers,
-    rankPositions, rankedOverall, overall, archivedScale, weighted, round, recency };
+    rankPositions, rankedOverall, overall, tournamentBlend, archivedScale, weighted, round, recency };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else globalThis.FP_OVR = api;
 })();

@@ -240,13 +240,17 @@
       for (const [key, row] of rows) {
         if (row.ovr == null) continue;
         if (!byDriver.has(key)) byDriver.set(key, []);
-        byDriver.get(key).push({ ...row, weight: OVR.rankedModeWeights[mode] });
+        byDriver.get(key).push({ ...row, recencyWeight: row.weight, weight: OVR.rankedModeWeights[mode] });
       }
     }
     const ratings = new Map([...byDriver].map(([key, rows]) => [key, {
       ovr: OVR.round(OVR.weighted(rows.map((r) => [r.ovr, r.weight]))),
       ovrGames: sum(rows.map((r) => r.games)),
       ovrScoringGames: sum(rows.map((r) => r.actions.points?.n || 0)),
+      // Games weighted by recency (a game 7 days before the latest tournament counts half): how much recent tournament
+      // evidence the OVR stands on, which sets its share of Overall
+      ovrWeight: Math.round(10 * sum(rows.map((r) => r.recencyWeight || 0))) / 10,
+      ovrAt: clock,
       ovrEventId: latest.get(key)?.id ?? null
     }]));
     return { ratings, qualifications, playerEvents, playoffs, scoreSamples };

@@ -592,7 +592,7 @@ section[id], [data-lb] { scroll-margin-top: 110px; }
           <li><b>Tournaments.</b> The same model on the scored qualification and playoff games of every tournament a driver drove in. Recent tournaments count more: a tournament's weight halves every 7 days before the latest one.</li>
           <li><b>Games used.</b> Each driver is rated on their last 50 games in 1v1 and their last 70 in 2v2 and 3v3. Every one of those games counts the same. A part measured from only a few games sits near average (75) until more games come in.</li>
           <li><b>Not in OVR.</b> The FRSim rating is not part of OVR. It is shown for reference only.</li>
-          <li><b>Overall.</b> Ranked makes up 70% and tournaments 30% when both are available. A tournament OVR from few games counts less: its 30% is scaled by games / (games + 15), and the rest goes to ranked. Ranked OVR counts 1v1, 2v2 and 3v3 the same. A mode with no score counts halfway between average (75) and the driver's own average in the other modes. Scoring OVR mixes each mode's Active part the same way.</li>
+          <li><b>Overall.</b> Ranked makes up 70% and tournaments 30% when both are available. A tournament OVR from few recent games counts less: its 30% is scaled by games / (games + 8), where a game counts half for every 7 days before the latest tournament, and the rest goes to ranked. Ranked OVR counts 1v1, 2v2 and 3v3 the same. A mode with no score counts halfway between average (75) and the driver's own average in the other modes. Scoring OVR mixes each mode's Active part the same way.</li>
           <li><b>Checked against top drivers.</b> The mode weights, how a missing mode counts and how much results count were picked to agree with a ranking of the best drivers made by top drivers, as long as game predictions got no worse.</li>
           <li><b>Who is ranked.</b> Only drivers with 100 or more ranked games in total, across all modes and seasons, get a rank. Others still have a score and show up when you search for them.</li>
           <li><b>Seasons.</b> All seasons count together as one ranking. Each mode uses the driver's last 50 or 70 games from any season, newest first. A mode not played lately keeps its last score. Records add up across seasons. Season 1 was re-scored with this formula from its last 11 days of archived games (Nov 17-27).</li>
@@ -829,7 +829,7 @@ FS.prep = () => {
     const t = tBy.get(p.player.toLowerCase());
     p.tourneyScore = modern ? (t?.ovr ?? null) : (t?.eventScore ?? null);
     p.tourneyEvents = t?.events || 0;
-    p.tourneyGames = modern ? (t?.ovrGames ?? null) : null;
+    p.tourneyGames = modern ? (t?.ovrWeight ?? t?.ovrGames ?? null) : null;
     p.raw_overall = modern && p.rankedOverall != null ? OVR.overall(p.rankedOverall, p.tourneyScore, p.tourneyGames) : blend(p.rankedOverall, t);
   }
   const ovFn = scale(P.map((p) => p.raw_overall));
@@ -1369,11 +1369,11 @@ dash.draw('accuracy', (el) => {
 /* ===== Stat explanations: one plain-words entry per stat. Used by the click-to-explain popups and by "How it works". =====
    [section, name, explanation, other labels the same stat appears under] */
 FS.HELP_LIST = [
-  ['Overall', 'Overall OVR', 'Overall is 70% ranked and 30% tournaments when both scores are available. A tournament OVR from few games counts less: its 30% is scaled by games / (games + 15). With ranked evidence alone, Overall uses Ranked OVR.', ['Overall', 'Overall OVR', 'Average skill']],
+  ['Overall', 'Overall OVR', 'Overall is 70% ranked and 30% tournaments when both scores are available. A tournament OVR from few recent games counts less: its 30% is scaled by games / (games + 8), where a game counts half for every 7 days before the latest tournament. With ranked evidence alone, Overall uses Ranked OVR.', ['Overall', 'Overall OVR', 'Average skill']],
   ['Overall', 'Overall rank', 'Where your Overall OVR places you among the top drivers on First Pick. Only drivers with 100 or more ranked games in total (all modes and seasons) get a rank.', ['#']],
   ['Overall', 'Ranked', 'Ranked OVR combines the three modes, each counting the same. A mode with no score counts halfway between average (75) and your average in the other modes.', ['Ranked OVR', 'Ranked skill']],
   ['Overall', 'Scoring OVR', 'Your scoring (Active) across the three modes, each counting the same. A mode with no score counts halfway between average (75) and your average in the other modes.', ['Scoring overall']],
-  ['Overall', 'Tournaments', 'Tournament OVR uses the same model as ranked on the scored qualification and playoff games of every tournament the driver drove in. A tournament\'s weight halves every 7 days before the latest one. It contributes up to 30% of Overall, less when the driver has few tournament games.', ['Tournament OVR', 'Event score']],
+  ['Overall', 'Tournaments', 'Tournament OVR uses the same model as ranked on the scored qualification and playoff games of every tournament the driver drove in. A tournament\'s weight halves every 7 days before the latest one. It contributes up to 30% of Overall, less when the driver has few recent tournament games.', ['Tournament OVR', 'Event score']],
   ['Overall', '1v1 / 2v2 / 3v3', 'Your score in that mode comes from your last 50 games in 1v1 or your last 70 in 2v2 and 3v3: measured actions, plus an adjustment for results and the strength of each side.', ['1v1', '2v2', '3v3', 'Skill']],
   ['Overall', 'This week', 'How much your Overall OVR went up or down in the last 7 days. The line shows your OVR day by day.', ['7 days', 'Change in 7 days']],
   ['Overall', 'Last played', 'The date of your most recent ranked game.', ['Days since played', 'Points lost to inactivity']],
@@ -1703,7 +1703,7 @@ FS.showWhy = (name) => {
   const close = document.createElement('button'); close.type = 'button'; close.className = 'fp-why-x'; close.textContent = '×'; close.setAttribute('aria-label', 'Close'); close.addEventListener('click', () => { box.hidden = true; });
   const h = document.createElement('h3'); h.textContent = 'Why is ' + a.player + ' ahead of you?';
   const sum = document.createElement('p'); sum.className = 'fp-why-sum'; sum.textContent = a.player + ' is ' + a.overall + ' overall (' + FS.rankText(a) + '). You are ' + b.overall + ' (' + FS.rankText(b) + '). ' +
-    (FS.modern ? 'When both sources are available, Overall is 70% ranked and up to 30% tournaments (less for a tournament with few games).' : 'This season uses the archived ranking formula.');
+    (FS.modern ? 'When both sources are available, Overall is 70% ranked and up to 30% tournaments (less with few recent tournament games).' : 'This season uses the archived ranking formula.');
   const { reasons, youAhead } = FS.whyReasons(a, b);
   const ul = document.createElement('ul');
   for (const r of reasons) { const li = document.createElement('li'); li.textContent = r.text; ul.append(li); }

@@ -17,7 +17,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://firstpicks.github.io/og.png">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/style.css?v=202612011837">
+  <link rel="stylesheet" href="css/style.css?v=202612011842">
 </head>
 <body>
 <div class="fs">
@@ -402,7 +402,7 @@
           <li><b>Tournaments.</b> The same model on the scored qualification and playoff games of every tournament a driver drove in. Recent tournaments count more: a tournament's weight halves every 7 days before the latest one.</li>
           <li><b>Games used.</b> Each driver is rated on their last 50 games in 1v1 and their last 70 in 2v2 and 3v3. Every one of those games counts the same. A part measured from only a few games sits near average (75) until more games come in.</li>
           <li><b>Not in OVR.</b> The FRSim rating is not part of OVR. It is shown for reference only.</li>
-          <li><b>Overall.</b> Ranked makes up 70% and tournaments 30% when both are available. A tournament OVR from few games counts less: its 30% is scaled by games / (games + 15), and the rest goes to ranked. Ranked OVR counts 1v1, 2v2 and 3v3 the same. A mode with no score counts halfway between average (75) and the driver's own average in the other modes. Scoring OVR mixes each mode's Active part the same way.</li>
+          <li><b>Overall.</b> Ranked makes up 70% and tournaments 30% when both are available. A tournament OVR from few recent games counts less: its 30% is scaled by games / (games + 8), where a game counts half for every 7 days before the latest tournament, and the rest goes to ranked. Ranked OVR counts 1v1, 2v2 and 3v3 the same. A mode with no score counts halfway between average (75) and the driver's own average in the other modes. Scoring OVR mixes each mode's Active part the same way.</li>
           <li><b>Checked against top drivers.</b> The mode weights, how a missing mode counts and how much results count were picked to agree with a ranking of the best drivers made by top drivers, as long as game predictions got no worse.</li>
           <li><b>Who is ranked.</b> Only drivers with 100 or more ranked games in total, across all modes and seasons, get a rank. Others still have a score and show up when you search for them.</li>
           <li><b>Seasons.</b> All seasons count together as one ranking. Each mode uses the driver's last 50 or 70 games from any season, newest first. A mode not played lately keeps its last score. Records add up across seasons. Season 1 was re-scored with this formula from its last 11 days of archived games (Nov 17-27).</li>
@@ -448,16 +448,16 @@
     var C = window.FP_SEASONS = {"current":"2","withData":["1","2"],"seasons":[{"id":"1","name":"Season 1","status":"ended","ranks":"s1","start":null,"ends":null,"ended":"2026-11-28"},{"id":"2","name":"Season 2","status":"live","ranks":"s2","start":"2026-11-28","ends":"2026-12-12","ended":null}]};
     // Seasons are no longer shown apart: every season with data is loaded and js/seasons.js combines them into one ranking
     window.FP_SEASON_SEL = { id: 'all', ids: C.withData, prev: null };
-    C.withData.forEach(function (id) { ['players','robots','teammates','rivals','tournament','events','playerEvents','excluded','eventQuals','eventPlayoffs','meta','history'].forEach(function (s) { document.write('<script src="seasons/' + id + '/' + s + '.js?v=202612011837"><\/script>'); }); });
+    C.withData.forEach(function (id) { ['players','robots','teammates','rivals','tournament','events','playerEvents','excluded','eventQuals','eventPlayoffs','meta','history'].forEach(function (s) { document.write('<script src="seasons/' + id + '/' + s + '.js?v=202612011842"><\/script>'); }); });
   })();
   </script>
-  <script src="js/aliases.js?v=202612011837"></script>
-  <script src="pipeline/ovr.js?v=202612011837"></script>
-  <script src="js/seasons.js?v=202612011837"></script>
-  <script src="js/predictions.js?v=202612011837"></script>
-  <script src="js/config.js?v=202612011837"></script>
-  <script src="js/runtime.js?v=202612011837"></script>
-  <script src="js/app.js?v=202612011837"></script>
+  <script src="js/aliases.js?v=202612011842"></script>
+  <script src="pipeline/ovr.js?v=202612011842"></script>
+  <script src="js/seasons.js?v=202612011842"></script>
+  <script src="js/predictions.js?v=202612011842"></script>
+  <script src="js/config.js?v=202612011842"></script>
+  <script src="js/runtime.js?v=202612011842"></script>
+  <script src="js/app.js?v=202612011842"></script>
   <script>FP_START();</script>
 </body>
 </html>

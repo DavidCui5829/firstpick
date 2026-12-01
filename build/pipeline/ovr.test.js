@@ -12,8 +12,8 @@ const near = (a, b, tolerance = 1e-9) => assert.ok(Math.abs(a - b) <= tolerance,
 test('overall and action weights use available sources only', () => {
   assert.equal(OVR.overall(80, 100), 86);
   assert.equal(OVR.overall(80, null), 80);
-  // A tournament OVR from few games gives part of its 30% back to ranked: 15 games -> 15%
-  assert.equal(OVR.overall(80, 100, 15), 83);
+  // A tournament OVR from few recent games gives part of its 30% back to ranked: 8 weighted games -> 15%
+  assert.equal(OVR.overall(80, 100, 8), 83);
   assert.equal(OVR.overall(80, 100, 0), 80);
   assert.equal(OVR.overall(null, 100, 5), 100);
   // Model 14: the three modes count the same; a mode with no score counts halfway between 75 and the driver's own average
@@ -678,6 +678,9 @@ test('every tournament counts toward tournament OVR, recent ones more', async ()
   // the older one 30 days back has little weight left, so A rates low; two days back it still pulls A up.
   assert.equal(a.ovrEventId, 'recent');
   assert.equal(a.ovrGames, 40);
+  // ovrWeight counts each game by recency from the latest tournament: ~18 from the recent event, under 1 from the old one
+  assert.ok(a.ovrWeight > 17 && a.ovrWeight < 21, 'weighted games ' + a.ovrWeight);
+  assert.ok(e.ovrWeight < 2, 'E drove only a month before the latest tournament: ' + e.ovrWeight);
   assert.ok(a.ovr < 70, 'A leans on the latest event: ' + a.ovr);
   assert.ok(near.ratings.get('a').ovr > a.ovr + 3, 'a close older event counts more: ' + near.ratings.get('a').ovr + ' vs ' + a.ovr);
   // E only drove in the older event, so that one is their latest
@@ -687,4 +690,22 @@ test('every tournament counts toward tournament OVR, recent ones more', async ()
   const later = await events.collect([entry('older', now - 31 * 864e5, ['A', 'B', 'C', 'D', 'E', 'F']), entry('recent', now - 864e5, ['B', 'C', 'D', 'F', 'G', 'A'])],
     async () => null, now + 60 * 864e5, {}, () => 1500);
   assert.equal(later.ratings.get('a').ovr, a.ovr);
+});
+
+test('tournament OVRs rated apart are joined by recency-weighted games, aged to the newest tournament', () => {
+  const day = 864e5, t0 = Date.UTC(2026, 11, 20);
+  // Same time: a plain weighted mean
+  assert.deepEqual(OVR.tournamentBlend([{ ovr: 80, ovrWeight: 10, ovrAt: t0 }, { ovr: 90, ovrWeight: 30, ovrAt: t0 }], t0), { ovr: 87.5, ovrWeight: 40, ovrAt: t0 });
+  // 14 days older: a quarter of its weight
+  const j = OVR.tournamentBlend([{ ovr: 80, ovrWeight: 40, ovrAt: t0 - 14 * day }, { ovr: 90, ovrWeight: 10, ovrAt: t0 }], t0);
+  assert.equal(j.ovr, 85);
+  assert.equal(j.ovrWeight, 20);
+  // A driver whose only tournaments are old keeps their OVR but loses weight, so ranked takes more of Overall
+  const old = OVR.tournamentBlend([{ ovr: 88, ovrWeight: 20, ovrAt: t0 - 21 * day }], t0);
+  assert.equal(old.ovr, 88);
+  assert.equal(old.ovrWeight, 2.5);
+  assert.ok(OVR.tournamentShare(old.ovrWeight) < OVR.tournamentShare(20) / 2);
+  // Rows from before model 20 have no ovrAt: the latest one is used
+  assert.equal(OVR.tournamentBlend([{ ovr: 70, ovrGames: 9 }, { ovr: 75, ovrGames: 12 }], t0).ovr, 75);
+  assert.equal(OVR.tournamentBlend([{ ovr: null }], t0), null);
 });

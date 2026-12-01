@@ -18,7 +18,7 @@ foreach ($t in (Get-Content -Raw "$b\data\tournament.json" | ConvertFrom-Json)) 
 foreach ($p in (Get-Content -Raw "$b\data\players.json" | ConvertFrom-Json)) {
   $r = if ($null -ne $p.rankedOverall) { $p.rankedOverall } else { $p.overall }
   $t = $tournament[$p.player]
-  $snap[$p.player] = @($r, $p.m1_skill, $p.m2_skill, $p.m3_skill, $p.m1_rating, $p.m2_rating, $p.m3_rating, $p.wv, $t.ovr, $p.m1_games, $p.m2_games, $p.m3_games, $t.ovrGames)
+  $snap[$p.player] = @($r, $p.m1_skill, $p.m2_skill, $p.m3_skill, $p.m1_rating, $p.m2_rating, $p.m3_rating, $p.wv, $t.ovr, $p.m1_games, $p.m2_games, $p.m3_games, $t.ovrWeight, $t.ovrAt)
 }
 $hist[$Date] = $snap
 $keep = [ordered]@{}
