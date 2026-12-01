@@ -1,0 +1,41 @@
+# First Pick: notes for Claude
+
+Static scouting site for FRSim Rebuilt, published by GitHub Actions to https://firstpicks.github.io/. Driver OVR follows
+the owner's spec: scoring/defense/feeding 45/35/20 in 1v1 and 50/30/20 in team modes, opponent and teammate strength,
+robot choice, ranked 70% / tournaments 30%, recent games weighted more.
+
+## Branches
+- `main` is the live site. A bot commits "Data update" about every 30 minutes. Only workflow and collector-infrastructure
+  changes go on main directly, and only when the user asks.
+- `preview` is where all site and scoring work happens. It is published at `/preview/` with a banner.
+- Before promoting, or after main gets code changes: `powershell -ExecutionPolicy Bypass -File .\build\preview-sync.ps1`
+  (`-NoPush` stops before pushing). Going live is the Actions workflow "Promote preview to live" (type PROMOTE), only on
+  the user's say-so.
+
+## Layout
+- Edit sources only: `build/page.html` (markup, CSS and app script), `build/seasons.js`, `build/pipeline/*.js`
+  (collector and scoring; `ovr.js` is the driver OVR model), `build/cloud/*.mjs` (runs on GitHub), `build/*.ps1`.
+- Generated, never hand-edit: `index.html`, `css/`, `js/`, `data/`, `seasons/`, `pipeline/`. Rebuild with `build.ps1`.
+- Saved data: `build/data/*.json` (current season), `build/seasons/<n>/` (season copies; ended seasons are frozen apart
+  from `finalize-season.ps1`), `build/pipeline/last-full.json` (last full collection plus block-count cache).
+- `build/archive/ranked/*.json` is the permanent game archive, written only by the live collector. Never rewrite or delete it.
+
+## Commands (PowerShell)
+- Model tests: `node --test build/pipeline/ovr.test.js`
+- Build the site: `powershell -ExecutionPolicy Bypass -File .\build\build.ps1`
+- Preview locally: `powershell -ExecutionPolicy Bypass -File .\build\serve.ps1 -Port 8093` (launch config "firstpick")
+- Re-score saved data after a scoring change, without collecting:
+  `node build/pipeline/rescore.js <out.json>` then `powershell -ExecutionPolicy Bypass -File .\build\update.ps1 -From <out.json> -NoDeploy`
+- Full collection (Playwright + Chrome): `node build/cloud/collect.mjs full <out.json>`
+
+## Rules
+- Merge conflicts in generated data: keep the branch's own copy of `build/data`, the current season folder and
+  `build/pipeline/last-*.json`, then rebuild. Never hand-merge those JSON files.
+- Workflows (`.github/workflows`) change on main only. Promotion never copies them, and the Actions token can't push them.
+- Bump `VERSION` in `ovr.js` whenever the model's output changes; history, predictions and season blending key off it.
+- Check scoring changes two ways: the unit tests, and a backtest (score with games up to `last-full.json`'s
+  `generatedAt`, then check winners of the archive games played after it). Report both numbers.
+- FRSim data: public endpoints only. The official API is api.frsim.com (120 requests/minute, 20,000/day; the key lives in
+  the GitHub secret `FRSIM_API_KEY`, never in a file). Don't copy every player's profile; FRSim forbids it.
+- Commit after each working step with a message that says why. Run the tests and build before committing.
+- Site text: plain, short sentences.
