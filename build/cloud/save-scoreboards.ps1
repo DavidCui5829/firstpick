@@ -43,9 +43,15 @@ foreach ($day in $lines.Keys) {
   $tree += @{ path = $path; mode = '100644'; type = 'blob'; sha = $blob.sha }
 }
 if ($added) {
-  $t = Invoke-GitHub Post '/git/trees' @{ base_tree = $parent.tree.sha; tree = $tree }
-  $c = Invoke-GitHub Post '/git/commits' @{ message = "Scoreboards: $added new games [skip ci]"; tree = $t.sha; parents = @($head.object.sha) }
-  Invoke-GitHub Patch "/git/refs/heads/$($cfg.branch)" @{ sha = $c.sha } | Out-Null
+  # Only this script writes scoreboard files, so if the cloud saves in the meantime ("not a fast forward") the same
+  # files are simply committed again on top of the newest commit
+  for ($try = 1; ; $try++) {
+    if ($try -gt 1) { $head = Invoke-GitHub Get "/git/refs/heads/$($cfg.branch)" $null; $parent = Invoke-GitHub Get "/git/commits/$($head.object.sha)" $null }
+    $t = Invoke-GitHub Post '/git/trees' @{ base_tree = $parent.tree.sha; tree = $tree }
+    $c = Invoke-GitHub Post '/git/commits' @{ message = "Scoreboards: $added new games [skip ci]"; tree = $t.sha; parents = @($head.object.sha) }
+    try { Invoke-GitHub Patch "/git/refs/heads/$($cfg.branch)" @{ sha = $c.sha } | Out-Null; break }
+    catch { if ($try -ge 4 -or "$_" -notmatch 'fast forward') { throw }; Start-Sleep -Seconds 3 }
+  }
   "Saved $added new scoreboards to GitHub (commit $($c.sha.Substring(0, 7)))."
 } else { 'No new scoreboards (all were already saved).' }
 [System.Windows.Forms.Clipboard]::Clear()

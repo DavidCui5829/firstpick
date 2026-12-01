@@ -30,7 +30,7 @@ jobs:
     timeout-minutes: 55
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.deploy2.outputs.page_url }}
     steps:
       - name: Note start time
         shell: pwsh
@@ -93,8 +93,8 @@ jobs:
           foreach ($d in 'css', 'js', 'data', 'pipeline', 'seasons') { if (Test-Path $d) { Copy-Item $d $s -Recurse } }
           New-Item -ItemType File "$s\.nojekyll" -Force | Out-Null
       # The preview branch, if there is one, is published at /preview/ beside the live site: rebuilt from its own source
-      # and data, kept out of search engines and marked with a banner. It never changes the live pages, and if it fails
-      # to build the live site still publishes. See "Preview site" in the README.
+      # and data, kept out of search engines and marked with a strip at the top. It never changes the live pages, and if it
+      # fails to build the live site still publishes. See "Preview site" in the README.
       - name: Add the preview site
         continue-on-error: true
         shell: pwsh
@@ -114,14 +114,25 @@ jobs:
           $sha = git -C $w rev-parse --short HEAD
           $i = "$p\index.html"; $h = [IO.File]::ReadAllText($i)
           $h = $h.Replace('<head>', "<head>`n  <meta name=`"robots`" content=`"noindex, nofollow`">")
-          $bar = '<div id="fp-preview-bar" style="position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:2147483647;padding:6px 14px;border-radius:999px;background:#e8b100;color:#000;font:600 13px system-ui,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.35)">Preview ' + $sha + ' &middot; not the live site &middot; <a href="../" style="color:#000">open live site</a></div>'
-          $h = $h.Replace('</body>', "$bar`n</body>")
+          # A strip in the normal page flow at the very top, so it never covers content (the menu below it is sticky)
+          $bar = '<div id="fp-preview-bar" style="padding:6px 12px;text-align:center;background:#e8b100;color:#000;font:600 13px system-ui,sans-serif">Preview ' + $sha + ' &middot; not the live site &middot; <a href="../" style="color:#000">open live site</a></div>'
+          $h = $h.Replace('<body>', "<body>`n$bar")
           [IO.File]::WriteAllText($i, $h)
           "Preview $sha added at /preview/"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ${{ runner.temp }}/site
+      # GitHub sometimes can't find the just-uploaded site package yet ("No artifacts named github-pages"), so a failed
+      # publish waits a moment and tries once more
       - id: deploy
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - name: Wait before retrying the publish
+        if: steps.deploy.outcome == 'failure'
+        shell: pwsh
+        run: Start-Sleep -Seconds 45
+      - id: deploy2
+        if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v4
       # GitHub's own schedule (cron above) often skips or delays runs, so each update hands off to the timer workflow,
       # which waits until 30 minutes after this update started and then starts the next one. The cron stays as a backup.

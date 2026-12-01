@@ -31,21 +31,27 @@ if ($WithSite) {
   foreach ($f in 'index.html', 'favicon.svg', 'og.png') { if (Test-Path "$root\$f") { $files += Get-Item "$root\$f" } }
   foreach ($d in 'css', 'js', 'data', 'pipeline', 'seasons') { if (Test-Path "$root\$d") { $files += Get-ChildItem "$root\$d" -Recurse -File } }
 }
-$head = Invoke-GitHub Get "/git/refs/heads/$($cfg.branch)" $null
-$parent = Invoke-GitHub Get "/git/commits/$($head.object.sha)" $null
-$tree = @()
+$files_tree = @()
 foreach ($f in $files) {
   $rel = $f.FullName.Substring($root.Length + 1).Replace('\', '/')
   $blob = Invoke-GitHub Post '/git/blobs' @{ content = [Convert]::ToBase64String([IO.File]::ReadAllBytes($f.FullName)); encoding = 'base64' }
-  $tree += @{ path = $rel; mode = '100644'; type = 'blob'; sha = $blob.sha }
+  $files_tree += @{ path = $rel; mode = '100644'; type = 'blob'; sha = $blob.sha }
 }
-# The game and scoreboard archive only exists on GitHub (the cloud and the scoreboard reader add to it), so it is never
-# uploaded from this PC, and -All keeps it as it is instead of deleting it
-if ($All) { $pt = Invoke-GitHub Get "/git/trees/$($parent.tree.sha)?recursive=1" $null
-  foreach ($e in @($pt.tree | Where-Object { $_.type -eq 'blob' -and $_.path -like 'build/archive/*' })) { $tree += @{ path = $e.path; mode = $e.mode; type = 'blob'; sha = $e.sha } } }
-$body = @{ tree = $tree }; if (-not $All) { $body.base_tree = $parent.tree.sha }
-$t = Invoke-GitHub Post '/git/trees' $body
 $msg = if ($Message) { $Message } elseif ($All) { 'First Pick source and data' } else { 'First Pick source update' }
-$c = Invoke-GitHub Post '/git/commits' @{ message = $msg; tree = $t.sha; parents = @($head.object.sha) }
-Invoke-GitHub Patch "/git/refs/heads/$($cfg.branch)" @{ sha = $c.sha } | Out-Null
+# The cloud commits every 30 minutes, so if it saves between reading the latest commit and moving the branch, GitHub
+# refuses ("not a fast forward"): build the commit again on top of the new latest one and retry
+for ($try = 1; ; $try++) {
+  $head = Invoke-GitHub Get "/git/refs/heads/$($cfg.branch)" $null
+  $parent = Invoke-GitHub Get "/git/commits/$($head.object.sha)" $null
+  $tree = @($files_tree)
+  # The game and scoreboard archive only exists on GitHub (the cloud and the scoreboard reader add to it), so it is
+  # never uploaded from this PC, and -All keeps it as it is instead of deleting it
+  if ($All) { $pt = Invoke-GitHub Get "/git/trees/$($parent.tree.sha)?recursive=1" $null
+    foreach ($e in @($pt.tree | Where-Object { $_.type -eq 'blob' -and $_.path -like 'build/archive/*' })) { $tree += @{ path = $e.path; mode = $e.mode; type = 'blob'; sha = $e.sha } } }
+  $body = @{ tree = $tree }; if (-not $All) { $body.base_tree = $parent.tree.sha }
+  $t = Invoke-GitHub Post '/git/trees' $body
+  $c = Invoke-GitHub Post '/git/commits' @{ message = $msg; tree = $t.sha; parents = @($head.object.sha) }
+  try { Invoke-GitHub Patch "/git/refs/heads/$($cfg.branch)" @{ sha = $c.sha } | Out-Null; break }
+  catch { if ($try -ge 4 -or "$_" -notmatch 'fast forward') { throw }; "GitHub moved on while uploading; retrying on top of the latest commit ($try)..."; Start-Sleep -Seconds 3 }
+}
 "Pushed $($files.Count) files to $($cfg.owner)/$($cfg.repo) (commit $($c.sha.Substring(0, 7)))."
