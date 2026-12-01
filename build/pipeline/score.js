@@ -1,6 +1,6 @@
 /* First Pick ranked scoring. Pure functions over the profiles/people the collector captured.
    FP_SCORE_RANKED(names, profiles, people, boards) -> { players, robots, teammates, rivals, excluded } */
-window.FP_SCORE_RANKED = function (names, PRall, PEall, boards, now = Date.now(), archive = []) {
+window.FP_SCORE_RANKED = function (names, PRall, PEall, boards, now = Date.now(), archive = [], feed = []) {
   const MODES = [['1v1', 'm1_'], ['2v2', 'm2_'], ['3v3', 'm3_']];
   const K = 20;
   const N0 = names.filter((n) => PRall[n]?.rebuiltRanked);
@@ -45,6 +45,15 @@ window.FP_SCORE_RANKED = function (names, PRall, PEall, boards, now = Date.now()
   for (const r of archive || []) {
     const game = window.FP_OVR.archiveGame(r);
     if (game && G[game.mode] && !G[game.mode].has(game.id) && game.at >= seasonStart) G[game.mode].set(game.id, game);
+  }
+
+  // FRSim's official match feed (build/feed): each driver's points, blocks, passing and robot are added to the games above
+  // when the lineups and score match, and ranked feed matches not seen yet become games of their own.
+  for (const f of feed || []) {
+    if (!G[f.m]) continue;
+    const have = G[f.m].get(f.id);
+    if (have) window.FP_OVR.attachFeedStats(have, f);
+    else if (f.k === 'ranked' && f.at >= seasonStart) { const g = window.FP_OVR.feedGame(f); if (g) G[f.m].set(g.id, g); }
   }
 
   const games = Object.values(G).flatMap((g) => [...g.values()]);

@@ -68,6 +68,23 @@ async function rescoreEvents(id, players, asOf, rows) {
   console.log(`Re-scored season ${id} tournaments: ${entries.length} events, ${next.tournament.filter((t) => t.ovr != null).length} drivers with a tournament OVR, ${requests} requests.`);
 }
 
+// Adds per-driver stats from the official match feed cache (build/feed) to the games, and ranked feed matches not seen yet
+function withFeed(games, from, to) {
+  const feedDir = process.env.FP_FEED_DIR || path.join(root, 'feed');
+  if (!fs.existsSync(feedDir)) return { games, joined: 0, added: 0 };
+  const byId = new Map(games.map((g) => [g.id, g]));
+  let joined = 0, added = 0;
+  for (const f of fs.readdirSync(feedDir).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f))) {
+    for (const m of JSON.parse(fs.readFileSync(path.join(feedDir, f), 'utf8'))) {
+      if (!(m.at >= from && m.at < to)) continue;
+      const have = byId.get(m.id);
+      if (have) { if (OVR.attachFeedStats(have, m)) joined++; }
+      else if (m.k === 'ranked') { const g = OVR.feedGame(m); if (g) { byId.set(g.id, g); added++; } }
+    }
+  }
+  return { games: [...byId.values()], joined, added };
+}
+
 const args = process.argv.slice(2);
 const at = args.indexOf('--season');
 if (at >= 0) {
@@ -95,8 +112,10 @@ if (at >= 0) {
   if (out.mode !== 'full' || !Array.isArray(out.players)) throw new Error('last-full.json has no full collection to re-score');
   const cur = season.seasons.find((s) => String(s.id) === String(season.current)) || {};
   const asOf = Date.parse(out.generatedAt);
-  const { games, added } = archiveGames(cur.start ? day(cur.start) : 0, asOf + 1, out.games || []);
+  const from = cur.start ? day(cur.start) : 0;
+  const { games: archived, added } = archiveGames(from, asOf + 1, out.games || []);
+  const { games, joined, added: fromFeed } = withFeed(archived, from, asOf + 1);
   OVR.applyRanked(out.players, games, asOf);
   fs.writeFileSync(outFile, JSON.stringify(out));
-  console.log(`Re-scored ${out.players.length} drivers as of ${out.generatedAt} with model ${OVR.VERSION}: ${games.length} games (${added} from the archive).`);
+  console.log(`Re-scored ${out.players.length} drivers as of ${out.generatedAt} with model ${OVR.VERSION}: ${games.length} games (${added} from the archive; feed stats on ${joined}, ${fromFeed} more from the feed).`);
 }

@@ -252,7 +252,7 @@ window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [
     // ---------- 6. Ranked scoring (full only) ----------
     if (MODE === 'full') {
       step('scoring ranked');
-      Object.assign(out, window.FP_SCORE_RANKED(names, FP.profiles, FP.people, boards, asOf, archive));
+      Object.assign(out, window.FP_SCORE_RANKED(names, FP.profiles, FP.people, boards, asOf, archive, src.feed || []));
       step('reading ranked match-history blocks');
       // Block counts only matter for rated drivers, so only games with a top-board driver are looked up (newest first)
       const top = new Set(names.map((n) => n.toLowerCase()));
@@ -262,8 +262,8 @@ window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [
       }, replayCache);
       step('scoring drivers');
       window.FP_OVR.applyRanked(out.players, out.games, asOf);
-      // The archive already keeps every game; only profile games and games with block counts are saved with the output
-      out.games = out.games.filter((g) => !g.archived || g.playerBlocks);
+      // The archive and the match feed keep every game; only the games read from profiles are saved with the output
+      out.games = out.games.filter((g) => !g.archived && !g.fromFeed);
     }
 
     step('reading official playoff match details');

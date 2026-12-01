@@ -7,6 +7,7 @@ import vm from 'node:vm';
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { updateFeed } from './feed.mjs';
 
 const mode = process.argv[2] || 'full';
 const outFile = process.argv[3] || 'cloud-out.json';
@@ -45,8 +46,11 @@ if (!key) {
 const OFFICIAL = 'https://api.frsim.com/v1', GAME = 'https://reefscape-ws.frsim.com', UA = 'FirstPick (https://firstpicks.github.io)';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // Official API (120 requests a minute, 20,000 a day): a 429 says how long to wait, so wait and try again
+let apiSlot = 0;
 async function official(route) {
   for (let attempt = 0; ; attempt++) {
+    // Keep well under the 120-a-minute limit
+    const wait = Math.max(0, apiSlot - Date.now()); apiSlot = Math.max(Date.now(), apiSlot) + 650; if (wait) await sleep(wait);
     const r = await fetch(OFFICIAL + route, { headers: { Authorization: 'Bearer ' + key, 'User-Agent': UA }, signal: AbortSignal.timeout(20000) });
     if (r.status === 429 && attempt < 2) { const s = Number(r.headers.get('retry-after')) || 30; log('API asked to wait', s, 's'); await sleep(s * 1000); continue; }
     if (!r.ok) throw new Error('FRSim API ' + route + ' answered ' + r.status);
@@ -111,6 +115,12 @@ try {
   let last = '';
   const progress = setInterval(() => { const p = ctx.__FP && ctx.__FP.progress; if (p && p.step !== last) { log(p.step); last = p.step; } }, 10000);
   const limit = new Promise((_, reject) => setTimeout(() => reject(new Error('Collector took longer than 25 minutes')), 25 * 60000).unref());
+  // Per-driver points, blocks, passing and robots for every ranked game this season, from the official match feed
+  if (mode === 'full' && cur.start) {
+    src.feed = await updateFeed({ dir: process.env.FP_FEED_DIR || join(here, '..', 'feed'), start: cur.start, today: new Date().toISOString().slice(0, 10),
+      known: new Set(archive.map((r) => r.id)), get: official, log });
+    log('match feed games this season:', src.feed.length);
+  }
   const result = await Promise.race([ctx.FP_COLLECT(mode, replayCache, eventReplayCache, archive, src), limit]).finally(() => clearInterval(progress));
   if (!result || !result.ok) throw new Error('Collector error: ' + ((result && result.error) || 'no result'));
   const out = ctx.__FP.out;
