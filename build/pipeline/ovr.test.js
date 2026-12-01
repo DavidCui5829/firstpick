@@ -7,14 +7,17 @@ const OVR = require('./ovr');
 const events = require('./event-ovr');
 const replays = require('./replay-stats');
 const rankedStats = require('./ranked-stats');
+const near = (a, b, tolerance = 1e-9) => assert.ok(Math.abs(a - b) <= tolerance, a + ' vs ' + b);
 
 test('overall and action weights use available sources only', () => {
   assert.equal(OVR.overall(80, 100), 86);
   assert.equal(OVR.overall(80, null), 80);
   assert.equal(OVR.rankedOverall({ m1_skill: 90, m2_skill: 80, m3_skill: 70 }), 81);
   assert.equal(OVR.rankedOverall({ m1_skill: 80, m2_skill: 93 }), 85.6);
-  assert.deepEqual(OVR.actionWeights('1v1'), { points: 0.45, blocks: 0.35, feeds: 0.20 });
-  assert.deepEqual(OVR.actionWeights('3v3'), { points: 0.50, blocks: 0.30, feeds: 0.20 });
+  // Defense keeps the spec's 35% (1v1) / 30% (team) share, split 75/25 between points held down and FRSim blocks
+  const w1 = OVR.actionWeights('1v1'), w3 = OVR.actionWeights('3v3');
+  near(w1.points, 0.45); near(w1.stops + w1.blocks, 0.35); near(w1.feeds, 0.20); near(w1.stops / (w1.stops + w1.blocks), 0.75);
+  near(w3.points, 0.50); near(w3.stops + w3.blocks, 0.30); near(w3.feeds, 0.20);
   const drivers = [
     { name: 'A', actions: { points: { avg: 800, n: 15 }, blocks: { avg: 0, n: 15 } } },
     { name: 'B', actions: { points: { avg: 600, n: 15 }, blocks: { avg: 4, n: 15 } } }
@@ -22,15 +25,16 @@ test('overall and action weights use available sources only', () => {
   const a = OVR.rateMode('1v1', drivers, []).get('a');
   assert.equal(a.actions.blocks.avg, 0);
   assert.equal(a.actions.feeds, null);
-  assert.equal(a.action, OVR.round((0.45 * a.actions.points.score + 0.35 * a.actions.blocks.score) / 0.8));
+  assert.equal(a.action, OVR.round((w1.points * a.actions.points.raw + w1.blocks * a.actions.blocks.raw) / (w1.points + w1.blocks)));
 });
 
-test('All Seasons combines displayed archived OVR with current mode OVR', () => {
+test('All Seasons places archived seasons on the current scale before blending', () => {
   const archive = [
     { player: 'A', m1_skill: 90, m1_games: 50, m1_rating: 1200 },
     { player: 'B', m1_skill: 80, m1_games: 50, m1_rating: 1250 },
     { player: 'David', m1_skill: 75, m1_games: 104, m1_rating: 1577 },
-    { player: 'NV_', m1_skill: 65, m1_games: 383, m1_rating: 1625 }
+    { player: 'NV_', m1_skill: 65, m1_games: 383, m1_rating: 1625 },
+    { player: 'Few', m1_skill: 99, m1_games: 6, m1_rating: 1100 }
   ];
   const active = [
     { player: 'David', m1_skill: 92.3, m1_games: 28, wv: OVR.VERSION },
@@ -43,16 +47,26 @@ test('All Seasons combines displayed archived OVR with current mode OVR', () => 
   } };
   const seasons = fs.readFileSync(path.join(__dirname, '..', 'seasons.js'), 'utf8');
   vm.runInNewContext(seasons, { window });
-  const displayed = window.FP_ARCHIVED_SCORES.scale(archive.map((p) => p.m1_skill));
+  const place = OVR.archivedScale(archive.map((p) => p.m1_skill));
   const decay = OVR.recency(Date.parse(dates[0]), Date.parse(dates[1]), OVR.RANKED_HALF_LIFE);
   const scores = new Map(window.FP_DATA.players.map((p) => [p.player, p]));
-  assert.equal(scores.get('David').m1_skill, OVR.round(OVR.weighted([[displayed(75), 104 * decay], [92.3, 28]])));
-  assert.equal(scores.get('NV_').m1_skill, OVR.round(OVR.weighted([[displayed(65), 383 * decay], [85.7, 44]])));
-  assert.ok(scores.get('David').m1_skill > scores.get('NV_').m1_skill);
-  assert.equal(scores.get('David').m1_season1, displayed(75));
+  assert.equal(scores.get('David').m1_season1, place(75, 104));
+  assert.equal(scores.get('David').m1_skill, OVR.round(OVR.weighted([[place(75, 104), 104 * decay], [92.3, 28]])));
+  assert.equal(scores.get('NV_').m1_skill, OVR.round(OVR.weighted([[place(65, 383), 383 * decay], [85.7, 44]])));
   assert.equal(scores.get('David').m1_season1Share, 104 * decay / (104 * decay + 28));
   assert.equal(scores.get('David').m1_season2, 92.3);
-  assert.equal(scores.get('A').m1_season1Share, 1);
+  // A top score from a handful of games no longer lands at the top of the scale
+  assert.ok(scores.get('Few').m1_skill < scores.get('A').m1_skill);
+  assert.ok(Math.max(...window.FP_DATA.players.map((p) => p.m1_skill)) < 99);
+});
+
+test('earlier seasons keep their own order but sit on the current scale, small samples pulled to 75', () => {
+  const place = OVR.archivedScale([40, 50, 60, 70, 80]);
+  assert.equal(place(60, 1e9), 75);
+  assert.equal(place(80, 15), OVR.round(75 + 10 * 20 / Math.sqrt(200) * 0.5));
+  assert.ok(place(80, 15) < place(80, 300));
+  assert.ok(place(70, 300) > place(60, 300));
+  assert.equal(OVR.archivedScale([1, 2])(1, 10), null);
 });
 
 test('missing ranked defense and feeding retain their weights in the rating baseline', () => {
@@ -60,11 +74,12 @@ test('missing ranked defense and feeding retain their weights in the rating base
     { name: 'A', rating: 1600, actions: { points: { avg: 600, n: 15 } } },
     { name: 'B', rating: 1000, actions: { points: { avg: 800, n: 15 } } }
   ];
-  const a = OVR.rateMode('1v1', drivers, [], { fillMissingRankedActions: true }).get('a');
+  const a = OVR.rateMode('1v1', drivers, [], { fillMissing: true }).get('a');
   assert.equal(a.actions.blocks, null);
+  assert.equal(a.actions.stops, null);
   assert.equal(a.actions.feeds, null);
-  assert.equal(a.priorShare, 0.55);
-  assert.equal(a.startingOvr, OVR.round(a.actions.points.score * 0.45 + a.prior * 0.55));
+  near(a.priorShare, 0.55);
+  near(a.startingOvr, a.actions.points.raw * 0.45 + a.prior * 0.55, 0.1);
   const tournament = OVR.rateMode('1v1', drivers, []).get('a');
   assert.equal(tournament.startingOvr, tournament.actions.points.score);
 });
@@ -86,7 +101,7 @@ test('official ranked block counts are matched to their drivers and retain zeroe
   assert.equal(players[0].m1_blocksAvg, 0);
   assert.equal(players[0].m1_blocksN, 1);
   assert.equal(players[1].m1_blocksAvg, 2);
-  assert.equal(players[1].m1_blocksScoreShare, 0.35);
+  near(players[1].m1_shares.blocks, 0.35 * 0.25);
   assert.ok(players[1].m1_blocksScore > players[0].m1_blocksScore);
   const swapped = { ...match, A: match.B, B: match.A, y: 0, score: [770, 874], playerBlocks: undefined };
   await rankedStats.collect([swapped], async () => null, [match], 0);
@@ -102,7 +117,7 @@ test('wins over stronger opponents and with weaker teammates earn more', () => {
     adjust('3v3', ['Driver', 'High', 'Mate'], ['Low', 'Other', 'Third'], 1));
 });
 
-test('ranked scoring deduplicates games and uses only individual 1v1 side totals', () => {
+test('ranked scoring deduplicates games and scores team modes from alliance totals', () => {
   const players = [
     { player: 'A', m1_games: 5, m2_games: 5, m1_rating: 1100, m2_rating: 1150 },
     { player: 'B', m1_games: 5, m2_games: 5, m1_rating: 1000, m2_rating: 1050 }
@@ -114,9 +129,8 @@ test('ranked scoring deduplicates games and uses only individual 1v1 side totals
     { mode: '2v2', id: 'partial', A: ['A'], B: ['B', 'D'], y: 1 }
   ]);
   assert.equal(players[0].m1_pointsAvg, 700);
-  assert.equal(players[0].m1_pointsN, 1);
-  assert.equal(players[0].m1_pointsAdjustedAvg, null);
-  assert.equal(players[0].m2_pointsAvg, null);
+  assert.equal(players[0].m1_pointsAdjustedN, 1);
+  assert.equal(players[0].m2_pointsAvg, 600);
   assert.equal(players[0].m2_resultGames, 1);
   assert.equal(players[0].m3_skill, null);
   assert.equal(players[0].m1_resultGames, 1);
@@ -141,26 +155,58 @@ test('recent scores and results count more than older games', () => {
   assert.ok(freshWin > players[0].m1_resultAdjustment);
 });
 
-test('robot baselines account for driver strength and exclude unsupported robots', () => {
-  const rows = [];
-  const add = (driver, robot, points, count) => {
-    for (let i = 0; i < count; i++) rows.push({ driver, robot, points, weight: 1 });
+test('the points model separates driver skill from robot choice', () => {
+  const games = []; let id = 0;
+  const play = (driver, robot, points, count) => {
+    for (let i = 0; i < count; i++) games.push({ id: 'g' + id++, mode: '1v1', A: [driver], B: ['Opp' + (id % 5)], y: 1, score: [points, 600], robots: [[driver, robot]] });
   };
-  add('bridge1', 'slow', 500, 40);
-  add('bridge1', 'fast', 620, 40);
-  add('bridge2', 'slow', 650, 40);
-  add('bridge2', 'fast', 770, 40);
-  add('slowDriver', 'slow', 650, 10);
-  add('fastDriver', 'fast', 650, 10);
-  add('sparse', 'untested', 800, 3);
-  add('unknown', null, 800, 2);
-  const scores = OVR.robotAdjustedScoring(rows);
-  assert.equal(scores.get('slowDriver').rawAvg, scores.get('fastDriver').rawAvg);
-  assert.ok(scores.get('fastDriver').baseline > scores.get('slowDriver').baseline + 80);
-  assert.ok(scores.get('slowDriver').points.avg > scores.get('fastDriver').points.avg + 80);
-  assert.equal(scores.get('bridge1').points.n, 80);
-  assert.equal(scores.get('sparse').points, null);
-  assert.equal(scores.get('unknown').points, null);
+  play('bridge1', 101, 500, 40); play('bridge1', 202, 620, 40);
+  play('bridge2', 101, 650, 40); play('bridge2', 202, 770, 40);
+  play('slowDriver', 101, 650, 10); play('fastDriver', 202, 650, 10);
+  const model = OVR.scoringModel(OVR.scoreRows(games, '1v1', () => 1));
+  const slow = model.driver('slowdriver'), fast = model.driver('fastdriver');
+  assert.equal(slow.rawAvg, fast.rawAvg);
+  assert.ok(model.robot.get('202') - model.robot.get('101') > 80);
+  assert.ok(slow.points.avg > fast.points.avg + 60);
+  assert.ok(fast.baseline > slow.baseline + 60);
+});
+
+test('defense counts points held down, even with no blocks', () => {
+  // Scorers put up 700 against three ordinary defenders who block often, and 500 against Wall, who never blocks
+  const games = []; let id = 0;
+  for (const scorer of ['S1', 'S2', 'S3', 'S4']) {
+    for (const opp of ['D1', 'D2', 'D3']) for (let i = 0; i < 4; i++) games.push({ id: 'g' + id++, mode: '1v1', A: [scorer], B: [opp], y: 1, score: [700, 600], playerBlocks: [[opp, 3]] });
+    for (let i = 0; i < 4; i++) games.push({ id: 'g' + id++, mode: '1v1', A: [scorer], B: ['Wall'], y: 0, score: [500, 600], playerBlocks: [['Wall', 0]] });
+  }
+  const players = ['Wall', 'D1', 'D2', 'D3'].map((player) => ({ player, m1_games: 16, m1_rating: 1200 }));
+  OVR.applyRanked(players, games, 0);
+  const [wall, d1] = players;
+  assert.ok(wall.m1_stopsAvg - d1.m1_stopsAvg > 100);
+  assert.ok(wall.m1_blocksScore < d1.m1_blocksScore);
+  assert.ok(wall.m1_defenseScore > d1.m1_defenseScore);
+  assert.ok(wall.m1_skill > d1.m1_skill);
+});
+
+test('expected results use both sides scoring and defense, including drivers outside the top 100', () => {
+  const games = []; let id = 0;
+  for (const opp of ['X', 'Y', 'Z']) for (let i = 0; i < 6; i++) {
+    games.push({ id: 'g' + id++, mode: '1v1', A: ['Strong'], B: [opp], y: 1, score: [800, 550] });
+    games.push({ id: 'g' + id++, mode: '1v1', A: ['Weak'], B: [opp], y: 0, score: [500, 550] });
+  }
+  const model = OVR.scoringModel(OVR.scoreRows(games, '1v1', () => 1));
+  assert.ok(model.winChance({ id: 'new', A: ['Strong'], B: ['Weak'] }) > 0.8);
+  assert.ok(model.winChance({ id: 'new', A: ['Weak'], B: ['Strong'] }) < 0.2);
+  assert.ok(Math.abs(model.winChance({ id: 'new', A: ['X'], B: ['Y'] }) - 0.5) < 0.05);
+});
+
+test('archive rows become games with the robot each driver used', () => {
+  const row = { id: 'x', at: 5, m: '2v2', r: 'loss', s: [700, 800], a: ['A', 'B'], b: ['C', 'D'], ra: [101, null], rb: [202, 303] };
+  const g = OVR.archiveGame(row);
+  assert.equal(g.y, 0);
+  assert.deepEqual(g.score, [700, 800]);
+  assert.deepEqual(g.robots, [['A', 101], ['C', 202], ['D', 303]]);
+  assert.equal(OVR.archiveGame({ ...row, b: ['C'] }), null);
+  assert.equal(OVR.archiveGame({ ...row, r: 'forfeit' }), null);
 });
 
 test('ranked team replay stats require matching rosters and scores', async () => {
@@ -181,9 +227,8 @@ test('ranked team replay stats require matching rosters and scores', async () =>
   assert.deepEqual(game.robots, [['C', '102'], ['D', '103'], ['A', '100'], ['B', '101']]);
   const p = { player: 'A', m2_games: 5, m2_rating: 1200 };
   OVR.applyRanked([p], [game], 5000);
-  assert.equal(p.m2_pointsAvg, 700);
-  assert.equal(p.m2_pointsN, 1);
-  assert.equal(p.m2_pointsAdjustedN, 0);
+  assert.equal(p.m2_pointsAvg, 500);
+  assert.equal(p.m2_pointsAdjustedN, 1);
   const swapped = { ...game, A: game.B, B: game.A, score: [1000, 900], teamPoints: undefined };
   await replays.collect([swapped], {}, async () => { throw new Error('cache should be reused'); }, [game]);
   assert.deepEqual(swapped.teamPoints, game.teamPoints);
