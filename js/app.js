@@ -192,7 +192,8 @@ FS.prep = () => {
     const t = tBy.get(p.player.toLowerCase());
     p.tourneyScore = modern ? (t?.ovr ?? null) : (t?.eventScore ?? null);
     p.tourneyEvents = t?.events || 0;
-    p.raw_overall = modern && p.rankedOverall != null ? OVR.overall(p.rankedOverall, p.tourneyScore) : blend(p.rankedOverall, t);
+    p.tourneyGames = modern ? (t?.ovrGames ?? null) : null;
+    p.raw_overall = modern && p.rankedOverall != null ? OVR.overall(p.rankedOverall, p.tourneyScore, p.tourneyGames) : blend(p.rankedOverall, t);
   }
   const ovFn = scale(P.map((p) => p.raw_overall));
   for (const p of P) p.overall = modern ? p.raw_overall : ovFn(p.raw_overall);
@@ -218,7 +219,7 @@ FS.prep = () => {
     if (modern) {
       for (const [n, row] of Object.entries(snap)) {
         const p = byName[(window.FP_ALIASES || {})[n] || n];
-        if (p && row[7] === OVR.VERSION && row[0] != null) p.ovrHist.push([d, OVR.overall(row[0], row[8])]);
+        if (p && row[7] === OVR.VERSION && row[0] != null) p.ovrHist.push([d, OVR.overall(row[0], row[8], row[9])]);
       }
       continue;
     }
@@ -541,9 +542,11 @@ FS.modeRankingShares = (p, k) => {
 };
 FS.overallRankingShares = (p) => {
   if (!FS.modern) return {};
-  const { rankedWeight, rankedModeWeights } = window.FP_OVR;
-  // Every mode keeps its weight: one not played counts halfway between 75 and the driver's other modes
-  return { rankedOverall: p.tourneyScore == null ? 1 : rankedWeight, tourneyScore: 1 - rankedWeight,
+  const { tournamentShare, rankedModeWeights } = window.FP_OVR;
+  // Every mode keeps its weight: one not played counts halfway between 75 and the driver's other modes. A tournament OVR
+  // from few games gives part of its 30% back to ranked.
+  const t = p.tourneyScore == null ? 0 : tournamentShare(p.tourneyGames);
+  return { rankedOverall: 1 - t, tourneyScore: t,
     ...Object.fromEntries(FS.MODES.map(([mode, k]) => [k + 'skill', rankedModeWeights[mode]])) };
 };
 
@@ -729,11 +732,11 @@ dash.draw('accuracy', (el) => {
 /* ===== Stat explanations: one plain-words entry per stat. Used by the click-to-explain popups and by "How it works". =====
    [section, name, explanation, other labels the same stat appears under] */
 FS.HELP_LIST = [
-  ['Overall', 'Overall OVR', 'Overall is 70% ranked and 30% tournaments when both scores are available. With ranked evidence alone, Overall uses Ranked OVR.', ['Overall', 'Overall OVR', 'Average skill']],
+  ['Overall', 'Overall OVR', 'Overall is 70% ranked and 30% tournaments when both scores are available. A tournament OVR from few games counts less: its 30% is scaled by games / (games + 15). With ranked evidence alone, Overall uses Ranked OVR.', ['Overall', 'Overall OVR', 'Average skill']],
   ['Overall', 'Overall rank', 'Where your Overall OVR places you among the top drivers on First Pick. Only drivers with 100 or more ranked games in total (all modes and seasons) get a rank.', ['#']],
   ['Overall', 'Ranked', 'Ranked OVR combines the three modes, each counting the same. A mode with no score counts halfway between average (75) and your average in the other modes.', ['Ranked OVR', 'Ranked skill']],
   ['Overall', 'Scoring OVR', 'Your scoring (Active) across the three modes, each counting the same. A mode with no score counts halfway between average (75) and your average in the other modes.', ['Scoring overall']],
-  ['Overall', 'Tournaments', 'Tournament OVR uses the same model as ranked on the scored qualification and playoff games of the driver\'s latest tournament only. It contributes 30% of Overall when available.', ['Tournament OVR', 'Event score']],
+  ['Overall', 'Tournaments', 'Tournament OVR uses the same model as ranked on the scored qualification and playoff games of the driver\'s latest tournament only. It contributes up to 30% of Overall, less when that tournament had few games.', ['Tournament OVR', 'Event score']],
   ['Overall', '1v1 / 2v2 / 3v3', 'Your score in that mode comes from your last 50 games in 1v1 or your last 70 in 2v2 and 3v3: measured actions, plus an adjustment for results and the strength of each side.', ['1v1', '2v2', '3v3', 'Skill']],
   ['Overall', 'This week', 'How much your Overall OVR went up or down in the last 7 days. The line shows your OVR day by day.', ['7 days', 'Change in 7 days']],
   ['Overall', 'Last played', 'The date of your most recent ranked game.', ['Days since played', 'Points lost to inactivity']],
@@ -1019,7 +1022,7 @@ FS.whyReasons = (a, b) => {
       else youAhead.push(text + ' (you ' + bv + ', them ' + av + ')');
     };
     match('ranked OVR', a.rankedOverall, b.rankedOverall);
-    const impact = (p) => OVR.overall(p.rankedOverall, p.tourneyScore) - p.rankedOverall;
+    const impact = (p) => OVR.overall(p.rankedOverall, p.tourneyScore, p.tourneyGames) - p.rankedOverall;
     const d = impact(a) - impact(b);
     if (d > 0) reasons.push({ impact: d, text: 'Tournament OVR changes the gap by ' + OVR.round(d) + ' points. ' +
       a.player + ' has ' + (a.tourneyScore ?? 'no recorded') + ' tournament OVR. You have ' + (b.tourneyScore ?? 'no recorded') + '.' });
@@ -1063,7 +1066,7 @@ FS.showWhy = (name) => {
   const close = document.createElement('button'); close.type = 'button'; close.className = 'fp-why-x'; close.textContent = '×'; close.setAttribute('aria-label', 'Close'); close.addEventListener('click', () => { box.hidden = true; });
   const h = document.createElement('h3'); h.textContent = 'Why is ' + a.player + ' ahead of you?';
   const sum = document.createElement('p'); sum.className = 'fp-why-sum'; sum.textContent = a.player + ' is ' + a.overall + ' overall (' + FS.rankText(a) + '). You are ' + b.overall + ' (' + FS.rankText(b) + '). ' +
-    (FS.modern ? 'When both sources are available, Overall is 70% ranked and 30% tournaments.' : 'This season uses the archived ranking formula.');
+    (FS.modern ? 'When both sources are available, Overall is 70% ranked and up to 30% tournaments (less for a tournament with few games).' : 'This season uses the archived ranking formula.');
   const { reasons, youAhead } = FS.whyReasons(a, b);
   const ul = document.createElement('ul');
   for (const r of reasons) { const li = document.createElement('li'); li.textContent = r.text; ul.append(li); }

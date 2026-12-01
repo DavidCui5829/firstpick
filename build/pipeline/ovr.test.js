@@ -12,6 +12,10 @@ const near = (a, b, tolerance = 1e-9) => assert.ok(Math.abs(a - b) <= tolerance,
 test('overall and action weights use available sources only', () => {
   assert.equal(OVR.overall(80, 100), 86);
   assert.equal(OVR.overall(80, null), 80);
+  // A tournament OVR from few games gives part of its 30% back to ranked: 15 games -> 15%
+  assert.equal(OVR.overall(80, 100, 15), 83);
+  assert.equal(OVR.overall(80, 100, 0), 80);
+  assert.equal(OVR.overall(null, 100, 5), 100);
   // Model 14: the three modes count the same; a mode with no score counts halfway between 75 and the driver's own average
   assert.equal(OVR.rankedOverall({ m1_skill: 90, m2_skill: 80, m3_skill: 70 }), 80);
   assert.equal(OVR.rankedOverall({ m1_skill: 80, m2_skill: 93 }), OVR.round((80 + 93 + 80.75) / 3));

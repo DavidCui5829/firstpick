@@ -9,7 +9,7 @@
   // 13: the FRSim rating is no longer part of OVR, and recent games no longer count more (the owner's calls). OVR comes
   // only from scoring, defense, feeding and results. A part measured from few games sits near average (75); missing
   // feeding leaves inactive to defense. Every game in a driver's last 50 / 70 counts the same; results count a bit more.
-  const VERSION = 17;
+  const VERSION = 18;
   const MODES = [['1v1', 'm1_'], ['2v2', 'm2_'], ['3v3', 'm3_']];
   const rankedModeWeights = { '1v1': 1 / 3, '2v2': 1 / 3, '3v3': 1 / 3 };
   const rankedWeight = 0.70;
@@ -23,12 +23,17 @@
   const RESULT_SCALE = 45;
   // Games of results needed before the result adjustment reaches its full size
   const RESULT_PULL = 8;
-  // How hard the scoring and defense fit pulls a driver toward average (in games), and the robot effects. Kept light: in
-  // 2v2 and 3v3 a heavier pull splits a driver's defense and scoring with the teammates they queue with. In a test that
-  // replays every real lineup with known values, model 14 (4 and 6) gave a driver 29% of their 2v2 teammates' defense
-  // and 53% in 3v3; this gives 17% and 38%, and 1v1 defense is measured more accurately too. Few-game drivers are
+  // How hard the scoring and defense fit pulls a driver toward average (in games), and the robot effects. Scoring: with
+  // each driver's own points known in nearly every team game (model 16), a firmer pull costs nothing in a test that
+  // replays every real lineup with known values (teammate leak stays about 0) and agrees better with top drivers' list.
+  // Defense has no per-driver data, so its pull is a trade: firmer reads defense more accurately overall (2v2 .81 -> .84,
+  // 3v3 .69 -> .73 at 2) but shares more of it with regular teammates. 2 is the middle (model 18). Few-game drivers are
   // pulled toward 75 one by one afterwards (PART_PULL), which shares nothing with teammates.
-  const SCORING_PRIOR = { offense: 1, defense: 1, robot: 8 };
+  const SCORING_PRIOR = { offense: 4, defense: 2, robot: 8 };
+  // Tournaments: each driver is measured from one event (their latest), so the fit there keeps a light pull
+  const TOURNAMENT_PRIOR = { offense: 1, defense: 1 };
+  // A tournament OVR from few games counts less in Overall: its 30% share is scaled by games / (games + this)
+  const TOURNAMENT_PULL = 15;
   // A mode with no score counts this far from average (75) toward the driver's own average in the modes they play
   // (0: counts as 75; 1: counts as their own average). Used in Ranked OVR and Scoring OVR.
   const MISSING_KEEP = 0.5;
@@ -529,8 +534,14 @@
   // Scoring across modes (the overall board's Scoring column): each mode's active part, mixed the same way
   const scoringOverall = (player) => acrossModes(player, 'pointsScore');
 
-  function overall(ranked, tournament) {
-    return round(weighted([[ranked, rankedWeight], [tournament, 1 - rankedWeight]]));
+  // Ranked 70%, tournaments 30%. A tournament OVR from few games gives part of its share back to ranked; with no game
+  // count given it counts in full.
+  const tournamentShare = (games) => (1 - rankedWeight) * (Number.isFinite(games) ? games / (games + TOURNAMENT_PULL) : 1);
+  function overall(ranked, tournament, games) {
+    if (!Number.isFinite(tournament)) return round(ranked);
+    if (!Number.isFinite(ranked)) return round(tournament);
+    const share = tournamentShare(games);
+    return round(ranked * (1 - share) + tournament * share);
   }
 
   // Scores from an earlier season (any formula) placed on this scale: that season's average driver in a mode is 75 and one
@@ -571,7 +582,7 @@
     return out;
   }
 
-  const api = { VERSION, MODES, rankedModeWeights, MISSING_KEEP, rankedWeight, RANKED_HALF_LIFE, TOURNAMENT_HALF_LIFE, RANKED_WINDOW,
+  const api = { VERSION, MODES, rankedModeWeights, MISSING_KEEP, rankedWeight, TOURNAMENT_PRIOR, TOURNAMENT_PULL, tournamentShare, RANKED_HALF_LIFE, TOURNAMENT_HALF_LIFE, RANKED_WINDOW,
     PART_PULL, FEED_PULL, recentWindows, scoringOverall,
     actionShares, inactiveSplit, actionWeights, observed, validScore, completeGame, archiveGame, feedGame, attachFeedStats, robotId, scoreRows, scoringModel,
     feedingModel, rateMode, applyRanked, carriedDrivers,

@@ -228,7 +228,7 @@
     for (const [mode] of OVR.MODES) {
       const bucket = rated.get(mode);
       if (!bucket) continue;
-      const model = OVR.scoringModel(OVR.scoreRows(bucket.games, mode, (g) => OVR.recency(g.at, asOf, halfLife), windows));
+      const model = OVR.scoringModel(OVR.scoreRows(bucket.games, mode, (g) => OVR.recency(g.at, asOf, halfLife), windows), OVR.TOURNAMENT_PRIOR);
       const drivers = [...bucket.drivers.values()].map(({ name, samples }) => {
         const actions = {}, fit = model?.driver(name.toLowerCase());
         if (fit?.points) actions.points = fit.points;

@@ -24,7 +24,11 @@ beat defense alone against the list or in the backtest. Inactive stays one score
 as passing data builds up. Model 17 (the owner's call): tournament OVR comes only from each driver's latest tournament
 (`windows` in `event-ovr.js`; every game still rates the others in it); across seasons the latest season's tournament OVR is
 used, not a blend (`build/seasons.js`). The overall board's Scoring OVR (`scoringOverall`) mixes each
-mode's active part the same way.
+mode's active part the same way. Model 18 (tuned to the owner's list, predictions held): the ranked fit's pull toward average is
+`SCORING_PRIOR` 4/2 (offense/defense; a little more teammate sharing of defense in exchange for steadier values),
+tournaments keep the light 1/1 (`TOURNAMENT_PRIOR`), and a tournament OVR from few games counts less: its 30% is scaled by
+games / (games + `TOURNAMENT_PULL` 15) and the rest goes to ranked (`tournamentShare`). History rows carry tournament games
+at index 9 for that.
 
 ## Branches
 - `main` is the live site. A bot commits "Data update" about every 30 minutes. Only workflow and collector-infrastructure

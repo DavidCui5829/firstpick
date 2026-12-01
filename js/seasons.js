@@ -264,6 +264,7 @@
     const rated = rows.filter((r) => Number.isFinite(r.ovr));
     o.ovr = rated.length ? rated[rated.length - 1].ovr : null;
     o.ovrEventId = rated.length ? rated[rated.length - 1].ovrEventId ?? null : null;
+    for (const f of ['ovrGames', 'ovrScoringGames']) o[f] = rated.length ? rated[rated.length - 1][f] ?? null : null;
     o.qualOnly = rows.every((r) => r.qualOnly);
     for (const [f, ws] of Object.entries(TW)) { let a = 0, w = 0; rows.forEach((r) => { const n = ws.reduce((s, k) => s + (r[k] || 0), 0); if (r[f] != null && n) { a += r[f] * n; w += n; } }); o[f] = w ? Math.round(a / w) : null; }
     o.pointsPerEvent = o.events ? Math.round(o.points / o.events) : 0;
@@ -294,8 +295,8 @@
         }));
         // Latest tournament only: that day's tournament OVR, else the driver's latest earlier season's
         const earlierTournaments = (archivedTournaments.get(driver.toLowerCase()) || []).filter((r) => Number.isFinite(r.ovr));
-        const tournament = Number.isFinite(row[8]) ? row[8] : earlierTournaments.length ? earlierTournaments[earlierTournaments.length - 1].ovr : null;
-        scores[driver] = [OVR.rankedOverall(modeScores), ...row.slice(1, 8), OVR.round(tournament)];
+        const latest = Number.isFinite(row[8]) ? { ovr: row[8], ovrGames: row[12] } : earlierTournaments[earlierTournaments.length - 1];
+        scores[driver] = [OVR.rankedOverall(modeScores), ...row.slice(1, 8), OVR.round(latest?.ovr ?? null), latest?.ovrGames ?? null];
       }
       return [day, scores];
     }));
