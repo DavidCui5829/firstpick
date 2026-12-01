@@ -21,14 +21,16 @@ per-driver data, so always-together drivers still share it. Model 16: per-driver
 `build/feed-earlier` (read by `rescore.js` and the collector), so own points are known in about 94% of in-window team games
 (was 25% / 12%). A separate teammate-support value (feeding seen as teammates' points) was tried and left out: it didn't
 beat defense alone against the list or in the backtest. Inactive stays one score: defense, with feeding gaining weight
-as passing data builds up. Model 17 (the owner's call): tournament OVR comes only from each driver's latest tournament
-(`windows` in `event-ovr.js`; every game still rates the others in it); across seasons the latest season's tournament OVR is
-used, not a blend (`build/seasons.js`). The overall board's Scoring OVR (`scoringOverall`) mixes each
+as passing data builds up. Model 17 (the owner's call): tournament OVR came only from each driver's latest tournament; model 19
+loosened that with the owner's leave: every tournament counts and its weight halves every 7 days (`TOURNAMENT_HALF_LIFE`),
+counted back from the latest tournament, not today (`clock` in `event-ovr.js`). Ranked games still count the same however
+old. Across seasons the latest season's tournament OVR is used, not a blend (`build/seasons.js`). The overall board's Scoring OVR (`scoringOverall`) mixes each
 mode's active part the same way. Model 18 (tuned to the owner's list, predictions held): the ranked fit's pull toward average is
 `SCORING_PRIOR` 4/2 (offense/defense; a little more teammate sharing of defense in exchange for steadier values),
 tournaments keep the light 1/1 (`TOURNAMENT_PRIOR`), and a tournament OVR from few games counts less: its 30% is scaled by
 games / (games + `TOURNAMENT_PULL` 15) and the rest goes to ranked (`tournamentShare`). History rows carry tournament games
-at index 9 for that.
+at index 9 for that. Loosening other rules gained nothing (model 19 lab): ranked windows 40-100, active/inactive shares
+40-70%, a ranked half-life of 7-30 days and a 60/40 or 80/20 ranked/tournament split all stayed within noise or did worse.
 
 ## Branches
 - `main` is the live site. A bot commits "Data update" about every 30 minutes. Only workflow and collector-infrastructure

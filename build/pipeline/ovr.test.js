@@ -285,11 +285,11 @@ test('model 13: a part from few games sits near average, by game count, not by h
   near((fresh.actions.points.raw - 75) / (many.actions.points.raw - 75), (5 / 10) / (45 / 50));
 });
 
-test('model 13: every game in the window counts the same, however old', () => {
+test('model 13: every ranked game in the window counts the same, however old (tournaments halve every 7 days since model 19)', () => {
   const day = 864e5;
   const now = Date.UTC(2026, 10, 29);
   assert.equal(OVR.recency(now - 30 * day, now, OVR.RANKED_HALF_LIFE), 1);
-  assert.equal(OVR.recency(now - 300 * day, now, OVR.TOURNAMENT_HALF_LIFE), 1);
+  assert.equal(OVR.recency(now - 7 * day, now, OVR.TOURNAMENT_HALF_LIFE), 0.5);
   const players = [{ player: 'A', m1_games: 5 }, { player: 'B', m1_games: 5 }];
   const games = [
     { id: 'win', at: now, mode: '1v1', A: ['A'], B: ['B'], y: 1, score: [800, 600] },
@@ -656,7 +656,7 @@ test('tournament qualification point averages without robot IDs stay out of OVR'
   assert.equal(data.qualifications.get('older/a').ownPoints, 700);
 });
 
-test('tournament OVR comes only from the latest tournament each driver drove in', async () => {
+test('every tournament counts toward tournament OVR, recent ones more', async () => {
   const now = Date.UTC(2026, 10, 29);
   // Every pair meets four times; `order` lists drivers strongest first, and the stronger side always wins
   const entry = (id, at, order) => {
@@ -667,15 +667,24 @@ test('tournament OVR comes only from the latest tournament each driver drove in'
     }
     return { id, mode: '1v1', event: { ended: new Date(at + 864e5).toISOString(), quals } };
   };
-  const older = entry('older', now - 30 * 864e5, ['A', 'B', 'C', 'D', 'E', 'F']);
-  const recent = entry('recent', now - 864e5, ['B', 'C', 'D', 'F', 'G', 'A']);
-  const data = await events.collect([older, recent], async () => null, now, {}, () => 1500);
-  const a = data.ratings.get('a'), e = data.ratings.get('e');
-  // A won everything in the older event and lost everything in the latest one: only the latest counts
+  const rate = async (daysApart) => {
+    const older = entry('older', now - (daysApart + 1) * 864e5, ['A', 'B', 'C', 'D', 'E', 'F']);
+    const recent = entry('recent', now - 864e5, ['B', 'C', 'D', 'F', 'G', 'A']);
+    return events.collect([older, recent], async () => null, now, {}, () => 1500);
+  };
+  const far = await rate(30), near = await rate(2);
+  const a = far.ratings.get('a'), e = far.ratings.get('e');
+  // A won everything in the older event and lost everything in the latest one. Both events count (all 40 games), but
+  // the older one 30 days back has little weight left, so A rates low; two days back it still pulls A up.
   assert.equal(a.ovrEventId, 'recent');
-  assert.ok(a.ovr < 70, 'A is rated from the latest event only: ' + a.ovr);
-  assert.equal(a.ovrGames, 20);
+  assert.equal(a.ovrGames, 40);
+  assert.ok(a.ovr < 70, 'A leans on the latest event: ' + a.ovr);
+  assert.ok(near.ratings.get('a').ovr > a.ovr + 3, 'a close older event counts more: ' + near.ratings.get('a').ovr + ' vs ' + a.ovr);
   // E only drove in the older event, so that one is their latest
   assert.equal(e.ovrEventId, 'older');
   assert.ok(Number.isFinite(e.ovr));
+  // Weights count back from the latest tournament, not today: rating the same events later changes nothing
+  const later = await events.collect([entry('older', now - 31 * 864e5, ['A', 'B', 'C', 'D', 'E', 'F']), entry('recent', now - 864e5, ['B', 'C', 'D', 'F', 'G', 'A'])],
+    async () => null, now + 60 * 864e5, {}, () => 1500);
+  assert.equal(later.ratings.get('a').ovr, a.ovr);
 });

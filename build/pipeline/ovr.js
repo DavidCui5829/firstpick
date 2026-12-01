@@ -9,14 +9,16 @@
   // 13: the FRSim rating is no longer part of OVR, and recent games no longer count more (the owner's calls). OVR comes
   // only from scoring, defense, feeding and results. A part measured from few games sits near average (75); missing
   // feeding leaves inactive to defense. Every game in a driver's last 50 / 70 counts the same; results count a bit more.
-  const VERSION = 18;
+  const VERSION = 19;
   const MODES = [['1v1', 'm1_'], ['2v2', 'm2_'], ['3v3', 'm3_']];
   const rankedModeWeights = { '1v1': 1 / 3, '2v2': 1 / 3, '3v3': 1 / 3 };
   const rankedWeight = 0.70;
-  // Every game counts the same, however old (the owner's call). The windows below still keep each driver's most recent
-  // games only. Infinity turns the recency weight off everywhere it is used.
+  // Every ranked game counts the same, however old (the owner's call). The windows below still keep each driver's most recent
+  // games only. Infinity turns the recency weight off.
   const RANKED_HALF_LIFE = Infinity;
-  const TOURNAMENT_HALF_LIFE = Infinity;
+  // Tournaments are the exception (model 19): every tournament counts, and its weight halves every 7 days, so the latest
+  // one leads without the others dropping out.
+  const TOURNAMENT_HALF_LIFE = 7;
   // How many games a measured part needs before it counts as much as the average (75) it starts from
   const PART_PULL = 5;
   // Results: OVR points for winning more than expected against those opponents with those teammates

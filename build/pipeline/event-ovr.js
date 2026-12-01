@@ -53,6 +53,11 @@
   // ranked set the OVR scale. The rating itself isn't part of OVR.
   async function collect(events, fetchMatch, asOf = Date.now(), replay = {}, ratingOf = null) {
     const halfLife = OVR.TOURNAMENT_HALF_LIFE;
+    // Recent tournaments count more (weights halve every TOURNAMENT_HALF_LIFE days), counted back from the latest
+    // tournament, not from today, so OVRs don't drift toward average while no tournament is played.
+    const timeOf = (t) => typeof t === 'number' ? t : Date.parse(t);
+    const ends = events.map(({ event }) => timeOf(event?.ended ?? event?.started)).filter(Number.isFinite);
+    const clock = ends.length ? Math.min(asOf, Math.max(...ends)) : asOf;
     const distinct = new Map(events.map((entry) => [entry.id, entry]));
     const jobs = [...distinct.values()].flatMap(({ id, event }) => (event.bracket?.series || [])
       .filter((s) => s.games?.some(usable)).map((s) => [id, s.id]));
@@ -91,7 +96,7 @@
         if (!row.name || row.bot || !OVR.observed(row.played) || row.played === 0) continue;
         const player = named(row.name);
         // The standings give one average per driver over the matches they played, so it counts as that many games
-        const weight = OVR.recency(event.ended || event.started, asOf, halfLife);
+        const weight = OVR.recency(timeOf(event.ended ?? event.started), clock, halfLife);
         add(player.qual, 'points', row.avgOwn, weight * row.played, row.played);
         add(player.qual, 'blocks', row.avgBlocked, weight * row.played, row.played);
         qualifications.set(id + '/' + row.name.toLowerCase(), {
@@ -117,7 +122,7 @@
           if (!result || counted.has(result.played.id)) continue;
           counted.add(result.played.id);
           record({ ...result.played, eventId: id, seriesId: series.id, mode, score: game.score });
-          const weight = OVR.recency(result.played.at, asOf, halfLife);
+          const weight = OVR.recency(result.played.at, clock, halfLife);
           const validScores = [0, 1].every((i) => {
             const stats = result.breakdown?.[i];
             if (!stats || !OVR.observed(stats.total) || stats.total !== game.score[i]) return false;
@@ -207,19 +212,11 @@
       if (robots?.length) game.robots = robots;
     }
 
-    // Each driver's tournament OVR comes only from the latest tournament they drove in (the owner's call). Every game
-    // still helps rate the other drivers in it, the same way ranked uses each driver's last 50 / 70 games.
+    // Every tournament counts, recent ones more (model 19; model 17 used only the latest). ovrEventId names the latest.
     const latest = new Map();
     for (const bucket of rated.values()) for (const game of bucket.games) for (const name of [...game.A, ...game.B]) {
       const key = name.toLowerCase(), at = eventAt.get(game.eventId) ?? 0, have = latest.get(key);
       if (!have || at > have.at || (at === have.at && game.eventId > have.id)) latest.set(key, { id: game.eventId, at });
-    }
-    const windows = new Map();
-    for (const bucket of rated.values()) for (const game of bucket.games) for (const name of [...game.A, ...game.B]) {
-      const key = name.toLowerCase();
-      if (latest.get(key)?.id !== game.eventId) continue;
-      if (!windows.has(key)) windows.set(key, new Set());
-      windows.get(key).add(game.id);
     }
 
     // Same model as ranked: scoring and points prevented from every scored qualification and playoff game. Block counts
@@ -228,7 +225,7 @@
     for (const [mode] of OVR.MODES) {
       const bucket = rated.get(mode);
       if (!bucket) continue;
-      const model = OVR.scoringModel(OVR.scoreRows(bucket.games, mode, (g) => OVR.recency(g.at, asOf, halfLife), windows), OVR.TOURNAMENT_PRIOR);
+      const model = OVR.scoringModel(OVR.scoreRows(bucket.games, mode, (g) => OVR.recency(g.at, clock, halfLife)), OVR.TOURNAMENT_PRIOR);
       const drivers = [...bucket.drivers.values()].map(({ name, samples }) => {
         const actions = {}, fit = model?.driver(name.toLowerCase());
         if (fit?.points) actions.points = fit.points;
@@ -237,7 +234,7 @@
         return { name, playsRanked: OVR.observed(rating), actions };
       });
       const rows = OVR.rateMode(mode, drivers, bucket.games, {
-        asOf, halfLife, windows, expected: model ? (g) => model.winChance(g) : null,
+        asOf: clock, halfLife, expected: model ? (g) => model.winChance(g) : null,
         reference: (d) => d.playsRanked
       });
       for (const [key, row] of rows) {
