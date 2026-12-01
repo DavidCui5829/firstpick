@@ -506,7 +506,7 @@ test('the official match feed fills in per-driver stats for a known game, whiche
   assert.equal(OVR.attachFeedStats({ ...known, playerPoints: undefined, score: [1000, 799] }, feed), false);
 });
 
-test('the feed cache keeps ranked matches only, resumes where it stopped, and drops earlier seasons', async () => {
+test('the feed cache keeps ranked and unmarked complete matches, resumes where it stopped, and drops earlier seasons', async () => {
   const { updateFeed } = await import('../cloud/feed.mjs');
   const os = require('node:os');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fp-feed-'));
@@ -533,9 +533,10 @@ test('the feed cache keeps ranked matches only, resumes where it stopped, and dr
   const calls = [];
   const get = async (route) => { calls.push(route); if (!pages[route]) throw new Error('unexpected ' + route); return pages[route]; };
   const first = await updateFeed({ dir, start: '2026-11-30', today: '2026-12-01', known: new Set(['k1', 'k2']), get });
-  assert.deepEqual(first.map((m) => m.id), ['k1', 'k2', 'r1']);
-  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir, '2026-11-30.json'), 'utf8')).map((m) => m.id), ['k1', 'k2']);
-  assert.deepEqual(first[2], { id: 'r1', at: t('2026-12-01T02:10:00Z'), m: '1v1', k: 'ranked', s: [900, 800], d: [['A', 'r', 254, 500, 2, 40], ['C', 'b', 254, 500, 2, 0]] });
+  // Unmarked complete matches are all kept (the scoring judges them); the 2v0, the room and the early leaver are not
+  assert.deepEqual(first.map((m) => m.id), ['k1', 'c1', 'k2', 'r1']);
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir, '2026-11-30.json'), 'utf8')).map((m) => m.id), ['k1', 'c1', 'k2']);
+  assert.deepEqual(first[3], { id: 'r1', at: t('2026-12-01T02:10:00Z'), m: '1v1', k: 'ranked', s: [900, 800], d: [['A', 'r', 254, 500, 2, 40], ['C', 'b', 254, 500, 2, 0]] });
   assert.equal(fs.existsSync(path.join(dir, '2026-11-20.json')), false);
   // Next run: the finished day isn't asked for again; today continues from its saved cursor
   pages['/matches?after=2026-12-01.7&limit=100'] = { matches: [match('r2', 'ranked', '1v1', [driver('B', 'red'), driver('C', 'blue')], t('2026-12-01T02:20:00Z'))], next: '2026-12-01.8' };
@@ -543,7 +544,7 @@ test('the feed cache keeps ranked matches only, resumes where it stopped, and dr
   calls.length = 0;
   const second = await updateFeed({ dir, start: '2026-11-30', today: '2026-12-01', known: new Set(['k1', 'k2']), get });
   assert.deepEqual(calls, ['/matches?after=2026-12-01.7&limit=100', '/matches?after=2026-12-01.8&limit=100']);
-  assert.deepEqual(second.map((m) => m.id), ['k1', 'k2', 'r1', 'r2']);
+  assert.deepEqual(second.map((m) => m.id), ['k1', 'c1', 'k2', 'r1', 'r2']);
 });
 
 test('archive rows become games with the robot each driver used', () => {
@@ -826,4 +827,16 @@ test('the overall board counts scored games across the three modes, 75 needed', 
   assert.equal(OVR.scoredGames({ m1_resultGames: 18, m2_resultGames: 5, m3_resultGames: 21 }), 44);
   assert.equal(OVR.scoredGames({ m1_resultGames: 75, m2_games: 30 }), 105);
   assert.equal(OVR.scoredGames({}), 0);
+});
+
+test('unmarked feed matches count as ranked unless the lineup plays again within minutes (a private room)', () => {
+  const m = (id, at, names, k = null) => ({ id, at, m: '1v1', k, s: [600, 500], d: [[names[0], 'r'], [names[1], 'b']] });
+  const min = 60000;
+  const feed = [
+    m('a', 0, ['X', 'Y']), m('b', 5 * min, ['Y', 'X']),        // same pair 5 minutes apart: a room, both left out
+    m('c', 0, ['P', 'Q']), m('d', 40 * min, ['P', 'Q']),       // a rematch 40 minutes later: both count
+    m('e', 0, ['R', 'S']),                                     // alone: counts
+    m('f', 0, ['T', 'U'], 'ranked'), m('g', 2 * min, ['T', 'U'], 'ranked') // marked: never judged here
+  ];
+  assert.deepEqual([...OVR.likelyRanked(feed)].sort(), ['c', 'd', 'e']);
 });

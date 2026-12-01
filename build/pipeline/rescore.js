@@ -87,14 +87,18 @@ function withFeed(games, from, to) {
   const feedDirs = [path.join(root, 'feed-earlier'), process.env.FP_FEED_DIR || path.join(root, 'feed')].filter((d) => fs.existsSync(d));
   const byId = new Map(games.map((g) => [g.id, g]));
   let joined = 0, added = 0;
+  const all = [];
   for (const feedDir of feedDirs) for (const f of fs.readdirSync(feedDir).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f))) {
-    for (const match of JSON.parse(fs.readFileSync(path.join(feedDir, f), 'utf8'))) {
-      if (!(match.at >= from && match.at < to)) continue;
-      const m = Array.isArray(match.d) ? { ...match, d: match.d.map((x) => [currentName(x[0]), ...x.slice(1)]) } : match;
-      const have = byId.get(m.id);
-      if (have) { if (OVR.attachFeedStats(have, m)) joined++; }
-      else if (m.k === 'ranked') { const g = OVR.feedGame(m); if (g) { byId.set(g.id, g); added++; } }
-    }
+    all.push(...JSON.parse(fs.readFileSync(path.join(feedDir, f), 'utf8')));
+  }
+  // Unmarked matches (before Dec 1) count when they don't look like a private room
+  const likely = OVR.likelyRanked(all);
+  for (const match of all) {
+    if (!(match.at >= from && match.at < to)) continue;
+    const m = Array.isArray(match.d) ? { ...match, d: match.d.map((x) => [currentName(x[0]), ...x.slice(1)]) } : match;
+    const have = byId.get(m.id);
+    if (have) { if (OVR.attachFeedStats(have, m)) joined++; }
+    else if (m.k === 'ranked' || likely.has(m.id)) { const g = OVR.feedGame(m); if (g) { byId.set(g.id, g); added++; } }
   }
   return { games: [...byId.values()], joined, added };
 }

@@ -2,8 +2,10 @@
 // from Dec 1, 2026 their passing (fed). Ranked matches are cached per UTC day in build/feed/<day>.json (one match per line),
 // and build/feed/state.json remembers where each day's paging stopped, so a run only asks for what's new.
 //
-// Older matches aren't marked ranked or casual (kind is null), so for those days only matches whose id is already known as
-// a ranked game (from the game archive and profiles) are kept. From Dec 1 the feed marks ranked matches itself.
+// Older matches aren't marked ranked or room (kind is null), so for those days every complete standard match is kept and
+// the scoring tells them apart (likelyRanked in ovr.js: a lineup that plays again within minutes is a private room). From
+// Dec 1 the feed marks ranked matches itself. Until model 28 only matches already in the game archive were kept, which
+// left out about half of the ranked games before Dec 1 (the archive only has games seen on top drivers' profiles).
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -17,13 +19,13 @@ export function compactMatch(m) {
   };
 }
 
-// A complete ranked Rebuilt match in a standard mode, nobody left early
-export function keepMatch(m, known) {
+// A complete Rebuilt match in a standard mode, nobody left early: ranked, or unmarked (before Dec 1)
+export function keepMatch(m) {
   if (!m || m.game !== 'rebuilt' || !MODES.has(m.mode) || m.event || !m.score?.red || !m.score?.blue || !Array.isArray(m.drivers)) return false;
   const size = Number(m.mode[0]);
   if (m.drivers.length !== 2 * size || m.drivers.some((x) => x.left || x.guest || !x.name)) return false;
   if (m.drivers.filter((x) => x.alliance === 'red').length !== size) return false;
-  return m.kind === 'ranked' || (m.kind == null && known.has(m.id));
+  return m.kind === 'ranked' || m.kind == null;
 }
 
 const nextDay = (day) => new Date(Date.parse(day + 'T00:00:00Z') + 864e5).toISOString().slice(0, 10);
@@ -49,7 +51,7 @@ export async function updateFeed({ dir, start, today, known = new Set(), get, lo
       const list = page.matches || [];
       for (const m of list) {
         if (m.at >= end) { crossed = true; continue; }
-        if (!have.has(m.id) && keepMatch(m, known)) { have.set(m.id, compactMatch(m)); added++; }
+        if (!have.has(m.id) && keepMatch(m)) { have.set(m.id, compactMatch(m)); added++; }
       }
       if (crossed) break;
       if (page.next) s.next = page.next;
