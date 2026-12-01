@@ -12,9 +12,9 @@ const near = (a, b, tolerance = 1e-9) => assert.ok(Math.abs(a - b) <= tolerance,
 test('overall and action weights use available sources only', () => {
   assert.equal(OVR.overall(80, 100), 86);
   assert.equal(OVR.overall(80, null), 80);
-  // Model 12: 1v1 25%, 2v2 40%, 3v3 35%; a mode with no score counts as 75
-  assert.equal(OVR.rankedOverall({ m1_skill: 90, m2_skill: 80, m3_skill: 70 }), 79);
-  assert.equal(OVR.rankedOverall({ m1_skill: 80, m2_skill: 93 }), 83.5);
+  // Model 14: the three modes count the same; a mode with no score counts halfway between 75 and the driver's own average
+  assert.equal(OVR.rankedOverall({ m1_skill: 90, m2_skill: 80, m3_skill: 70 }), 80);
+  assert.equal(OVR.rankedOverall({ m1_skill: 80, m2_skill: 93 }), OVR.round((80 + 93 + 80.75) / 3));
   // Active (scoring) vs inactive (defense + feeding): 50/50 in 1v1, 60/40 in team modes. Inside inactive, defense and
   // feeding keep the earlier 35:20 / 30:20 ratio. Defense is points prevented; blocks don't count.
   assert.deepEqual(OVR.actionShares('1v1'), { active: 0.50, inactive: 0.50 });
@@ -215,24 +215,30 @@ test('ranked scoring deduplicates games and scores team modes from alliance tota
   assert.equal(players[0].m1_resultGames, 1);
 });
 
-test('model 12: a mode not played counts as an average driver; Scoring mixes each mode\'s active part', () => {
+test('model 14: modes count the same; a mode not played counts halfway to the driver\'s own average', () => {
   const w = OVR.rankedModeWeights;
-  assert.deepEqual(w, { '1v1': 0.25, '2v2': 0.40, '3v3': 0.35 });
+  assert.deepEqual(w, { '1v1': 1 / 3, '2v2': 1 / 3, '3v3': 1 / 3 });
+  assert.equal(OVR.MISSING_KEEP, 0.5);
   // Same 2v2 and 3v3: the driver who also plays 1v1 at that level ranks above the one who skips it
   const all = OVR.rankedOverall({ m1_skill: 85, m2_skill: 85, m3_skill: 85 });
   const skips = OVR.rankedOverall({ m2_skill: 85, m3_skill: 85 });
   assert.equal(all, 85);
-  assert.equal(skips, OVR.round(w['1v1'] * 75 + w['2v2'] * 85 + w['3v3'] * 85));
+  assert.equal(skips, OVR.round((80 + 85 + 85) / 3));
   assert.ok(all > skips);
-  // A mode played below average counts as it is (only a missing mode counts as 75)
+  // A strong driver who skips a mode is not dragged down to an average driver's level there
+  assert.ok(OVR.rankedOverall({ m2_skill: 90, m3_skill: 90 }) > OVR.rankedOverall({ m1_skill: 75, m2_skill: 90, m3_skill: 90 }));
+  // A weak driver who skips a mode gets no lift above their own level
+  assert.ok(OVR.rankedOverall({ m2_skill: 65, m3_skill: 65 }) <= 70);
+  // A mode played well below average counts as it is
   assert.ok(OVR.rankedOverall({ m1_skill: 60, m2_skill: 85, m3_skill: 85 }) < skips);
   assert.equal(OVR.rankedOverall({}), null);
-  // Scoring (overall board): each mode's active part with the same weights; no active part anywhere, no Scoring
-  assert.equal(OVR.scoringOverall({ m1_pointsScore: 90, m3_pointsScore: 80 }), OVR.round(w['1v1'] * 90 + w['2v2'] * 75 + w['3v3'] * 80));
+  // Scoring (overall board): each mode's active part mixed the same way; no active part anywhere, no Scoring
+  assert.equal(OVR.scoringOverall({ m1_pointsScore: 90, m3_pointsScore: 80 }), OVR.round((90 + 80 + 80) / 3));
   assert.equal(OVR.scoringOverall({ m1_skill: 90 }), null);
   const players = [{ player: 'A', m1_games: 5, m1_rating: 1000 }, { player: 'B', m1_games: 5, m1_rating: 1000 }];
   OVR.applyRanked(players, [{ id: 'g', mode: '1v1', A: ['A'], B: ['B'], y: 1, score: [800, 600] }], 0);
-  assert.equal(players[0].scoringOverall, OVR.round(w['1v1'] * players[0].m1_pointsScore + (w['2v2'] + w['3v3']) * 75));
+  const one = players[0].m1_pointsScore;
+  assert.equal(players[0].scoringOverall, OVR.round((one + 2 * (75 + (one - 75) / 2)) / 3));
 });
 
 test('model 13: the FRSim rating plays no part in OVR', () => {
@@ -343,9 +349,9 @@ test('a mode with no measured games gets no score, even with a rating', () => {
   OVR.applyRanked(players, games, 0);
   assert.equal(players[0].m1_skill, null);
   assert.ok(players[0].m2_skill != null);
-  // The modes without a score count as an average driver (75) in Ranked OVR
-  const w = OVR.rankedModeWeights;
-  assert.equal(players[0].rankedOverall, OVR.round(w['1v1'] * 75 + w['2v2'] * players[0].m2_skill + w['3v3'] * 75));
+  // The modes without a score count halfway between 75 and the one mode played, so Ranked OVR sits a third of the way
+  const m2 = players[0].m2_skill;
+  assert.equal(players[0].rankedOverall, OVR.round((m2 + 2 * (75 + (m2 - 75) / 2)) / 3));
 });
 
 test('each driver counts only their last 50 games in 1v1 and last 70 in 2v2 and 3v3', () => {

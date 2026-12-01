@@ -9,10 +9,12 @@ total (all modes and seasons) are ranked. Seasons are not shown apart: the site 
 scoring itself runs over every season's games (the last 50 / 70 can come from any season), and drivers from earlier
 seasons who are not on a top board now are scored too (`carriedDrivers`, `build/pipeline/earlier.js`).
 `build/seasons.js` only adds up records across seasons. Model 12 set the free settings to agree with top drivers' own
-ranking of the best drivers, as long as game predictions got no worse: Ranked OVR is 1v1 25%, 2v2 40%, 3v3 35%, a mode
-with no score counts as 75. Model 13: a part from few games sits near 75 (`PART_PULL` games), missing feeding leaves
-inactive to defense (feeding gains weight with passing data, `FEED_PULL`), results scale 45 (`RESULT_SCALE`).
-The overall board's Scoring OVR (`scoringOverall`) mixes each mode's active part with the same weights.
+ranking of the best drivers, as long as game predictions got no worse. Model 13: a part from few games sits near 75
+(`PART_PULL` games), missing feeding leaves inactive to defense (feeding gains weight with passing data, `FEED_PULL`),
+results scale 45 (`RESULT_SCALE`). Model 14 (same check, tuned in a lab over every free setting): Ranked OVR counts the
+three modes the same, and a mode with no score counts halfway between 75 and the driver's own average in their other
+modes (`MISSING_KEEP`). The other free settings sit on a plateau: changing them moves agreement with the list by under
+2 points, which is noise. The overall board's Scoring OVR (`scoringOverall`) mixes each mode's active part the same way.
 
 ## Branches
 - `main` is the live site. A bot commits "Data update" about every 30 minutes. Only workflow and collector-infrastructure

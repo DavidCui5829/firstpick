@@ -542,7 +542,7 @@ FS.modeRankingShares = (p, k) => {
 FS.overallRankingShares = (p) => {
   if (!FS.modern) return {};
   const { rankedWeight, rankedModeWeights } = window.FP_OVR;
-  // Every mode keeps its weight: one not played counts as an average driver (75)
+  // Every mode keeps its weight: one not played counts halfway between 75 and the driver's other modes
   return { rankedOverall: p.tourneyScore == null ? 1 : rankedWeight, tourneyScore: 1 - rankedWeight,
     ...Object.fromEntries(FS.MODES.map(([mode, k]) => [k + 'skill', rankedModeWeights[mode]])) };
 };
@@ -731,8 +731,8 @@ dash.draw('accuracy', (el) => {
 FS.HELP_LIST = [
   ['Overall', 'Overall OVR', 'Overall is 70% ranked and 30% tournaments when both scores are available. With ranked evidence alone, Overall uses Ranked OVR.', ['Overall', 'Overall OVR', 'Average skill']],
   ['Overall', 'Overall rank', 'Where your Overall OVR places you among the top drivers on First Pick. Only drivers with 100 or more ranked games in total (all modes and seasons) get a rank.', ['#']],
-  ['Overall', 'Ranked', 'Ranked OVR combines the three modes: 25% 1v1, 40% 2v2 and 35% 3v3. A mode with no score counts as average (75).', ['Ranked OVR', 'Ranked skill']],
-  ['Overall', 'Scoring OVR', 'Your scoring (Active) across the three modes, with the same 25%, 40% and 35% weights. A mode with no score counts as average (75).', ['Scoring overall']],
+  ['Overall', 'Ranked', 'Ranked OVR combines the three modes, each counting the same. A mode with no score counts halfway between average (75) and your average in the other modes.', ['Ranked OVR', 'Ranked skill']],
+  ['Overall', 'Scoring OVR', 'Your scoring (Active) across the three modes, each counting the same. A mode with no score counts halfway between average (75) and your average in the other modes.', ['Scoring overall']],
   ['Overall', 'Tournaments', 'Tournament OVR uses the same model as ranked on every scored qualification and playoff game. It contributes 30% of Overall when available.', ['Tournament OVR', 'Event score']],
   ['Overall', '1v1 / 2v2 / 3v3', 'Your score in that mode comes from your last 50 games in 1v1 or your last 70 in 2v2 and 3v3: measured actions, plus an adjustment for results and the strength of each side.', ['1v1', '2v2', '3v3', 'Skill']],
   ['Overall', 'This week', 'How much your Overall OVR went up or down in the last 7 days. The line shows your OVR day by day.', ['7 days', 'Change in 7 days']],

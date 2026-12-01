@@ -9,9 +9,9 @@
   // 13: the FRSim rating is no longer part of OVR, and recent games no longer count more (the owner's calls). OVR comes
   // only from scoring, defense, feeding and results. A part measured from few games sits near average (75); missing
   // feeding leaves inactive to defense. Every game in a driver's last 50 / 70 counts the same; results count a bit more.
-  const VERSION = 13;
+  const VERSION = 14;
   const MODES = [['1v1', 'm1_'], ['2v2', 'm2_'], ['3v3', 'm3_']];
-  const rankedModeWeights = { '1v1': 0.25, '2v2': 0.40, '3v3': 0.35 };
+  const rankedModeWeights = { '1v1': 1 / 3, '2v2': 1 / 3, '3v3': 1 / 3 };
   const rankedWeight = 0.70;
   // Every game counts the same, however old (the owner's call). The windows below still keep each driver's most recent
   // games only. Infinity turns the recency weight off everywhere it is used.
@@ -21,6 +21,13 @@
   const PART_PULL = 5;
   // Results: OVR points for winning more than expected against those opponents with those teammates
   const RESULT_SCALE = 45;
+  // Games of results needed before the result adjustment reaches its full size
+  const RESULT_PULL = 8;
+  // How hard the scoring and defense fit pulls a driver with few games toward average (in games), and the robot effects
+  const SCORING_PRIOR = { offense: 4, defense: 6, robot: 8 };
+  // A mode with no score counts this far from average (75) toward the driver's own average in the modes they play
+  // (0: counts as 75; 1: counts as their own average). Used in Ranked OVR and Scoring OVR.
+  const MISSING_KEEP = 0.5;
   // How many games of passing data feeding needs to carry half its weight inside inactive
   const FEED_PULL = 10;
   // Each driver's ranked OVR in a mode uses only their most recent games there (the owner's spec): 50 in 1v1, 70 in 2v2
@@ -170,7 +177,7 @@
      opponents score below what those opponents (and their robots) usually would. Ridge priors pull drivers and robots with
      few games toward average. The same fit gives every driver who appears in a game a strength, top 100 or not. */
   function scoringModel(rows, prior = {}) {
-    const lambda = { offense: 4, defense: 6, robot: 8, ...prior };
+    const lambda = { ...SCORING_PRIOR, ...prior };
     if (!rows.length) return null;
     const W = rows.reduce((s, r) => s + r.w, 0);
     let mu = rows.reduce((s, r) => s + r.w * r.y / r.off.length, 0) / W;
@@ -371,7 +378,7 @@
       }
     }
     for (const row of rows.values()) {
-      row.adjustment = row.weight ? round(RESULT_SCALE * row.residual / (row.weight + 8)) : null;
+      row.adjustment = row.weight ? round(RESULT_SCALE * row.residual / (row.weight + RESULT_PULL)) : null;
       row.expected = row.weight ? round(100 * row.expected / row.weight) : null;
       if (row.startingOvr == null && row.games) row.startingOvr = neutral;
       // A mode needs something measured: an action or a result
@@ -476,11 +483,14 @@
     }
   }
 
-  // The three modes with rankedModeWeights. A mode the driver has no score in counts as an average driver (75), so the
-  // overall ranking favours drivers who are strong in every mode; with no score in any mode there is none.
+  // The three modes with rankedModeWeights. A mode the driver has no score in counts halfway between average (75) and
+  // their own average in the modes they play, so playing every mode well still ranks above skipping one; with no score
+  // in any mode there is none.
   function acrossModes(player, field) {
-    if (!MODES.some(([, k]) => Number.isFinite(player[k + field]))) return null;
-    return round(weighted(MODES.map(([mode, k]) => [Number.isFinite(player[k + field]) ? player[k + field] : neutral, rankedModeWeights[mode]])));
+    const played = MODES.map(([, k]) => player[k + field]).filter(Number.isFinite);
+    if (!played.length) return null;
+    const missing = 75 + (played.reduce((a, b) => a + b, 0) / played.length - 75) * MISSING_KEEP;
+    return round(weighted(MODES.map(([mode, k]) => [Number.isFinite(player[k + field]) ? player[k + field] : missing, rankedModeWeights[mode]])));
   }
   const rankedOverall = (player) => acrossModes(player, 'skill');
   // Scoring across modes (the overall board's Scoring column): each mode's active part, mixed the same way
@@ -528,7 +538,7 @@
     return out;
   }
 
-  const api = { VERSION, MODES, rankedModeWeights, rankedWeight, RANKED_HALF_LIFE, TOURNAMENT_HALF_LIFE, RANKED_WINDOW,
+  const api = { VERSION, MODES, rankedModeWeights, MISSING_KEEP, rankedWeight, RANKED_HALF_LIFE, TOURNAMENT_HALF_LIFE, RANKED_WINDOW,
     PART_PULL, FEED_PULL, recentWindows, scoringOverall,
     actionShares, inactiveSplit, actionWeights, observed, validScore, completeGame, archiveGame, feedGame, attachFeedStats, robotId, scoreRows, scoringModel,
     feedingModel, rateMode, applyRanked, carriedDrivers,
