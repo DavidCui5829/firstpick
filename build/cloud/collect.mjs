@@ -8,7 +8,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { createRequire } from 'node:module';
-import { updateFeed } from './feed.mjs';
+import { updateFeed, readFeed } from './feed.mjs';
 
 const mode = process.argv[2] || 'full';
 const outFile = process.argv[3] || 'cloud-out.json';
@@ -126,6 +126,9 @@ try {
     src.feed = await updateFeed({ dir: process.env.FP_FEED_DIR || join(here, '..', 'feed'), start: cur.start, today: new Date().toISOString().slice(0, 10),
       known: new Set(archive.map((r) => r.id)), get: official, log });
     log('match feed games this season:', src.feed.length);
+    // Earlier seasons' days are saved in build/feed-earlier (filled once by feed-earlier.mjs) and only read here
+    const earlier = readFeed(join(here, '..', 'feed-earlier'));
+    if (earlier.length) { src.feed = readFeed(join(here, '..', 'feed-earlier'), process.env.FP_FEED_DIR || join(here, '..', 'feed')); log('match feed games from earlier seasons:', earlier.length); }
   }
   const result = await Promise.race([ctx.FP_COLLECT(mode, replayCache, eventReplayCache, archive, src), limit]).finally(() => clearInterval(progress));
   if (!result || !result.ok) throw new Error('Collector error: ' + ((result && result.error) || 'no result'));

@@ -69,8 +69,17 @@ export async function updateFeed({ dir, start, today, known = new Set(), get, lo
   for (const day of Object.keys(state.days)) if (day < start) delete state.days[day];
   writeFileSync(statePath, JSON.stringify(state, null, 1) + '\n');
   log('match feed:', requests, 'requests,', added, 'new ranked matches');
+  return readFeed(dir);
+}
+
+// Every match cached in the given feed folders, oldest first, with no API requests. Also reads build/feed-earlier, the
+// saved feed for earlier seasons' days.
+export function readFeed(...dirs) {
   const all = [];
-  for (const f of readdirSync(dir).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort()) all.push(...readJson(join(dir, f), []));
+  for (const dir of dirs) {
+    if (!existsSync(dir)) continue;
+    for (const f of readdirSync(dir).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort()) all.push(...readJson(join(dir, f), []));
+  }
   // One copy of each match, even if an older cache holds a match in two day files
   return [...new Map(all.map((m) => [m.id, m])).values()].sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1));
 }

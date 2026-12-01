@@ -81,13 +81,13 @@ async function rescoreEvents(id, players, asOf, rows) {
   console.log(`Re-scored season ${id} tournaments: ${entries.length} events, ${next.tournament.filter((t) => t.ovr != null).length} drivers with a tournament OVR, ${requests} requests.`);
 }
 
-// Adds per-driver stats from the official match feed cache (build/feed) to the games, and ranked feed matches not seen yet
+// Adds per-driver stats from the official match feed cache (build/feed, and build/feed-earlier for earlier seasons' days)
+// to the games, and ranked feed matches not seen yet
 function withFeed(games, from, to) {
-  const feedDir = process.env.FP_FEED_DIR || path.join(root, 'feed');
-  if (!fs.existsSync(feedDir)) return { games, joined: 0, added: 0 };
+  const feedDirs = [path.join(root, 'feed-earlier'), process.env.FP_FEED_DIR || path.join(root, 'feed')].filter((d) => fs.existsSync(d));
   const byId = new Map(games.map((g) => [g.id, g]));
   let joined = 0, added = 0;
-  for (const f of fs.readdirSync(feedDir).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f))) {
+  for (const feedDir of feedDirs) for (const f of fs.readdirSync(feedDir).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f))) {
     for (const match of JSON.parse(fs.readFileSync(path.join(feedDir, f), 'utf8'))) {
       if (!(match.at >= from && match.at < to)) continue;
       const m = Array.isArray(match.d) ? { ...match, d: match.d.map((x) => [currentName(x[0]), ...x.slice(1)]) } : match;
@@ -111,7 +111,8 @@ if (at >= 0) {
   const prev = season.seasons.find((x) => String(x.id) === String(Number(id) - 1));
   const from = prev?.ended ? day(prev.ended) : s.start ? day(s.start) : 0;
   const asOf = day(s.ended);
-  const { games, added } = archiveGames(from, asOf);
+  const archived = archiveGames(from, asOf);
+  const { games } = withFeed(archived.games, from, asOf), added = archived.added;
   applyRanked(players, games, asOf);
   const rows = (list) => '[\n' + list.map((p) => JSON.stringify(p)).join(',\n') + '\n]';
   fs.writeFileSync(file, rows(players));

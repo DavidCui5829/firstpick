@@ -17,7 +17,11 @@ modes (`MISSING_KEEP`). The other free settings sit on a plateau: changing them 
 2 points, which is noise. Model 15: the scoring and defense fit is solved fully (BiCGSTAB in `scoringModel`) and its
 pull toward average is light (`SCORING_PRIOR` 1/1), so a driver doesn't take a regular teammate's defense or scoring; a
 test replaying real lineups with known values cut that from 29% to 17% in 2v2 and 53% to 38% in 3v3. Team defense has no
-per-driver data, so always-together drivers still share it. The overall board's Scoring OVR (`scoringOverall`) mixes each
+per-driver data, so always-together drivers still share it. Model 16: per-driver points for Nov 17-27 (Season 1) are saved in
+`build/feed-earlier` (read by `rescore.js` and the collector), so own points are known in about 94% of in-window team games
+(was 25% / 12%). A separate teammate-support value (feeding seen as teammates' points) was tried and left out: it didn't
+beat defense alone against the list or in the backtest. Inactive stays one score: defense, with feeding gaining weight
+as passing data builds up. The overall board's Scoring OVR (`scoringOverall`) mixes each
 mode's active part the same way.
 
 ## Branches
@@ -34,6 +38,8 @@ mode's active part the same way.
 - Generated, never hand-edit: `index.html`, `css/`, `js/`, `data/`, `seasons/`, `pipeline/`. Rebuild with `build.ps1`.
 - Saved data: `build/data/*.json` (current season), `build/seasons/<n>/` (season copies; ended seasons are frozen apart
   from `finalize-season.ps1`), `build/pipeline/last-full.json` (last full collection plus block-count cache).
+- `build/feed-earlier/` is the same feed for earlier seasons' days (Nov 17-27), filled once by `build/cloud/feed-earlier.mjs`.
+  Generated, never hand-edit; the collector only reads it.
 - `build/feed/` caches FRSim's official match feed for the current season (ranked matches with each driver's points, blocks,
   robot and passing); `state.json` holds each day's cursor. Written by the collector, generated: never hand-edit.
 - `build/archive/ranked/*.json` is the permanent game archive, written only by the live collector. Never rewrite or delete it.
