@@ -13,7 +13,9 @@
   // scoring fit's pull toward average is halved (SCORING_PRIOR 2/1).
   // 26: tournaments no longer count toward Overall (the owner's call): Overall is Ranked OVR. Tournament OVR is still
   // rated and shown on its own.
-  const VERSION = 26;
+  // 27: one freak game can't make a driver (outlier games are pulled in before the fit is final, CLIP), and the result
+  // adjustment needs about 40 games, not 8, to reach full size (RESULT_PULL), so a short lucky run doesn't lift a mode.
+  const VERSION = 27;
   const MODES = [['1v1', 'm1_'], ['2v2', 'm2_'], ['3v3', 'm3_']];
   const rankedModeWeights = { '1v1': 1 / 3, '2v2': 1 / 3, '3v3': 1 / 3 };
   // Ranked share of Overall. 0.70 until model 26; the owner cut tournaments out (1: Overall is Ranked OVR). The tournament
@@ -30,8 +32,10 @@
   const PART_PULL = 5;
   // Results: OVR points for winning more than expected against those opponents with those teammates
   const RESULT_SCALE = 35;
-  // Games of results needed before the result adjustment reaches its full size
-  const RESULT_PULL = 8;
+  // Games of results needed before the result adjustment reaches half its full size. 8 until model 27; at 8 a 14-6 run
+  // over two days (Sumone, 1v1) was worth +5.9 and put drivers with 11-20 games in the 1v1 top 5. 40 (with CLIP) improved
+  // next-day predictions (0.5811 -> 0.5752) and the backtest (3349 -> 3358).
+  const RESULT_PULL = 40;
   // How hard the scoring and defense fit pulls a driver toward average (in games), and the robot effects. Scoring: with
   // each driver's own points known in nearly every team game (model 16), a firmer pull costs nothing in a test that
   // replays every real lineup with known values (teammate leak stays about 0) and agrees better with top drivers' list.
@@ -219,6 +223,19 @@
      A driver's scoring is what they add with an average robot against average defense; their defense is how many points
      opponents score below what those opponents (and their robots) usually would. Ridge priors pull drivers and robots with
      few games toward average. The same fit gives every driver who appears in a game a strength, top 100 or not. */
+  // Outlier games (model 27): the ranked fit runs once, then every side's points are pulled to within CLIP spreads of what
+  // that fit predicted, and it runs again. One game where an opponent scored 128 against a usual 572 (likely a disconnect)
+  // made ben2783's 1v1 defense 155 from 6 games; now such a game counts as a strong game, not a freak one.
+  const CLIP = 2;
+  function clippedModel(rows, prior = {}, targets = null) {
+    const m = scoringModel(rows, prior, targets);
+    if (!(CLIP > 0) || !m) return m;
+    const yhat = (r) => r.off.length * m.mu + r.off.reduce((s, [d, t]) => s + (m.offense.get(d) ?? 0) + (t ? m.robot.get(t) ?? 0 : 0), 0)
+      - (r.defScale ?? 1) * r.def.reduce((s, d) => s + (m.defense.get(d) ?? 0), 0);
+    let sq = 0, sw = 0; const p = rows.map((r) => { const h = yhat(r); sq += r.w * (r.y - h) ** 2; sw += r.w; return h; });
+    const lim = CLIP * Math.sqrt(sq / sw);
+    return scoringModel(rows.map((r, i) => ({ ...r, y: Math.min(p[i] + lim, Math.max(p[i] - lim, r.y)) })), prior, targets);
+  }
   function scoringModel(rows, prior = {}, targets = null) {
     const lambda = { ...SCORING_PRIOR, ...prior };
     if (!rows.length) return null;
@@ -519,7 +536,7 @@
       const weightOf = (g) => recency(g.at, asOf, RANKED_HALF_LIFE);
       const windows = recentWindows(modeGames, mode, RANKED_WINDOW[mode]);
       const rows = scoreRows(modeGames, mode, weightOf, windows);
-      plain[mode] = { modeGames, weightOf, windows, rows, model: scoringModel(rows) };
+      plain[mode] = { modeGames, weightOf, windows, rows, model: clippedModel(rows) };
     }
     const targetsFor = (mode) => {
       if (mode === '1v1' || !(XDEF_PULL > 0)) return null;
@@ -534,7 +551,7 @@
       const size = Number(mode[0]);
       const { modeGames, weightOf, windows, rows } = plain[mode];
       const targets = targetsFor(mode);
-      const model = targets ? scoringModel(rows, {}, targets) : plain[mode].model;
+      const model = targets ? clippedModel(rows, {}, targets) : plain[mode].model;
       const feeding = feedingModel(modeGames, mode, weightOf, windows);
       // 5+ games in the mode, from any season: this season's record or the games in hand (the window holds up to 50 / 70)
       const drivers = players.filter((p) => p[k + 'games'] >= 5 || (windows.get(key(p.player))?.size || 0) >= 5).map((p) => {
@@ -705,7 +722,7 @@
   }
 
   const api = { VERSION, MODES, rankedModeWeights, MISSING_KEEP, rankedWeight, TOURNAMENT_PRIOR, TOURNAMENT_PULL, tournamentShare, RANKED_HALF_LIFE, TOURNAMENT_HALF_LIFE, RANKED_WINDOW,
-    PART_PULL, FEED_PULL, recentWindows, scoringOverall,
+    PART_PULL, FEED_PULL, RESULT_PULL, CLIP, recentWindows, scoringOverall,
     actionShares, inactiveSplit, actionWeights, observed, validScore, completeGame, archiveGame, feedGame, attachFeedStats, robotId, scoreRows, scoringModel,
     feedingModel, rateMode, applyRanked, carriedDrivers, WIN_WEIGHT, EXPECT_SHARP, sharpen, XDEF_RHO, XDEF_PULL,
     rankPositions, rankedOverall, overall, tournamentBlend, archivedScale, weighted, round, recency };

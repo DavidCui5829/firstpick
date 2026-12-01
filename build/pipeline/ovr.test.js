@@ -786,3 +786,24 @@ test('model 25: team-mode defense starts from the driver\'s defense in their oth
   assert.ok(Math.abs(plain.driver('y').stops.avg) < 1e-6);
   assert.ok(pulled.driver('y').stops.avg > 50 && pulled.driver('y').stops.avg < 80);
 });
+
+test('model 27: one freak game is tamed, and a short lucky run moves results little', () => {
+  assert.equal(OVR.CLIP, 2);
+  assert.equal(OVR.RESULT_PULL, 40);
+  const now = Date.UTC(2026, 10, 29), hr = 36e5;
+  const run = (freak) => {
+    const games = []; let id = 0, t = now - 300 * hr;
+    const g = (A, B, a, b) => games.push({ id: 'g' + id++, at: t += hr, mode: '1v1', A: [A], B: [B], y: a > b ? 1 : 0, score: [a, b] });
+    const pool = ['P', 'Q', 'R', 'S', 'T'];
+    for (let i = 0; i < 15; i++) pool.forEach((o, j) => g(o, pool[(j + 1) % 5], 600 + ((i + j) % 4) * 20, 590 + ((i * j) % 3) * 15));
+    // N plays six normal games; in one of them the opponent nearly doesn't score
+    for (let i = 0; i < 6; i++) g('N', pool[i % 5], 620, freak && i === 0 ? 100 : 590);
+    const players = [...new Set(games.flatMap((x) => [...x.A, ...x.B]))].map((p) => ({ player: p }));
+    OVR.applyRanked(players, games, now);
+    return players.find((p) => p.player === 'N');
+  };
+  const normal = run(false), freak = run(true);
+  // The freak game still helps, but far less than its 490 points: without taming it would add about 80 a game
+  assert.ok(freak.m1_stopsAvg > normal.m1_stopsAvg);
+  assert.ok(freak.m1_stopsAvg - normal.m1_stopsAvg < 50, freak.m1_stopsAvg + ' vs ' + normal.m1_stopsAvg);
+});

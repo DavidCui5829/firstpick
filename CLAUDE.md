@@ -56,7 +56,14 @@ it from there; 1v1 has no starting point. `SCORING_PRIOR` is 2/1 (was 4/2). Next
 defense by who made the blocks was tried on top and gained nothing, so blocks still don't count. Model 26 (the owner: "cut
 tournament"): tournaments no longer count toward Overall (`rankedWeight` 1, so `tournamentShare` is 0); Tournament OVR is
 still rated and shown on its own, and a driver with tournaments only keeps it. Built list agreement 80.9% -> 80.5% (top 15:
-11 -> 12); ranked scoring is unchanged, so the backtest stays 3349. Setting `rankedWeight` back to 0.70 restores the split.
+11 -> 12); ranked scoring is unchanged, so the backtest stays 3349. Setting `rankedWeight` back to 0.70 restores the split. Model 27 (the owner: "why would u place someone who
+has only won against weak opponents up this high"): drivers with 6-20 1v1 games (ben2783, Evan_341, Sumone) were in the
+1v1 top 10. Two causes: one freak game (an opponent scoring 128 against a usual 572 gave ben2783 a 1v1 defense of 155 from
+6 games) and a result adjustment that reached half size after 8 games (a 14-6 two-day run gave +5.9). The ranked fit now
+runs twice: after the first pass each side's points are pulled to within `CLIP` 2 spreads of the prediction (`clippedModel`;
+tournaments don't use it), and `RESULT_PULL` is 40. Holdout error 0.5811 -> 0.5752, backtest 3349 -> 3358, built list
+agreement 80.5% -> 79.1% (dani drops). Tried and worse: a stronger `PART_PULL` (15/25) squeezes everyone and hurt
+predictions; `CLIP` alone left the result-driven drivers in place.
 
 ## Branches
 - `main` is the live site. A bot commits "Data update" about every 30 minutes. Only workflow and collector-infrastructure
