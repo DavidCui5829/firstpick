@@ -226,7 +226,9 @@
       row.adjustment = row.weight ? round(30 * row.residual / (row.weight + 8)) : null;
       row.expected = row.weight ? round(100 * row.expected / row.weight) : null;
       if (row.startingOvr == null && row.games) row.startingOvr = neutral;
-      row.ovr = row.startingOvr == null ? null : round(bounded(row.startingOvr + (row.adjustment ?? 0)));
+      // A mode needs something measured: an action or a result. A rating alone isn't an OVR.
+      const measured = row.action != null || row.games > 0;
+      row.ovr = row.startingOvr == null || !measured ? null : round(bounded(row.startingOvr + (row.adjustment ?? 0)));
       row.startingOvr = round(row.startingOvr);
     }
     return rows;

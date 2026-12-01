@@ -199,6 +199,17 @@ test('expected results use both sides scoring and defense, including drivers out
   assert.ok(Math.abs(model.winChance({ id: 'new', A: ['X'], B: ['Y'] }) - 0.5) < 0.05);
 });
 
+test('a mode with no measured games gets no score, even with a rating', () => {
+  const games = [];
+  for (let i = 0; i < 6; i++) games.push({ id: 'g' + i, mode: '2v2', A: ['A', 'B'], B: ['C', 'D'], y: 1, score: [900, 800] });
+  // A played 6 ranked 1v1 games that aren't in the data, so 1v1 can't be measured: only the rating is known
+  const players = [{ player: 'A', m1_games: 6, m1_rating: 700, m2_games: 6, m2_rating: 1200 }, { player: 'C', m2_games: 6, m2_rating: 1100 }];
+  OVR.applyRanked(players, games, 0);
+  assert.equal(players[0].m1_skill, null);
+  assert.ok(players[0].m2_skill != null);
+  assert.equal(players[0].rankedOverall, players[0].m2_skill);
+});
+
 test('archive rows become games with the robot each driver used', () => {
   const row = { id: 'x', at: 5, m: '2v2', r: 'loss', s: [700, 800], a: ['A', 'B'], b: ['C', 'D'], ra: [101, null], rb: [202, 303] };
   const g = OVR.archiveGame(row);
