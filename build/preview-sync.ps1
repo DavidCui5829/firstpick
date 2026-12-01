@@ -20,7 +20,7 @@ if ($LASTEXITCODE -eq 0) {
 
 git merge --no-ff --no-edit -m 'Merge main into preview' origin/main | Out-Null
 $conflicts = @(git diff --name-only --diff-filter=U)
-$generated = '^(build/data/|build/seasons/|build/pipeline/last-[a-z]+\.json$|index\.html$|css/|js/|data/|seasons/|pipeline/)'
+$generated = '^(build/data/|build/seasons/|build/feed/|build/pipeline/last-[a-z]+\.json$|index\.html$|css/|js/|data/|seasons/|pipeline/)'
 $source = @($conflicts | Where-Object { $_ -notmatch $generated })
 if ($source.Count) {
   "These source files conflict and need a person (the merge is left open; 'git merge --abort' undoes it):"
