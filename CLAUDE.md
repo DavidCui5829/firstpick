@@ -65,7 +65,9 @@ tournaments don't use it), and `RESULT_PULL` is 40. Holdout error 0.5811 -> 0.57
 agreement 80.5% -> 79.1% (dani drops). Tried and worse: a stronger `PART_PULL` (15/25) squeezes everyone and hurt
 predictions; `CLIP` alone left the result-driven drivers in place. Mode boards (the owner's call): a driver needs `MODE_MIN_GAMES`
 20 games in that mode (`resultGames`, the games the mode OVR is built from) for a mode rank (`rankPositions`); display only,
-so no VERSION bump. Ranked OVR still counts every mode.
+so no VERSION bump. Ranked OVR still counts every mode. The overall board (the owner's call) also needs `OVERALL_MIN_GAMES`
+75 scored games (`scoredGames`, the three modes' `resultGames` added): the 100-game rule counts every FRSim game, but OVR
+is built only from window games, so drivers like RyanD (219 games, 44 scored) were ranked on thin evidence. Display only.
 
 ## Branches
 - `main` is the live site. A bot commits "Data update" about every 30 minutes. Only workflow and collector-infrastructure

@@ -726,7 +726,10 @@ FS.MODES = [['1v1', 'm1_'], ['2v2', 'm2_'], ['3v3', 'm3_']];
 // Only drivers with this many ranked games in total (every season, 1v1 + 2v2 + 3v3 added together) are ranked
 FS.MIN_GAMES = 100;
 FS.rankText = (p) => (p.overallRank ? '#' + p.overallRank : 'not ranked');
-FS.unrankedText = (p) => 'Not ranked: ' + FS.fmt(p.careerGames || 0) + ' of ' + FS.MIN_GAMES + ' ranked games';
+// Why a driver has no overall rank: under 100 ranked games in total, or under 75 scored games (the games OVR is built from)
+FS.shortText = (p) => (p.careerGames || 0) < FS.MIN_GAMES ? FS.fmt(p.careerGames || 0) + ' of ' + FS.MIN_GAMES + ' ranked games'
+  : p.scoredGames != null && p.scoredGames < window.FP_OVR.OVERALL_MIN_GAMES ? FS.fmt(p.scoredGames) + ' of ' + window.FP_OVR.OVERALL_MIN_GAMES + ' scored games' : '';
+FS.unrankedText = (p) => FS.shortText(p) ? 'Not ranked: ' + FS.shortText(p) : 'not ranked';
 FS.raw =(id) => (dash.data(id).status === 'ok' ? dash.data(id).data : []);
 FS.rows = (id) => { FS.prep(); return FS.raw(id); };
 /* Prepare standings once. Earlier season views keep their archived scoring. */
@@ -838,7 +841,9 @@ FS.prep = () => {
   const ovFn = scale(P.map((p) => p.raw_overall));
   for (const p of P) p.overall = modern ? p.raw_overall : ovFn(p.raw_overall);
   for (const p of P) p.overallRank = null;
-  P.filter((p) => p.overall != null && p.rankable).sort((a, b) => b.raw_overall - a.raw_overall ||
+  /* The overall board also needs OVERALL_MIN_GAMES scored games, the games OVR is built from (modern seasons only) */
+  for (const p of P) p.scoredGames = modern ? OVR.scoredGames(p) : null;
+  P.filter((p) => p.overall != null && p.rankable && (p.scoredGames == null || p.scoredGames >= OVR.OVERALL_MIN_GAMES)).sort((a, b) => b.raw_overall - a.raw_overall ||
     (modern ? b.rankedOverall - a.rankedOverall || a.player.localeCompare(b.player) : 0)).forEach((p, i) => { p.overallRank = i + 1; });
   FS.count = P.filter((p) => p.overallRank).length;
   FS.modeCount = Object.fromEntries(MK.map((k) => [k, P.filter((p) => p[k + 'rank']).length]));
@@ -1094,7 +1099,7 @@ dash.draw('lede', (el) => {
   if (me) {
     const best = FS.MODES.filter(([, k]) => me[k + 'skill'] != null).sort((a, b) => me[b[1] + 'skill'] - me[a[1] + 'skill'])[0];
     if (me.overallRank) el.append(' You are #', FS.mark('span', String(me.overallRank), 'overallRank', me.player), ' of ' + FS.count + ' at ', FS.mark('span', String(me.overall), 'overall', me.player), ', strongest in ' + (best ? best[0] : '—') + '.');
-    else el.append(' You are not ranked yet (' + FS.fmt(me.careerGames || 0) + ' of ' + FS.MIN_GAMES + ' ranked games).');
+    else el.append(' You are not ranked yet' + (FS.shortText(me) ? ' (' + FS.shortText(me) + ')' : '') + '.');
   }
 });
 
@@ -1113,7 +1118,7 @@ dash.draw('you-top', (el) => {
   el.classList.remove('dash-skeleton');
   el.append(FS.nameBlock('You', me.player));
   FS.big(el, 'Overall OVR', String(me.overall), me.tourneyScore != null ? 'ranked ' + me.rankedOverall + ' · tournaments ' + me.tourneyScore : 'ranked only · no recent events', 'overall', me.player);
-  FS.big(el, 'Overall rank', FS.rankText(me), me.overallRank ? 'of ' + FS.count + ' drivers' : FS.fmt(me.careerGames || 0) + ' of ' + FS.MIN_GAMES + ' ranked games', 'overallRank', me.player);
+  FS.big(el, 'Overall rank', FS.rankText(me), me.overallRank ? 'of ' + FS.count + ' drivers' : FS.shortText(me), 'overallRank', me.player);
   FS.trendBox(el, me);
   FS.big(el, 'Total record', FS.recStr(me.tot_wins, me.tot_losses, me.tot_draws), (me.tot_games || 0) + ' games · ' + (me.tot_winPct != null ? me.tot_winPct + '% win' : 'no games'), 'tot_wins', me.player);
   FS.big(el, 'Last played', me.lastPlayed ? d3.utcFormat('%b %-d')(new Date(me.lastPlayed + 'T00:00:00Z')) : '—', me.inactivityPenalty ? '-' + me.inactivityPenalty + ' inactivity' : '', 'lastPlayed', me.player);
@@ -1207,8 +1212,8 @@ FS.lb = (tb, mode, draw) => {
   const rating = (p) => k ? p[k + 'rating'] : Math.max(p.m1_rating || 0, p.m2_rating || 0, p.m3_rating || 0) || null;
   const games = (p) => k ? p[k + 'games'] || 0 : (p.m1_games || 0) + (p.m2_games || 0) + (p.m3_games || 0);
   // Drivers under 100 ranked games aren't ranked, so they're left out unless searched for by name
-  // Mode boards also need MODE_MIN_GAMES games in that mode (no mode rank without them)
-  const filtered = D.data.filter((p) => ((p.rankable && (!k || p[k + 'rank'] != null)) || (q && p.player.toLowerCase().includes(q)))
+  // Mode boards also need MODE_MIN_GAMES games in that mode, the overall board OVERALL_MIN_GAMES scored games (no rank without them)
+  const filtered = D.data.filter((p) => ((p.rankable && (k ? p[k + 'rank'] != null : p.overallRank != null || p.overall == null)) || (q && p.player.toLowerCase().includes(q)))
     && (!q || [p.player, p.m1_bestRobot, p.m2_bestRobot, p.m3_bestRobot, p.bestPartner].some((v) => v && String(v).toLowerCase().includes(q)))
     && (!FS.region || p.region === FS.region) && (!FS.tier || FS.tierOf(rating(p)) === FS.tier) && games(p) >= (FS.ming || 0));
   const rows = FS.sorted(filtered, draw, rankKey, 'asc');
@@ -1255,6 +1260,7 @@ dash.draw('lb-note', (el) => {
   const out = P.filter((p) => !p.rankable).length;
   el.textContent = P.length ? 'Only drivers with ' + FS.MIN_GAMES + '+ ranked games in total (every season, 1v1, 2v2 and 3v3 added together) are ranked.' +
     (out ? ' ' + out + ' with fewer are left out; search a name to see them.' : '') +
+    ' The overall board also needs ' + window.FP_OVR.OVERALL_MIN_GAMES + '+ scored games (the games OVR is built from).' +
     ' A mode board also needs ' + window.FP_OVR.MODE_MIN_GAMES + '+ games in that mode.' : '';
 });
 dash.draw('lb-overall', (tb) => FS.lb(tb, 'overall', 'lb-overall'));
@@ -1271,7 +1277,7 @@ dash.draw('detail', (el) => {
   const me = P.find((x) => x.player === FS.me);
   const head = document.createElement('div'); head.className = 'fs-you-top';
   head.append(FS.nameBlock(p.player === FS.me ? 'Driver profile · you' : 'Driver profile', p.player + ' · ' + p.region));
-  FS.big(head, 'Overall', p.overall == null ? '—' : String(p.overall), (p.overallRank ? '#' + p.overallRank + ' of ' + FS.count : p.rankable ? 'not ranked' : FS.unrankedText(p)) +(me && p.player !== FS.me && p.overall != null ? ' · ' + (p.overall >= me.overall ? '+' : '') + (p.overall - me.overall) + ' vs you' : ''), 'overall', p.player);
+  FS.big(head, 'Overall', p.overall == null ? '—' : String(p.overall), (p.overallRank ? '#' + p.overallRank + ' of ' + FS.count : FS.unrankedText(p)) +(me && p.player !== FS.me && p.overall != null ? ' · ' + (p.overall >= me.overall ? '+' : '') + (p.overall - me.overall) + ' vs you' : ''), 'overall', p.player);
   FS.trendBox(head, p);
   FS.big(head, 'Total record', FS.recStr(p.tot_wins, p.tot_losses, p.tot_draws), (p.tot_games || 0) + ' games · ' + (p.tot_winPct != null ? p.tot_winPct + '% win' : 'no games'), 'tot_wins', p.player);
   FS.big(head, 'Last played', p.lastPlayed ? d3.utcFormat('%b %-d')(new Date(p.lastPlayed + 'T00:00:00Z')) : '—', p.inactivityPenalty ? '-' + p.inactivityPenalty + ' inactivity' : '', 'lastPlayed', p.player);
