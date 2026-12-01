@@ -3,8 +3,8 @@
 Static scouting site for FRSim Rebuilt, published by GitHub Actions to https://firstpicks.github.io/. Driver OVR follows
 the owner's spec: active (scoring) / inactive (defense + feeding) 50/50 in 1v1 and 60/40 in team modes, defense is points
 prevented (blocks don't count), each driver's last 50 games in 1v1 and last 70 in team modes, opponent and teammate
-strength, robot choice, ranked 70% / tournaments 30%. Since model 13 every game in those windows counts the same (the owner's
-call: recent games no longer count more) and the FRSim rating is not part of OVR anywhere (no stand-in, no pull toward it). Only drivers with 100+ ranked games in
+strength, robot choice, ranked 70% / tournaments 30%. Since model 22 older ranked games count less (the owner's call,
+reversing model 13's equal weighting): a game's weight halves every 21 days from now (`RANKED_HALF_LIFE`), and the FRSim rating is not part of OVR anywhere (no stand-in, no pull toward it). Only drivers with 100+ ranked games in
 total (all modes and seasons) are ranked. Seasons are not shown apart: the site has one ranking. Since model 11 the
 scoring itself runs over every season's games (the last 50 / 70 can come from any season), and drivers from earlier
 seasons who are not on a top board now are scored too (`carriedDrivers`, `build/pipeline/earlier.js`).
@@ -23,8 +23,8 @@ per-driver data, so always-together drivers still share it. Model 16: per-driver
 beat defense alone against the list or in the backtest. Inactive stays one score: defense, with feeding gaining weight
 as passing data builds up. Model 17 (the owner's call): tournament OVR came only from each driver's latest tournament; model 19
 loosened that with the owner's leave: every tournament counts and its weight halves every 7 days (`TOURNAMENT_HALF_LIFE`),
-counted back from the latest tournament, not today (`clock` in `event-ovr.js`). Ranked games still count the same however
-old. Across seasons the latest season's tournament OVR is used, not a blend (`build/seasons.js`). The overall board's Scoring OVR (`scoringOverall`) mixes each
+counted back from the latest tournament, not today (`clock` in `event-ovr.js`). Ranked games halve every 21 days
+since model 22. Across seasons the latest season's tournament OVR is used, not a blend (`build/seasons.js`). The overall board's Scoring OVR (`scoringOverall`) mixes each
 mode's active part the same way. Model 18 (tuned to the owner's list, predictions held): the ranked fit's pull toward average is
 `SCORING_PRIOR` 4/2 (offense/defense; a little more teammate sharing of defense in exchange for steadier values),
 tournaments keep the light 1/1 (`TOURNAMENT_PRIOR`), and a tournament OVR from few games counts less: its 30% is scaled by
@@ -36,7 +36,10 @@ to match. Seasons' tournament OVRs are joined by `tournamentBlend` (weighted by 
 `ovrAt` to the newest tournament), not replaced by the latest season's. History rows: index 12 is `ovrWeight`, 13 `ovrAt`. Model 21 (the owner's ask): 2v2 and 3v3 mix in win strength, who wins adjusted for
 opponents and teammates (`winStrength`: one Bradley-Terry strength per driver, team = average, prior `WIN_PRIOR` 1, fit
 over the games in the drivers' windows, put on the OVR scale over the mode's rated drivers). It is `WIN_WEIGHT` 25% of the
-mode OVR; the actions and result adjustment keep the rest. 1v1 doesn't use it. Exposed as `m2_winOvr` / `m3_winOvr`.
+mode OVR; the actions and result adjustment keep the rest. 1v1 doesn't use it. Exposed as `m2_winOvr` / `m3_winOvr`. Model 22 (the owner's call, "punish data from a
+while ago"): ranked games halve every 21 days (scoring and defense fit, feeding, result adjustment, win strength). The
+few-game pull toward 75 still counts games one each; counting them by age gained nothing. 14 and 30 days cost about the
+same in the backtest; 7 days did worse.
 
 ## Branches
 - `main` is the live site. A bot commits "Data update" about every 30 minutes. Only workflow and collector-infrastructure

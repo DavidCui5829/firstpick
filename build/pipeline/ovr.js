@@ -9,13 +9,14 @@
   // 13: the FRSim rating is no longer part of OVR, and recent games no longer count more (the owner's calls). OVR comes
   // only from scoring, defense, feeding and results. A part measured from few games sits near average (75); missing
   // feeding leaves inactive to defense. Every game in a driver's last 50 / 70 counts the same; results count a bit more.
-  const VERSION = 21;
+  const VERSION = 22;
   const MODES = [['1v1', 'm1_'], ['2v2', 'm2_'], ['3v3', 'm3_']];
   const rankedModeWeights = { '1v1': 1 / 3, '2v2': 1 / 3, '3v3': 1 / 3 };
   const rankedWeight = 0.70;
-  // Every ranked game counts the same, however old (the owner's call). The windows below still keep each driver's most recent
-  // games only. Infinity turns the recency weight off.
-  const RANKED_HALF_LIFE = Infinity;
+  // Older ranked games count less (the owner's call, model 22): a game's weight halves every 21 days, counted back from now.
+  // This weights the scoring and defense fit, feeding, the result adjustment and win strength. The windows below still keep
+  // each driver's most recent games only. 14 and 30 days did no better in the backtest; 7 did worse.
+  const RANKED_HALF_LIFE = 21;
   // Tournaments are the exception (model 19): every tournament counts, and its weight halves every 7 days, so the latest
   // one leads without the others dropping out.
   const TOURNAMENT_HALF_LIFE = 7;
@@ -363,14 +364,14 @@
 
   // Bradley-Terry fit: strengths (logit units) for every driver in the games, with a pull of WIN_PRIOR toward 0. Full-batch
   // Adam steps, so the result is the same every run.
-  function winStrength(games, mode, windows) {
+  function winStrength(games, mode, windows, weightOf = () => 1) {
     const size = Number(mode[0]), idx = new Map(), rows = [], seen = new Set();
     const id = (n) => { const k = key(n); if (!idx.has(k)) idx.set(k, idx.size); return idx.get(k); };
     for (const g of games) {
       if (!g.id || seen.has(g.id) || !completeGame(g, size)) continue;
       seen.add(g.id);
       if (![...g.A, ...g.B].some((n) => inWindow(windows, n, g.id))) continue;
-      rows.push({ A: g.A.map(id), B: g.B.map(id), y: g.y });
+      rows.push({ A: g.A.map(id), B: g.B.map(id), y: g.y, w: weightOf(g) });
     }
     const n = idx.size;
     if (!rows.length) return null;
@@ -383,7 +384,7 @@
         let d = 0;
         for (const i of r.A) d += th[i] / r.A.length;
         for (const i of r.B) d -= th[i] / r.B.length;
-        const e = r.y - 1 / (1 + Math.exp(-d));
+        const e = r.w * (r.y - 1 / (1 + Math.exp(-d)));
         for (const i of r.A) grad[i] += e / r.A.length;
         for (const i of r.B) grad[i] -= e / r.B.length;
       }
@@ -507,7 +508,7 @@
       return [k, { model, feeding, rated: rateMode(mode, drivers, modeGames, {
         asOf, halfLife: RANKED_HALF_LIFE, windows,
         expected: model ? (g) => model.winChance(g) : null,
-        win: WIN_WEIGHT[mode] > 0 ? winStrength(modeGames, mode, windows) : null
+        win: WIN_WEIGHT[mode] > 0 ? winStrength(modeGames, mode, windows, weightOf) : null
       }) }];
     }));
   }

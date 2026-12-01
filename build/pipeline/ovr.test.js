@@ -285,23 +285,25 @@ test('model 13: a part from few games sits near average, by game count, not by h
   near((fresh.actions.points.raw - 75) / (many.actions.points.raw - 75), (5 / 10) / (45 / 50));
 });
 
-test('model 13: every ranked game in the window counts the same, however old (tournaments halve every 7 days since model 19)', () => {
+test('model 22: older ranked games count less (half every 21 days); tournaments halve every 7 days', () => {
   const day = 864e5;
   const now = Date.UTC(2026, 10, 29);
-  assert.equal(OVR.recency(now - 30 * day, now, OVR.RANKED_HALF_LIFE), 1);
+  assert.equal(OVR.recency(now - 21 * day, now, OVR.RANKED_HALF_LIFE), 0.5);
   assert.equal(OVR.recency(now - 7 * day, now, OVR.TOURNAMENT_HALF_LIFE), 0.5);
   const players = [{ player: 'A', m1_games: 5 }, { player: 'B', m1_games: 5 }];
   const games = [
     { id: 'win', at: now, mode: '1v1', A: ['A'], B: ['B'], y: 1, score: [800, 600] },
-    { id: 'loss', at: now - 20 * day, mode: '1v1', A: ['A'], B: ['B'], y: 0, score: [500, 600] }
+    { id: 'loss', at: now - 21 * day, mode: '1v1', A: ['A'], B: ['B'], y: 0, score: [500, 600] }
   ];
   OVR.applyRanked(players, games, now);
-  assert.equal(players[0].m1_pointsAvg, 650);
-  const first = [players[0].m1_skill, players[0].m1_resultAdjustment];
+  // 800 counts once, 500 counts half: (800 + 250) / 1.5 = 700
+  assert.equal(players[0].m1_pointsAvg, 700);
+  const recentWin = [players[0].m1_skill, players[0].m1_resultAdjustment];
   [games[0].at, games[1].at] = [games[1].at, games[0].at];
   OVR.applyRanked(players, games, now);
-  assert.equal(players[0].m1_pointsAvg, 650);
-  assert.deepEqual([players[0].m1_skill, players[0].m1_resultAdjustment], first);
+  // The same two games with the loss recent: lower points average and a smaller result adjustment
+  assert.equal(players[0].m1_pointsAvg, 600);
+  assert.ok(players[0].m1_skill < recentWin[0] && players[0].m1_resultAdjustment < recentWin[1]);
 });
 
 test('the points model separates driver skill from robot choice', () => {
