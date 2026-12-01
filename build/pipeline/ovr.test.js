@@ -709,3 +709,28 @@ test('tournament OVRs rated apart are joined by recency-weighted games, aged to 
   assert.equal(OVR.tournamentBlend([{ ovr: 70, ovrGames: 9 }, { ovr: 75, ovrGames: 12 }], t0).ovr, 75);
   assert.equal(OVR.tournamentBlend([{ ovr: null }], t0), null);
 });
+
+test('model 21: team modes mix in win strength, adjusted for opponents and teammates; 1v1 does not', () => {
+  const names = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+  const others = names.slice(1);
+  const games = [];
+  // A wins every game, with a different teammate each time; the other drivers split their games without A evenly
+  for (let i = 0; i < 28; i++) {
+    const [t, o1, o2] = [others[i % 7], others[(i + 2) % 7], others[(i + 4) % 7]];
+    games.push({ id: 'a' + i, mode: '2v2', A: ['A', t], B: [o1, o2], y: 1, at: 1000 + i });
+  }
+  for (let i = 0; i < 42; i++) {
+    const [p1, p2, p3, p4] = [0, 1, 3, 5].map((s) => others[(i + s) % 7]);
+    games.push({ id: 'o' + i, mode: '2v2', A: [p1, p2], B: [p3, p4], y: i % 2, at: 2000 + i });
+  }
+  for (let i = 0; i < 10; i++) games.push({ id: 's' + i, mode: '1v1', A: ['A'], B: ['B'], y: 1, at: 3000 + i });
+  const players = names.map((player) => ({ player, m1_games: 10, m2_games: 30, m3_games: 0 }));
+  OVR.applyRanked(players, games, 5000);
+  const by = Object.fromEntries(players.map((p) => [p.player, p]));
+  assert.ok(by.A.m2_winOvr > 85, 'A wins every game: ' + by.A.m2_winOvr);
+  // Teammates only won alongside A, so they stay near the rest: they don't take A's wins
+  for (const n of others) assert.ok(by[n].m2_winOvr < 78 && by[n].m2_winOvr > 68, n + ' ' + by[n].m2_winOvr);
+  assert.ok(by.A.m2_skill > by.B.m2_skill);
+  assert.equal(by.A.m1_winOvr, null);
+  assert.equal(by.B.m1_winOvr, null);
+});

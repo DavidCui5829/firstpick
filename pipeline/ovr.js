@@ -9,7 +9,7 @@
   // 13: the FRSim rating is no longer part of OVR, and recent games no longer count more (the owner's calls). OVR comes
   // only from scoring, defense, feeding and results. A part measured from few games sits near average (75); missing
   // feeding leaves inactive to defense. Every game in a driver's last 50 / 70 counts the same; results count a bit more.
-  const VERSION = 20;
+  const VERSION = 21;
   const MODES = [['1v1', 'm1_'], ['2v2', 'm2_'], ['3v3', 'm3_']];
   const rankedModeWeights = { '1v1': 1 / 3, '2v2': 1 / 3, '3v3': 1 / 3 };
   const rankedWeight = 0.70;
@@ -57,6 +57,13 @@
     const s = actionShares(mode), split = inactiveSplit(mode);
     return { points: s.active, stops: s.inactive * split.stops, feeds: s.inactive * split.feeds };
   };
+  // Win strength (team modes only, model 21): who wins, adjusted for opponents and teammates. Each driver gets one strength,
+  // a team's is its drivers' average, and the gap sets the chance of winning (Bradley-Terry), fit over the games in the
+  // drivers' windows. It is put on the OVR scale (75 average, 10 one spread) and mixed into the mode's OVR with this weight.
+  // 1v1 keeps its result adjustment alone: there the opponent is the only other driver, which that adjustment already uses.
+  const WIN_WEIGHT = { '1v1': 0, '2v2': 0.25, '3v3': 0.25 };
+  // How hard the win-strength fit pulls a driver toward average (as a prior on the logit scale), so few games stay modest
+  const WIN_PRIOR = 1;
   const MIN_SPREAD = { points: 50, stops: 25, feeds: 10 };
   const neutral = 75;
   const bounded = (v) => Math.max(40, Math.min(99, v));
@@ -354,6 +361,44 @@
     };
   }
 
+  // Bradley-Terry fit: strengths (logit units) for every driver in the games, with a pull of WIN_PRIOR toward 0. Full-batch
+  // Adam steps, so the result is the same every run.
+  function winStrength(games, mode, windows) {
+    const size = Number(mode[0]), idx = new Map(), rows = [], seen = new Set();
+    const id = (n) => { const k = key(n); if (!idx.has(k)) idx.set(k, idx.size); return idx.get(k); };
+    for (const g of games) {
+      if (!g.id || seen.has(g.id) || !completeGame(g, size)) continue;
+      seen.add(g.id);
+      if (![...g.A, ...g.B].some((n) => inWindow(windows, n, g.id))) continue;
+      rows.push({ A: g.A.map(id), B: g.B.map(id), y: g.y });
+    }
+    const n = idx.size;
+    if (!rows.length) return null;
+    const th = new Float64Array(n), m = new Float64Array(n), v = new Float64Array(n), grad = new Float64Array(n), count = new Float64Array(n);
+    for (const r of rows) for (const i of [...r.A, ...r.B]) count[i]++;
+    const b1 = 0.9, b2 = 0.999, rate = 0.05;
+    for (let step = 1; step <= 500; step++) {
+      grad.fill(0);
+      for (const r of rows) {
+        let d = 0;
+        for (const i of r.A) d += th[i] / r.A.length;
+        for (const i of r.B) d -= th[i] / r.B.length;
+        const e = r.y - 1 / (1 + Math.exp(-d));
+        for (const i of r.A) grad[i] += e / r.A.length;
+        for (const i of r.B) grad[i] -= e / r.B.length;
+      }
+      for (let i = 0; i < n; i++) {
+        const g = grad[i] - WIN_PRIOR * th[i];
+        m[i] = b1 * m[i] + (1 - b1) * g;
+        v[i] = b2 * v[i] + (1 - b2) * g * g;
+        th[i] += rate * (m[i] / (1 - b1 ** step)) / (Math.sqrt(v[i] / (1 - b2 ** step)) + 1e-8);
+      }
+    }
+    const out = new Map();
+    for (const [k, i] of idx) out.set(k, { theta: th[i], games: count[i] });
+    return out;
+  }
+
   function rateMode(mode, drivers, games, timing = {}) {
     const weights = actionWeights(mode);
     const shares = actionShares(mode);
@@ -427,6 +472,17 @@
       row.ovr = row.startingOvr == null || !measured ? null : round(bounded(row.startingOvr + (row.adjustment ?? 0)));
       row.startingOvr = round(row.startingOvr);
     }
+    // Team modes: mix in win strength, on the OVR scale over the drivers rated here
+    const share = timing.win ? WIN_WEIGHT[mode] || 0 : 0;
+    if (share > 0) {
+      const named = drivers.map((d) => [key(d.name), timing.win.get(key(d.name))]).filter(([, w]) => w);
+      const scale = standardize(named.map(([, w]) => w.theta), 0.05);
+      for (const [name, w] of named) {
+        const row = rows.get(name);
+        row.winOvr = round(scale(w.theta));
+        if (row.ovr != null) row.ovr = round(bounded((1 - share) * (row.startingOvr + (row.adjustment ?? 0)) + share * scale(w.theta)));
+      }
+    }
     return rows;
   }
 
@@ -450,7 +506,8 @@
       });
       return [k, { model, feeding, rated: rateMode(mode, drivers, modeGames, {
         asOf, halfLife: RANKED_HALF_LIFE, windows,
-        expected: model ? (g) => model.winChance(g) : null
+        expected: model ? (g) => model.winChance(g) : null,
+        win: WIN_WEIGHT[mode] > 0 ? winStrength(modeGames, mode, windows) : null
       }) }];
     }));
   }
@@ -490,6 +547,8 @@
         // Each part's share of the starting OVR for this driver: they add up to 1 (feeding's grows with passing data)
         p[k + 'shares'] = row?.ovr == null ? null : Object.fromEntries(['points', 'stops', 'feeds'].map((f) => [f, round(row.partShares[f] * 1000) / 1000]));
         p[k + 'resultAdjustment'] = row?.adjustment ?? null;
+        // Win strength on the OVR scale (2v2 and 3v3 only): who wins, adjusted for opponents and teammates
+        p[k + 'winOvr'] = row?.winOvr ?? null;
         p[k + 'resultGames'] = row?.games ?? 0;
         // When this mode's games were played on average
         p[k + 'gamesAt'] = row?.atN ? Math.round(row.atSum / row.atN) : null;
@@ -606,7 +665,7 @@
   const api = { VERSION, MODES, rankedModeWeights, MISSING_KEEP, rankedWeight, TOURNAMENT_PRIOR, TOURNAMENT_PULL, tournamentShare, RANKED_HALF_LIFE, TOURNAMENT_HALF_LIFE, RANKED_WINDOW,
     PART_PULL, FEED_PULL, recentWindows, scoringOverall,
     actionShares, inactiveSplit, actionWeights, observed, validScore, completeGame, archiveGame, feedGame, attachFeedStats, robotId, scoreRows, scoringModel,
-    feedingModel, rateMode, applyRanked, carriedDrivers,
+    feedingModel, rateMode, applyRanked, carriedDrivers, WIN_WEIGHT,
     rankPositions, rankedOverall, overall, tournamentBlend, archivedScale, weighted, round, recency };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else globalThis.FP_OVR = api;

@@ -33,7 +33,10 @@ at index 9 for that. Loosening other rules gained nothing (model 19 lab): ranked
 40-70%, a ranked half-life of 7-30 days and a 60/40 or 80/20 ranked/tournament split all stayed within noise or did worse. Model 20 (logic fixes): a tournament OVR's share of Overall uses `ovrWeight` (games weighted by the same
 7-day halving), not the raw game count, so old tournament evidence gives its weight back to ranked; `TOURNAMENT_PULL` is 8
 to match. Seasons' tournament OVRs are joined by `tournamentBlend` (weighted by `ovrWeight`, aged from each season's
-`ovrAt` to the newest tournament), not replaced by the latest season's. History rows: index 12 is `ovrWeight`, 13 `ovrAt`.
+`ovrAt` to the newest tournament), not replaced by the latest season's. History rows: index 12 is `ovrWeight`, 13 `ovrAt`. Model 21 (the owner's ask): 2v2 and 3v3 mix in win strength, who wins adjusted for
+opponents and teammates (`winStrength`: one Bradley-Terry strength per driver, team = average, prior `WIN_PRIOR` 1, fit
+over the games in the drivers' windows, put on the OVR scale over the mode's rated drivers). It is `WIN_WEIGHT` 25% of the
+mode OVR; the actions and result adjustment keep the rest. 1v1 doesn't use it. Exposed as `m2_winOvr` / `m3_winOvr`.
 
 ## Branches
 - `main` is the live site. A bot commits "Data update" about every 30 minutes. Only workflow and collector-infrastructure

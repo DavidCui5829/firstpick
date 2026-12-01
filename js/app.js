@@ -375,6 +375,8 @@ FS.modeCard = (p, m, k, color, cmp) => {
     if (p[k + 'stopsN'] > 0) row('Points prevented / game', (p[k + 'stopsAvg'] > 0 ? '+' : '') + p[k + 'stopsAvg'] + ' over ' + p[k + 'stopsN'] + ' ranked games');
     if (p[k + 'feedsN'] > 0) row('Fuel fed / game', p[k + 'feedsRaw'] + ' over ' + p[k + 'feedsN'] + (p[k + 'feedsN'] === 1 ? ' ranked game' : ' ranked games') + ' (robot-adjusted ' + p[k + 'feedsAvg'] + ')');
     row('Result adjustment', delta == null ? '—' : (delta > 0 ? '+' : '') + delta + ' OVR over ' + p[k + 'resultGames'] + ' ranked games');
+    // 2v2 and 3v3: who wins, adjusted for opponents and teammates (25% of the Mode OVR)
+    if (m !== '1v1') row('Win strength', p[k + 'winOvr'] ?? '—');
   } else if (m !== '1v1') row('Carried check', p[k + 'carry'] ? '−' + p[k + 'carry'] + ' (wins came with strong partners)' : 'No penalty');
   if (m !== '1v1') row('Best with',p[k + 'bestWith'] ? p[k + 'bestWith'] + ' (' + p[k + 'bestWithRec'] + ')' : '—');
   row('Best against', p[k + 'bestVs'] ? p[k + 'bestVs'] + ' (' + p[k + 'bestVsRec'] + ')' : '—');
@@ -520,9 +522,9 @@ FS.setupRankingColumns = () => {
       columns.push([prefix + 'skill', FS.modern ? 'Mode OVR' : 'Archived OVR', 'skill']);
       if (FS.modern) {
         // Exactly what the Mode OVR is built from: active (scoring) and inactive (defense and feeding), each with its
-        // weight for that driver, then the result adjustment
+        // weight for that driver, then the result adjustment (and win strength in 2v2 and 3v3)
         columns.push([prefix + 'pointsScore', 'Active', 'ovr'], [prefix + 'inactiveScore', 'Inactive', 'ovr'],
-          [prefix + 'resultAdjustment', 'Results', 'adjustment']);
+          [prefix + 'resultAdjustment', 'Results', 'adjustment'], ...(mode === '1v1' ? [] : [[prefix + 'winOvr', 'Win strength', 'ovr']]));
       }
     }
     FS.rankingColumns.set(mode, columns);
@@ -540,7 +542,10 @@ FS.setupRankingColumns = () => {
 FS.modeRankingShares = (p, k) => {
   const s = p[k + 'shares'];
   if (!FS.modern || !s) return {};
-  return { [k + 'pointsScore']: s.points, [k + 'inactiveScore']: (s.stops || 0) + (s.feeds || 0) };
+  // 2v2 and 3v3: win strength takes its share and the actions keep the rest
+  const mode = FS.MODES.find(([, x]) => x === k)?.[0];
+  const w = p[k + 'winOvr'] == null ? 0 : window.FP_OVR.WIN_WEIGHT?.[mode] || 0;
+  return { [k + 'pointsScore']: s.points * (1 - w), [k + 'inactiveScore']: ((s.stops || 0) + (s.feeds || 0)) * (1 - w), ...(w ? { [k + 'winOvr']: w } : {}) };
 };
 FS.overallRankingShares = (p) => {
   if (!FS.modern) return {};
@@ -759,6 +764,7 @@ FS.HELP_LIST = [
   ['Mode stats', 'Form', 'Change in FRSim rating over the last 20 games in that mode.', ['Trend']],
   ['Mode stats', 'MVP rate', 'How often FRSim named you MVP in the sampled ranked games.', ['MVP']],
   ['Mode stats', 'Result adjustment', 'OVR gained or lost from results compared with what both sides\' scoring, defense and robots predicted. Small samples count less.', []],
+  ['Mode stats', 'Win strength', '2v2 and 3v3 only. Who wins, adjusted for opponents and teammates, on the OVR scale (75 is average). Each driver has one strength and a team is the average of its drivers, fitted over every game in the window at once. Winning with a strong teammate counts less. It makes up 25% of the Mode OVR.', []],
   ['Mode stats', 'Games sampled', 'Completed ranked games with both lineups available.', []],
   ['Mode stats', 'Points / game', 'Your average points per ranked game, over your last 50 games in 1v1 or 70 in 2v2 and 3v3. Every game counts the same. In 2v2 and 3v3 it\'s your own share of your alliance\'s points wherever the match feed lists each driver\'s points.', []],
   ['Mode stats', 'Replay fuel / game', 'Your alliance\'s average score per driver in ranked 2v2 or 3v3, over your last 50 games in 1v1 or 70 in 2v2 and 3v3. Every game counts the same.', []],
