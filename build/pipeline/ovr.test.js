@@ -60,6 +60,22 @@ test('All Seasons places archived seasons on the current scale before blending',
   assert.ok(Math.max(...window.FP_DATA.players.map((p) => p.m1_skill)) < 99);
 });
 
+test('All Seasons weighs each season by the games behind its score and how long ago they were played', () => {
+  const day = 864e5, now = Date.parse('2026-12-01T00:00:00Z');
+  // Season 1: 250 games on record, but the score rests on 60 games played about 10 days ago. Season 2: 30 recent games.
+  const s1 = [{ player: 'Matt', m2_skill: 96, m2_games: 250, m2_resultGames: 60, m2_gamesAt: now - 10 * day, wv: OVR.VERSION }];
+  const s2 = [{ player: 'Matt', m2_skill: 83, m2_games: 38, m2_resultGames: 30, m2_gamesAt: now - 1 * day, wv: OVR.VERSION }];
+  for (let i = 0; i < 5; i++) { s1.push({ player: 'X' + i, m2_skill: 75, m2_games: 50, wv: OVR.VERSION }); s2.push({ player: 'X' + i, m2_skill: 75, m2_games: 50, wv: OVR.VERSION }); }
+  const window = { FP_OVR: OVR, FP_SEASON_SEL: { id: 'all', ids: ['1', '2'] }, FP_S: {
+    1: { players: s1, meta: { fullAt: '2026-11-28T00:00:00Z' } }, 2: { players: s2, meta: { fullAt: '2026-12-01T00:00:00Z' } } } };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'seasons.js'), 'utf8'), { window });
+  const matt = window.FP_DATA.players.find((p) => p.player === 'Matt');
+  const w1 = 60 * OVR.recency(now - 10 * day, now, OVR.RANKED_HALF_LIFE), w2 = 30 * OVR.recency(now - day, now, OVR.RANKED_HALF_LIFE);
+  near(matt.m2_season1Share, w1 / (w1 + w2));
+  assert.equal(matt.m2_skill, OVR.round((96 * w1 + 83 * w2) / (w1 + w2)));
+  assert.ok(matt.m2_season1Share < 0.5);   // weighted by season totals (250 vs 38 games), Season 1 would have counted ~85%
+});
+
 test('earlier seasons keep their own order but sit on the current scale, small samples pulled to 75', () => {
   const place = OVR.archivedScale([40, 50, 60, 70, 80]);
   assert.equal(place(60, 1e9), 75);

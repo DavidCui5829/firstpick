@@ -145,13 +145,17 @@
   const asOf = seasonAt.get(partIds[partIds.length - 1]);
   const by = {}, sid = new Map(); compatiblePlayers.forEach((rows, pi) => rows.forEach((r) => { sid.set(r, partIds[pi]); (by[r.player] = by[r.player] || []).push(r); }));
   const rankedRecency = (row, at) => OVR.recency(seasonAt.get(sid.get(row)), at, OVR.RANKED_HALF_LIFE);
+  // How much a season's mode score counts: the games actually behind it (not the season's total games on record), weighted
+  // by when they were played. Older rows without those fields fall back to total games at the season's last update.
+  const evidence = (row, k, at) => (row[k + 'resultGames'] || row[k + 'games'] || 0) *
+    OVR.recency(row[k + 'gamesAt'] || seasonAt.get(sid.get(row)), at, OVR.RANKED_HALF_LIFE);
   // Ratings (and the board place and rank name that go with them) come from the newest season the mode was played in,
   // and remember which season, so rank names follow that season's rank system.
   const rateFrom = (o, rows) => { for (const k of ['m1_', 'm2_', 'm3_']) { const r = rows.slice().reverse().find((x) => x[k + 'rating'] != null && x[k + 'games']); if (!r) continue; o[k + 'rating'] = r[k + 'rating']; o[k + 'board'] = r[k + 'board'] ?? null; o[k + 'finalRank'] = r[k + 'finalRank'] ?? null; o[k + 'ratingSeason'] = sid.get(r); } return o; };
   const addSeasonInputs = (player, rows) => {
     if (!modern) return;
     for (const [, k] of OVR.MODES) {
-      const inputs = rows.map((r) => [r, rows.length === 1 ? 1 : (r[k + 'games'] || 0) * rankedRecency(r, asOf)])
+      const inputs = rows.map((r) => [r, rows.length === 1 ? 1 : evidence(r, k, asOf)])
         .filter(([r, w]) => Number.isFinite(r[k + 'skill']) && w > 0);
       const total = inputs.reduce((sum, [, w]) => sum + w, 0);
       for (const [r, w] of inputs) {
@@ -226,7 +230,7 @@
         const driver = AL[name] || name;
         const earlier = (by[driver] || []).filter((p) => sid.get(p) !== current);
         const modeScores = Object.fromEntries(OVR.MODES.map(([, k], i) => [k + 'skill', OVR.weighted(
-          [[row[i + 1], row[i + 9]], ...earlier.map((p) => [p[k + 'skill'], (p[k + 'games'] || 0) * rankedRecency(p, date)])]
+          [[row[i + 1], row[i + 9]], ...earlier.map((p) => [p[k + 'skill'], evidence(p, k, date)])]
         )]));
         const earlierTournaments = (archivedTournaments.get(driver.toLowerCase()) || []).map((r) => [r.ovr, tournamentWeight(r, date)]);
         const tournament = OVR.weighted([[row[8], Math.max(1, row[12] || 0)], ...earlierTournaments]);

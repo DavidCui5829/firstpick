@@ -204,7 +204,7 @@
       const name = key(d.name);
       strength.set(name, startingOvr ?? neutral);
       rows.set(name, { actions, action: round(action), defenseScore: round(defense), startingOvr, prior: round(prior), priorShare,
-        residual: 0, expected: 0, games: 0, weight: 0 });
+        residual: 0, expected: 0, games: 0, weight: 0, atSum: 0, atN: 0 });
     }
 
     const seen = new Set();
@@ -220,6 +220,7 @@
           const row = rows.get(name);
           if (!row) continue;
           row.games++;
+          if (game.at > 0) { row.atSum += game.at; row.atN++; }
           row.weight += weight;
           row.residual += (result - expected) * weight;
           row.expected += expected * weight;
@@ -311,6 +312,8 @@
         };
         p[k + 'resultAdjustment'] = row?.adjustment ?? null;
         p[k + 'resultGames'] = row?.games ?? 0;
+        // When this mode's games were played on average (All Seasons weighs each season's score by its games and their age)
+        p[k + 'gamesAt'] = row?.atN ? Math.round(row.atSum / row.atN) : null;
         p[k + 'oppExp'] = row?.expected ?? null;
         p[k + 'oppExpGames'] = row?.games ?? 0;
       }
