@@ -11,8 +11,9 @@ window.FP_COPY_BUTTON = function () {
    Usage (as the last line of the pasted script):  FP_COLLECT('light')  or  FP_COLLECT('full')
    - light: reads the 1v1/2v2/3v3 top-100 boards and the public tournament data (about a minute).
    - full:  also opens every top-100 driver's profile and People tab and recomputes every score (5-10 minutes).
+   archive: this season's games from build/archive/ranked (the cloud collector passes them), so scoring sees the whole season.
    Progress is in window.__FP.progress; the finished JSON string is in window.__FP.out. */
-window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = []) {
+window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [], archive = []) {
   const API = 'https://reefscape-ws.frsim.com';
   const ME_MODES = [['1v1', 'm1_', 1], ['2v2', 'm2_', 2], ['3v3', 'm3_', 3]];
   const RANKS = { 'Copper I': 650, 'Copper II': 750, 'Copper III': 850, 'Gold I': 1250, 'Gold II': 1350, 'Gold III': 1450, 'Champs I': 1550, 'Champs II': 1650, 'Champs III': 1750, 'Einstein': 1850, 'Wood I': 50, 'Wood II': 150, 'Wood III': 250, 'Polycarb I': 350, 'Polycarb II': 450, 'Polycarb III': 550, 'Aluminum I': 650, 'Aluminum II': 750, 'Aluminum III': 850, 'Titanium I': 950, 'Titanium II': 1050, 'Titanium III': 1150, 'Champion I': 1250, 'Champion II': 1350, 'Champion III': 1450, 'Einstein I': 1550, 'Einstein II': 1650, 'Einstein III': 1750 };
@@ -214,7 +215,7 @@ window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [
 
     const top = (o, best) => { const c = Object.entries(o).filter(([, r]) => r[0] + r[1] >= 2).map(([x, r]) => [x, r, (r[0] + 1) / (r[0] + r[1] + 2)]).sort((a, b) => best ? b[2] - a[2] || b[1][0] - a[1][0] : a[2] - b[2] || b[1][1] - a[1][1]); return c[0]; };
     const tournament = Object.values(S).filter((s) => s.events > 0).map((s) => {
-      const bw = top(s.with, true), bv = top(s.vs, true), wv = top(s.vs, false);
+      const bw = top(s.with, true), bv = top(s.vs, true), wv0 = top(s.vs, false), wv = wv0 && wv0[1][1] > 0 ? wv0 : null;
       return { player: s.player, events: s.events, titles: s.titles, finals: s.finals, top4: s.top4, points: Math.round(s.points), pointsPerEvent: Math.round(s.points / s.events),
         qualWins: s.qualW, qualLosses: s.qualL, qualSos: s.qualOppN ? Math.round(s.qualOpp / s.qualOppN) : null,
         playoffWins: s.playoffW, playoffLosses: s.playoffL, playoffSos: s.poOppN ? Math.round(s.poOpp / s.poOppN) : null,
@@ -235,15 +236,18 @@ window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [
     // ---------- 6. Ranked scoring (full only) ----------
     if (MODE === 'full') {
       step('scoring ranked');
-      Object.assign(out, window.FP_SCORE_RANKED(names, FP.profiles, FP.people, boards, asOf));
+      Object.assign(out, window.FP_SCORE_RANKED(names, FP.profiles, FP.people, boards, asOf, archive));
       step('reading ranked match-history blocks');
-      await window.FP_RANKED_STATS.collect(out.games, async (id) => {
+      // Block counts only matter for rated drivers, so only games with a top-board driver are looked up (newest first)
+      const top = new Set(names.map((n) => n.toLowerCase()));
+      await window.FP_RANKED_STATS.collect(out.games.filter((g) => [...g.A, ...g.B].some((n) => top.has(n.toLowerCase()))), async (id) => {
         const response = await fetch(API + '/account/ranked-game?id=' + encodeURIComponent(id), { signal: AbortSignal.timeout(8000) });
         return response.ok ? (await response.json()).game : null;
       }, replayCache);
-      step('verifying ranked team replay scores');
-      await window.FP_REPLAY_STATS.collect(out.games, FP.profiles, loadReplay, replayCache);
+      step('scoring drivers');
       window.FP_OVR.applyRanked(out.players, out.games, asOf);
+      // The archive already keeps every game; only profile games and games with block counts are saved with the output
+      out.games = out.games.filter((g) => !g.archived || g.playerBlocks);
     }
 
     step('reading official playoff match details');
@@ -263,7 +267,8 @@ window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [
         signal: AbortSignal.timeout(10000)
       });
       return response.ok ? (await response.json()).match : null;
-    }, asOf, { cache: eventReplayCache, load: (game) => window.FP_REPLAY_STATS.tournamentGame(game, loadIndex, loadReplay) });
+    }, asOf, { cache: eventReplayCache, load: (game) => window.FP_REPLAY_STATS.tournamentGame(game, loadIndex, loadReplay) },
+    (name, mode) => strength(name, Number(mode[0])));
     out.eventScoreSamples = data.scoreSamples;
     Object.assign(out, window.FP_EVENT_OVR.enrich(out, data));
     FP.out = JSON.stringify(out);

@@ -1,22 +1,32 @@
-/* Driver OVR shared by collection, snapshot upgrades and the site. */
+/* Driver OVR shared by collection, rescoring and the site. */
 (() => {
-  const VERSION = 7;
+  const VERSION = 8;
   const MODES = [['1v1', 'm1_'], ['2v2', 'm2_'], ['3v3', 'm3_']];
   const rankedModeWeights = { '1v1': 0.40, '2v2': 0.30, '3v3': 0.30 };
   const rankedWeight = 0.70;
   const RANKED_HALF_LIFE = 7;
   const TOURNAMENT_HALF_LIFE = 30;
-  const actionWeights = (mode) => mode === '1v1'
-    ? { points: 0.45, blocks: 0.35, feeds: 0.20 }
-    : { points: 0.50, blocks: 0.30, feeds: 0.20 };
+  // Defense is split between points held down (how far opponents score below what they usually would) and FRSim's
+  // block count. Points held down follows winning far more closely than blocks do, so it carries most of the weight.
+  const DEFENSE_SPLIT = { stops: 0.75, blocks: 0.25 };
+  const actionShares = (mode) => mode === '1v1'
+    ? { points: 0.45, defense: 0.35, feeds: 0.20 }
+    : { points: 0.50, defense: 0.30, feeds: 0.20 };
+  const actionWeights = (mode) => {
+    const s = actionShares(mode);
+    return { points: s.points, stops: s.defense * DEFENSE_SPLIT.stops, blocks: s.defense * DEFENSE_SPLIT.blocks, feeds: s.feeds };
+  };
+  const MIN_SPREAD = { points: 50, stops: 25, blocks: 1, feeds: 1 };
   const neutral = 75;
   const bounded = (v) => Math.max(40, Math.min(99, v));
-  const round = (v) => v == null ? null : Math.round(v * 10) / 10;
+  const round = (v) => v == null || !Number.isFinite(v) ? null : Math.round(v * 10) / 10;
+  const shown = (v) => v == null ? null : round(bounded(v));
   const observed = (v) => Number.isFinite(v) && v >= 0;
   const mean = (values) => values.reduce((sum, v) => sum + v, 0) / values.length;
   const key = (name) => name.toLowerCase();
   const recency = (at, asOf, halfLife) => Number.isFinite(at) && at > 0 && Number.isFinite(asOf)
     ? 2 ** (-Math.max(0, asOf - at) / (864e5 * halfLife)) : 1;
+  const validScore = (score) => Array.isArray(score) && score.length === 2 && score.every(observed);
 
   function weighted(values) {
     let sum = 0, weight = 0;
@@ -28,53 +38,13 @@
     return weight ? sum / weight : null;
   }
 
+  // Places a value among the rated drivers: 75 is their average and 10 points is one spread. Not capped here, so the
+  // best drivers stay apart; only the final OVR is held to 40-99.
   function standardize(values, minSpread) {
     if (!values.length) return () => neutral;
     const center = mean(values);
     const spread = Math.max(minSpread, Math.sqrt(mean(values.map((v) => (v - center) ** 2))));
-    return (v) => bounded(neutral + 10 * (v - center) / spread);
-  }
-
-  function groupBy(rows, field) {
-    const grouped = new Map();
-    for (const row of rows) {
-      const id = row[field];
-      if (!grouped.has(id)) grouped.set(id, []);
-      grouped.get(id).push(row);
-    }
-    return grouped;
-  }
-
-  function robotAdjustedScoring(observations) {
-    const paired = observations.filter((r) => r.robot != null);
-    const center = weighted(paired.map((r) => [r.points, r.weight]));
-    const drivers = groupBy(paired, 'driver');
-    const robots = groupBy(paired, 'robot');
-    const switchers = new Set([...drivers].filter(([, rows]) => new Set(rows.map((r) => r.robot)).size > 1).map(([id]) => id));
-    const supported = new Map([...robots].filter(([, rows]) => rows.length >= 4 &&
-      new Set(rows.map((r) => r.driver)).size >= 2 && rows.some((r) => switchers.has(r.driver))));
-
-    // Fit driver and robot effects separately. Sparse groups are pulled toward the mode average.
-    const driverEffect = new Map(), robotEffect = new Map();
-    const fit = (rows, peer, peerKey, prior) => weighted([
-      [0, prior], ...rows.map((r) => [r.points - center - (peer.get(r[peerKey]) ?? 0), r.weight])
-    ]);
-    for (let pass = 0; pass < 16; pass++) {
-      for (const [id, rows] of drivers) driverEffect.set(id, fit(rows, robotEffect, 'robot', 6));
-      for (const [id, rows] of supported) robotEffect.set(id, fit(rows, driverEffect, 'driver', 12));
-    }
-
-    return new Map([...groupBy(observations, 'driver')].map(([id, rows]) => {
-      const adjusted = rows.filter((r) => robotEffect.has(r.robot));
-      const baseline = (r) => Math.max(0, center + robotEffect.get(r.robot));
-      const adjustedAvg = weighted(adjusted.map((r) => [Math.max(0, r.points - baseline(r) + center), r.weight]));
-      return [id, {
-        rawAvg: round(weighted(rows.map((r) => [r.points, r.weight]))),
-        rawN: rows.length,
-        baseline: round(weighted(adjusted.map((r) => [baseline(r), r.weight]))),
-        points: adjustedAvg == null ? null : { avg: adjustedAvg, n: adjusted.length, weight: adjusted.reduce((n, r) => n + r.weight, 0) }
-      }];
-    }));
+    return (v) => neutral + 10 * (v - center) / spread;
   }
 
   const robotId = (v) => (typeof v === 'number' || typeof v === 'string' && /^\d+$/.test(v)) &&
@@ -87,12 +57,123 @@
       new Set([...A, ...B].map(key)).size === 2 * size;
   }
 
+  // A game from the permanent archive (build/archive/ranked): a/b sides, s score, r result for side a, ra/rb robots
+  function archiveGame(r) {
+    if (!r || !r.id || !['1v1', '2v2', '3v3'].includes(r.m) || !['win', 'loss', 'draw'].includes(r.r) || !Array.isArray(r.a) || !Array.isArray(r.b)) return null;
+    const game = { mode: r.m, A: r.a, B: r.b, y: r.r === 'win' ? 1 : r.r === 'draw' ? 0.5 : 0, at: r.at, id: r.id, score: r.s, archived: true,
+      robots: [...r.a.map((x, i) => [x, r.ra?.[i]]), ...r.b.map((x, i) => [x, r.rb?.[i]])].filter(([, t]) => t != null) };
+    return completeGame(game, Number(r.m[0])) ? game : null;
+  }
+
+  // One row per side of every scored game: that side's total, its drivers (with the robot each used) and the opposing
+  // drivers. weightOf(game) gives the game's weight (recency), or 0 to leave it out.
+  function scoreRows(games, mode, weightOf) {
+    const size = Number(mode[0]), rows = [], seen = new Set();
+    for (const g of games) {
+      if (!g.id || seen.has(g.id) || !completeGame(g, size) || !validScore(g.score)) continue;
+      const w = weightOf(g);
+      if (!(w > 0)) continue;
+      seen.add(g.id);
+      const robots = new Map((g.robots || []).map(([n, t]) => [key(n), robotId(t)]));
+      const side = (names) => names.map((n) => [key(n), robots.get(key(n)) || null]);
+      rows.push({ game: g.id, w, y: g.score[0], off: side(g.A), def: g.B.map(key) });
+      rows.push({ game: g.id, w, y: g.score[1], off: side(g.B), def: g.A.map(key) });
+    }
+    return rows;
+  }
+
+  /* Points model fitted on every scored game, teammates and opponents included:
+       side total = drivers x average + each driver's scoring + each robot's effect - the opposing drivers' defense.
+     A driver's scoring is what they add with an average robot against average defense; their defense is how many points
+     opponents score below what those opponents (and their robots) usually would. Ridge priors pull drivers and robots with
+     few games toward average. The same fit gives every driver who appears in a game a strength, top 100 or not. */
+  function scoringModel(rows, prior = {}) {
+    const lambda = { offense: 4, defense: 6, robot: 8, ...prior };
+    if (!rows.length) return null;
+    const W = rows.reduce((s, r) => s + r.w, 0);
+    let mu = rows.reduce((s, r) => s + r.w * r.y / r.off.length, 0) / W;
+    const pred = rows.map((r) => r.off.length * mu);
+    const terms = { offense: new Map(), robot: new Map(), defense: new Map() };
+    const addTerm = (kind, id, i, c) => {
+      const list = terms[kind].get(id) ?? new Map();
+      list.set(i, (list.get(i) ?? 0) + c);
+      terms[kind].set(id, list);
+    };
+    rows.forEach((r, i) => {
+      for (const [driver, team] of r.off) { addTerm('offense', driver, i, 1); if (team) addTerm('robot', team, i, 1); }
+      for (const driver of r.def) addTerm('defense', driver, i, -1);
+    });
+    const value = { offense: new Map(), robot: new Map(), defense: new Map() };
+    const update = (kind) => {
+      for (const [id, list] of terms[kind]) {
+        const old = value[kind].get(id) ?? 0;
+        let num = 0, den = lambda[kind];
+        for (const [i, c] of list) { const w = rows[i].w; num += w * c * (rows[i].y - pred[i] + c * old); den += w * c * c; }
+        const next = num / den, step = next - old;
+        if (!step) continue;
+        for (const [i, c] of list) pred[i] += c * step;
+        value[kind].set(id, next);
+      }
+    };
+    for (let pass = 0; pass < 30; pass++) {
+      let num = 0, den = 0;
+      rows.forEach((r, i) => { num += r.w * r.off.length * (r.y - pred[i]); den += r.w * r.off.length ** 2; });
+      const step = num / den;
+      mu += step;
+      rows.forEach((r, i) => { pred[i] += r.off.length * step; });
+      update('offense'); update('robot'); update('defense');
+    }
+
+    // Spread of game margins the model can't explain, used to turn a predicted margin into a win chance
+    const byGame = new Map();
+    rows.forEach((r, i) => { if (!byGame.has(r.game)) byGame.set(r.game, []); byGame.get(r.game).push(i); });
+    let sq = 0, sw = 0;
+    for (const [a, b] of byGame.values()) {
+      if (b == null) continue;
+      const miss = (rows[a].y - rows[b].y) - (pred[a] - pred[b]);
+      sq += rows[a].w * miss * miss; sw += rows[a].w;
+    }
+    const sigma = Math.max(1, Math.sqrt(sw ? sq / sw : 1));
+    const logisticScale = sigma * Math.sqrt(3) / Math.PI;
+
+    const drivers = new Map();
+    const stat = (id) => { if (!drivers.has(id)) drivers.set(id, { pts: 0, base: 0, w: 0, n: 0, dw: 0, dn: 0 }); return drivers.get(id); };
+    for (const r of rows) {
+      for (const [driver, team] of r.off) {
+        const s = stat(driver);
+        s.pts += r.w * r.y / r.off.length; s.base += r.w * (mu + (team ? value.robot.get(team) ?? 0 : 0)); s.w += r.w; s.n++;
+      }
+      for (const driver of r.def) { const s = stat(driver); s.dw += r.w; s.dn++; }
+    }
+    const strength = (names) => names.reduce((sum, n) => sum + (value.offense.get(key(n)) ?? 0) + (value.defense.get(key(n)) ?? 0), 0);
+    return {
+      mu, sigma, offense: value.offense, defense: value.defense, robot: value.robot,
+      driver(id) {
+        const s = drivers.get(id);
+        if (!s) return null;
+        return {
+          rawAvg: s.w ? s.pts / s.w : null, baseline: s.w ? s.base / s.w : null,
+          points: s.n ? { avg: mu + (value.offense.get(id) ?? 0), n: s.n, weight: s.w } : null,
+          stops: s.dn ? { avg: value.defense.get(id) ?? 0, n: s.dn, weight: s.dw } : null
+        };
+      },
+      // Chance side A wins, from both sides' scoring, robots and defense
+      winChance(game) {
+        const rowsOf = byGame.get(game.id);
+        let margin;
+        if (rowsOf && rowsOf.length === 2) margin = pred[rowsOf[0]] - pred[rowsOf[1]];
+        else margin = strength(game.A) - strength(game.B);
+        return 1 / (1 + Math.exp(-margin / logisticScale));
+      }
+    };
+  }
+
   function rateMode(mode, drivers, games, timing = {}) {
     const weights = actionWeights(mode);
     const metrics = Object.keys(weights);
     const ratingField = standardize(drivers.map((d) => d.rating).filter(observed), 100);
     const fields = Object.fromEntries(metrics.map((metric) => [
-      metric, standardize(drivers.map((d) => d.actions?.[metric]?.avg).filter(observed), metric === 'points' ? 50 : 1)
+      metric, standardize(drivers.map((d) => d.actions?.[metric]?.avg).filter(Number.isFinite), MIN_SPREAD[metric])
     ]));
     const rows = new Map();
     const strength = new Map();
@@ -103,20 +184,23 @@
       for (const metric of metrics) {
         const sample = d.actions?.[metric];
         const weight = sample?.weight ?? sample?.n;
-        actions[metric] = observed(sample?.avg) && sample.n > 0 ? {
+        actions[metric] = Number.isFinite(sample?.avg) && sample.n > 0 ? {
           avg: round(sample.avg), n: sample.n,
-          score: round(start + (fields[metric](sample.avg) - start) * weight / (weight + 5))
+          raw: start + (fields[metric](sample.avg) - start) * weight / (weight + 5)
         } : null;
+        if (actions[metric]) actions[metric].score = shown(actions[metric].raw);
       }
-      const action = weighted(metrics.map((m) => [actions[m]?.score, weights[m]]));
-      const priorShare = timing.fillMissingRankedActions ? metrics.reduce((sum, m) => sum + (actions[m] ? 0 : weights[m]), 0) : 0;
+      const action = weighted(metrics.map((m) => [actions[m]?.raw, weights[m]]));
+      const priorShare = timing.fillMissing ? metrics.reduce((sum, m) => sum + (actions[m] ? 0 : weights[m]), 0) : 0;
       const prior = priorShare > 0 ? rating ?? neutral : null;
       const startingOvr = priorShare > 0 && (action != null || rating != null)
-        ? round(weighted(metrics.map((m) => [actions[m]?.score ?? prior, weights[m]])))
-        : round(action) ?? rating;
+        ? weighted(metrics.map((m) => [actions[m]?.raw ?? prior, weights[m]]))
+        : action ?? rating;
+      const defense = weighted([[actions.stops?.raw, DEFENSE_SPLIT.stops], [actions.blocks?.raw, DEFENSE_SPLIT.blocks]]);
       const name = key(d.name);
-      strength.set(name, (timing.fillMissingRankedActions ? startingOvr : action ?? rating) ?? neutral);
-      rows.set(name, { actions, action: round(action), startingOvr, prior, priorShare, residual: 0, expected: 0, games: 0, weight: 0 });
+      strength.set(name, startingOvr ?? neutral);
+      rows.set(name, { actions, action: shown(action), defenseScore: shown(defense), startingOvr, prior: shown(prior), priorShare,
+        residual: 0, expected: 0, games: 0, weight: 0 });
     }
 
     const seen = new Set();
@@ -126,7 +210,7 @@
       const [a, b] = [game.A, game.B].map((side) => side.map(key));
       const weight = recency(game.at, timing.asOf, timing.halfLife ?? RANKED_HALF_LIFE);
       const averageStrength = (side) => mean(side.map((n) => strength.get(n) ?? neutral));
-      const pA = 1 / (1 + Math.exp((averageStrength(b) - averageStrength(a)) / 10));
+      const pA = timing.expected ? timing.expected(game) : 1 / (1 + Math.exp((averageStrength(b) - averageStrength(a)) / 10));
       for (const [side, result, expected] of [[a, game.y, pA], [b, 1 - game.y, 1 - pA]]) {
         for (const name of side) {
           const row = rows.get(name);
@@ -143,14 +227,16 @@
       row.expected = row.weight ? round(100 * row.expected / row.weight) : null;
       if (row.startingOvr == null && row.games) row.startingOvr = neutral;
       row.ovr = row.startingOvr == null ? null : round(bounded(row.startingOvr + (row.adjustment ?? 0)));
+      row.startingOvr = shown(row.startingOvr);
     }
     return rows;
   }
 
   function rankedModes(players, games, asOf) {
     return Object.fromEntries(MODES.map(([mode, k]) => {
-      const modeGames = games.filter((g) => g.mode === mode && completeGame(g, Number(mode[0])));
-      const observations = [], seen = new Set(), blocks = new Map();
+      const size = Number(mode[0]);
+      const modeGames = games.filter((g) => g.mode === mode && completeGame(g, size));
+      const seen = new Set(), blocks = new Map();
       for (const g of modeGames) {
         if (!g.id || seen.has(g.id)) continue;
         seen.add(g.id);
@@ -167,29 +253,20 @@
           sample.n++;
           blocks.set(driver, sample);
         }
-        const scores = mode === '1v1'
-          ? (Array.isArray(g.score) && g.score.length === 2 ? [[g.A[0], g.score[0]], [g.B[0], g.score[1]]] : [])
-          : (g.teamPoints || []);
-        if (!Array.isArray(scores) || scores.length !== 2 * Number(mode[0]) ||
-          !scores.every((row) => Array.isArray(row) && typeof row[0] === 'string' && observed(row[1]))) continue;
-        if (new Set(scores.map(([name]) => key(name))).size !== roster.size ||
-          !scores.every(([name]) => roster.has(key(name)))) continue;
-        const robots = new Map((g.robots || []).map(([name, team]) => [key(name), robotId(team)]));
-        for (const [name, score] of scores) {
-          const driver = key(name);
-          observations.push({ driver, robot: robots.get(driver), points: score, weight });
-        }
       }
-      const scoring = robotAdjustedScoring(observations);
+      const model = scoringModel(scoreRows(modeGames, mode, (g) => recency(g.at, asOf, RANKED_HALF_LIFE)));
       const drivers = players.filter((p) => p[k + 'games'] >= 5).map((p) => {
         const id = key(p.player);
-        const sample = blocks.get(id);
-        const actions = { points: scoring.get(id)?.points };
+        const sample = blocks.get(id), fit = model?.driver(id);
+        const actions = {};
+        if (fit?.points) actions.points = fit.points;
+        if (fit?.stops) actions.stops = fit.stops;
         if (sample?.weight) actions.blocks = { avg: sample.total / sample.weight, n: sample.n, weight: sample.weight };
         return { name: p.player, rating: p[k + 'rating'], actions };
       });
-      return [k, { scoring, rated: rateMode(mode, drivers, modeGames, {
-        asOf, halfLife: RANKED_HALF_LIFE, shrinkToRating: mode !== '1v1', fillMissingRankedActions: true
+      return [k, { model, rated: rateMode(mode, drivers, modeGames, {
+        asOf, halfLife: RANKED_HALF_LIFE, shrinkToRating: mode !== '1v1', fillMissing: true,
+        expected: model ? (g) => model.winChance(g) : null
       }) }];
     }));
   }
@@ -202,24 +279,30 @@
       for (const [mode, k] of MODES) {
         const name = key(p.player);
         const row = modes[k].rated.get(name);
-        const scoring = row ? modes[k].scoring.get(name) : null;
+        const fit = row ? modes[k].model?.driver(name) : null;
+        const w = actionWeights(mode);
+        // Older field names are cleared so snapshots never mix versions
+        for (const f of ['pointsScoreShare', 'blocksScoreShare', 'pointsN', 'feedsScore']) delete p[k + f];
         p[k + 'skill'] = row?.ovr ?? null;
-        p[k + 'startingOvr'] = round(row?.startingOvr);
-        p[k + 'baselineOvr'] = row?.ovr == null ? null : round(row.prior);
-        p[k + 'baselineOvrShare'] = row?.ovr == null ? null : row.priorShare;
+        p[k + 'startingOvr'] = row?.startingOvr ?? null;
+        p[k + 'baselineOvr'] = row?.ovr == null ? null : row.prior;
+        p[k + 'baselineOvrShare'] = row?.ovr == null ? null : round(row.priorShare * 1000) / 1000;
         p[k + 'action'] = row?.action ?? null;
         p[k + 'pointsScore'] = row?.actions.points?.score ?? null;
-        p[k + 'pointsScoreShare'] = row?.actions.points ? actionWeights(mode).points : null;
-        p[k + 'pointsAvg'] = scoring?.rawAvg ?? null;
-        p[k + 'pointsN'] = scoring?.rawN ?? 0;
+        p[k + 'pointsAvg'] = round(fit?.rawAvg);
         p[k + 'pointsAdjustedAvg'] = row?.actions.points?.avg ?? null;
         p[k + 'pointsAdjustedN'] = row?.actions.points?.n ?? 0;
-        p[k + 'robotBaseline'] = scoring?.baseline ?? null;
+        p[k + 'robotBaseline'] = round(fit?.baseline);
+        p[k + 'defenseScore'] = row?.defenseScore ?? null;
+        p[k + 'stopsScore'] = row?.actions.stops?.score ?? null;
+        p[k + 'stopsAvg'] = row?.actions.stops?.avg ?? null;
+        p[k + 'stopsN'] = row?.actions.stops?.n ?? 0;
         p[k + 'blocksScore'] = row?.actions.blocks?.score ?? null;
-        p[k + 'blocksScoreShare'] = row?.actions.blocks ? actionWeights(mode).blocks : null;
         p[k + 'blocksAvg'] = row?.actions.blocks?.avg ?? null;
         p[k + 'blocksN'] = row?.actions.blocks?.n ?? 0;
-        p[k + 'feedsScore'] = row?.actions.feeds?.score ?? null;
+        p[k + 'shares'] = row?.ovr == null ? null : {
+          points: row.actions.points ? w.points : 0, stops: row.actions.stops ? w.stops : 0, blocks: row.actions.blocks ? w.blocks : 0
+        };
         p[k + 'resultAdjustment'] = row?.adjustment ?? null;
         p[k + 'resultGames'] = row?.games ?? 0;
         p[k + 'oppExp'] = row?.expected ?? null;
@@ -248,8 +331,19 @@
     return round(weighted([[ranked, rankedWeight], [tournament, 1 - rankedWeight]]));
   }
 
-  const api = { VERSION, MODES, rankedModeWeights, rankedWeight, RANKED_HALF_LIFE, TOURNAMENT_HALF_LIFE, actionWeights, observed, completeGame, robotId, robotAdjustedScoring,
-    rateMode, applyRanked, rankPositions, rankedOverall, overall, weighted, round, recency };
+  // Scores from an earlier season (any formula) placed on this scale: that season's average driver in a mode is 75 and one
+  // spread is 10 points, and a mode with few games is pulled toward 75 (as if 15 average games were added).
+  function archivedScale(values) {
+    const v = values.filter(Number.isFinite);
+    if (v.length < 5) return () => null;
+    const center = mean(v), spread = Math.max(1, Math.sqrt(mean(v.map((x) => (x - center) ** 2))));
+    return (x, games) => Number.isFinite(x)
+      ? round(bounded(neutral + 10 * (x - center) / spread * (games > 0 ? games / (games + 15) : 1))) : null;
+  }
+
+  const api = { VERSION, MODES, rankedModeWeights, rankedWeight, RANKED_HALF_LIFE, TOURNAMENT_HALF_LIFE, DEFENSE_SPLIT,
+    actionShares, actionWeights, observed, validScore, completeGame, archiveGame, robotId, scoreRows, scoringModel, rateMode, applyRanked,
+    rankPositions, rankedOverall, overall, archivedScale, weighted, round, recency };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else globalThis.FP_OVR = api;
 })();

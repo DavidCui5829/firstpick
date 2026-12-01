@@ -106,12 +106,14 @@
   const compatiblePlayers = parts.map((part) => {
     if (!modern || part.players.every((p) => p.wv === OVR.VERSION)) return part.players;
     const older = part.players.filter((p) => p.wv !== OVR.VERSION).map((p) => ({ ...p }));
-    // Version 4 introduced stored mode OVR. Earlier rows need the same conversion as the archive page.
+    // Version 4 introduced stored mode OVR. Earlier rows get the archive page's adjustments, then are placed on today's
+    // scale by that season's own average and spread (not the archive page's "2nd best = 99" display, which ran several
+    // points high and capped many drivers at 99), with small samples pulled toward average.
     const archived = older.filter((p) => (p.wv || 0) < 4);
     adjust(archived);
     for (const [, k] of OVR.MODES) {
-      const display = scale(archived.map((p) => p[k + 'skill']));
-      for (const p of archived) p[k + 'skill'] = display(p[k + 'skill']);
+      const place = OVR.archivedScale(archived.map((p) => p[k + 'skill']));
+      for (const p of archived) p[k + 'skill'] = place(p[k + 'skill'], p[k + 'games'] || 0);
     }
     for (const p of older) { p.wv = OVR.VERSION; p.inactivityPenalty = null; }
     return [...part.players.filter((p) => p.wv === OVR.VERSION), ...older];

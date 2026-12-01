@@ -2,16 +2,15 @@
 (() => {
   const OVR = typeof module === 'object' && module.exports ? require('./ovr') : globalThis.FP_OVR;
   const RESULT = { a: 1, b: 0, tie: 0.5, draw: 0.5 };
-  const modeWeights = { '1v1': 0.25, '2v2': 0.40, '3v3': 0.35 };
   const nameOf = (member) => typeof member === 'string' ? member : member?.name;
   const membersOf = (members) => (members || []).filter((m) => !m?.bot).map(nameOf);
   const usable = (game) => !game.by && !game.forfeit && !game.manual && !game.sim && !game.dq && !game.left;
   const sum = (values) => values.reduce((a, b) => a + b, 0);
 
-  function add(samples, metric, avg, weight) {
+  function add(samples, metric, avg, weight, n = 1) {
     if (!OVR.observed(avg) || !(weight > 0)) return;
     const current = samples[metric] ?? { total: 0, weight: 0, n: 0 };
-    samples[metric] = { total: current.total + avg * weight, weight: current.weight + weight, n: current.n + 1 };
+    samples[metric] = { total: current.total + avg * weight, weight: current.weight + weight, n: current.n + n };
   }
 
   function merge(target, source) {
@@ -50,7 +49,8 @@
     return keys;
   }
 
-  async function collect(events, fetchMatch, asOf = Date.now(), replay = {}) {
+  // ratingOf(name, mode): the driver's FRSim-rating strength in that mode, used where an action can't be measured
+  async function collect(events, fetchMatch, asOf = Date.now(), replay = {}, ratingOf = null) {
     const halfLife = OVR.TOURNAMENT_HALF_LIFE;
     const distinct = new Map(events.map((entry) => [entry.id, entry]));
     const jobs = [...distinct.values()].flatMap(({ id, event }) => (event.bracket?.series || [])
@@ -89,10 +89,10 @@
       for (const row of event.rankings || []) {
         if (!row.name || row.bot || !OVR.observed(row.played) || row.played === 0) continue;
         const player = named(row.name);
-        // The standings provide one average per metric and no per-metric game count.
+        // The standings give one average per driver over the matches they played, so it counts as that many games
         const weight = OVR.recency(event.ended || event.started, asOf, halfLife);
-        add(player.qual, 'points', row.avgOwn, weight);
-        add(player.qual, 'blocks', row.avgBlocked, weight);
+        add(player.qual, 'points', row.avgOwn, weight * row.played, row.played);
+        add(player.qual, 'blocks', row.avgBlocked, weight * row.played, row.played);
         qualifications.set(id + '/' + row.name.toLowerCase(), {
           ownPoints: mean(player.qual, 'points'), frsimBlocks: mean(player.qual, 'blocks')
         });
@@ -169,7 +169,6 @@
     }
 
     const scoreSamples = [];
-    const observations = new Map();
     const fingerprint = (game) => JSON.stringify([game.id, game.at, game.mode, game.A, game.B, game.score]);
     const cached = new Map((replay.cache || []).map((row) => [row.match, row]));
     const pending = [];
@@ -197,36 +196,38 @@
       }));
     }
     scoreSamples.sort((a, b) => a.match.localeCompare(b.match));
-    for (const sample of scoreSamples) {
-      if (!observations.has(sample.mode)) observations.set(sample.mode, []);
-      const robots = new Map(sample.robots.map(([name, robot]) => [name.toLowerCase(), OVR.robotId(robot)]));
-      for (const [name, points] of sample.points) {
-        const driver = name.toLowerCase();
-        observations.get(sample.mode).push({ driver, robot: robots.get(driver), points, weight: OVR.recency(sample.at, asOf, halfLife) });
-      }
+    // Verified replays name the robot each driver used, so those games get robot effects in the points model
+    const robotsOf = new Map(scoreSamples.map((sample) => [sample.match, sample.robots]));
+    for (const bucket of rated.values()) for (const game of bucket.games) {
+      const robots = robotsOf.get(fingerprint(game));
+      if (robots?.length) game.robots = robots;
     }
 
+    // Same model as ranked: scoring and points held down from every scored qualification and playoff game, FRSim blocks
+    // from the standings and match details, and the driver's FRSim-rating strength for anything that can't be measured.
     const byDriver = new Map();
     for (const [mode] of OVR.MODES) {
       const bucket = rated.get(mode);
       if (!bucket) continue;
-      const scoring = OVR.robotAdjustedScoring(observations.get(mode) || []);
+      const model = OVR.scoringModel(OVR.scoreRows(bucket.games, mode, (g) => OVR.recency(g.at, asOf, halfLife)));
       const drivers = [...bucket.drivers.values()].map(({ name, samples }) => {
-        const actions = {};
+        const actions = {}, fit = model?.driver(name.toLowerCase());
         if (samples.blocks) {
           const { total, weight, n } = samples.blocks;
           actions.blocks = { avg: total / weight, n, weight };
         }
-        // Standings' individual point averages have no per-game robot attribution.
-        const points = scoring.get(name.toLowerCase())?.points;
-        if (points) actions.points = points;
-        return { name, actions };
+        if (fit?.points) actions.points = fit.points;
+        if (fit?.stops) actions.stops = fit.stops;
+        const rating = ratingOf ? ratingOf(name, mode) : null;
+        return { name, rating: OVR.observed(rating) ? rating : null, actions };
       });
-      const rows = OVR.rateMode(mode, drivers, bucket.games, { asOf, halfLife });
+      const rows = OVR.rateMode(mode, drivers, bucket.games, {
+        asOf, halfLife, fillMissing: true, shrinkToRating: mode !== '1v1', expected: model ? (g) => model.winChance(g) : null
+      });
       for (const [key, row] of rows) {
         if (row.ovr == null) continue;
         if (!byDriver.has(key)) byDriver.set(key, []);
-        byDriver.get(key).push({ ...row, weight: modeWeights[mode] });
+        byDriver.get(key).push({ ...row, weight: OVR.rankedModeWeights[mode] });
       }
     }
     const ratings = new Map([...byDriver].map(([key, rows]) => [key, {

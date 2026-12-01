@@ -1,6 +1,6 @@
 /* First Pick ranked scoring. Pure functions over the profiles/people the collector captured.
    FP_SCORE_RANKED(names, profiles, people, boards) -> { players, robots, teammates, rivals, excluded } */
-window.FP_SCORE_RANKED = function (names, PRall, PEall, boards, now = Date.now()) {
+window.FP_SCORE_RANKED = function (names, PRall, PEall, boards, now = Date.now(), archive = []) {
   const MODES = [['1v1', 'm1_'], ['2v2', 'm2_'], ['3v3', 'm3_']];
   const K = 20;
   const N0 = names.filter((n) => PRall[n]?.rebuiltRanked);
@@ -34,9 +34,17 @@ window.FP_SCORE_RANKED = function (names, PRall, PEall, boards, now = Date.now()
     addM(r.mode, n, r.game, v); (r.mates || []).forEach((x) => addM(r.mode, x.name, r.game, v)); (r.opponents || []).forEach((x) => addM(r.mode, x.name, r.game, -v));
     const o = mvp[r.mode][n] = mvp[r.mode][n] || [0, 0]; o[1]++; if (r.mvp) o[0]++;
     const game = { mode: r.mode, A: [n, ...(r.mates || []).map((x) => x.name)], B: (r.opponents || []).map((x) => x.name),
-      y: w ? 1 : d ? 0.5 : 0, at: r.at || 0, id: r.game, score: r.score };
+      y: w ? 1 : d ? 0.5 : 0, at: r.at || 0, id: r.game, score: r.score,
+      robots: [[n, r.team], ...(r.mates || []).map((x) => [x.name, x.team]), ...(r.opponents || []).map((x) => [x.name, x.team])].filter(([, t]) => t != null) };
     const prior = G[r.mode].get(r.game);
     if (window.FP_OVR.completeGame(game, Number(r.mode[0])) && (!prior || (!prior.score && game.score))) G[r.mode].set(r.game, game);
+  }
+  // The rest of this season's games from the permanent game archive (build/archive/ranked): profiles only show each
+  // driver's last 30, so without it scoring would see about a day of games.
+  const seasonStart = window.FP_SEASON_START ? Date.parse(window.FP_SEASON_START + 'T00:00:00Z') : 0;
+  for (const r of archive || []) {
+    const game = window.FP_OVR.archiveGame(r);
+    if (game && G[game.mode] && !G[game.mode].has(game.id) && game.at >= seasonStart) G[game.mode].set(game.id, game);
   }
 
   const games = Object.values(G).flatMap((g) => [...g.values()]);
@@ -149,7 +157,9 @@ window.FP_SCORE_RANKED = function (names, PRall, PEall, boards, now = Date.now()
         const won = side === 'A' ? g.y === 1 : g.y === 0, lost = side === 'A' ? g.y === 0 : g.y === 1;
         for (const o of opp) { vs[o] = vs[o] || [0, 0]; if (won) vs[o][0]++; if (lost) vs[o][1]++; } for (const t of mine) if (t !== n) { wi[t] = wi[t] || [0, 0]; if (won) wi[t][0]++; if (lost) wi[t][1]++; } }
       const pick = (o, best) => { const cc = Object.entries(o).filter(([, x]) => x[0] + x[1] >= 3).map(([x, y]) => [x, y, (y[0] + 1) / (y[0] + y[1] + 2)]); cc.sort((a, z) => best ? z[2] - a[2] || z[1][0] - a[1][0] : a[2] - z[2] || z[1][1] - a[1][1]); return cc[0]; };
-      const bv = pick(vs, true), wv = pick(vs, false), bw = pick(wi, true);
+      const bv = pick(vs, true), bw = pick(wi, true);
+      // A "worst" matchup needs at least one loss; someone you've never lost to isn't a bad matchup
+      const wv0 = pick(vs, false), wv = wv0 && wv0[1][1] > 0 ? wv0 : null;
       Object.assign(row, { [k + 'bestVs']: bv ? bv[0] : null, [k + 'bestVsRec']: bv ? bv[1].join('-') : null, [k + 'worstVs']: wv && wv[0] !== (bv && bv[0]) ? wv[0] : null, [k + 'worstVsRec']: wv && wv[0] !== (bv && bv[0]) ? wv[1].join('-') : null,
         [k + 'bestWith']: bw ? bw[0] : null, [k + 'bestWithRec']: bw ? bw[1].join('-') : null });
     }
@@ -157,7 +167,7 @@ window.FP_SCORE_RANKED = function (names, PRall, PEall, boards, now = Date.now()
     const withs = [...all.values()].filter((x) => x.with.games >= 8).map((x) => ({ ...x, s: (x.with.w + 3) / (x.with.games + 5) })).sort((a, b) => b.s - a.s);
     withs.slice(0, 3).forEach((x, j) => teammates.push({ player: n, pick: j + 1, teammate: x.name, wins: x.with.w, losses: x.with.l, draws: x.with.t, games: x.with.games, winPct: Math.round(1000 * x.with.w / Math.max(1, x.with.games)) / 10 }));
     const vsl = [...all.values()].filter((x) => x.vs.games >= 8);
-    const tough = vsl.slice().sort((a, b) => (b.vs.l / b.vs.games) - (a.vs.l / a.vs.games) || b.vs.l - a.vs.l)[0];
+    const tough = vsl.filter((x) => x.vs.l > 0).sort((a, b) => (b.vs.l / b.vs.games) - (a.vs.l / a.vs.games) || b.vs.l - a.vs.l)[0];
     const easy = vsl.slice().sort((a, b) => (b.vs.w / b.vs.games) - (a.vs.w / a.vs.games) || b.vs.w - a.vs.w)[0];
     if (easy) rivals.push({ player: n, kind: 'Best matchup', opponent: easy.name, wins: easy.vs.w, losses: easy.vs.l });
     if (tough) rivals.push({ player: n, kind: 'Toughest matchup', opponent: tough.name, wins: tough.vs.w, losses: tough.vs.l });
@@ -165,7 +175,7 @@ window.FP_SCORE_RANKED = function (names, PRall, PEall, boards, now = Date.now()
     Object.assign(row, { bestPartner: withs[0] ? withs[0].name : null, bestPartnerRecord: withs[0] ? withs[0].with.w + '-' + withs[0].with.l : null, toughest: tough ? tough.name : null, toughestRecord: tough ? tough.vs.w + '-' + tough.vs.l : null });
     players.push(row);
   }
-  window.FP_OVR.applyRanked(players, games, now);
+  // Driver OVR (FP_OVR.applyRanked) runs in collect.js once block counts are read.
   // Official results of earlier seasons (from FRSim) and the records subtracted for this season, per driver
   const seasons = N0.map((n) => ({ player: n, current: SEA[n].cur, base: SEA[n].base, history: SEA[n].history }));
   return { players, robots, teammates, rivals, excluded, seasons, games };

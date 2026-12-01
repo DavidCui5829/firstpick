@@ -24,6 +24,16 @@ for (const kind of ['light', 'full']) {
     log('Ranked replay cache unavailable:', error.message);
   }
 }
+// This season's games from the permanent game archive, so scoring sees the whole season rather than each profile's last
+// 30 games. FP_ARCHIVE_DIR points elsewhere (the preview refresh reads the live archive that way).
+const archive = [];
+const archiveDir = process.env.FP_ARCHIVE_DIR || join(here, '..', 'archive', 'ranked');
+if (mode === 'full' && cur.start && existsSync(archiveDir)) {
+  for (const f of readdirSync(archiveDir).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f) && f.slice(0, 10) >= cur.start)) {
+    try { archive.push(...JSON.parse(readFileSync(join(archiveDir, f), 'utf8'))); } catch (error) { log('archive file skipped:', f, error.message); }
+  }
+}
+log('archive games this season:', archive.length);
 
 const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'] });
 try {
@@ -47,10 +57,10 @@ try {
   for (const script of ['ovr.js', 'replay-stats.js', 'ranked-stats.js', 'event-ovr.js', 'score.js', 'collect.js']) {
     await page.addScriptTag({ content: readFileSync(join(pipe, script), 'utf8') });
   }
-  await page.evaluate(([m, start, replayCache, eventReplayCache]) => {
+  await page.evaluate(([m, start, replayCache, eventReplayCache, archive]) => {
     window.FP_SEASON_START = start;
-    window.FP_COLLECT(m, replayCache, eventReplayCache);
-  }, [mode, cur.start || null, replayCache, eventReplayCache]);
+    window.FP_COLLECT(m, replayCache, eventReplayCache, archive);
+  }, [mode, cur.start || null, replayCache, eventReplayCache, archive]);
   const t0 = Date.now(); let last = '';
   for (;;) {
     await page.waitForTimeout(10000);
