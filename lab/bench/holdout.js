@@ -3,8 +3,13 @@
 // agreement with the eye-test list (list.json) at the cut. Usually run through run-holdout.sh.
 //   node holdout.js <repo> <archive dir> <feed dirs, comma-separated> <out.json> <variants.json> [part/parts]
 // variants.json: [{ "name": "base", "consts": {} }, { "name": "x", "consts": { "CLIP": "3" } }, { "name": "y", "file": "path/to/ovr.js" }]
+// env sets AFK / MIN_AT for that variant only: { "name": "afk80", "env": { "AFK": "80" } }.
 // consts replace `const NAME = ...;` lines in build/pipeline/ovr.js; file loads another ovr.js instead.
-// CUTS=10,9 picks the cuts (days back). TRAIN_INFER=1 / TEST_INFER=1 also use unmarked feed matches judged ranked.
+// CUTS=10,9 picks the cuts (days back; 0 = the backtest cut, generatedAt, tested on after-cut/). TRAIN_INFER=1 / TEST_INFER=1
+// also use unmarked feed matches judged ranked. AFK=100 drops training games where a side scored under 100 per driver.
+// MIN_AT=<ms> drops training games before that time (S2 = Season 2 only). Every test game is kept, rated or not, with
+// leak-free inputs as of the cut (ratings from main's snapshots in ratings/, win/loss and top-30 results over the last 50
+// mode games, Season 2 games, last game time, blocks). eval.js picks the fixed test set and compares arms.
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const [repo, archDir, feedDir, outFile, varFile, varName] = process.argv.slice(2);
 const S = __dirname;
@@ -26,12 +31,19 @@ for (const f of fs.readdirSync(archDir).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$
 const feed = [];
 for (const fd of feedDir.split(',')) for (const f of fs.readdirSync(fd).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f))) for (const m of rd(path.join(fd, f))) feed.push({ ...m, d: (m.d || []).map((x) => [cn(x[0]), ...x.slice(1)]) });
 const LIKELY = O.likelyRanked(feed);
+const S2START = Date.parse('2026-11-28T21:37:34.939Z');
+const sideMin = (g) => Array.isArray(g.score) && g.score.length === 2 && g.score.every(Number.isFinite) ? Math.min(...g.score) / Number(String(g.mode)[0]) : null;
+const trainKeep = (g) => { if (process.env.MIN_AT && !(g.at >= Number(process.env.MIN_AT === 'S2' ? S2START : process.env.MIN_AT))) return false;
+  if (process.env.AFK) { const v = sideMin(g); if (v != null && v < Number(process.env.AFK)) return false; } return true; };
+const ratingsAt = (T) => { const f = path.join(S, 'ratings', new Date(T).toISOString().slice(0, 10) + '.json'); if (!fs.existsSync(f)) return null;
+  const j = rd(f); if (!(Date.parse(j.at) <= T + 1)) return null; const out = new Map(); for (const [n, r] of Object.entries(j.ratings)) out.set(cn(n).toLowerCase(), r); return out; };
+const afterCut = () => { const d = path.join(S, 'after-cut'), out = []; for (const f of fs.readdirSync(d)) for (const r of rd(path.join(d, f))) if (r.at > T0) { const g = O.archiveGame({ ...r, a: r.a.map(cn), b: r.b.map(cn) }); if (g) out.push(g); } return out; };
 function gamesBefore(OVR, T) {
   const by = new Map();
   for (const g of (lastFull.games || [])) if (g.at < T) { const h = JSON.parse(JSON.stringify(g)); if (process.env.RENAME !== '0') { h.A = h.A.map(cn); h.B = h.B.map(cn); for (const k of ['playerPoints','playerBlocks','playerFed','robots']) if (Array.isArray(h[k])) h[k] = h[k].map((x) => [cn(x[0]), ...x.slice(1)]); } by.set(g.id, h); }
   for (const g of archived) if (g.at < T) { const h = by.get(g.id); if (!h) by.set(g.id, { ...g, robots: g.robots.slice() }); else if (OVR.fillScore) OVR.fillScore(h, g); }
   for (const f of feed) { if (!(f.at < T)) continue; const h = by.get(f.id); if (h) OVR.attachFeedStats(h, f); else if (f.k === 'ranked' || (process.env.TRAIN_INFER && LIKELY.has(f.id))) { const g = OVR.feedGame(f); if (g) by.set(g.id, g); } }
-  return [...by.values()];
+  return [...by.values()].filter(trainKeep);
 }
 const testsIn = (T, U) => { const by = new Map();
   for (const f of feed) if (f.at >= T && f.at < U && (f.k === 'ranked' || (process.env.TEST_INFER && LIKELY.has(f.id)))) { const g = O.feedGame(f); if (g) by.set(g.id, g); }
@@ -45,8 +57,9 @@ const listed = new Map(stats.list.map((n, i) => [cn(n).toLowerCase(), i]));
 const pool = new Set(stats.drivers.filter((d) => d.career >= 100).map((d) => cn(d.name).toLowerCase()));
 const results = [];
 for (const v of variants) { const OVR = load(v.consts, v.file);
+for (const k of ['AFK', 'MIN_AT']) { if (v.env && k in v.env) process.env[k] = v.env[k]; else if (v.env) delete process.env[k]; }
 const DAY = 864e5;
-const cuts = (process.env.CUTS || '6,5,4,3,2,1').split(',').map(Number).map((k) => T0 - k * DAY);
+const cuts = (process.env.CUTS || '10,9,8,7,6,5,4,3,2,1').split(',').map(Number).map((k) => T0 - k * DAY);
 const recs = [];
 for (const T of cuts) {
   const t = Date.now();
@@ -60,17 +73,34 @@ for (const T of cuts) {
   for (const m of ['2', '3']) { const cnt = new Map();
     for (const g of games) if (String(g.mode)[0] === m) for (const side of [g.A, g.B]) for (const n of side) { const k = n.toLowerCase(); if (!cnt.has(k)) cnt.set(k, { n: 0, w: new Map() }); const c = cnt.get(k); c.n++; for (const o of side) if (o !== n) c.w.set(o.toLowerCase(), (c.w.get(o.toLowerCase()) || 0) + 1); }
     for (const [k, c] of cnt) conc.set(m + k, c.n ? Math.max(0, ...c.w.values()) / c.n : 0); }
-  const feat = (n, m) => { const p = by.get(n.toLowerCase()); if (!p) return null; const k = 'm' + m + '_';
+  // leak-free inputs from the games before T: last 50 per mode (newest first), last game, Season 2 games
+  const hist = new Map(), lastAt = new Map(), s2 = new Map();
+  for (const g of games) { const m = String(g.mode)[0]; const blk = new Map((g.playerBlocks || []).map(([n, b]) => [String(n).toLowerCase(), b]));
+    for (const [side, other, won] of [[g.A, g.B, g.y], [g.B, g.A, 1 - g.y]]) for (const n of side) { const k = n.toLowerCase();
+      if (!hist.has(m + k)) hist.set(m + k, []); hist.get(m + k).push({ at: g.at, won, with: side.filter((x) => x !== n).map((x) => x.toLowerCase()), vs: other.map((x) => x.toLowerCase()), blk: blk.get(k) });
+      if (!(lastAt.get(k) >= g.at)) lastAt.set(k, g.at); if (g.at >= S2START) s2.set(k, (s2.get(k) || 0) + 1); } }
+  for (const h of hist.values()) { h.sort((a, b) => b.at - a.at); h.length = Math.min(h.length, 50); }
+  const RT = ratingsAt(T);
+  // top 30 at T: Ranked OVR among drivers with 100+ career games; each driver's level in a mode = Mode OVR (75 if none)
+  const top30 = new Set(players.filter((p) => (p.careerGames || 0) >= 100 && Number.isFinite(p.rankedOverall)).sort((a, b) => b.rankedOverall - a.rankedOverall).slice(0, 30).map((p) => p.player.toLowerCase()));
+  const rk = new Map(players.filter((p) => (p.careerGames || 0) >= 100 && Number.isFinite(p.rankedOverall)).sort((a, b) => b.rankedOverall - a.rankedOverall).map((p, i) => [p.player.toLowerCase(), i + 1]));
+  const lvl = (m, k) => by.get(k)?.['m' + m + '_skill'] ?? 75;
+  const extra = (n, m) => { const k = n.toLowerCase(), h = hist.get(m + k) || []; let w = 0, l = 0, s30 = 0, n30 = 0, bs = 0, bn = 0;
+    for (const x of h) { if (x.won === 1) w++; else if (x.won === 0) l++; if (Number.isFinite(x.blk)) { bs += x.blk; bn++; }
+      if (x.vs.some((o) => top30.has(o))) { const mean = (a) => a.reduce((s, v) => s + v, 0) / a.length;
+        const E = 1 / (1 + Math.exp(-(mean([lvl(m, k), ...x.with.map((o) => lvl(m, o))]) - mean(x.vs.map((o) => lvl(m, o)))) / 8)); s30 += x.won - E; n30++; } }
+    return { w50: w, l50: l, s30, n30, blk: bn ? bs / bn : null, lastAt: lastAt.get(k) ?? null, s2: s2.get(k) || 0, rating: RT ? RT.get(k)?.[Number(m) - 1] ?? null : undefined, rk: rk.get(k) ?? null }; };
+  const feat = (n, m) => { const p = by.get(n.toLowerCase()); if (!p) return { n: n.toLowerCase(), skill: null, ...extra(n, m) }; const k = 'm' + m + '_';
     const modes = [1, 2, 3].filter((i) => p['m' + i + '_skill'] != null).length;
     return { n: n.toLowerCase(), skill: p[k + 'skill'], start: p[k + 'startingOvr'], pts: p[k + 'pointsScore'], inact: p[k + 'inactiveScore'], adj: p[k + 'resultAdjustment'],
       win: p[k + 'winOvr'], games: p[k + 'resultGames'], season: p[k + 'games'] || 0, ranked: p.rankedOverall, modes, region: p.region, conc: conc.get(m + n.toLowerCase()) ?? 0,
-      robot: p[k + 'robotBaseline'], opp: p[k + 'oppExp'], career: p.careerGames, at: p[k + 'gamesAt'] }; };
-  const tests = testsIn(T, T + DAY);
+      robot: p[k + 'robotBaseline'], opp: p[k + 'oppExp'], career: p.careerGames, at: p[k + 'gamesAt'], age: p[k + 'ageAdjustment'],
+      pAdj: p[k + 'pointsAdjustedAvg'], stops: p[k + 'stopsAvg'], ...extra(n, m) }; };
+  const tests = T === T0 ? afterCut() : testsIn(T, T + DAY);
   for (const g of tests) { const m = String(g.mode)[0];
     const A = g.A.map((n) => feat(n, m)), B = g.B.map((n) => feat(n, m));
-    if (A.some((x) => !x || x.skill == null) || B.some((x) => !x || x.skill == null)) continue;
-    recs.push({ cut: T, at: g.at, mode: m, y: g.y, A, B, robotsA: (g.robots || []).slice(0, A.length), robotsB: (g.robots || []).slice(A.length) }); }
-  console.error('cut', new Date(T).toISOString(), 'games', games.length, 'tests', tests.length, 'kept', recs.length, ((Date.now() - t) / 1000).toFixed(0) + 's');
+    recs.push({ id: g.id, cut: T, at: g.at, mode: m, y: g.y, score: g.score || null, afk: (sideMin(g) ?? 999) < 100, A, B }); }
+  console.error('cut', new Date(T).toISOString(), 'games', games.length, 'tests', tests.length, 'records', recs.length, ((Date.now() - t) / 1000).toFixed(0) + 's');
 }
 // list agreement at T0
 const players = JSON.parse(JSON.stringify(lastFull.players)).filter((p) => !p.carried);
