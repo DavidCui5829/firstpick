@@ -276,12 +276,15 @@ test('model 29: a player with few games is taken as a weak defender until their 
   assert.ok(gap(low) < gap(plain) - 5);
 });
 
-test('model 30: a mode OVR loses 0.5 a day of its games\' average age, up to 30 days', () => {
+test('model 30/31: a mode OVR loses 0.5 a day of its games\' average age past the mode\'s typical age, up to 30 days', () => {
   const day = 864e5, now = 100 * day;
   assert.equal(OVR.ageAdjustment(now - 4 * day, now), -2);
   assert.equal(OVR.ageAdjustment(now - 90 * day, now), -15);
   assert.equal(OVR.ageAdjustment(now, now), 0);
   assert.equal(OVR.ageAdjustment(null, now), 0);
+  // Model 31: counted from the mode's typical age
+  assert.equal(OVR.ageAdjustment(now - 4 * day, now, 6), 1);
+  assert.equal(OVR.ageAdjustment(now - 90 * day, now, 6), -12);
   // Two drivers with the same games, one set played 10 days earlier: the older one ends 5 lower
   const games = [];
   for (let i = 0; i < 20; i++) {
@@ -291,8 +294,9 @@ test('model 30: a mode OVR loses 0.5 a day of its games\' average age, up to 30 
   const players = ['Now', 'Old'].map((player) => ({ player, m1_games: 20 }));
   OVR.applyRanked(players, games, now);
   const [a, b] = players;
-  assert.equal(a.m1_ageAdjustment, -0.5);
-  assert.equal(b.m1_ageAdjustment, -5.5);
+  // The typical age is the median of the two (6 days), so the gap of 5 splits evenly and the field stays centered
+  assert.equal(a.m1_ageAdjustment, 2.5);
+  assert.equal(b.m1_ageAdjustment, -2.5);
   assert.ok(a.m1_skill - b.m1_skill > 4);
 });
 

@@ -591,7 +591,7 @@ section[id], [data-lb] { scroll-margin-top: 110px; }
           <li><b>Results.</b> Each game's expected result comes from both sides' scoring, defense and robots, teammates included. Beating a stronger lineup earns more; losing to a weaker one costs more. The level of both lineups counts strongly: an upset of a lineup you'd beat 30% of the time earns about 5 times what a win you were expected to get does. A short run counts little: results reach half their full size after about 40 games.</li>
           <li><b>Win strength (2v2 and 3v3).</b> Who wins, adjusted for opponents and teammates. Every driver gets one strength, fitted over all games in the window at once, so winning with a strong teammate counts less than winning with a weak one. It makes up 15% of the 2v2 and 3v3 OVR. Actions keep their 60/40 split in the other 85%. 1v1 doesn't use it: there the result adjustment already covers the only opponent.</li>
           <li><b>Tournaments.</b> The same model on the scored qualification and playoff games of every tournament a driver drove in. Recent tournaments count more: a tournament's weight halves every 7 days before the latest one.</li>
-          <li><b>Games used.</b> Each driver is rated on their last 75 games in 1v1 and their last 150 in 2v2 and 3v3. Older games count less: a game's weight halves every 21 days. Old games also cost: a mode loses 0.5 OVR per day of its games' average age, up to 30 days. Everyone keeps improving, so a win a week ago says less about now, and a driver who stops playing slides down. A part measured from only a few games sits near average (75) until more games come in.</li>
+          <li><b>Games used.</b> Each driver is rated on their last 75 games in 1v1 and their last 150 in 2v2 and 3v3. Older games count less: a game's weight halves every 21 days. Old games also cost: a mode loses 0.5 OVR for each day its games are older than usual for that mode, up to 30 days. Games newer than usual earn the same. Everyone keeps improving, so a win a week ago says less about now, and a driver who stops playing slides down. A part measured from only a few games sits near average (75) until more games come in.</li>
           <li><b>Where games come from.</b> Every ranked game since Nov 17 from FRSim's match feed. Before Dec 1 the feed doesn't mark which games are ranked. A game counts unless the same players played each other again within 8 minutes, which is how private rooms look. Games before Nov 17 aren't in the feed, so they can't be scored.</li>
           <li><b>Not in OVR.</b> The FRSim rating is not part of OVR. It is shown for reference only.</li>
           <li><b>Overall.</b> Overall is Ranked OVR. Tournament OVR is shown on its own but doesn't count toward Overall. Ranked OVR counts 1v1, 2v2 and 3v3 the same. A mode with no score counts 30% of the way from average (75) to the driver's own average in the other modes. A mode from few games counts partly like a missing one: 10 games count half, 30 games three quarters. Scoring OVR mixes each mode's Active part the same way.</li>
@@ -1022,8 +1022,12 @@ FS.modeCard = (p, m, k, color, cmp) => {
     row('Result adjustment', delta == null ? '—' : (delta > 0 ? '+' : '') + delta + ' OVR over ' + p[k + 'resultGames'] + ' ranked games');
     // 2v2 and 3v3: who wins, adjusted for opponents and teammates (15% of the Mode OVR)
     if (m !== '1v1') row('Win strength', p[k + 'winOvr'] ?? '—');
-    // Older games count against the mode: 0.5 OVR per day of their average age, up to 30 days
-    if (p[k + 'ageAdjustment'] != null) row('Age', p[k + 'ageAdjustment'] + ' OVR (games about ' + Math.round(-p[k + 'ageAdjustment'] / 0.5) + ' days old on average)');
+    // Older games count against the mode: 0.5 OVR per day their average age is past the mode's usual age, up to 30 days
+    if (p[k + 'ageAdjustment'] != null) {
+      const m = FS.meta() || {}, now = Date.parse(m.lightAt || m.fullAt || '') || Date.now();
+      const days = p[k + 'gamesAt'] ? Math.round((now - p[k + 'gamesAt']) / 864e5) : null;
+      row('Age', (p[k + 'ageAdjustment'] > 0 ? '+' : '') + p[k + 'ageAdjustment'] + ' OVR' + (days == null ? '' : ' (games about ' + days + ' days old on average)'));
+    }
   } else if (m !== '1v1') row('Carried check', p[k + 'carry'] ? '−' + p[k + 'carry'] + ' (wins came with strong partners)' : 'No penalty');
   if (m !== '1v1') row('Best with',p[k + 'bestWith'] ? p[k + 'bestWith'] + ' (' + p[k + 'bestWithRec'] + ')' : '—');
   row('Best against', p[k + 'bestVs'] ? p[k + 'bestVs'] + ' (' + p[k + 'bestVsRec'] + ')' : '—');
@@ -1416,7 +1420,7 @@ FS.HELP_LIST = [
   ['Mode stats', 'Form', 'Change in FRSim rating over the last 20 games in that mode.', ['Trend']],
   ['Mode stats', 'MVP rate', 'How often FRSim named you MVP in the sampled ranked games.', ['MVP']],
   ['Mode stats', 'Result adjustment', 'OVR gained or lost from results compared with what both sides\' scoring, defense and robots predicted. Upsets earn a lot; wins you were expected to get earn little. Small samples count less.', []],
-  ['Mode stats', 'Age', 'OVR taken off because the games behind the mode are old. Everyone keeps improving, so older results say less about now. It is 0.5 per day of the games\' average age, up to 30 days (15 OVR).', []],
+  ['Mode stats', 'Age', 'OVR taken off when the games behind the mode are older than usual for that mode, or added when they are newer. Everyone keeps improving, so older results say less about now. It is 0.5 per day, counting ages up to 30 days.', []],
   ['Mode stats', 'Win strength', '2v2 and 3v3 only. Who wins, adjusted for opponents and teammates, on the OVR scale (75 is average). Each driver has one strength and a team is the average of its drivers, fitted over every game in the window at once. Winning with a strong teammate counts less. It makes up 15% of the Mode OVR.', []],
   ['Mode stats', 'Games sampled', 'Completed ranked games with both lineups available.', []],
   ['Mode stats', 'Points / game', 'Your average points per ranked game, over your last 75 games in 1v1 or 150 in 2v2 and 3v3. Older games count less (half every 21 days). In 2v2 and 3v3 it\'s your own share of your alliance\'s points wherever the match feed lists each driver\'s points.', []],
