@@ -297,7 +297,34 @@ test('model 30/31: a mode OVR loses 0.5 a day of its games\' average age past th
   // The typical age is the median of the two (6 days), so the gap of 5 splits evenly and the field stays centered
   assert.equal(a.m1_ageAdjustment, 2.5);
   assert.equal(b.m1_ageAdjustment, -2.5);
-  assert.ok(a.m1_skill - b.m1_skill > 4);
+  assert.ok(a.m1_ownSkill - b.m1_ownSkill > 4);
+});
+
+test('model 32: each mode OVR leans toward Ranked OVR, and Ranked OVR is built from the modes\' own OVRs', () => {
+  assert.deepEqual(OVR.BORROW, { '1v1': 0.4, '2v2': 0.6, '3v3': 0.6 });
+  const day = 864e5, now = 100 * day, games = [];
+  // Ace scores well in 1v1 and plays an even 2v2 record; the 2v2 OVR leans toward Ace's Ranked OVR
+  for (let i = 0; i < 30; i++) {
+    games.push({ id: 'a' + i, mode: '1v1', A: ['Ace'], B: ['Opp' + (i % 5)], y: 1, score: [800, 600], at: now - day + i });
+    games.push({ id: 'b' + i, mode: '1v1', A: ['Opp' + ((i + 1) % 5)], B: ['Opp' + ((i + 2) % 5)], y: i % 2, score: [600 + i % 3, 600], at: now - day + i });
+    games.push({ id: 'c' + i, mode: '2v2', A: ['Ace', 'M' + (i % 3)], B: ['M' + ((i + 1) % 3), 'M' + ((i + 2) % 3)], y: i % 2, score: [700, 700 - (i % 2 ? -5 : 5)], at: now - day + i });
+  }
+  const players = ['Ace', 'Opp0', 'Opp1', 'M0', 'M1'].map((player) => ({ player, m1_games: 30, m2_games: 30 }));
+  OVR.applyRanked(players, games, now);
+  const ace = players[0];
+  for (const [mode, k] of OVR.MODES) {
+    if (ace[k + 'ownSkill'] == null) continue;
+    assert.equal(ace[k + 'borrowAdjustment'], OVR.round(OVR.BORROW[mode] * (ace.rankedOverall - ace[k + 'ownSkill'])));
+    assert.ok(Math.abs(ace[k + 'skill'] - (ace[k + 'ownSkill'] + ace[k + 'borrowAdjustment'])) < 0.11);
+  }
+  assert.ok(ace.m1_skill < ace.m1_ownSkill && ace.m2_skill > ace.m2_ownSkill);
+  // Ranked OVR is the same whether read from the stored player (borrowed skills) or rebuilt: it uses ownSkill
+  assert.equal(OVR.rankedOverall(ace), ace.rankedOverall);
+  // A second run on the same objects gives the same values (no stale own OVR)
+  const flat = () => JSON.stringify(players.map((p) => Object.entries(p).sort(([a], [b]) => a.localeCompare(b))));
+  const before = flat();
+  OVR.applyRanked(players, games, now);
+  assert.equal(flat(), before);
 });
 
 test('model 15: a driver does not take the defense of the teammate they queue with', () => {
@@ -427,7 +454,7 @@ test('a mode with no measured games gets no score, even with a rating', () => {
   assert.ok(players[0].m2_skill != null);
   // The modes without a score count 30% of the way from 75 to the one mode played; 2v2 from 6 games keeps 6 / 16 of its
   // distance from that (MODE_PULL)
-  const m2 = players[0].m2_skill, miss = 75 + (m2 - 75) * 0.3;
+  const m2 = players[0].m2_ownSkill, miss = 75 + (m2 - 75) * 0.3;
   assert.equal(players[0].rankedOverall, OVR.round((miss + (m2 - miss) * 6 / 16 + 2 * miss) / 3));
 });
 

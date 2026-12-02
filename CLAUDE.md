@@ -95,9 +95,9 @@ counts from each mode's typical age (`ageCenter`: median over drivers with `MODE
 the same 0.5 a day; mode means are back near 75 and gaps inside a mode are unchanged (holdout identical). Backtest 21 right
 of 26 decided (2 exact ties); built list agreement 77.0% -> 75.7% (top 27 21, top 15 11 -> 10): dani, Aszura, yippe_,
 dowookie lose the edge. Lab (10 days, model 30 base 0.5865): `RESULT_SCALE` 15 -> 0.5839 and 0 -> 0.5841 (the result
-adjustment barely helps predictions) but both put David #1; `SCORING_PRIOR` defense 3 -> 0.5882 (list 77.7%).; 25 -> 0.5848 and 20 -> 0.5842 also put David #1 (BossCamp leads by 0.2). Not
+adjustment barely helps predictions) but both put David #1; `SCORING_PRIOR` defense 3 -> 0.5882 (list 77.7%); 25 -> 0.5848 and 20 -> 0.5842 also put David #1 (BossCamp leads by 0.2). Not
 shipped. Chromey's 1v1 defense (116) is real: opponents score 169 under their usual against them, next best 96;
-1v1 defense split-half reliability 0.84 (scoring 0.96). History (seasons.js) keeps the pipeline's Ranked OVR (row[0])
+1v1 defense split-half reliability 0.84 (scoring 0.96). Model 32 (audit): each Mode OVR moves `BORROW` of the way toward the driver's Ranked OVR (1v1 0.4, 2v2/3v3 0.6), since a driver's other modes predict a mode better than its own window alone, most of all in team modes. Ranked OVR is built from each mode's own value (`m*_ownSkill`, read by `acrossModes`), so Overall and the overall board don't move; the change is `m*_borrowAdjustment` (Other modes column). Holdout (10 days) error 0.5865 -> 0.5806 (1v1 0.6027 -> 0.5977, team 0.4900 -> 0.4783; team right 75.4% -> 76.7%); backtest on the 97 fully rated archive games after 22:20: 75 -> 77 right (loss 0.5035 -> 0.5008); built list agreement 75.7% unchanged. The page predictor's fallback for a driver with no Mode OVR is 75 (was 50, from the old 0-100 scale). History (seasons.js) keeps the pipeline's Ranked OVR (row[0])
 for model 11+ rows: recomputing it skipped `MODE_PULL` and put 265 of 281 drivers off their board Overall.
 
 ## Branches

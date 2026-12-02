@@ -389,6 +389,11 @@ FS.modeCard = (p, m, k, color, cmp) => {
       const days = p[k + 'gamesAt'] ? Math.round((now - p[k + 'gamesAt']) / 864e5) : null;
       row('Age', (p[k + 'ageAdjustment'] > 0 ? '+' : '') + p[k + 'ageAdjustment'] + ' OVR' + (days == null ? '' : ' (games about ' + days + ' days old on average)'));
     }
+    // The mode OVR leans part of the way toward the driver's Ranked OVR, which comes from all three modes
+    if (p[k + 'borrowAdjustment'] != null) {
+      row('Own mode OVR', p[k + 'ownSkill'] ?? '—');
+      row('Other modes', (p[k + 'borrowAdjustment'] > 0 ? '+' : '') + p[k + 'borrowAdjustment'] + ' OVR (toward Ranked OVR ' + p.rankedOverall + ')');
+    }
   } else if (m !== '1v1') row('Carried check', p[k + 'carry'] ? '−' + p[k + 'carry'] + ' (wins came with strong partners)' : 'No penalty');
   if (m !== '1v1') row('Best with',p[k + 'bestWith'] ? p[k + 'bestWith'] + ' (' + p[k + 'bestWithRec'] + ')' : '—');
   row('Best against', p[k + 'bestVs'] ? p[k + 'bestVs'] + ' (' + p[k + 'bestVsRec'] + ')' : '—');
@@ -537,7 +542,7 @@ FS.setupRankingColumns = () => {
         // weight for that driver, then the result adjustment (and win strength in 2v2 and 3v3)
         columns.push([prefix + 'pointsScore', 'Active', 'ovr'], [prefix + 'inactiveScore', 'Inactive', 'ovr'],
           [prefix + 'resultAdjustment', 'Results', 'adjustment'], ...(mode === '1v1' ? [] : [[prefix + 'winOvr', 'Win strength', 'ovr']]),
-          [prefix + 'ageAdjustment', 'Age', 'adjustment']);
+          [prefix + 'ageAdjustment', 'Age', 'adjustment'], [prefix + 'borrowAdjustment', 'Other modes', 'adjustment']);
       }
     }
     FS.rankingColumns.set(mode, columns);
@@ -763,7 +768,7 @@ FS.HELP_LIST = [
   ['Overall', 'Tournaments', 'Tournament OVR uses the same model as ranked on the scored qualification and playoff games of every tournament the driver drove in. A tournament\'s weight halves every 7 days before the latest one. It is shown on its own and doesn\'t count toward Overall.', ['Tournament OVR', 'Event score']],
   ['Overall', '1v1 / 2v2 / 3v3', 'Your score in that mode comes from your last 75 games in 1v1 or your last 150 in 2v2 and 3v3: measured actions, plus an adjustment for results and the strength of each side.', ['1v1', '2v2', '3v3', 'Skill']],
   ['Overall', 'This week', 'How much your Overall OVR went up or down in the last 7 days. The line shows your OVR day by day.', ['7 days', 'Change in 7 days']],
-  ['Overall', 'Last played', 'The date of your most recent ranked game.', ['Days since played', 'Points lost to inactivity']],
+  ['Overall', 'Last played', 'The date of your most recent ranked game.', ['Days since played']],
 
   ['Mode stats', 'Rating', 'Your FRSim ranked rating. It is shown for reference and is not part of OVR. A rating from an earlier season is marked with that season.', ['Rating score', 'Average rating', 'FRSim rating']],
   ['Mode stats', 'Active', 'Scoring: what you add to your side\'s score with an average robot against average defense, compared with the other rated drivers. 50% of the mix in 1v1, 60% in 2v2 and 3v3.', ['Active contribution']],
@@ -782,6 +787,7 @@ FS.HELP_LIST = [
   ['Mode stats', 'MVP rate', 'How often FRSim named you MVP in the sampled ranked games.', ['MVP']],
   ['Mode stats', 'Result adjustment', 'OVR gained or lost from results compared with what both sides\' scoring, defense and robots predicted. Upsets earn a lot; wins you were expected to get earn little. Small samples count less.', []],
   ['Mode stats', 'Age', 'OVR taken off when the games behind the mode are older than usual for that mode, or added when they are newer. Everyone keeps improving, so older results say less about now. It is 0.5 per day, counting ages up to 30 days.', []],
+  ['Mode stats', 'Other modes', 'OVR added or taken off to move the mode part of the way toward the driver\'s Ranked OVR: 40% in 1v1, 60% in 2v2 and 3v3. A good driver is usually good in every mode, so the other modes help, most of all in team modes where one driver\'s part is hard to see. Ranked OVR itself uses each mode\'s own value, so Overall doesn\'t change.', ['Own mode OVR']],
   ['Mode stats', 'Win strength', '2v2 and 3v3 only. Who wins, adjusted for opponents and teammates, on the OVR scale (75 is average). Each driver has one strength and a team is the average of its drivers, fitted over every game in the window at once. Winning with a strong teammate counts less. It makes up 15% of the Mode OVR.', []],
   ['Mode stats', 'Games sampled', 'Completed ranked games with both lineups available.', []],
   ['Mode stats', 'Points / game', 'Your average points per ranked game, over your last 75 games in 1v1 or 150 in 2v2 and 3v3. Older games count less (half every 21 days). In 2v2 and 3v3 it\'s your own share of your alliance\'s points wherever the match feed lists each driver\'s points.', []],
@@ -1777,12 +1783,12 @@ FS.lookup = (name, manual) => {
   const lc = name.trim().toLowerCase();
   const p = P.find((x) => x.player.toLowerCase() === lc);
   const t = T.find((x) => x.player.toLowerCase() === lc);
-  let rating = null, src = '', skill = 50, strength = null, pen = 0;
+  let rating = null, src = '', skill = 75, strength = null, pen = 0;
   if (p) {
     pen = p.inactivityPenalty || 0;
     if (p[k + 'rating'] != null && p[k + 'games'] >= 5) { rating = p[k + 'rating']; src = FS.pmode + 'v' + FS.pmode + ' rating'; }
     else { rating = Math.max(p.m1_rating || 0, p.m2_rating || 0, p.m3_rating || 0); src = 'best rating in another mode'; }
-    skill = p[k + 'skill'] ?? p.overall ?? 50;
+    skill = p[k + 'skill'] ?? p.overall ?? 75;
     strength = p[k + 'strength'];
   }
   if (manual) { rating = manual; src = 'your rating'; }

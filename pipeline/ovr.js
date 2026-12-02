@@ -27,7 +27,10 @@
   // 31 (logic fix): model 30's age cost pulled every mode about 3-4 under 75, while a missing mode (and the pull on a
   // few-game mode) still aimed near 75, so skipping a mode or playing few games in it helped. The age now counts from the
   // mode's typical age (the median over its board drivers): the field stays near 75 and gaps between drivers are unchanged.
-  const VERSION = 31;
+  // 32: each mode OVR leans toward the driver's Ranked OVR (BORROW 0.4 in 1v1, 0.6 in team modes). Holdout checks found
+  // a driver's other modes still predicted results after the mode's own OVR (1v1 z +4.7, team +2.3); the modes still
+  // average to the same Ranked OVR, so Overall stays put and mode boards and predictions improve.
+  const VERSION = 32;
   const MODES = [['1v1', 'm1_'], ['2v2', 'm2_'], ['3v3', 'm3_']];
   const rankedModeWeights = { '1v1': 1 / 3, '2v2': 1 / 3, '3v3': 1 / 3 };
   // Ranked share of Overall. 0.70 until model 26; the owner cut tournaments out (1: Overall is Ranked OVR). The tournament
@@ -75,6 +78,10 @@
   const MODE_PULL = 10;
   // A mode OVR loses this much per day of its games' average age (days from their mean time to now), counting up to
   // AGE_CAP days: the field keeps improving, so older results overstate where a driver stands now
+  // A mode OVR leans this share of the way toward the driver's Ranked OVR (all modes together): one mode's games are a
+  // noisy read of a driver, and their level in the other modes predicts that mode's results too. The modes still
+  // average to the same Ranked OVR (it is built from each mode's own OVR, ownSkill), so Overall doesn't move.
+  const BORROW = { '1v1': 0.4, '2v2': 0.6, '3v3': 0.6 };
   const AGE_PENALTY = 0.5;
   const AGE_CAP = 30;
   // Since model 31 the age counts from the mode's typical age (center, the median over the mode's board drivers), so the
@@ -644,7 +651,7 @@
         const fit = row ? modes[k].model?.driver(name) : null;
         const fed = row ? modes[k].feeding?.driver(name) : null;
         // Older field names are cleared so snapshots never mix versions
-        for (const f of ['baselineOvr', 'baselineOvrShare', 'ratingOvr', 'pointsScoreShare', 'blocksScoreShare', 'pointsN', 'blocksScore', 'blocksAvg', 'blocksN']) delete p[k + f];
+        for (const f of ['baselineOvr', 'baselineOvrShare', 'ratingOvr', 'pointsScoreShare', 'blocksScoreShare', 'pointsN', 'blocksScore', 'blocksAvg', 'blocksN', 'ownSkill']) delete p[k + f];
         // Age: the mode OVR loses AGE_PENALTY per day its games' average age (gamesAt below) is past the mode's typical age
         const at = row?.atN ? row.atSum / row.atN : null;
         p[k + 'ageAdjustment'] = row?.ovr == null ? null : ageAdjustment(at, asOf, ageCenter[k]);
@@ -681,6 +688,13 @@
       }
       p.rankedOverall = rankedOverall(p);
       p.scoringOverall = scoringOverall(p);
+      // Each mode leans toward Ranked OVR (BORROW); ownSkill keeps the mode's own OVR, borrowAdjustment the change
+      for (const [mode, k] of MODES) {
+        const own = p[k + 'skill'];
+        p[k + 'ownSkill'] = own;
+        p[k + 'borrowAdjustment'] = own == null || p.rankedOverall == null ? null : round(BORROW[mode] * (p.rankedOverall - own));
+        if (own != null && p.rankedOverall != null) p[k + 'skill'] = round(bounded(own + BORROW[mode] * (p.rankedOverall - own)));
+      }
     }
     // Drivers from earlier seasons (carriedDrivers): last played is their newest game in hand, which can be this season's
     const carried = new Map(players.filter((p) => p.carried).map((p) => [key(p.player), p]));
@@ -720,10 +734,12 @@
   // their own average in the modes they play (a mode from few games keeps games / (games + MODE_PULL) of its distance from that), so playing every mode well still ranks above skipping one; with no score
   // in any mode there is none.
   function acrossModes(player, field) {
-    const played = MODES.map(([, k]) => player[k + field]).filter(Number.isFinite);
+    // Ranked OVR is built from each mode's own OVR (before BORROW leans it toward Ranked OVR)
+    const read = (k) => field === 'skill' && Number.isFinite(player[k + 'ownSkill']) ? player[k + 'ownSkill'] : player[k + field];
+    const played = MODES.map(([, k]) => read(k)).filter(Number.isFinite);
     if (!played.length) return null;
     const missing = 75 + (played.reduce((a, b) => a + b, 0) / played.length - 75) * MISSING_KEEP;
-    const value = (k) => { const v = player[k + field], g = player[k + 'resultGames'];
+    const value = (k) => { const v = read(k), g = player[k + 'resultGames'];
       if (!Number.isFinite(v)) return missing;
       return MODE_PULL > 0 && Number.isFinite(g) ? missing + (v - missing) * g / (g + MODE_PULL) : v; };
     return round(weighted(MODES.map(([mode, k]) => [value(k), rankedModeWeights[mode]])));
@@ -798,7 +814,7 @@
     return out;
   }
 
-  const api = { VERSION, MODES, rankedModeWeights, MISSING_KEEP, MODE_PULL, LOW_TARGET, AGE_PENALTY, AGE_CAP, ageAdjustment, rankedWeight, TOURNAMENT_PRIOR, TOURNAMENT_PULL, tournamentShare, RANKED_HALF_LIFE, TOURNAMENT_HALF_LIFE, RANKED_WINDOW,
+  const api = { VERSION, MODES, rankedModeWeights, MISSING_KEEP, MODE_PULL, BORROW, LOW_TARGET, AGE_PENALTY, AGE_CAP, ageAdjustment, rankedWeight, TOURNAMENT_PRIOR, TOURNAMENT_PULL, tournamentShare, RANKED_HALF_LIFE, TOURNAMENT_HALF_LIFE, RANKED_WINDOW,
     PART_PULL, FEED_PULL, RESULT_PULL, CLIP, MODE_MIN_GAMES, modeGames, OVERALL_MIN_GAMES, scoredGames, recentWindows, scoringOverall,
     actionShares, inactiveSplit, actionWeights, observed, validScore, completeGame, archiveGame, feedGame, attachFeedStats, likelyRanked, REMATCH_MINUTES, robotId, scoreRows, scoringModel,
     feedingModel, rateMode, applyRanked, carriedDrivers, WIN_WEIGHT, EXPECT_SHARP, sharpen, XDEF_RHO, XDEF_PULL,
