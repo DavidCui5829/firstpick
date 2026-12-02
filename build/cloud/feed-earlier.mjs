@@ -3,7 +3,8 @@
 // only, so ended seasons' days are cached here, in build/feed-earlier/<day>.json, in the same compact form. An ended
 // season doesn't change, so a finished day is never asked for again.
 //   node build/cloud/feed-earlier.mjs        (uses FRSIM_API_KEY when it is set)
-// Older matches aren't marked ranked, so only matches whose id is in the game archive are kept (see feed.mjs).
+// Older matches aren't marked ranked: every complete unmarked match is kept (keepMatch in feed.mjs), and scoring treats one
+// as ranked unless the same lineup played again within minutes (likelyRanked in ovr.js). `known` is passed but no longer used.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';

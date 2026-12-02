@@ -68,9 +68,12 @@ window.FP_SCORE_RANKED = function (names, PRall, PEall, boards, now = Date.now()
   }
 
   const games = Object.values(G).flatMap((g) => [...g.values()]);
+  // Head-to-head records, best wins and the matchup / partner lists: only games read from top drivers' profiles, as on
+  // the live collector. The archive and feed games reach back over every season (scoring needs them), so counting them
+  // here would make these all-time records, and the all-seasons view would add earlier seasons' records on top again.
   const BT = {};
   for (const [m] of MODES) {
-    const games = [...G[m].values()];
+    const games = [...G[m].values()].filter((g) => !g.archived && !g.fromFeed);
     const cnt = {}, w = {}, l = {}, bestWin = {};
     const rating = (n) => PR[n]?.rebuiltRanked?.modes?.[m]?.rating ?? 0;
     for (const g of games) {

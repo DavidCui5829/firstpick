@@ -954,3 +954,16 @@ test('model 35: the few-game defense pull counts games, not rows', () => {
   const whole = OVR.scoringModel(OVR.scoreRows(games.map(({ playerPoints, ...g }) => g), '2v2', () => 1), { low: true }).defense.get('a1');
   assert.ok(split < 0 && whole < 0);
 });
+
+test('head-to-head records count profile games only, not the archive and feed games scoring pools', () => {
+  const ctx = { FP_OVR: OVR, FP_ALIASES: {} }; ctx.window = ctx; vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, 'score.js'), 'utf8'), ctx);
+  const now = Date.parse('2026-12-02T00:00:00Z');
+  const prof = (recent) => ({ region: 'NA', stats: {}, rebuiltRanked: { season: { n: 2, start: 0 }, modes: { '1v1': { rating: 1500, games: 10, wins: 6, losses: 4 } }, recent } });
+  const profiles = { A: prof([{ game: 'g1', mode: '1v1', outcome: 'win', score: [500, 400], team: 1, opponents: [{ name: 'B', team: 2 }], at: now - 1000 }]), B: prof([]) };
+  const archive = Array.from({ length: 5 }, (_, i) => ({ id: 'a' + i, m: '1v1', a: ['A'], b: ['B'], s: [300, 400], r: 'loss', at: now - 864e5 * (i + 2) }));
+  const out = ctx.FP_SCORE_RANKED(['A', 'B'], profiles, {}, {}, now, archive, []);
+  const a = out.players.find((p) => p.player === 'A');
+  assert.deepEqual([a.m1_h2hGames, a.m1_h2hWins, a.m1_h2hLosses], [1, 1, 0]);
+  assert.equal(out.games.length, 6);   // scoring still gets every game
+});
