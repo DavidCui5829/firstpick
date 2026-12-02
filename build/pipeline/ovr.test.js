@@ -300,7 +300,7 @@ test('model 30/31: a mode OVR loses 0.5 a day of its games\' average age past th
   assert.ok(a.m1_ownSkill - b.m1_ownSkill > 4);
 });
 
-test('model 32: each mode OVR leans toward Ranked OVR, and Ranked OVR is built from the modes\' own OVRs', () => {
+test('model 32: each mode OVR leans toward the driver\'s level in the modes they play, and Ranked OVR is built from the modes\' own OVRs', () => {
   assert.deepEqual(OVR.BORROW, { '1v1': 0.4, '2v2': 0.6, '3v3': 0.6 });
   const day = 864e5, now = 100 * day, games = [];
   // Ace scores well in 1v1 and plays an even 2v2 record; the 2v2 OVR leans toward Ace's Ranked OVR
@@ -314,7 +314,7 @@ test('model 32: each mode OVR leans toward Ranked OVR, and Ranked OVR is built f
   const ace = players[0];
   for (const [mode, k] of OVR.MODES) {
     if (ace[k + 'ownSkill'] == null) continue;
-    assert.equal(ace[k + 'borrowAdjustment'], OVR.round(OVR.BORROW[mode] * (ace.rankedOverall - ace[k + 'ownSkill'])));
+    assert.equal(ace[k + 'borrowAdjustment'], OVR.round(OVR.BORROW[mode] * (OVR.playedLevel(ace, k) - ace[k + 'ownSkill'])));
     assert.ok(Math.abs(ace[k + 'skill'] - (ace[k + 'ownSkill'] + ace[k + 'borrowAdjustment'])) < 0.11);
   }
   assert.ok(ace.m1_skill < ace.m1_ownSkill && ace.m2_skill > ace.m2_ownSkill);
@@ -930,4 +930,27 @@ test('model 34: 1v1 Inactive above 95 counts double; team modes and lower scores
   assert.equal(OVR.eliteInactive('1v1', null), null);
   assert.equal(OVR.eliteInactive('2v2', 105), 105);
   assert.equal(OVR.eliteInactive('3v3', 105), 105);
+});
+
+test('model 35: a mode doesn\'t lean toward missing modes, and thin other modes count little', () => {
+  const p = { player: 'Solo', m2_ownSkill: 88, m2_resultGames: 150 };
+  assert.equal(OVR.playedLevel(p, 'm2_'), 88);
+  // A 5-game 1v1 counts a third as much as a full one (5 / (5 + MODE_PULL 10))
+  const q = { player: 'Two', m1_ownSkill: 70, m1_resultGames: 5, m2_ownSkill: 88, m2_resultGames: 150 };
+  assert.equal(OVR.playedLevel(q, 'm2_'), OVR.round((88 + 70 / 3) / (1 + 1 / 3)));
+  // Seen from 1v1, its own mode counts in full and 2v2 almost in full
+  assert.equal(OVR.playedLevel(q, 'm1_'), OVR.round((70 + 88 * 150 / 160) / (1 + 150 / 160)));
+});
+
+test('model 35: the few-game defense pull counts games, not rows', () => {
+  // In 2v2 with each driver's points known, a game gives two rows per side: the defender appears in both
+  const at = 1e12, games = [{ id: 'g', mode: '2v2', A: ['A1', 'A2'], B: ['B1', 'B2'], y: 1, score: [600, 500], at,
+    playerPoints: [['A1', 300], ['A2', 300], ['B1', 250], ['B2', 250]] }];
+  const rows = OVR.scoreRows(games, '2v2', () => 1);
+  assert.equal(rows.filter((r) => r.def.includes('a1')).length, 2);
+  // Two rows, one game: the low target fades as one game. Counting rows made it fade as if two games were played, so
+  // the same game with points known pulled the defenders less below average than without them
+  const split = OVR.scoringModel(rows, { low: true }).defense.get('a1');
+  const whole = OVR.scoringModel(OVR.scoreRows(games.map(({ playerPoints, ...g }) => g), '2v2', () => 1), { low: true }).defense.get('a1');
+  assert.ok(split < 0 && whole < 0);
 });

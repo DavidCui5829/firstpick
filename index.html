@@ -17,7 +17,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://firstpicks.github.io/og.png">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/style.css?v=202612020213">
+  <link rel="stylesheet" href="css/style.css?v=202612020253">
 </head>
 <body>
 <div class="fs">
@@ -405,7 +405,7 @@
           <li><b>Tournaments.</b> The same model on the scored qualification and playoff games of every tournament a driver drove in. Recent tournaments count more: a tournament's weight halves every 7 days before the latest one.</li>
           <li><b>Games used.</b> Each driver is rated on their last 75 games in 1v1 and their last 150 in 2v2 and 3v3. Older games count less: a game's weight halves every 21 days. Old games also cost: a mode loses 0.5 OVR for each day its games are older than usual for that mode, up to 30 days. Games newer than usual earn the same. Everyone keeps improving, so a win a week ago says less about now, and a driver who stops playing slides down. A part measured from only a few games sits near average (75) until more games come in.</li>
           <li><b>Where games come from.</b> Every ranked game since Nov 17 from FRSim's match feed. Before Dec 1 the feed doesn't mark which games are ranked. A game counts unless the same players played each other again within 8 minutes, which is how private rooms look. Games before Nov 17 aren't in the feed, so they can't be scored.</li>
-          <li><b>Other modes.</b> A good driver is usually good in every mode. So each Mode OVR moves part of the way toward the driver's Ranked OVR: 40% in 1v1 and 60% in 2v2 and 3v3, where one driver's part is harder to see. This predicts games better. Ranked OVR itself is built from each mode's own value, so Overall doesn't change.</li>
+          <li><b>Other modes.</b> A good driver is usually good in every mode. So each Mode OVR moves part of the way toward the driver's level in the modes they play: 40% in 1v1 and 60% in 2v2 and 3v3, where one driver's part is harder to see. That level counts the mode itself in full and each other mode by its games (10 games count a half). A mode never played doesn't count, so skipping a mode costs nothing on the other modes' boards. This predicts games better. Ranked OVR itself is built from each mode's own value, so Overall doesn't change.</li>
           <li><b>Not in OVR.</b> The FRSim rating is not part of OVR. It is shown for reference only.</li>
           <li><b>Overall.</b> Overall is Ranked OVR. Tournament OVR is shown on its own but doesn't count toward Overall. Ranked OVR counts 1v1, 2v2 and 3v3 the same. A mode with no score counts 30% of the way from average (75) to the driver's own average in the other modes. A mode from few games counts partly like a missing one: 10 games count half, 30 games three quarters. Scoring OVR mixes each mode's Active part the same way.</li>
           <li><b>Checked against top drivers.</b> The mode weights, how a missing mode counts and how much results count were picked to agree with a ranking of the best drivers made by top drivers, as long as game predictions got no worse.</li>
@@ -453,16 +453,16 @@
     var C = window.FP_SEASONS = {"current":"2","withData":["1","2"],"seasons":[{"id":"1","name":"Season 1","status":"ended","ranks":"s1","start":null,"ends":null,"ended":"2026-11-28"},{"id":"2","name":"Season 2","status":"live","ranks":"s2","start":"2026-11-28","ends":"2026-12-12","ended":null}]};
     // Seasons are no longer shown apart: every season with data is loaded and js/seasons.js combines them into one ranking
     window.FP_SEASON_SEL = { id: 'all', ids: C.withData, prev: null };
-    C.withData.forEach(function (id) { ['players','robots','teammates','rivals','tournament','events','playerEvents','excluded','eventQuals','eventPlayoffs','meta','history'].forEach(function (s) { document.write('<script src="seasons/' + id + '/' + s + '.js?v=202612020213"><\/script>'); }); });
+    C.withData.forEach(function (id) { ['players','robots','teammates','rivals','tournament','events','playerEvents','excluded','eventQuals','eventPlayoffs','meta','history'].forEach(function (s) { document.write('<script src="seasons/' + id + '/' + s + '.js?v=202612020253"><\/script>'); }); });
   })();
   </script>
-  <script src="js/aliases.js?v=202612020213"></script>
-  <script src="pipeline/ovr.js?v=202612020213"></script>
-  <script src="js/seasons.js?v=202612020213"></script>
-  <script src="js/predictions.js?v=202612020213"></script>
-  <script src="js/config.js?v=202612020213"></script>
-  <script src="js/runtime.js?v=202612020213"></script>
-  <script src="js/app.js?v=202612020213"></script>
+  <script src="js/aliases.js?v=202612020253"></script>
+  <script src="pipeline/ovr.js?v=202612020253"></script>
+  <script src="js/seasons.js?v=202612020253"></script>
+  <script src="js/predictions.js?v=202612020253"></script>
+  <script src="js/config.js?v=202612020253"></script>
+  <script src="js/runtime.js?v=202612020253"></script>
+  <script src="js/app.js?v=202612020253"></script>
   <script>FP_START();</script>
 </body>
 </html>

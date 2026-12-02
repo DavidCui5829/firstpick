@@ -1,6 +1,7 @@
 # Saves one snapshot per day of each driver's raw scores into build/data/history.json, so the site can
 # show OVR trends and weekly risers/fallers. Each update overwrites today's entry; 90 days are kept.
-# Snapshot per driver: [rankedOverall, mode skills x3, mode ratings x3, model version, tournament OVR, mode games x3, tournament games]
+# Snapshot per driver: [rankedOverall, mode skills x3, mode ratings x3, model version, tournament OVR, mode games x3,
+# tournament weight (ovrWeight), tournament time (ovrAt)]. build/seasons.js turns these into 10-item rows for the all-seasons view.
 param([string]$Date = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd'))
 $ErrorActionPreference = 'Stop'
 $b = Split-Path -Parent $PSScriptRoot

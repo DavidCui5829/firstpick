@@ -30,7 +30,11 @@
   // 32: each mode OVR leans toward the driver's Ranked OVR (BORROW 0.4 in 1v1, 0.6 in team modes). Holdout checks found
   // a driver's other modes still predicted results after the mode's own OVR (1v1 z +4.7, team +2.3); the modes still
   // average to the same Ranked OVR, so Overall stays put and mode boards and predictions improve.
-  const VERSION = 34;
+  // 33: active/inactive 60/40 in 1v1 too. 34: in 1v1 the part of Inactive above 95 counts double (ELITE_DEF).
+  // 35 (audit): a mode leans toward the driver's level in the modes they play, not Ranked OVR, which holds missing modes
+  // near 75: a 2v2-only driver lost up to 2.6 on the 2v2 board for skipping 1v1 and 3v3. The few-game defense pull
+  // fades by games, not rows (team games gave a defender one row per opposing driver, so it faded 2-3 times too fast).
+  const VERSION = 35;
   const MODES = [['1v1', 'm1_'], ['2v2', 'm2_'], ['3v3', 'm3_']];
   const rankedModeWeights = { '1v1': 1 / 3, '2v2': 1 / 3, '3v3': 1 / 3 };
   // Ranked share of Overall. 0.70 until model 26; the owner cut tournaments out (1: Overall is Ranked OVR). The tournament
@@ -78,9 +82,10 @@
   const MODE_PULL = 10;
   // A mode OVR loses this much per day of its games' average age (days from their mean time to now), counting up to
   // AGE_CAP days: the field keeps improving, so older results overstate where a driver stands now
-  // A mode OVR leans this share of the way toward the driver's Ranked OVR (all modes together): one mode's games are a
-  // noisy read of a driver, and their level in the other modes predicts that mode's results too. The modes still
-  // average to the same Ranked OVR (it is built from each mode's own OVR, ownSkill), so Overall doesn't move.
+  // A mode OVR leans this share of the way toward the driver's level in the modes they play (playedLevel): one mode's
+  // games are a noisy read of a driver, and their level in the other modes predicts that mode's results too. Ranked OVR
+  // is built from each mode's own OVR (ownSkill), so Overall doesn't move. Since model 35 a missing mode doesn't pull
+  // (Ranked OVR, the target until then, holds missing modes near 75) and a mode from few games pulls little.
   const BORROW = { '1v1': 0.4, '2v2': 0.6, '3v3': 0.6 };
   const AGE_PENALTY = 0.5;
   const AGE_CAP = 30;
@@ -336,7 +341,9 @@
     ids.forEach(([kind, id], j) => { if (kind === 'defense' && targets?.has(id)) b[j + 1] += XDEF_PULL * targets.get(id); });
     // Low-game target: full for a player with no games in their window, fading as games / (games + LOW_GAMES) grows
     if (prior.low) ids.forEach(([kind, id], j) => { if (!LOW_TARGET[kind]) return;
-      let n = 0; for (const [, fit] of terms[kind].get(id).values()) if (fit) n++;
+      // Games, not rows: in team games with each driver's points known, a defender is in one row per opposing driver
+      const counted = new Set(); for (const [i, [, fit]] of terms[kind].get(id)) if (fit) counted.add(rows[i].game);
+      const n = counted.size;
       b[j + 1] += lambda[kind] * LOW_TARGET[kind] * mu * LOW_GAMES / (n + LOW_GAMES); });
     for (let v = 0; v < size; v++) diag[v] = diag[v] + ridge[v] || 1;
     const predict = (x) => rows.map((r, i) => entries[i].reduce((sum, [v, c]) => sum + c * x[v], 0));
@@ -697,12 +704,14 @@
       }
       p.rankedOverall = rankedOverall(p);
       p.scoringOverall = scoringOverall(p);
-      // Each mode leans toward Ranked OVR (BORROW); ownSkill keeps the mode's own OVR, borrowAdjustment the change
+      // Each mode leans toward the driver's level in the modes they play (BORROW, playedLevel); ownSkill keeps the mode's
+      // own OVR, borrowAdjustment the change
+      for (const [, k] of MODES) p[k + 'ownSkill'] = p[k + 'skill'];
       for (const [mode, k] of MODES) {
-        const own = p[k + 'skill'];
-        p[k + 'ownSkill'] = own;
-        p[k + 'borrowAdjustment'] = own == null || p.rankedOverall == null ? null : round(BORROW[mode] * (p.rankedOverall - own));
-        if (own != null && p.rankedOverall != null) p[k + 'skill'] = round(bounded(own + BORROW[mode] * (p.rankedOverall - own)));
+        const own = p[k + 'ownSkill'];
+        const toward = playedLevel(p, k);
+        p[k + 'borrowAdjustment'] = own == null || toward == null ? null : round(BORROW[mode] * (toward - own));
+        if (own != null && toward != null) p[k + 'skill'] = round(bounded(own + BORROW[mode] * (toward - own)));
       }
     }
     // Drivers from earlier seasons (carriedDrivers): last played is their newest game in hand, which can be this season's
@@ -732,7 +741,7 @@
   function rankPositions(players) {
     for (const [, k] of MODES) {
       const ranks = players.filter((p) => p[k + 'skill'] != null && modeGames(p, k) >= MODE_MIN_GAMES).sort((a, b) =>
-        b[k + 'skill'] - a[k + 'skill'] || (b[k + 'games'] ?? 0) - (a[k + 'games'] ?? 0) ||
+        b[k + 'skill'] - a[k + 'skill'] || modeGames(b, k) - modeGames(a, k) ||
         a.player.localeCompare(b.player));
       players.forEach((p) => { p[k + 'rank'] = null; });
       ranks.forEach((p, i) => { p[k + 'rank'] = i + 1; });
@@ -754,6 +763,15 @@
       if (!Number.isFinite(v)) return missing;
       return MODE_PULL > 0 && Number.isFinite(g) ? missing + (v - missing) * g / (g + MODE_PULL) : v; };
     return MODES.map(([mode, k]) => ({ mode, k, own: Number.isFinite(read(k)) ? read(k) : null, counted: value(k), weight: rankedModeWeights[mode] }));
+  }
+  // The level a mode leans toward (BORROW): the driver's own OVRs in the modes they play, this mode in full and each
+  // other mode by games / (games + MODE_PULL). With one mode played it is that mode, so nothing moves.
+  function playedLevel(player, k) {
+    const parts = [];
+    for (const [mode, j] of MODES) { const v = player[j + 'ownSkill'], g = player[j + 'resultGames'];
+      if (!Number.isFinite(v)) continue;
+      parts.push([v, rankedModeWeights[mode] * (j === k || !(MODE_PULL > 0) ? 1 : (Number.isFinite(g) ? g : 0) / ((Number.isFinite(g) ? g : 0) + MODE_PULL))]); }
+    return round(weighted(parts));
   }
   function acrossModes(player, field) {
     const counts = modeCounts(player, field);
@@ -833,7 +851,7 @@
     PART_PULL, FEED_PULL, RESULT_PULL, CLIP, MODE_MIN_GAMES, modeGames, OVERALL_MIN_GAMES, scoredGames, recentWindows, scoringOverall,
     actionShares, inactiveSplit, actionWeights, observed, validScore, completeGame, archiveGame, feedGame, attachFeedStats, likelyRanked, REMATCH_MINUTES, robotId, scoreRows, scoringModel,
     feedingModel, rateMode, applyRanked, carriedDrivers, WIN_WEIGHT, EXPECT_SHARP, sharpen, XDEF_RHO, XDEF_PULL, ELITE_DEF, eliteInactive,
-    rankPositions, rankedOverall, modeCounts, overall, tournamentBlend, archivedScale, weighted, round, recency };
+    rankPositions, rankedOverall, modeCounts, playedLevel, overall, tournamentBlend, archivedScale, weighted, round, recency };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else globalThis.FP_OVR = api;
 })();
