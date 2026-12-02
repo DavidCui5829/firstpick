@@ -967,3 +967,22 @@ test('head-to-head records count profile games only, not the archive and feed ga
   assert.deepEqual([a.m1_h2hGames, a.m1_h2hWins, a.m1_h2hLosses], [1, 1, 0]);
   assert.equal(out.games.length, 6);   // scoring still gets every game
 });
+
+test('a game saved without a score takes it from the archive or the feed, lined up by side, so the points model sees it', () => {
+  // main's collector saves profile games with no score; scoreRows skips a game without one
+  const bare = () => ({ id: 'g1', mode: '2v2', at: 1, A: ['a', 'b'], B: ['c', 'd'], y: 1 });
+  const g = bare();
+  assert.equal(OVR.scoreRows([g], '2v2', () => 1).length, 0);
+  assert.equal(OVR.fillScore(g, { A: ['D', 'c'], B: ['b', 'a'], score: [500, 900] }), true);
+  assert.deepEqual(g.score, [900, 500]);
+  assert.equal(OVR.scoreRows([g], '2v2', () => 1).length, 2);
+  // a score that contradicts the recorded result is not taken
+  const lost = bare();
+  assert.equal(OVR.fillScore(lost, { A: ['a', 'b'], B: ['c', 'd'], score: [500, 900] }), false);
+  assert.equal(lost.score, undefined);
+  // the feed fills it too, whichever side it lists first
+  const f = bare();
+  assert.equal(OVR.attachFeedStats(f, { id: 'g1', m: '2v2', s: [400, 800],
+    d: [['c', 'r', 254, 200, 1, null], ['d', 'r', 254, 200, 1, null], ['a', 'b', 254, 500, 1, null], ['b', 'b', 254, 300, 1, null]] }), true);
+  assert.deepEqual(f.score, [800, 400]);
+});

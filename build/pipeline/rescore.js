@@ -29,9 +29,18 @@ function applyRanked(players, games, asOf) {
 }
 const day = (d) => Date.parse(d + 'T00:00:00Z');
 
+// A game saved under old names (last-full.json's games come from main's collector, which doesn't rename) carries
+// current names, like the archive and the feed, or a renamed driver is split in two and the feed's points don't line up
+const NAME_LISTS = ['playerPoints', 'playerBlocks', 'playerFed', 'robots'];
+function renamed(g) {
+  const r = { ...g, A: (g.A || []).map(currentName), B: (g.B || []).map(currentName) };
+  for (const k of NAME_LISTS) if (Array.isArray(g[k])) r[k] = g[k].map((x) => (Array.isArray(x) ? [currentName(x[0]), ...x.slice(1)] : x));
+  return r;
+}
+
 // Games from the archive between two times (from inclusive, to exclusive), plus any extra games already in hand
 function archiveGames(from, to, extra = []) {
-  const games = new Map(extra.map((g) => [g.id, g]));
+  const games = new Map(extra.map((g) => [g.id, renamed(g)]));
   let added = 0;
   if (fs.existsSync(dir)) {
     for (const f of fs.readdirSync(dir).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f))) {
@@ -40,7 +49,11 @@ function archiveGames(from, to, extra = []) {
       for (const row of JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'))) {
         const r = Array.isArray(row?.a) && Array.isArray(row?.b) ? { ...row, a: row.a.map(currentName), b: row.b.map(currentName) } : row;
         const g = OVR.archiveGame(r);
-        if (g && !games.has(g.id) && g.at >= from && g.at < to) { games.set(g.id, g); added++; }
+        if (!g || !(g.at >= from && g.at < to)) continue;
+        const have = games.get(g.id);
+        // last-full.json's games (main's collector) carry no score: take the archive's, or the points model skips them
+        if (have) OVR.fillScore(have, g);
+        else { games.set(g.id, g); added++; }
       }
     }
   }

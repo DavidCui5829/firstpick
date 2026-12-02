@@ -34,7 +34,7 @@
   // 35 (audit): a mode leans toward the driver's level in the modes they play, not Ranked OVR, which holds missing modes
   // near 75: a 2v2-only driver lost up to 2.6 on the 2v2 board for skipping 1v1 and 3v3. The few-game defense pull
   // fades by games, not rows (team games gave a defender one row per opposing driver, so it faded 2-3 times too fast).
-  const VERSION = 35;
+  const VERSION = 36;
   const MODES = [['1v1', 'm1_'], ['2v2', 'm2_'], ['3v3', 'm3_']];
   const rankedModeWeights = { '1v1': 1 / 3, '2v2': 1 / 3, '3v3': 1 / 3 };
   // Ranked share of Overall. 0.70 until model 26; the owner cut tournaments out (1: Overall is Ranked OVR). The tournament
@@ -245,6 +245,19 @@
     return ids;
   }
 
+  // Gives game g the score of `other`, the same game from another source (the archive), when g has none: main's
+  // collector saves profile games without a score, and the points model skips a game without one. The sides are matched
+  // by lineup, and a score that contradicts g's result is not taken. Returns whether it did.
+  function fillScore(g, other) {
+    if (!g || validScore(g.score) || !other || !validScore(other.score)) return false;
+    const names = (side) => (side || []).map(key).sort().join('\n');
+    const score = names(g.A) === names(other.A) && names(g.B) === names(other.B) ? other.score
+      : names(g.A) === names(other.B) && names(g.B) === names(other.A) ? [other.score[1], other.score[0]] : null;
+    if (!score || (g.y === 1 && score[0] < score[1]) || (g.y === 0 && score[0] > score[1])) return false;
+    g.score = score;
+    return true;
+  }
+
   // Copies a feed match's per-driver points, blocks, passing (fed) and robots onto a game we already have, but only when
   // the lineups and the final score match exactly. Returns whether it did.
   function attachFeedStats(g, f) {
@@ -254,6 +267,9 @@
     if (!redIsA && !(same(g.A, blue) && same(g.B, red))) return false;
     const score = redIsA ? f.s : [f.s[1], f.s[0]];
     if (validScore(g.score) && (g.score[0] !== score[0] || g.score[1] !== score[1])) return false;
+    // A game without a score (main's collector saves profile games without one) takes the feed's, unless it contradicts
+    // the recorded result; without a score the points model skips the game
+    if (!validScore(g.score) && !(g.y === 1 && score[0] < score[1]) && !(g.y === 0 && score[0] > score[1])) g.score = score;
     const list = (i, ok) => f.d.filter((x) => ok(x[i])).map((x) => [x[0], x[i]]);
     g.playerPoints = list(3, observed);
     g.playerBlocks = list(4, (v) => Number.isSafeInteger(v) && v >= 0);
@@ -849,7 +865,7 @@
 
   const api = { VERSION, MODES, rankedModeWeights, MISSING_KEEP, MODE_PULL, BORROW, LOW_TARGET, AGE_PENALTY, AGE_CAP, ageAdjustment, rankedWeight, TOURNAMENT_PRIOR, TOURNAMENT_PULL, tournamentShare, RANKED_HALF_LIFE, TOURNAMENT_HALF_LIFE, RANKED_WINDOW,
     PART_PULL, FEED_PULL, RESULT_PULL, CLIP, MODE_MIN_GAMES, modeGames, OVERALL_MIN_GAMES, scoredGames, recentWindows, scoringOverall,
-    actionShares, inactiveSplit, actionWeights, observed, validScore, completeGame, archiveGame, feedGame, attachFeedStats, likelyRanked, REMATCH_MINUTES, robotId, scoreRows, scoringModel,
+    actionShares, inactiveSplit, actionWeights, observed, validScore, completeGame, archiveGame, feedGame, fillScore, attachFeedStats, likelyRanked, REMATCH_MINUTES, robotId, scoreRows, scoringModel,
     feedingModel, rateMode, applyRanked, carriedDrivers, WIN_WEIGHT, EXPECT_SHARP, sharpen, XDEF_RHO, XDEF_PULL, ELITE_DEF, eliteInactive,
     rankPositions, rankedOverall, modeCounts, playedLevel, overall, tournamentBlend, archivedScale, weighted, round, recency };
   if (typeof module === 'object' && module.exports) module.exports = api;

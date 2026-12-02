@@ -52,7 +52,11 @@ window.FP_SCORE_RANKED = function (names, PRall, PEall, boards, now = Date.now()
   for (const r0 of archive || []) {
     const r = Array.isArray(r0?.a) && Array.isArray(r0?.b) ? { ...r0, a: r0.a.map(cur), b: r0.b.map(cur) } : r0;
     const game = window.FP_OVR.archiveGame(r);
-    if (game && G[game.mode] && !G[game.mode].has(game.id)) G[game.mode].set(game.id, game);
+    if (!game || !G[game.mode]) continue;
+    const have = G[game.mode].get(game.id);
+    // A profile game without a score takes the archive's (the points model needs one)
+    if (have) window.FP_OVR.fillScore(have, game);
+    else G[game.mode].set(game.id, game);
   }
 
   // FRSim's official match feed (build/feed): each driver's points, blocks, passing and robot are added to the games above

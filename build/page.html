@@ -1134,7 +1134,10 @@ dash.draw('you-top', (el) => {
   }
   el.classList.remove('dash-skeleton');
   el.append(FS.nameBlock('You', me.player));
-  FS.big(el, 'Overall OVR', String(me.overall), me.tourneyScore != null ? 'ranked ' + me.rankedOverall + ' · tournaments ' + me.tourneyScore : 'ranked only · no recent events', 'overall', me.player);
+  // Tournaments don't count toward Overall since model 26 (Overall is Ranked OVR), so the line only splits them when they do
+  const mixed = me.tourneyScore != null && me.overall !== me.rankedOverall;
+  FS.big(el, 'Overall OVR', String(me.overall), mixed ? 'ranked ' + me.rankedOverall + ' · tournaments ' + me.tourneyScore
+    : me.tourneyScore != null ? 'Ranked OVR · Tournament OVR ' + me.tourneyScore + ' is shown apart' : 'Ranked OVR', 'overall', me.player);
   FS.big(el, 'Overall rank', FS.rankText(me), me.overallRank ? 'of ' + FS.count + ' drivers' : FS.shortText(me), 'overallRank', me.player);
   FS.trendBox(el, me);
   FS.big(el, 'Total record', FS.recStr(me.tot_wins, me.tot_losses, me.tot_draws), (me.tot_games || 0) + ' games · ' + (me.tot_winPct != null ? me.tot_winPct + '% win' : 'no games'), 'tot_wins', me.player);
