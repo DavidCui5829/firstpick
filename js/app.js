@@ -994,7 +994,8 @@ dash.draw('ovrscale', (el) => {
   if (!P.length) return;
   const x = (v) => (Math.max(40, Math.min(99, v)) - 40) * 100 / 59;
   const bins = new Map();
-  for (const p of P) { const b = Math.round(p.overall); bins.set(b, [...(bins.get(b) || []), p]); }
+  // One column per whole number (75.0-75.9 sits just right of the 75 tick), so no column straddles a color cutoff
+  for (const p of P) { const b = Math.floor(p.overall) + 0.5; bins.set(b, [...(bins.get(b) || []), p]); }
   const box = document.createElement('div'); box.className = 'fp-strip';
   box.style.setProperty('--rows', Math.max(...[...bins.values()].map((l) => l.length)));
   const vals = P.map((p) => p.overall);
