@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>First Pick &middot; FRSim scouting</title>
   <meta name="description" content="OVR ratings, tournament brackets and match predictions for the top FRSim Rebuilt drivers.">
-  <meta name="theme-color" content="#3b82f6">
+  <meta name="theme-color" content="#0c1018">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="First Pick">
   <meta property="og:title" content="First Pick &middot; FRSim scouting">
@@ -17,7 +17,10 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://firstpicks.github.io/og.png">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/style.css?v=202612020414">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+  <link rel="stylesheet" href="css/style.css?v=202612021455">
 </head>
 <body>
 <div class="fs">
@@ -72,12 +75,12 @@
         <input id="fs-me" type="search" list="fs-names" placeholder="Your username" autocomplete="off" spellcheck="false">
       </div>
     </div>
-    <div class="fp-sub">
-      <p class="fs-update" id="fs-update" data-draw="update-timer" data-source="meta">—</p>
-      <span class="fs-muted" id="fs-me-note" data-draw="me-note" data-source="players tournament excluded">—</span>
-    </div>
     <datalist id="fs-names" data-draw="names" data-source="players tournament"></datalist>
   </header>
+  <div class="fp-sub">
+    <p class="fs-update" id="fs-update" data-draw="update-timer" data-source="meta">—</p>
+    <span class="fs-muted" id="fs-me-note" data-draw="me-note" data-source="players tournament excluded">—</span>
+  </div>
 
   <section class="fs-card fp-empty-note" id="fp-empty-note" hidden>
     <h2 id="fp-empty-title">No games yet</h2>
@@ -453,16 +456,16 @@
     var C = window.FP_SEASONS = {"current":"2","withData":["1","2"],"seasons":[{"id":"1","name":"Season 1","status":"ended","ranks":"s1","start":null,"ends":null,"ended":"2026-11-28"},{"id":"2","name":"Season 2","status":"live","ranks":"s2","start":"2026-11-28","ends":"2026-12-12","ended":null}]};
     // Seasons are no longer shown apart: every season with data is loaded and js/seasons.js combines them into one ranking
     window.FP_SEASON_SEL = { id: 'all', ids: C.withData, prev: null };
-    C.withData.forEach(function (id) { ['players','robots','teammates','rivals','tournament','events','playerEvents','excluded','eventQuals','eventPlayoffs','meta','history'].forEach(function (s) { document.write('<script src="seasons/' + id + '/' + s + '.js?v=202612020414"><\/script>'); }); });
+    C.withData.forEach(function (id) { ['players','robots','teammates','rivals','tournament','events','playerEvents','excluded','eventQuals','eventPlayoffs','meta','history'].forEach(function (s) { document.write('<script src="seasons/' + id + '/' + s + '.js?v=202612021455"><\/script>'); }); });
   })();
   </script>
-  <script src="js/aliases.js?v=202612020414"></script>
-  <script src="pipeline/ovr.js?v=202612020414"></script>
-  <script src="js/seasons.js?v=202612020414"></script>
-  <script src="js/predictions.js?v=202612020414"></script>
-  <script src="js/config.js?v=202612020414"></script>
-  <script src="js/runtime.js?v=202612020414"></script>
-  <script src="js/app.js?v=202612020414"></script>
+  <script src="js/aliases.js?v=202612021455"></script>
+  <script src="pipeline/ovr.js?v=202612021455"></script>
+  <script src="js/seasons.js?v=202612021455"></script>
+  <script src="js/predictions.js?v=202612021455"></script>
+  <script src="js/config.js?v=202612021455"></script>
+  <script src="js/runtime.js?v=202612021455"></script>
+  <script src="js/app.js?v=202612021455"></script>
   <script>FP_START();</script>
 </body>
 </html>

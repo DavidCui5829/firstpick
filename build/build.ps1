@@ -90,7 +90,7 @@ $html = @"
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>First Pick &middot; FRSim scouting</title>
   <meta name="description" content="OVR ratings, tournament brackets and match predictions for the top FRSim Rebuilt drivers.">
-  <meta name="theme-color" content="#3b82f6">
+  <meta name="theme-color" content="#0c1018">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="First Pick">
   <meta property="og:title" content="First Pick &middot; FRSim scouting">
@@ -102,6 +102,9 @@ $html = @"
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="$($siteUrl)og.png">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
   <link rel="stylesheet" href="css/style.css?v=$v">
 </head>
 <body>

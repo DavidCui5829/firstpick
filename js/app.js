@@ -355,7 +355,10 @@ FS.modeCard = (p, m, k, color, cmp) => {
   const tr = fr ? [fr, ((FS.rankSet().bands.find(([n]) => fr.startsWith(n)) || [, '#e8b100'])[1])] : FS.rank(p[k + 'rating'], p[k + 'board'], p[k + 'ratingSeason']);
   if (tr) { const chip = document.createElement('span'); chip.className = 'fs-tier'; chip.textContent = tr[0] + (p[k + 'ratingSeason'] && String(p[k + 'ratingSeason']) !== String(window.FP_SEASONS?.current) ? ' (S' + p[k + 'ratingSeason'] + ')' : ''); chip.style.setProperty('--tc', tr[1]); sk.append(chip); }
   const dl = document.createElement('dl'); dl.className = 'fs-kv';
-  const row = (a, text) => { const dt = document.createElement('dt'); dt.textContent = a; const dd = document.createElement('dd'); dd.textContent = text; dl.append(dt, dd); };
+  // The model's own numbers (points, defense, adjustments) go in a second list behind "How this OVR is built"
+  const built = document.createElement('dl'); built.className = 'fs-kv';
+  let into = dl;
+  const row = (a, text) => { const dt = document.createElement('dt'); dt.textContent = a; const dd = document.createElement('dd'); dd.textContent = text; into.append(dt, dd); };
   // A rating from an earlier season says so, since rank names and rating scales change between seasons
   const ratingFrom = p[k + 'ratingSeason'] && String(p[k + 'ratingSeason']) !== String(window.FP_SEASONS?.current) ? ' · Season ' + p[k + 'ratingSeason'] : '';
   row('Rating', p[k + 'rating'] == null ? '—' : FS.fmt(p[k + 'rating']) + (p[k + 'peak'] && p[k + 'peak'] !== p[k + 'rating'] ? ' (peak ' + FS.fmt(p[k + 'peak']) + ')' : '') + ratingFrom);
@@ -367,6 +370,7 @@ FS.modeCard = (p, m, k, color, cmp) => {
   row('Head-to-head', FS.rec(p[k + 'h2hWins'], p[k + 'h2hLosses']) + (p[k + 'bestWin'] ? ' · best win ' + p[k + 'bestWin'] : ''));
   row('Win margin', p[k + 'avgMargin'] == null ? '—' : (p[k + 'avgMargin'] > 0 ? '+' : '') + p[k + 'avgMargin'] + '% of points');
   if (p.wv === window.FP_OVR.VERSION) {
+    into = built;
     const delta = p[k + 'resultAdjustment'];
     const shares = (window.FP_DATA?.rankingSeasons || []).map((id) => [id, p[k + 'season' + id + 'Share']]).filter(([, s]) => s > 0);
     if (shares.length > 1) row('Seasons', shares.map(([id, s]) => 'Season ' + id + ' ' + Math.round(100 * s) + '%').join(' · '));
@@ -395,6 +399,7 @@ FS.modeCard = (p, m, k, color, cmp) => {
       row('Own mode OVR', p[k + 'ownSkill'] ?? '—');
       row('Other modes', (p[k + 'borrowAdjustment'] > 0 ? '+' : '') + p[k + 'borrowAdjustment'] + ' OVR (toward ' + window.FP_OVR.playedLevel(p, k) + ', the level in the modes played)');
     }
+    into = dl;
   } else if (m !== '1v1') row('Carried check', p[k + 'carry'] ? '−' + p[k + 'carry'] + ' (wins came with strong partners)' : 'No penalty');
   if (m !== '1v1') row('Best with',p[k + 'bestWith'] ? p[k + 'bestWith'] + ' (' + p[k + 'bestWithRec'] + ')' : '—');
   row('Best against', p[k + 'bestVs'] ? p[k + 'bestVs'] + ' (' + p[k + 'bestVsRec'] + ')' : '—');
@@ -404,6 +409,11 @@ FS.modeCard = (p, m, k, color, cmp) => {
   c.append(t, sk, FS.bar(p[k + 'skill'], color));
   if (sw.textContent) c.append(sw);
   c.append(FS.parts(p, k, color), dl);
+  if (built.childElementCount) {
+    const more = document.createElement('details'); more.className = 'fp-built';
+    const sum = document.createElement('summary'); sum.textContent = 'How this OVR is built';
+    more.append(sum, built); c.append(more);
+  }
   return c;
 };
 FS.big = (el, k, text, sub, field, player, src) => {
@@ -625,12 +635,11 @@ FS.lb = (tb, mode, draw) => {
         const asAverage = value == null && !k && FS.modern && /^m[123]_skill$/.test(field) && p.rankedOverall != null;
         const counted = asAverage ? (window.FP_OVR.modeCounts(p) || []).find((c) => c.k === field.slice(0, 3))?.counted : null;
         const as = counted == null ? '75' : String(Math.round(counted * 10) / 10);
+        // The weight is the same for every driver, so it sits in the tooltip; a mode with no score shows what it counts as
         if ((value != null || asAverage) && share > 0) {
-          const weight = document.createElement('small'); weight.className = 'fs-ranking-weight';
           const pct = Math.round(share * 1000) / 10 + '%';
-          const label = document.createElement('span'); label.className = 'label'; label.textContent = asAverage ? ' weight as ' + as : ' weight';
-          weight.title = asAverage ? pct + ' weight. No score in this mode, so it counts as ' + as + ': 30% of the way from 75 to their average in the other modes.' : pct + ' weight';
-          weight.append(pct, label); cell.append(weight);
+          cell.title = asAverage ? pct + ' weight. No score in this mode, so it counts as ' + as + ': 30% of the way from 75 to their average in the other modes.' : pct + ' weight';
+          if (asAverage) { const weight = document.createElement('small'); weight.className = 'fs-ranking-weight'; weight.textContent = 'counts as ' + as; cell.append(weight); }
         }
       }
       tr.append(cell);

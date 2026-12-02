@@ -1,26 +1,24 @@
-/* First Pick runs one deliberate look: an FRC arena at night. Colors are set for that dark theme only. */
+/* First Pick runs one deliberate look: a scoreboard by the pits. A calm dark field, solid panels, blue and red only where
+   they mean an alliance, amber only for "you". Numbers are set in a condensed cut of the same family, like a match display. */
 :root {
-  --color-bg: #070b18; --color-panel: rgba(15, 22, 44, .58); --color-fg: #eef2ff; --color-fg-muted: #9aa6c4; --color-border-line: rgba(160, 176, 224, .14);
-  --color-ok: #34d399; --color-warn: #fbbf24; --color-bad: #f87171;
-  --chart-1: #5b8dff; --chart-2: #ff6b5e; --chart-3: #f2c14e; --chart-4: #45c4b0;
-  --cds-chart-grid: rgba(255, 255, 255, .08); --cds-dur-slow: .45s; --cds-ease-out: cubic-bezier(.2, .8, .2, 1);
-  --font-anthropic-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --field: #0c1018; --panel: #141a25; --tile: #1a2130; --line: #242c3b; --line-hi: #34405a;
+  --ink: #e8ecf3; --ink-2: #c3cad8; --muted: #8f99ac;
+  --blue: #4a86ff; --red: #f2574c; --you: #f2b43a;
+  --color-bg: var(--field); --color-panel: var(--panel); --color-fg: var(--ink); --color-fg-muted: var(--muted); --color-border-line: var(--line);
+  --color-ok: #3fcf8e; --color-warn: #f2b43a; --color-bad: #f2574c;
+  --chart-1: #4a86ff; --chart-2: #f2574c; --chart-3: #f2b43a; --chart-4: #3fbfa8;
+  --cds-chart-grid: rgba(255, 255, 255, .07); --cds-dur-slow: .45s; --cds-ease-out: cubic-bezier(.2, .8, .2, 1);
+  --font-anthropic-sans: "Archivo", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --num: 72%;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
-html { background: #070b18; overflow-x: clip; }
+html { background: var(--field); overflow-x: clip; -webkit-text-size-adjust: 100%; }
 body { overflow-x: clip; }
 body {
   margin: 0; min-height: 100vh; color: var(--color-fg);
-  padding: 14px max(16px, env(safe-area-inset-right, 0px)) 48px max(16px, env(safe-area-inset-left, 0px));
-  background:
-    radial-gradient(60% 50% at 0% 0%, rgba(37, 99, 235, .38), transparent 70%),
-    radial-gradient(55% 45% at 100% 8%, rgba(220, 38, 38, .26), transparent 70%),
-    radial-gradient(70% 60% at 50% 110%, rgba(79, 70, 229, .22), transparent 70%),
-    linear-gradient(rgba(255, 255, 255, .025) 1px, transparent 1px) 0 0 / 44px 44px,
-    linear-gradient(90deg, rgba(255, 255, 255, .025) 1px, transparent 1px) 0 0 / 44px 44px,
-    linear-gradient(180deg, #070b18 0%, #0a1130 55%, #070b18 100%);
-  background-attachment: fixed;
+  padding: 12px max(16px, env(safe-area-inset-right, 0px)) 48px max(16px, env(safe-area-inset-left, 0px));
+  background: linear-gradient(180deg, #111725 0, var(--field) 420px) no-repeat, var(--field);
 }
 .fs { margin: 0 auto; }
 img { max-width: 100%; }
