@@ -2,6 +2,8 @@
 
 This folder holds the tests that every change to the OVR model in `build/pipeline/ovr.js` is checked with. They run on Linux with Node 22. `build-linux.sh` also needs `pwsh`, and `scan.js` needs Playwright. Run everything from the repo root. Output goes to `lab/bench/out/`, which git ignores.
 
+The David + Tommy merge used these tests: the result is `merge-report.md`, the council's record `council-2026-12-02.md`. The runs are `variants-*.json`; `appendix.js` turns their eval and list output into the report's appendix.
+
 ## Tests
 
 ### 1. Next-day holdout and backtest (main test)

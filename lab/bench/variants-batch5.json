@@ -1,0 +1,3 @@
+[
+  { "name": "rt_joint", "consts": { "RESULT_SCALE": "20", "RANKED_HALF_LIFE": "14", "MODE_PULL": "20", "CLIP": "1.5" } }
+]

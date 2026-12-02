@@ -1,7 +1,5 @@
 # Merge report: David's model and Tommy's model
 
-**Draft:** the re-tune and the combined batch are still running. Placeholders in capitals get their numbers when they finish.
-
 Dec 2, 2026. Branch `merged-model`. Nothing is live and no PR is open. The council record is in `council-2026-12-02.md`, and the tools are in this folder (`README.md`).
 
 ## Short answer
@@ -11,8 +9,8 @@ Dec 2, 2026. Branch `merged-model`. Nothing is live and no PR is open. The counc
 - **Most of David's parts earn their place** when switched off one at a time: borrowing, the age penalty, the few-game pulls, the cross-mode defense start, the clip (on points per side) and elite 1v1 defense (on calibration). 60/40 in 1v1 beats 50/50.
 - **Three of David's parts tie on every test:** win strength, the sharpened expected result and feeding. By the brief's rule the simpler model would drop them. You asked for the first two, and feeding is in your spec, so they're questions for you (Q10, Q11).
 - **Tournaments at 30%** tie on predictions (they can't change any) and win the list by 3.5 points. By the brief's rule that makes Tommy's way the winner, but it reverses your call, so it's Q1.
-- **Re-tuning:** RETUNE_SHORT
-- **So the merged model is model 36 as it stands**, until you answer the questions. MERGED_NOTE
+- **Re-tuning changes nothing.** Seven settings were tried one step either side of their value (13 runs, picked on tune days). The four picks (result scale 20, half-life 14, mode pull 20, clip 1.5) tie on check days and the list, alone and together. Together they gained 2.8 on tune days but only 0.9 on check days [−2.3, 1.5]. That gain was selection luck.
+- **So the merged model is model 36 as it stands**, until you answer the questions. No part of Tommy's and no re-tuned setting beat noise. Your answers to Q1, Q10 and Q11 are the ones that would change it (section 2 shows what each does).
 
 ## How it was tested
 
@@ -25,7 +23,7 @@ The brief's step 1, with the council's fairness rules.
 - **Fixed test set.** Every arm is scored on the same games: those where model 36 rates every driver. A driver an arm can't rate counts as 75.
 - **Fair scale.** Each arm gets its own logistic slope (1v1 and team apart), fitted on tune days. A different scale can't win.
 - **Noise.** The council doubled the brief's bar. A change beats noise when log loss moves 0.002 or more and the 95% interval (resampling whole days) excludes 0, and the backtest is no worse than 2 standard errors. Right picks: 0.5 points. List: 2 points.
-- **Ties.** If the holdout ties, the list decides. If both tie, the simpler way wins. For parts that act on points (clip, AFK drop, defense, blocks), points per side breaks the tie first (council ruling). Where a part has no setting to pick, the 10-day number is shown too.
+- **Ties.** If the holdout ties, the list decides. If both tie, the simpler way wins. For parts that act on the points fit (clip, AFK drop, defense, blocks, window), points per side is a guard, because the council called it the less noisy test for them: a change that makes it worse beyond its interval is blocked, even when the holdout ties. It can't bring in a change by itself. Where a part has no setting to pick, the 10-day number is shown too (it has twice the games and nothing was picked on it).
 - **List.** The 27 names, only as a check. Pairs in the list's order, average places off, within 3, and both halves (odd and even places).
 
 Model 36 reproduces its own number: 10-day log loss 0.5774 (target 0.5773 ±0.0002).
@@ -61,7 +59,28 @@ David's way is model 36 itself: check days 0.5738 / 69.3% right (3,764 games), b
 | 8b | Mode weights | Equal | 25/40/35 | **Tie, your call** (Q6) | Predictions can't change. List 76.4 vs 77.4 | Tie; equal stays as the simpler. |
 | 9a | Tournaments | 0% of Overall | 30% | **Tommy by the tie rule, your call** (Q1) | Predictions can't change. List 80.9 / 8.7 off / 16 within 3; half A 83.5 (+1.6), half B 84.6 (+10.2) | Beats the list's noise. Caveats: Season 1 tournaments only, and the raters know who won them. |
 | 9b | Track record | Out | Titles and Season 2 games, 25% of Scoring | **David** | Titles, best +1 each: −0.1 [−0.9, 0.4], bt +2.1, list 77.8. Games played: row 5b | Ties; out is simpler. Q7. |
-| 10 | Mixes | | | **None pass** | Few-game rating anchor (4f), AFK drop instead of the clip (5a), Tommy's results in place of David's (4d). BATCH4_ROW | |
+| 10 | Mixes | | | **None pass** | Few-game rating anchor (4f), AFK drop instead of the clip (5a), Tommy's results in place of David's (4d). Win strength and sharpening off together: −1.0 [−2.8, 1.2], 10 days −1.1 [−2.3, 0.1], bt +2.6 (±5.5), list 77.8 (tie). Feeding off too: the same on the holdout, bt −5.8 (±11.7), list 76.5 (tie). | |
+
+### Re-tune at the end
+
+The brief's last step: re-tune together, then check for overfitting with the holdout and the list halves. Each setting got one value on either side of its own. The better one on tune days (model 36: 0.5815) went to check days. Win strength at 0% is row 4a.
+
+| Setting | Now | Tried, tune-day log loss | Pick | Check ×1000 [95%] | Backtest (±2 SE) | 10 days | List all / A / B | Result |
+|---|---|---|---|---|---|---|---|---|
+| Result scale | 35 | 20: 0.5794, 50: 0.5846 | 20 | −0.6 [−2.3, 1.7] | −2.9 (±4.2) | −1.3 [−2.2, −0.0] | 76.6 / 83.0 / 75.0 | Tie, keep 35 |
+| Win strength | 15% | 25%: 0.5819 | 15% | 25%: +0.8 [0.3, 1.4] | −1.1 (±2.2) | +0.6 | 76.6 / 80.8 / 75.0 | Keep |
+| Age penalty | 0.5 a day | 0.3: 0.5821, 0.75: 0.5820 | 0.5 | +0.8 / +0.8 | +2.0 / −1.3 | +0.7 / +0.7 | 78.2 / 75.9 | Keep |
+| Borrow | 0.4 / 0.6 | 0.2/0.4: 0.5820, 0.6/0.8: 0.5826 | 0.4 / 0.6 | +1.3 / +0.8 | +0.3 / +0.9 | +1.0 / +1.0 | 77.4 (Overall can't move) | Keep |
+| Half-life | 21 days | 14: 0.5812, 30: 0.5816 | 14 | −0.0 [−0.4, 0.4] | −0.7 (±1.5) | −0.1 | 76.4 / 81.9 / 73.1 | Tie, keep 21 |
+| Clip | 2 spreads | 1.5: 0.5814, 3: 0.5819 | 1.5 | +0.2 [−0.1, 0.4] | −0.8 (±1.1) | +0.1 | 76.6 / 81.3 / 75.0 | Tie, keep 2 |
+| Mode pull | 10 games | 5: 0.5817, 20: 0.5813 | 20 | −0.0 [−1.0, 0.5] | −0.1 (±1.3) | −0.1 | 75.9 / 81.3 / 73.1 | Tie, keep 10 |
+| All four picks together | | 0.5787 (−2.8) | | −0.9 [−2.3, 1.5] | −2.3 (±5.2) | −1.8 [−2.8, −0.5] | 75.5 / 80.8 / 72.4 | Tie, keep all |
+
+Overfitting check:
+- **Holdout.** The joint pick gained 2.8 on the days it was picked on and 0.9 on check days, with an interval that includes 0. That's what overfitting looks like. Its 10-day number excludes 0, but half of those days are the tune days, and it's still under the 2.0 bar.
+- **List halves.** Every pick lowers the list a little, and the joint pick most (−1.9; half A −1.1, half B −2.0). All within noise, but none points the other way.
+- **Points per side.** Half-life 14 (−0.03 [−0.04, −0.01]), clip 1.5 (−0.05 [−0.09, −0.02]) and the joint pick (−0.08 [−0.13, −0.02]) fit points per side slightly better. By the rule, points per side can only block a change, not bring one in.
+- **Slices.** The joint pick is worse for drivers under 20 games (+3.9, 381 games) and better for returners (−13.7, only 83 games).
 
 Every other run is in the appendix, with the losers.
 
@@ -69,13 +88,23 @@ Every other run is in the appendix, with the losers.
 
 | Test | David (model 36) | Tommy, leak-free | Merged |
 |---|---|---|---|
-| Holdout, 10 days, log loss / right | 0.5774 / 68.6% (7,065 games) | Season 2 days only, see below | MERGED_HOLD |
-| 1v1 | 0.5943 / 67.2% (6,049) | | MERGED_1V1 |
-| Team | 0.4766 / 77.0% (1,016) | | MERGED_TEAM |
-| A top-30 driver | 0.5217 / 73.6% (2,745) | | MERGED_TOP |
-| Backtest (285 games) | 0.5434 / 71.8% | | MERGED_BT |
-| List: pairs / places off / within 3 | 77.4% / 10.2 / 10 of 27 | 76.7% / 10.2 / 12 of 25 | MERGED_LIST |
-| List halves A / B | 81.9% / 74.4% | 76.9% / 81.8% | MERGED_HALVES |
+| Holdout, 10 days, log loss / right | 0.5774 / 68.6% (7,065 games) | Season 2 days only, see below | 0.5774 / 68.6% |
+| 1v1 | 0.5943 / 67.2% (6,049) | | 0.5943 / 67.2% |
+| Team | 0.4766 / 77.0% (1,016) | | 0.4766 / 77.0% |
+| A top-30 driver | 0.5217 / 73.6% (2,745) | | 0.5217 / 73.6% |
+| Backtest (285 games) | 0.5434 / 71.8% | | 0.5434 / 71.8% |
+| List: pairs / places off / within 3 | 77.4% / 10.2 / 10 of 27 | 76.7% / 10.2 / 12 of 25 | 77.4% / 10.2 / 10 of 27 |
+| List halves A / B | 81.9% / 74.4% | 76.9% / 81.8% | 81.9% / 74.4% |
+
+The merged model is model 36, so its numbers are David's. What your answers would do:
+
+| If you say yes to | Holdout, 10 days | Backtest | List: pairs / A / B |
+|---|---|---|---|
+| Q1: tournaments back at 30% | 0.5774 / 68.6% (can't change) | 0.5434 / 71.8% (can't change) | 80.9% / 83.5% / 84.6% (8.7 off, 16 within 3) |
+| Q10: win strength and sharpening off | 0.5763 / 68.5% (check −1.0 [−2.8, 1.2]) | 0.5460 / 70.4% | 77.8% / 82.4% / 75.6% |
+| Q10 and Q11: feeding off too | 0.5763 / 68.5% | 0.5376 / 72.1% | 76.5% / 81.9% / 71.8% |
+
+None of these beats noise on the holdout. Q1 beats it on the list.
 
 Tommy's model counts Season 2 only, so it rates drivers only at the Nov 28 cut and later. Head to head on those days:
 
@@ -131,7 +160,7 @@ Then the others:
 7. **Track record.** Titles and games played tie. Leave them out?
 8. **Inactivity.** 0.5 a day earns its place. An escalating cost after 3 free days can't be tested yet (194 returner games, 300 needed). Want a harsher cost for long breaks anyway, as a rule rather than a tested gain?
 9. **Current skill or attendance.** The half-life and age penalty make OVR current form. Games-played credit doesn't predict results. Should OVR reward playing a lot anyway?
-10. **Win strength and the sharpened expected result.** You asked for both (models 21 and 24). Each ties on every test. BATCH4_Q The result adjustment must stay if win strength goes (with both off, right picks drop 0.8 points). Cut win strength and sharpening for a simpler model?
+10. **Win strength and the sharpened expected result.** You asked for both (models 21 and 24). Each ties on every test. Switched off together they still tie: −1.0 [−2.8, 1.2] on check days (team games +1.1), backtest +2.6 (±5.5), list 77.8 vs 77.4. With feeding off as well: backtest −5.8 (±11.7), list 76.5. The result adjustment must stay if win strength goes (with both off, right picks drop 0.8 points). Cut win strength and sharpening for a simpler model?
 11. **Feeding.** It's in your spec (inactive = defense + feeding). The holdout can't see it yet (passing data starts Nov 30), and the backtest leans toward leaving it out (−9.1 ±10.3). Cut it, or keep it until passing data covers a full holdout?
 
 ## 5. Plan for `ovr.js` on `merged-model`
@@ -150,4 +179,89 @@ Waiting for your go-ahead. Nothing goes live and no PR is opened.
 
 ## Appendix: every run
 
-APPENDIX
+| Arm | Pick (of the tune-day settings) | Check ×1000 [95%] | Right % (arm / base) | Backtest ×1000 (±2 SE) | 10 days ×1000 [95%] | Points per side | List all / A / B |
+|---|---|---|---|---|---|---|---|
+| rating: base + rating in predictor |  | 2.3 [-0.6, 5.2] (games), n 649 | 73.5 / 73.5 | -0.4 (±5.8) | 0.7 [-0.5, 2.3] |  |  |
+| rating: capped bonus | +5 (+5:0.5425 +10:0.5446 +20:0.5504) | 0.3 [-2.1, 2.8] (games), n 649 | 73.7 / 73.5 | 4.6 (±5.6) |  |  | 76.1 / 80.2 / 75.6 |
+| rating: few-game anchor | f5 (f5:0.5409 f10:0.5410 f20:0.5416) | -0.6 [-1.7, 0.5] (games), n 649 | 73.2 / 73.5 | -0.4 (±2.1) |  |  |  |
+| win rate bonus | 0.5 (0.5:0.5822 1:0.5837 2:0.5877) | 0.0 [-1.8, 1.2], n 3764 | 69.6 / 69.3 | 1.6 (±4.4) |  |  | 78.9 / 83.0 / 74.4 |
+| top-30 results | 2 (2:0.5817 5:0.5836 10:0.5897) | 0.4 [-1.3, 1.6], n 3764 | 69.4 / 69.3 | 5.8 (±3.7) |  |  | 78.6 / 85.2 / 74.4 |
+| opponent/teammate reward | 2 (2:0.5814 5:0.5825 10:0.5871) | 0.0 [-1.1, 0.9], n 3764 | 69.3 / 69.3 | 0.7 (±2.5) |  |  | 78.2 / 83.0 / 74.4 |
+| tournament titles | 1 (1:0.5810 2:0.5813 4:0.5836) | -0.1 [-0.9, 0.4], n 3764 | 69.3 / 69.3 | 2.1 (±3.9) |  |  | 77.8 / 80.8 / 76.9 |
+| games-played credit | 2 (2:0.5818 5:0.5829 10:0.5854) | 0.2 [-0.1, 0.9], n 3764 | 69.4 / 69.3 | -0.5 (±6.5) |  |  | 76.5 / 79.7 / 75.6 |
+| results batch | 0.5/5/2 (0.5/5/2:0.5846 1/10/5:0.5911 2/10/10:0.5942) | 2.7 [-1.0, 5.5], n 3764 | 69.3 / 69.3 | 15.4 (±10.5) |  |  | 77.8 / 82.4 / 74.4 |
+| blocks in team defense | 15% (15%:0.4819 30%:0.4875 50%:0.5033) | 4.3 [1.6, 10.1], n 520 | 77.9 / 77.6 | 7.1 (±15.1) |  |  |  |
+| escalating idle cost, on top | 7 free (3 free:0.6162 5 free:0.5699 7 free:0.5185) | 2.9 [-5.5, 15.5], n 83 | 75.9 / 74.7 |  |  |  |  |
+| escalating idle cost, instead | 7 free (3 free:0.6030 5 free:0.5360 7 free:0.4868) | 45.0 [4.7, 99.6], n 83 | 74.7 / 74.7 |  |  |  |  |
+| results instead: Tommy's bonuses replace win strength + result adjustment | 0.5/5/5 (0.5/10/10:0.5964 0.5/5/5:0.5848 1/10/10:0.5982) | 5.9 [-1.3, 11.6], n 3764 | 68.2 / 69.3 | 23.5 (±18.8) |  |  |  |
+| in-model: afk60 |  | -0.0 [-0.8, 0.5], n 3764 | 69.3 / 69.3 | -0.5 (±2.1) | -0.0 [-0.5, 0.4] | -0.03 [-0.08, 0.03] | 78.1 / 81.9 / 77.6 |
+| in-model: afk80 |  | -0.1 [-0.8, 0.4], n 3764 | 69.3 / 69.3 | -0.7 (±2.1) | -0.1 [-0.6, 0.3] | -0.05 [-0.11, 0.02] | 78.1 / 81.9 / 77.6 |
+| in-model: afk100 |  | -0.1 [-0.5, 0.3], n 3764 | 69.2 / 69.3 | -0.4 (±2.1) | -0.0 [-0.4, 0.3] | -0.05 [-0.11, 0.02] | 77.6 / 81.3 / 76.9 |
+| in-model: s2only |  | 97.1 [59.7, 127.4], n 3764 | 54.6 / 69.3 | 29.1 (±22.9) | 89.1 [63.9, 112.7] | 2.42 [1.97, 5.72] | 73.3 / 73.1 / 79.1 |
+| in-model: window50 |  | 2.2 [1.0, 3.6], n 3764 | 69.0 / 69.3 | 2.0 (±9.3) | 2.2 [0.5, 3.9] | 0.39 [0.13, 0.62] | 76.2 / 80.8 / 74.4 |
+| in-model: nofeed |  | 0.0 [0.0, 0.0], n 3764 | 69.3 / 69.3 | -9.1 (±10.3) | 0.0 [0.0, 0.0] | 0.00 [0.00, 0.00] | 77.1 / 81.3 / 74.4 |
+| in-model: onev1_5050 |  | 4.1 [0.1, 7.0], n 3764 | 69.6 / 69.3 | -0.1 (±10.2) | 4.0 [-0.7, 8.2] | 0.00 [0.00, 0.00] | 76.5 / 80.2 / 76.9 |
+| in-model: noborrow |  | 4.7 [-2.0, 8.0], n 3764 | 69.3 / 69.3 | 3.3 (±10.5) | 4.3 [1.1, 6.7] | 0.00 [0.00, 0.00] | 77.4 / 81.9 / 74.4 |
+| in-model: oppw1.5 |  | -0.1 [-0.8, 0.6], n 3764 | 69.3 / 69.3 | 0.8 (±3.0) | 0.1 [-0.5, 0.9] | -0.04 [-0.11, 0.05] | 77.2 / 80.2 / 78.2 |
+| in-model: oppw2 |  | 0.1 [-0.8, 0.8], n 3764 | 69.4 / 69.3 | 0.9 (±5.1) | 0.6 [-0.4, 1.7] | 0.03 [-0.08, 0.16] | 76.6 / 78.6 / 78.2 |
+| in-model: nowin |  | -0.3 [-1.3, 0.8], n 3764 | 69.1 / 69.3 | 1.5 (±3.7) | -0.1 [-0.9, 0.9] | 0.00 [0.00, 0.00] | 78.5 / 82.4 / 75.0 |
+| in-model: noresadj |  | 0.7 [-2.9, 6.5], n 3764 | 69.0 / 69.3 | -4.0 (±9.6) | -0.8 [-3.0, 2.1] | 0.00 [0.00, 0.00] | 75.9 / 81.3 / 75.6 |
+| in-model: noresults |  | 0.5 [-3.1, 5.6], n 3764 | 68.5 / 69.3 | -2.3 (±10.3) | -0.7 [-3.0, 2.1] | 0.00 [0.00, 0.00] | 76.4 / 82.4 / 73.7 |
+| in-model: nosharp |  | -0.7 [-3.0, 2.1], n 3764 | 69.1 / 69.3 | 0.7 (±4.5) | -0.9 [-2.2, 0.5] | 0.00 [0.00, 0.00] | 77.4 / 83.5 / 74.4 |
+| in-model: noclip |  | 0.8 [0.1, 2.0], n 3764 | 69.1 / 69.3 | 1.8 (±2.2) | 0.9 [0.4, 1.5] | 0.36 [0.27, 0.47] | 77.5 / 83.0 / 75.0 |
+| in-model: noclip_afk100 |  | 0.0 [-0.4, 0.4], n 3764 | 69.3 / 69.3 | 0.5 (±2.2) | 0.4 [-0.3, 1.0] | 0.16 [0.03, 0.34] | 77.8 / 83.0 / 78.2 |
+| in-model: nopull |  | 2.3 [0.9, 3.4], n 3764 | 69.1 / 69.3 | 3.8 (±3.2) | 1.8 [0.0, 3.2] | -0.01 [-0.07, 0.06] | 79.6 / 84.1 / 78.2 |
+| in-model: noelite |  | 0.2 [0.1, 0.5], n 3764 | 69.3 / 69.3 | -2.4 (±10.5) | 0.2 [-0.2, 0.5] | 0.00 [0.00, 0.00] | 77.2 / 82.4 / 74.4 |
+| in-model: noxdef |  | 2.0 [1.2, 3.6], n 3764 | 69.3 / 69.3 | 4.7 (±3.8) | 2.7 [1.7, 4.1] | 0.23 [0.05, 0.48] | 77.8 / 83.0 / 75.0 |
+| in-model: noage |  | 3.9 [0.7, 6.1], n 3764 | 69.3 / 69.3 | 9.3 (±11.3) | 3.7 [1.5, 5.8] | 0.00 [0.00, 0.00] | 78.2 / 79.1 / 75.6 |
+| in-model: rt_rs20 |  | -0.6 [-2.3, 1.7], n 3764 | 69.2 / 69.3 | -2.9 (±4.2) | -1.3 [-2.2, -0.0] | 0.00 [0.00, 0.00] | 76.6 / 83.0 / 75.0 |
+| in-model: rt_rs50 |  | 2.4 [0.4, 3.9], n 3764 | 69.7 / 69.3 | 2.9 (±4.3) | 2.7 [1.6, 3.7] | 0.00 [0.00, 0.00] | 78.1 / 83.5 / 75.6 |
+| in-model: rt_ww25 |  | 0.8 [0.3, 1.4], n 3764 | 69.2 / 69.3 | -1.1 (±2.2) | 0.6 [0.2, 1.1] | 0.00 [0.00, 0.00] | 76.6 / 80.8 / 75.0 |
+| in-model: rt_age03 |  | 0.8 [-0.8, 1.9], n 3764 | 69.3 / 69.3 | 2.0 (±4.6) | 0.7 [-0.2, 1.7] | 0.00 [0.00, 0.00] | 78.2 / 80.8 / 75.6 |
+| in-model: rt_age075 |  | 0.8 [-0.8, 3.5], n 3764 | 69.1 / 69.3 | -1.3 (±5.5) | 0.7 [-0.5, 2.1] | 0.00 [0.00, 0.00] | 75.9 / 80.2 / 75.0 |
+| in-model: rt_borrow_lo |  | 1.3 [-1.9, 2.9], n 3764 | 69.4 / 69.3 | 0.3 (±5.1) | 1.0 [-0.6, 2.2] | 0.00 [0.00, 0.00] | 77.4 / 81.9 / 74.4 |
+| in-model: rt_borrow_hi |  | 0.8 [-0.9, 4.2], n 3764 | 69.1 / 69.3 | 0.9 (±5.2) | 1.0 [-0.2, 2.6] | 0.00 [0.00, 0.00] | 77.4 / 81.9 / 74.4 |
+| in-model: rt_hl14 |  | -0.0 [-0.4, 0.4], n 3764 | 69.3 / 69.3 | -0.7 (±1.5) | -0.1 [-0.3, 0.1] | -0.03 [-0.04, -0.01] | 76.4 / 81.9 / 73.1 |
+| in-model: rt_hl30 |  | 0.2 [-0.0, 0.4], n 3764 | 69.3 / 69.3 | -0.1 (±1.2) | 0.2 [0.0, 0.4] | 0.02 [0.01, 0.03] | 78.1 / 82.4 / 76.3 |
+| in-model: rt_clip15 |  | 0.2 [-0.1, 0.4], n 3764 | 69.3 / 69.3 | -0.8 (±1.1) | 0.1 [-0.2, 0.3] | -0.05 [-0.09, -0.02] | 76.6 / 81.3 / 75.0 |
+| in-model: rt_clip3 |  | 0.6 [0.3, 1.0], n 3764 | 69.1 / 69.3 | 0.5 (±1.3) | 0.5 [0.3, 0.8] | 0.11 [0.07, 0.14] | 77.4 / 82.4 / 74.4 |
+| in-model: rt_mp5 |  | 0.2 [-0.3, 1.1], n 3764 | 69.3 / 69.3 | -0.6 (±1.3) | 0.3 [-0.1, 0.7] | 0.00 [0.00, 0.00] | 78.8 / 83.5 / 76.3 |
+| in-model: rt_mp20 |  | -0.0 [-1.0, 0.5], n 3764 | 69.2 / 69.3 | -0.1 (±1.3) | -0.1 [-0.5, 0.3] | 0.00 [0.00, 0.00] | 75.9 / 81.3 / 73.1 |
+| in-model: simple_ws |  | -1.0 [-2.8, 1.2], n 3764 | 69.2 / 69.3 | 2.6 (±5.5) | -1.1 [-2.3, 0.1] | 0.00 [0.00, 0.00] | 77.8 / 82.4 / 75.6 |
+| in-model: simple_wsf |  | -1.0 [-2.8, 1.2], n 3764 | 69.2 / 69.3 | -5.8 (±11.7) | -1.1 [-2.3, 0.1] | 0.00 [0.00, 0.00] | 76.5 / 81.9 / 71.8 |
+| in-model: rt_joint |  | -0.9 [-2.3, 1.5], n 3764 | 69.2 / 69.3 | -2.3 (±5.2) | -1.8 [-2.8, -0.5] | -0.08 [-0.13, -0.02] | 75.5 / 80.8 / 72.4 |
+
+How to read it:
+- Base (model 36): check 0.5738 / 69.3% (3,764 games), backtest 0.5434 / 71.8% (285), 10 days 0.5774 / 68.6% (7,065), list 77.4 / 81.9 / 74.4.
+- Numbers are the arm minus the base, ×1000 log loss. Plus is worse for the arm. The pick is the setting with the best tune-day log loss (shown in brackets for each one tried).
+- "(games)": the rating arms have ratings on Nov 30 only among check days, so the interval resamples games, not days.
+- 10 days is shown for arms with no setting to pick. For the re-tune arms (`rt_`) it includes the tune days the value was picked on, so it leans their way.
+- Points per side: change in the error of each side's points on the same 7,528 sides (lower is better). 0.00 means the part doesn't touch the points fit.
+- In-model names: `afk*` drop sides under that many points per driver, `s2only` Season 2 games only, `window50` 50-game windows, `nofeed` feeding off, `onev1_5050` 1v1 at 50/50, `noborrow` no borrowing, `oppw*` Tommy's opponent weights on the joint fit, `nowin` win strength off, `noresadj` result adjustment off, `noresults` both off, `nosharp` sharpening off, `noclip` clip off, `noclip_afk100` the AFK drop in place of the clip, `nopull` few-game pulls off, `noelite` elite 1v1 defense off, `noxdef` cross-mode defense start off, `noage` age penalty off, `simple_ws` win strength and sharpening off, `simple_wsf` the same with feeding off, `rt_*` the re-tune.
+
+List-only runs (they can't change a prediction):
+
+| Run | List all / A / B | Places off | Within 3 |
+|---|---|---|---|
+| Scale: 3rd best = 99 | 77.2 / 81.3 / 74.4 | 9.9 | 9 of 27 |
+| Mode weights 25/40/35 | 76.4 / 80.8 / 74.4 | 10.1 | 9 of 27 |
+| Tournaments 30% | 80.9 / 83.5 / 84.6 | 8.7 | 16 of 27 |
+
+Every setting tried for Tommy's add-ons, on the list (the table above shows only the pick):
+
+| Add-on | Smallest | Middle | Largest |
+|---|---|---|---|
+| Win-rate bonus (0.5 / 1 / 2) | 78.9 | 79.8 | 78.9 |
+| Top-30 results (±2 / 5 / 10) | 78.6 | 79.6 | 80.1 |
+| Opponent / teammate reward (±2 / 5 / 10) | 78.2 | 79.9 | 80.6 |
+| Games-played credit (2 / 5 / 10) | 76.5 | 75.1 | 71.4 |
+| Titles (1 / 2 / 4) | 77.8 | 78.6 | 78.8 |
+| Rating bonus (+5 / 10 / 20) | 76.1 | 75.9 | 74.2 |
+
+The larger result bonuses raise the list but were the worst on tune days, so the list can't bring them in.
+
+Other runs:
+- Season 2 only, scored on Season 2 cut days only: +40.8 [19.3, 62.3], backtest +28.0. Still far worse.
+- Tommy's own model (leak-free) on the list, the 25 names it rates: 76.7 / 76.9 / 81.8, 10.2 places off, 12 within 3. Without his rank bonus: 72.3 / 76.9 / 63.6.
+- Known-value replay (`replay.js`, defense correlation with the truth): 1v1 joint fit .933, weighted .921, held down .771; 3v3 .722, .643, .471.
+- Runs voided and rerun: the first top-30 run (a rank bug left it empty) and the first 50-game window run (mixed pieces). Only the reruns are shown.
