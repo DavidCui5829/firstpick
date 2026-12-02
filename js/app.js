@@ -771,8 +771,8 @@ FS.HELP_LIST = [
   ['Overall', 'Last played', 'The date of your most recent ranked game.', ['Days since played']],
 
   ['Mode stats', 'Rating', 'Your FRSim ranked rating. It is shown for reference and is not part of OVR. A rating from an earlier season is marked with that season.', ['Rating score', 'Average rating', 'FRSim rating']],
-  ['Mode stats', 'Active', 'Scoring: what you add to your side\'s score with an average robot against average defense, compared with the other rated drivers. 50% of the mix in 1v1, 60% in 2v2 and 3v3.', ['Active contribution']],
-  ['Mode stats', 'Inactive', 'Defense (points prevented) plus feeding (fuel passed). 50% of the mix in 1v1, 40% in 2v2 and 3v3. Defense counts more than feeding. Blocks don\'t count.', ['Inactive contribution']],
+  ['Mode stats', 'Active', 'Scoring: what you add to your side\'s score with an average robot against average defense, compared with the other rated drivers. 60% of the mix in every mode.', ['Active contribution']],
+  ['Mode stats', 'Inactive', 'Defense (points prevented) plus feeding (fuel passed). 40% of the mix in every mode. Defense counts more than feeding. Blocks don\'t count. In 1v1, the part above 95 counts double.', ['Inactive contribution']],
   ['Mode stats', 'Results', 'OVR added or taken away for winning more or less than both sides\' scoring, defense and robots predicted. Small samples count less: it reaches half its full size after about 40 games.', []],
   ['Mode stats', 'Starting OVR', 'The weighted mix of the driver’s measured actions and the baseline, before applying the result adjustment.', []],
   ['Mode stats', 'Best rating', 'The driver\'s highest current rating in any of the three modes, with the in-game rank it gives.', []],

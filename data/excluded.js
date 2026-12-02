@@ -1,5 +1,5 @@
 (window.FP_DATA = window.FP_DATA || {}).excluded = [
-{"player":"JohnDoe","hoursPlayed":6.3,"accountAgeDays":17,"bestRating":1312,"rankedGames":76,"overallBefore":71,"reason":"Only 6.3 hours played (account 17 days old), but rated up to 1312"},
+{"player":"JohnDoe","hoursPlayed":5,"accountAgeDays":17,"bestRating":1178,"rankedGames":56,"overallBefore":67,"reason":"Only 5 hours played, but scored 67 skill"},
 {"player":"PranavPandian","hoursPlayed":13.8,"accountAgeDays":10,"bestRating":1065,"rankedGames":29,"overallBefore":61,"reason":"Only 13.8 hours played, but scored 61 skill"},
-{"player":"7407stuypulsefan","hoursPlayed":2.3,"accountAgeDays":12,"bestRating":864,"rankedGames":9,"overallBefore":60,"reason":"Only 2.3 hours played, but scored 60 skill"}
+{"player":"7407stuypulsefan","hoursPlayed":2.3,"accountAgeDays":12,"bestRating":864,"rankedGames":9,"overallBefore":62,"reason":"Only 2.3 hours played, but scored 62 skill"}
 ];

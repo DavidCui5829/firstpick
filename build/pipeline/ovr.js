@@ -30,7 +30,7 @@
   // 32: each mode OVR leans toward the driver's Ranked OVR (BORROW 0.4 in 1v1, 0.6 in team modes). Holdout checks found
   // a driver's other modes still predicted results after the mode's own OVR (1v1 z +4.7, team +2.3); the modes still
   // average to the same Ranked OVR, so Overall stays put and mode boards and predictions improve.
-  const VERSION = 33;
+  const VERSION = 34;
   const MODES = [['1v1', 'm1_'], ['2v2', 'm2_'], ['3v3', 'm3_']];
   const rankedModeWeights = { '1v1': 1 / 3, '2v2': 1 / 3, '3v3': 1 / 3 };
   // Ranked share of Overall. 0.70 until model 26; the owner cut tournaments out (1: Overall is Ranked OVR). The tournament
@@ -103,8 +103,12 @@
   // points prevented: how far opponents score below what they (and their robots) usually would. FRSim's block count
   // doesn't count; a block that costs the other side points is already in points prevented.
   // Elite defense (model 34, the owner: "low level of defense doesn't affect a match that much, but a high level defense
-  // really does"): the part of an Inactive score above ELITE_DEF[mode][0] counts ELITE_DEF[mode][1] extra.
-  const ELITE_DEF = { '1v1': [90, 0], '2v2': [90, 0], '3v3': [90, 0] };
+  // really does"): the part of an Inactive score above ELITE_DEF[mode][0] counts ELITE_DEF[mode][1] extra. At 60/40
+  // Chromey1714 (1v1 Inactive 116, next best 96.5) won 137 of 201 holdout games against 122 expected. 1v1 above 95 counted
+  // double: expected 135, drivers with Inactive 90+ still calibrated (543 won, 548 expected), 1v1 error unchanged (0.5941).
+  // Low defense showed no matching softness (drivers under 65 lose more than expected, not less). The same in team modes
+  // gained nothing there and put David #1 overall, so it is 1v1 only.
+  const ELITE_DEF = { '1v1': [95, 1], '2v2': [90, 0], '3v3': [90, 0] };
   const eliteInactive = (mode, v) => v == null ? v : v + ELITE_DEF[mode][1] * Math.max(0, v - ELITE_DEF[mode][0]);
   const inactiveSplit = (mode) => mode === '1v1' ? { stops: 35 / 55, feeds: 20 / 55 } : { stops: 30 / 50, feeds: 20 / 50 };
   const actionWeights = (mode) => {
@@ -828,7 +832,7 @@
   const api = { VERSION, MODES, rankedModeWeights, MISSING_KEEP, MODE_PULL, BORROW, LOW_TARGET, AGE_PENALTY, AGE_CAP, ageAdjustment, rankedWeight, TOURNAMENT_PRIOR, TOURNAMENT_PULL, tournamentShare, RANKED_HALF_LIFE, TOURNAMENT_HALF_LIFE, RANKED_WINDOW,
     PART_PULL, FEED_PULL, RESULT_PULL, CLIP, MODE_MIN_GAMES, modeGames, OVERALL_MIN_GAMES, scoredGames, recentWindows, scoringOverall,
     actionShares, inactiveSplit, actionWeights, observed, validScore, completeGame, archiveGame, feedGame, attachFeedStats, likelyRanked, REMATCH_MINUTES, robotId, scoreRows, scoringModel,
-    feedingModel, rateMode, applyRanked, carriedDrivers, WIN_WEIGHT, EXPECT_SHARP, sharpen, XDEF_RHO, XDEF_PULL,
+    feedingModel, rateMode, applyRanked, carriedDrivers, WIN_WEIGHT, EXPECT_SHARP, sharpen, XDEF_RHO, XDEF_PULL, ELITE_DEF, eliteInactive,
     rankPositions, rankedOverall, modeCounts, overall, tournamentBlend, archivedScale, weighted, round, recency };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else globalThis.FP_OVR = api;
