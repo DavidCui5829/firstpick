@@ -602,3 +602,42 @@ label.fp-chip:hover { background: var(--field); }
 /* How it works: the explainer list spans the card and flows in two columns on wide screens */
 #view-about .fs-key .fp-howlist { grid-column: 1 / -1; display: block; columns: 2 380px; column-gap: 40px; margin: 4px 0 0; max-width: none; }
 #view-about .fs-key .fp-howlist li { break-inside: avoid; margin: 0 0 12px; }
+
+/* Detail on demand: tabs, the mode card's grouped Details, short lists that open to a top 10, grouped wide tables */
+.fp-tabs { display: grid; gap: 14px; min-width: 0; }
+.fp-tabs > .fs-seg { justify-self: start; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.fp-tabpanel { min-width: 0; }
+.fp-tabpanel > .fs-list { margin-top: 0; }
+.fp-tabpanel > .fp-quick { margin: 0; }
+.fp-tabpanel > .fs-head { gap: 8px; }
+.fp-built .fp-group { margin-top: 14px; }
+.fp-built .fp-group h4 { margin: 0 0 6px; font-size: 12px; font-weight: 650; color: var(--ink); }
+.fp-built .fp-group .fs-kv { margin-top: 0; }
+.fs-you-top > .fp-wide { flex-basis: 100%; grid-column: 1 / -1; }
+.fp-morebtn { justify-self: start; margin-top: 6px; padding: 4px 0; border: 0; background: none; font: inherit; font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer; }
+.fp-morebtn:hover { color: var(--ink); }
+.fs-awards > .fp-allawards { grid-column: 1 / -1; justify-self: center; }
+.fp-grouped tr.fp-groups { display: none; }
+.fs-all .fp-grouped tr.fp-groups { display: table-row; }
+.fp-grouped tr.fp-groups th { position: static; cursor: default; padding-bottom: 4px; border-bottom: 0; color: var(--ink); font-weight: 650; }
+.fs-all .fp-grouped .gs { border-left: 1px solid var(--line); }
+/* Rank column stays narrow so names start near the left; the tournament board is compact until "Show all stats" */
+.fs-ranking-table th:first-child, .fp-grouped tr:last-child th:first-child { width: 64px; }
+.fs:not(.fs-all) #t-board .fs-scroll { width: fit-content; max-width: 100%; }
+.fs:not(.fs-all) #t-board .fp-grouped { width: auto; min-width: min(560px, 100%); }
+.fs .fs-plain-btn[aria-pressed="true"] { background: var(--tile); color: var(--ink); border-color: var(--line-hi); }
+/* Opening one card's Details doesn't stretch the cards beside it */
+.fs-modes { align-items: start; }
+.fs-awards { align-items: start; }
+.fp-tabs > .fs-seg { flex-wrap: nowrap; }
+@media (max-width: 600px) {
+  .fs .fp-tabs > .fs-seg button { padding: 6px 10px; }
+  /* Phone boards: drop the little bars so every counted column fits */
+  .fs-ranking-table .fs-sk .fs-bar, #t-board .fs-sk .fs-bar { display: none; }
+  .fs-ranking-table th, .fs-ranking-table td { padding-left: 5px; padding-right: 5px; }
+  .fs-ranking-table .fp-heat { min-width: 34px; padding: 1px 4px; font-size: 14px; }
+  .fs-ranking-table th:first-child { width: 36px; }
+  .fs-ranking-table th { white-space: normal; line-height: 1.25; }
+  .fs-ranking-table td:nth-child(2) { max-width: 86px; }
+  .fs-ranking-table .fs-ranking-weight { display: block; white-space: normal; line-height: 1.2; }
+}

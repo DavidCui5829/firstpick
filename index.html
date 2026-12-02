@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=202612021455">
+  <link rel="stylesheet" href="css/style.css?v=202612021506">
 </head>
 <body>
 <div class="fs">
@@ -91,10 +91,17 @@
     <section class="fs-card you" id="you">
       <div class="fs-you-top" data-draw="you-top"></div>
       <div class="fs-modes" data-draw="you-modes"></div>
-      <div class="fs-people">
-        <div id="you-partners"><h3>Best partners</h3><div class="fs-list" data-draw="you-partners" data-source="teammates"></div></div>
-        <div id="you-rivals"><h3>Matchups</h3><div class="fs-list" data-draw="you-rivals" data-source="rivals"></div></div>
-        <div id="you-robots"><h3>Your best robots</h3><div class="fs-list" data-draw="you-robots" data-source="robots players"></div></div>
+      <div class="fp-tabs" data-tabs="you" id="you-more">
+        <div class="fs-seg" role="group" aria-label="More about you">
+          <button type="button" data-tab="Highlights" aria-pressed="true">Highlights</button>
+          <button type="button" data-tab="Partners" aria-pressed="false">Partners</button>
+          <button type="button" data-tab="Matchups" aria-pressed="false">Matchups</button>
+          <button type="button" data-tab="Robots" aria-pressed="false">Robots</button>
+        </div>
+        <div class="fp-tabpanel" data-tab="Highlights" data-draw="you-highlights" data-source="players tournament"></div>
+        <div class="fp-tabpanel" data-tab="Partners" id="you-partners" hidden><div class="fs-list" data-draw="you-partners" data-source="teammates"></div></div>
+        <div class="fp-tabpanel" data-tab="Matchups" id="you-rivals" hidden><div class="fs-list" data-draw="you-rivals" data-source="rivals"></div></div>
+        <div class="fp-tabpanel" data-tab="Robots" id="you-robots" hidden><div class="fs-list" data-draw="you-robots" data-source="robots players"></div></div>
       </div>
     </section>
   </div>
@@ -191,18 +198,8 @@
         <button type="button" class="fs-plain-btn fs-allbtn" aria-pressed="false">Show all stats</button>
       </div>
       <div class="fs-scroll">
-        <table class="fs-table" data-source="tournament" data-row-key="player" data-sort-draw="t-body">
-          <thead><tr>
-            <th class="n" data-field="tournamentRank">#</th><th data-field="player">Driver</th><th data-field="tournamentPower">Tournament OVR</th>
-            <th class="n" data-field="eventScore">Event score</th><th class="n" data-field="overall">Ranked OVR</th><th class="n" data-field="points">Points</th>
-            <th class="n" data-field="events">Events</th><th class="n" data-field="titles">Titles</th><th class="n" data-field="finals">Finals</th><th class="n" data-field="top4">Top 4</th>
-            <th class="n" data-field="qualWins">Qual W</th><th class="n" data-field="qualLosses">Qual L</th><th class="n" data-field="qualSos">Qual SOS</th>
-            <th class="n" data-field="playoffWins">Playoff W</th><th class="n" data-field="playoffLosses">Playoff L</th><th class="n" data-field="playoffSos">Playoff SOS</th>
-            <th class="n" data-field="captain">As captain</th><th class="n" data-field="firstPick">As 1st pick</th><th class="n" data-field="secondPick">As 2nd pick</th>
-            <th class="n" data-field="captainTitles">Captain titles</th><th class="n" data-field="firstPickTitles">1st pick titles</th><th class="n" data-field="secondPickTitles">2nd pick titles</th>
-            <th class="n" data-field="comebackSeries">Comebacks</th><th class="n" data-field="lowerBracketWins">Lower bracket W</th><th class="n" data-field="lowerBracketTitles">Lower bracket titles</th>
-            <th class="n" data-field="clutchWins">Clutch W</th><th class="n" data-field="upsetWins">Upset W</th><th class="n" data-field="avgOppStrength">Avg opponent</th><th data-field="bestQualRank">Best qual rank</th>
-          </tr></thead>
+        <table class="fs-table fp-grouped" data-source="tournament" data-row-key="player" data-sort-draw="t-body">
+          <thead><tr class="fp-groups"></tr><tr></tr></thead>
           <tbody data-draw="t-body"></tbody>
         </table>
       </div>
@@ -456,16 +453,16 @@
     var C = window.FP_SEASONS = {"current":"2","withData":["1","2"],"seasons":[{"id":"1","name":"Season 1","status":"ended","ranks":"s1","start":null,"ends":null,"ended":"2026-11-28"},{"id":"2","name":"Season 2","status":"live","ranks":"s2","start":"2026-11-28","ends":"2026-12-12","ended":null}]};
     // Seasons are no longer shown apart: every season with data is loaded and js/seasons.js combines them into one ranking
     window.FP_SEASON_SEL = { id: 'all', ids: C.withData, prev: null };
-    C.withData.forEach(function (id) { ['players','robots','teammates','rivals','tournament','events','playerEvents','excluded','eventQuals','eventPlayoffs','meta','history'].forEach(function (s) { document.write('<script src="seasons/' + id + '/' + s + '.js?v=202612021455"><\/script>'); }); });
+    C.withData.forEach(function (id) { ['players','robots','teammates','rivals','tournament','events','playerEvents','excluded','eventQuals','eventPlayoffs','meta','history'].forEach(function (s) { document.write('<script src="seasons/' + id + '/' + s + '.js?v=202612021506"><\/script>'); }); });
   })();
   </script>
-  <script src="js/aliases.js?v=202612021455"></script>
-  <script src="pipeline/ovr.js?v=202612021455"></script>
-  <script src="js/seasons.js?v=202612021455"></script>
-  <script src="js/predictions.js?v=202612021455"></script>
-  <script src="js/config.js?v=202612021455"></script>
-  <script src="js/runtime.js?v=202612021455"></script>
-  <script src="js/app.js?v=202612021455"></script>
+  <script src="js/aliases.js?v=202612021506"></script>
+  <script src="pipeline/ovr.js?v=202612021506"></script>
+  <script src="js/seasons.js?v=202612021506"></script>
+  <script src="js/predictions.js?v=202612021506"></script>
+  <script src="js/config.js?v=202612021506"></script>
+  <script src="js/runtime.js?v=202612021506"></script>
+  <script src="js/app.js?v=202612021506"></script>
   <script>FP_START();</script>
 </body>
 </html>
