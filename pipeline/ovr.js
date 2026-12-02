@@ -733,7 +733,9 @@
   // The three modes with rankedModeWeights. A mode the driver has no score in counts 30% of the way from average (75) toward
   // their own average in the modes they play (a mode from few games keeps games / (games + MODE_PULL) of its distance from that), so playing every mode well still ranks above skipping one; with no score
   // in any mode there is none.
-  function acrossModes(player, field) {
+  // What each mode counts as in that mix: { mode, k, own (the mode's value, null if missing), counted, weight }. The page's
+  // "why is X ahead" box reads it too.
+  function modeCounts(player, field = 'skill') {
     // Ranked OVR is built from each mode's own OVR (before BORROW leans it toward Ranked OVR)
     const read = (k) => field === 'skill' && Number.isFinite(player[k + 'ownSkill']) ? player[k + 'ownSkill'] : player[k + field];
     const played = MODES.map(([, k]) => read(k)).filter(Number.isFinite);
@@ -742,7 +744,11 @@
     const value = (k) => { const v = read(k), g = player[k + 'resultGames'];
       if (!Number.isFinite(v)) return missing;
       return MODE_PULL > 0 && Number.isFinite(g) ? missing + (v - missing) * g / (g + MODE_PULL) : v; };
-    return round(weighted(MODES.map(([mode, k]) => [value(k), rankedModeWeights[mode]])));
+    return MODES.map(([mode, k]) => ({ mode, k, own: Number.isFinite(read(k)) ? read(k) : null, counted: value(k), weight: rankedModeWeights[mode] }));
+  }
+  function acrossModes(player, field) {
+    const counts = modeCounts(player, field);
+    return counts ? round(weighted(counts.map((c) => [c.counted, c.weight]))) : null;
   }
   const rankedOverall = (player) => acrossModes(player, 'skill');
   // Scoring across modes (the overall board's Scoring column): each mode's active part, mixed the same way
@@ -818,7 +824,7 @@
     PART_PULL, FEED_PULL, RESULT_PULL, CLIP, MODE_MIN_GAMES, modeGames, OVERALL_MIN_GAMES, scoredGames, recentWindows, scoringOverall,
     actionShares, inactiveSplit, actionWeights, observed, validScore, completeGame, archiveGame, feedGame, attachFeedStats, likelyRanked, REMATCH_MINUTES, robotId, scoreRows, scoringModel,
     feedingModel, rateMode, applyRanked, carriedDrivers, WIN_WEIGHT, EXPECT_SHARP, sharpen, XDEF_RHO, XDEF_PULL,
-    rankPositions, rankedOverall, overall, tournamentBlend, archivedScale, weighted, round, recency };
+    rankPositions, rankedOverall, modeCounts, overall, tournamentBlend, archivedScale, weighted, round, recency };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else globalThis.FP_OVR = api;
 })();

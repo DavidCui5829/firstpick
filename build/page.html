@@ -468,8 +468,10 @@ section[id], [data-lb] { scroll-margin-top: 110px; }
     <details id="pred-method">
       <summary>How the prediction works</summary>
       <ul>
-        <li>It blends three things for the chosen mode. Rating gap counts 45%: a 200-point gap is about a 76% favorite on its own. Head-to-head strength counts 35%: how each driver has done against the actual opponents they've faced. Mode OVR counts 20%.</li>
-        <li>Teams are compared by their average rating and Mode OVR, and their total head-to-head strength.</li>
+        <li>It blends two things for the chosen mode. The Mode OVR gap counts 90%. The FRSim rating gap counts 10%.</li>
+        <li>With equal ratings, a Mode OVR gap of 6 in 1v1 makes about a 74% favorite. In 2v2 and 3v3 a gap of 4 does.</li>
+        <li>Teams are compared by their average rating and average Mode OVR.</li>
+        <li>Mode OVR called more games right than the rating did, so it counts most.</li>
         <li>Mode OVR already counts how recent a driver's games are, so the prediction adds no separate penalty for not playing.</li>
         <li>A driver with no stats in that mode uses their best rating in another mode. A tournament-only driver uses 1,000 unless you type a rating. A driver with no Mode OVR counts as average (75).</li>
       </ul>
@@ -1687,18 +1689,52 @@ FS.PART_WORDS = { cRating: ['have a higher rating', 'rating score'], cWin: ['win
 FS.whyReasons = (a, b) => {
   const reasons = [], youAhead = [];
   if (FS.modern) {
-    const OVR = window.FP_OVR;
-    const match = (text, av, bv) => {
-      if (av == null || bv == null || av === bv) return;
-      if (av > bv) reasons.push({ impact: av - bv, text: a.player + ' has ' + av + ' ' + text + '. You have ' + bv + '.' });
-      else youAhead.push(text + ' (you ' + bv + ', them ' + av + ')');
-    };
-    match('ranked OVR', a.rankedOverall, b.rankedOverall);
+    const OVR = window.FP_OVR, r1 = (v) => Math.round(v * 10) / 10;
+    const ca = OVR.modeCounts(a), cb = OVR.modeCounts(b);
+    if (ca && cb) {
+      const total = ca.reduce((t, c) => t + c.weight, 0) || 1;
+      // The parts of a Mode OVR, roughly what each adds: the two action parts at their shares (less win strength's
+      // share), then results, win strength, age
+      const parts = (k, mode) => {
+        const sh = (p) => p[k + 'shares'] || {}, ww = OVR.WIN_WEIGHT[mode] || 0;
+        const act = (p) => (sh(p).points || 0), ina = (p) => (sh(p).stops || 0) + (sh(p).feeds || 0);
+        const both = (f, w) => a[k + f] == null || b[k + f] == null ? null : w * (a[k + f] - b[k + f]);
+        return [
+          ['scoring (Active)', both('pointsScore', (1 - ww) * (act(a) + act(b)) / 2), 'pointsScore'],
+          ['defense and feeding (Inactive)', both('inactiveScore', (1 - ww) * (ina(a) + ina(b)) / 2), 'inactiveScore'],
+          ['results for the level of their opponents (Results)', both('resultAdjustment', 1), 'resultAdjustment'],
+          ['win strength', ww ? both('winOvr', ww) : null, 'winOvr'],
+          ['newer games (Age)', both('ageAdjustment', 1), 'ageAdjustment']
+        ].filter(([, d]) => d != null && d >= 0.5).sort((x, y) => y[1] - x[1]).slice(0, 2);
+      };
+      ca.forEach((x, i) => {
+        const y = cb[i], d = (x.counted - y.counted) * x.weight / total, m = x.mode, k = x.k;
+        if (Math.abs(d) < 0.3) return;
+        if (d < 0) { youAhead.push(m + ' (you ' + r1(y.own ?? y.counted) + ', them ' + r1(x.own ?? x.counted) + ')'); return; }
+        let text;
+        const gb = OVR.modeGames(b, k);
+        if (y.own == null) text = m + ': you have no ' + m + ' OVR, so it counts as ' + r1(y.counted) + ' (30% of the way from 75 to your average in your other modes). ' + a.player + ' counts ' + r1(x.counted) + '.';
+        else {
+          text = m + ': ' + a.player + ' is ' + r1(x.own) + ' and you are ' + r1(y.own) + '.';
+          const why = x.own > y.own ? parts(k, m) : [];
+          if (why.length) text += ' The biggest differences: ' + why.map(([w, v, f]) => w + ' (' + (v > 0 ? '+' : '') + r1(v) + ': ' + r1(a[k + f]) + ' vs your ' + r1(b[k + f]) + ')').join(' and ') + '.';
+          if (gb < 30 && y.counted < y.own) text += ' You have only ' + gb + ' ' + m + ' games, so yours counts partly like a missing mode (' + r1(y.counted) + ').';
+        }
+        reasons.push({ impact: d, text: text + ' Each mode is a third of Ranked OVR, so this is ' + r1(d) + ' of the gap.' });
+      });
+    } else {
+      const match = (text, av, bv) => {
+        if (av == null || bv == null || av === bv) return;
+        if (av > bv) reasons.push({ impact: av - bv, text: a.player + ' has ' + av + ' ' + text + '. You have ' + bv + '.' });
+        else youAhead.push(text + ' (you ' + bv + ', them ' + av + ')');
+      };
+      match('ranked OVR', a.rankedOverall, b.rankedOverall);
+    }
     const impact = (p) => OVR.overall(p.rankedOverall, p.tourneyScore, p.tourneyGames) - p.rankedOverall;
     const d = impact(a) - impact(b);
-    if (d > 0) reasons.push({ impact: d, text: 'Tournament OVR changes the gap by ' + OVR.round(d) + ' points. ' +
+    if (d > 0.05) reasons.push({ impact: d, text: 'Tournament OVR changes the gap by ' + OVR.round(d) + ' points. ' +
       a.player + ' has ' + (a.tourneyScore ?? 'no recorded') + ' tournament OVR. You have ' + (b.tourneyScore ?? 'no recorded') + '.' });
-    if (d < 0) youAhead.push('tournament adjustment');
+    if (d < -0.05) youAhead.push('tournament adjustment');
     if (!reasons.length && a.overall === b.overall) reasons.push({ impact: 0, text: 'The overall scores are tied. Ranked OVR and driver name break ties.' });
     return { reasons: reasons.sort((x, y) => y.impact - x.impact), youAhead };
   }
@@ -1763,13 +1799,18 @@ FS.versus = (a, b) => {
   const r = FS.rows('rivals').find((x) => x.player === a && x.opponent === b); if (r) return [r.wins, r.losses];
   const s = FS.rows('rivals').find((x) => x.player === b && x.opponent === a); return s ? [s.losses, s.wins] : null;
 };
+/* The match predictor's blend: Mode OVR gap 90%, FRSim rating gap 10% (Elo: 400 points is 10 to 1). An OVR gap of
+   5.25 in 1v1 or 3.5 in 2v2 and 3v3 is one unit of log-odds, fitted on the 10-day holdout (model 32). On 90 archive games
+   after the scoring time this called 72 right; the old blend (rating 45%, head-to-head strength 35%, OVR 20%) 62. The
+   head-to-head strength from sampled profile games added nothing (61 right on its own) and is left out. */
+FS.PRED_W = { rating: 0.1, ovr: 0.9 };
+FS.OVR_LOGIT = { 1: 5.25, 2: 3.5, 3: 3.5 };
+FS.predictP = (dRating, dOvr, size) => 1 / (1 + Math.exp(-(FS.PRED_W.rating * dRating * Math.LN10 / 400 + FS.PRED_W.ovr * dOvr / FS.OVR_LOGIT[size])));
 /* One driver against one driver in a mode: same blend as the match predictor */
 FS.duel = (a, b, k) => {
   const ra = a[k + 'rating'], rb = b[k + 'rating']; if (ra == null || rb == null) return null;
   const dR = (ra - 8 * (a.inactivityPenalty || 0)) - (rb - 8 * (b.inactivityPenalty || 0));
-  const dS = (a[k + 'strength'] ?? (ra - 1350) / 300) - (b[k + 'strength'] ?? (rb - 1350) / 300);
-  const dK = ((a[k + 'skill'] ?? a.overall ?? 75) - (b[k + 'skill'] ?? b.overall ?? 75)) / 6.5;
-  return 1 / (1 + Math.exp(-(0.45 * dR * Math.LN10 / 400 + 0.35 * dS + 0.2 * dK)));
+  return FS.predictP(dR, (a[k + 'skill'] ?? a.overall ?? 75) - (b[k + 'skill'] ?? b.overall ?? 75), Number(k[1]));
 };
 
 dash.draw('compare', (el) => {
@@ -2445,12 +2486,9 @@ dash.draw('predict', (el) => {
   const A = side('a'), B = side('b');
   if (A.length < FS.pmode || B.length < FS.pmode) { const p = document.createElement('p'); p.className = 'fs-muted'; p.textContent = 'Fill in ' + FS.pmode + (FS.pmode === 1 ? ' driver' : ' drivers') + ' on each side to see a prediction.'; el.append(p); return; }
   const avg = (a, f) => a.reduce((s, x) => s + x[f], 0) / a.length;
-  const sum = (a, f) => a.reduce((s, x) => s + x[f], 0);
   const dR = avg(A, 'rating') - avg(B, 'rating');
-  const dS = (sum(A, 'strength') - sum(B, 'strength')) / Math.sqrt(FS.pmode);
-  const dK = (avg(A, 'skill') - avg(B, 'skill')) / 6.5;
-  const logit = 0.45 * dR * Math.LN10 / 400 + 0.35 * dS + 0.2 * dK;
-  const pa = 1 / (1 + Math.exp(-logit));
+  const dK = avg(A, 'skill') - avg(B, 'skill');
+  const pa = FS.predictP(dR, dK, FS.pmode);
   const pct = Math.round(pa * 100);
   const names = (a) => a.map((x) => x.name).join(' + ');
   const odds = document.createElement('div'); odds.className = 'fs-odds';
@@ -2467,8 +2505,8 @@ dash.draw('predict', (el) => {
   const dl = document.createElement('dl'); dl.className = 'fs-kv';
   const row = (a, b) => { const dt = document.createElement('dt'); dt.textContent = a; const dd = document.createElement('dd'); dd.textContent = b; dl.append(dt, dd); };
   row('Average rating', FS.fmt(Math.round(avg(A, 'rating'))) + ' vs ' + FS.fmt(Math.round(avg(B, 'rating'))) + ' (' + (dR >= 0 ? '+' : '') + Math.round(dR) + ' blue)');
-  row('Head-to-head strength', (dS >= 0 ? 'Blue ' : 'Red ') + 'ahead by ' + Math.abs(dS).toFixed(2));
-  row('Average skill', Math.round(avg(A, 'skill')) + ' vs ' + Math.round(avg(B, 'skill')));
+  const r1 = (v) => Math.round(v * 10) / 10;
+  row('Average Mode OVR', r1(avg(A, 'skill')) + ' vs ' + r1(avg(B, 'skill')) + ' (' + (dK >= 0 ? '+' : '') + r1(dK) + ' blue)');
   const who = document.createElement('div'); who.className = 'fs-list';
   FS.list(who, [...A.map((x) => ['Blue · ' + x.name, FS.fmt(Math.round(x.rating)) + ' (' + x.src + (x.pen ? ', -' + x.pen + ' inactive' : '') + ')']), ...B.map((x) => ['Red · ' + x.name, FS.fmt(Math.round(x.rating)) + ' (' + x.src + (x.pen ? ', -' + x.pen + ' inactive' : '') + ')'])]);
   el.append(odds, split, verdict, dl, who);
