@@ -137,6 +137,49 @@ if (at >= 0) {
   console.log(`Re-scored season ${id} (${players.length} drivers; rated ${rated}) as of ${s.ended} with model ${OVR.VERSION}: ${added} archived games.`);
   // --events: also re-score that season's tournaments, reading the official events again from FRSim's public event data
   if (args.includes('--events')) rescoreEvents(id, players, asOf, rows).catch((error) => { console.error(error); process.exit(1); });
+} else if (args[0] === '--history') {
+  // The OVR trend line and the weekly movers read only history days saved with the current model (VERSION), so every
+  // model change used to blank them. This re-scores each earlier day of the current season (up to HISTORY_DAYS back) that
+  // isn't at the current model, as of the end of that day: that day's games and earlier, the drivers from the last full
+  // collection. Today is left to history.ps1. Run by history.ps1 after each update; a day already at the model is skipped.
+  //   node build/pipeline/rescore.js --history
+  const HISTORY_DAYS = 10;
+  const histFile = path.join(root, 'data', 'history.json');
+  const hist = fs.existsSync(histFile) ? JSON.parse(fs.readFileSync(histFile, 'utf8').replace(/^﻿/, '') || '{}') : {};
+  const iso = (t) => new Date(t).toISOString().slice(0, 10);
+  const now = Date.now(), today = iso(now);
+  const cur = season.seasons.find((s) => String(s.id) === String(season.current));
+  const first = Math.max(cur?.start ? day(cur.start) : 0, day(today) - HISTORY_DAYS * 864e5);
+  const stale = [];
+  for (let t = first; t < day(today); t += 864e5) {
+    const rows = Object.values(hist[iso(t)] || {});
+    if (!rows.length || rows.some((r) => r[7] !== OVR.VERSION)) stale.push(iso(t));
+  }
+  if (!stale.length) { console.log(`History: every day since ${iso(first)} is at model ${OVR.VERSION}.`); process.exit(0); }
+  const out = JSON.parse(fs.readFileSync(path.join(__dirname, 'last-full.json'), 'utf8').replace(/^﻿/, ''));
+  if (!Array.isArray(out.players)) throw new Error('last-full.json has no drivers to re-score');
+  const { games: archived } = archiveGames(0, now, out.games || []);
+  const { games: all } = withFeed(archived, 0, now);
+  const base = out.players.filter((p) => !p.carried);
+  base.push(...OVR.carriedDrivers(base, EARLIER.players));
+  const tfile = path.join(root, 'data', 'tournament.json');
+  const tournaments = new Map((fs.existsSync(tfile) ? JSON.parse(fs.readFileSync(tfile, 'utf8').replace(/^﻿/, '') || '[]') : []).map((t) => [t.player, t]));
+  for (const d of stale) {
+    const asOf = Math.min(day(d) + 864e5, now);
+    const players = JSON.parse(JSON.stringify(base));
+    applyRanked(players, all.filter((g) => g.at < asOf), asOf);
+    const snap = {};
+    for (const p of players) {
+      // Same row as history.ps1; a tournament counts only once it had been played by then
+      const t = tournaments.get(p.player), tk = t && Number.isFinite(t.ovrAt) && t.ovrAt < asOf ? t : null;
+      snap[p.player] = [p.rankedOverall ?? null, p.m1_skill ?? null, p.m2_skill ?? null, p.m3_skill ?? null, p.m1_rating ?? null, p.m2_rating ?? null,
+        p.m3_rating ?? null, OVR.VERSION, tk?.ovr ?? null, p.m1_games ?? null, p.m2_games ?? null, p.m3_games ?? null, tk?.ovrWeight ?? null, tk?.ovrAt ?? null];
+    }
+    hist[d] = snap;
+    console.log(`History: ${d} re-scored with model ${OVR.VERSION} (${players.filter((p) => p.rankedOverall != null).length} drivers rated).`);
+  }
+  const keep = Object.fromEntries(Object.keys(hist).sort().slice(-90).map((d) => [d, hist[d]]));
+  fs.writeFileSync(histFile, JSON.stringify(keep));
 } else {
   const outFile = args[0];
   if (!outFile) { console.error('Usage: node build/pipeline/rescore.js <output.json>  |  --season <ended season id>'); process.exit(1); }

@@ -34,12 +34,16 @@
   // 35 (audit): a mode leans toward the driver's level in the modes they play, not Ranked OVR, which holds missing modes
   // near 75: a 2v2-only driver lost up to 2.6 on the 2v2 board for skipping 1v1 and 3v3. The few-game defense pull
   // fades by games, not rows (team games gave a defender one row per opposing driver, so it faded 2-3 times too fast).
-  const VERSION = 36;
+  // 37 (the owner's answers after the David + Tommy merge): tournaments count 30% of Overall again; win strength, the
+  // sharpened expected result and feeding are off. Each tied on every test, so the simpler model wins. Each is one
+  // setting here (rankedWeight, WIN_WEIGHT, EXPECT_SHARP, inactiveSplit) and can come back by changing it.
+  const VERSION = 37;
   const MODES = [['1v1', 'm1_'], ['2v2', 'm2_'], ['3v3', 'm3_']];
   const rankedModeWeights = { '1v1': 1 / 3, '2v2': 1 / 3, '3v3': 1 / 3 };
-  // Ranked share of Overall. 0.70 until model 26; the owner cut tournaments out (1: Overall is Ranked OVR). The tournament
-  // share below stays so it can be brought back by changing this one number.
-  const rankedWeight = 1;
+  // Ranked share of Overall; tournaments get the rest. 0.70 until model 26, 1 (no tournaments) in models 26-36, 0.70 again
+  // since model 37 (the owner's call: at 30% they agree better with top drivers' list, 80.9% vs 77.4%, and can't change a
+  // game prediction).
+  const rankedWeight = 0.70;
   // Older ranked games count less (the owner's call, model 22): a game's weight halves every 21 days, counted back from now.
   // This weights the scoring and defense fit, feeding, the result adjustment and win strength. The windows below still keep
   // each driver's most recent games only. 14 and 30 days did no better in the backtest; 7 did worse.
@@ -104,8 +108,8 @@
   // inactive: defense and feeding) weigh 50/50 in 1v1 and 60/40 in 2v2 and 3v3. Model 33 (the owner: "change what u see
   // fit"): 1v1 is 60/40 too. Holdout (10 days) 1v1 error 0.5977 -> 0.5941; 70/30 0.6025 and 80/20 0.6172 did worse.
   const actionShares = (mode) => mode === '1v1' ? { active: 0.60, inactive: 0.40 } : { active: 0.60, inactive: 0.40 };
-  // Inside inactive, defense and feeding keep the earlier spec's ratio (35:20 in 1v1, 30:20 in team modes). Defense is
-  // points prevented: how far opponents score below what they (and their robots) usually would. FRSim's block count
+  // Inside inactive, defense and feeding kept the earlier spec's ratio (35:20 in 1v1, 30:20 in team modes) until model 37,
+  // which turned feeding off (below). Defense is points prevented: how far opponents score below what they (and their robots) usually would. FRSim's block count
   // doesn't count; a block that costs the other side points is already in points prevented.
   // Elite defense (model 34, the owner: "low level of defense doesn't affect a match that much, but a high level defense
   // really does"): the part of an Inactive score above ELITE_DEF[mode][0] counts ELITE_DEF[mode][1] extra. At 60/40
@@ -113,9 +117,12 @@
   // double: expected 135, drivers with Inactive 90+ still calibrated (543 won, 548 expected), 1v1 error unchanged (0.5941).
   // Low defense showed no matching softness (drivers under 65 lose more than expected, not less). The same in team modes
   // gained nothing there and put David #1 overall, so it is 1v1 only.
+  // Feeding is off since model 37 (the owner's call): passing data only starts Dec 1, so no test can see it yet, and with
+  // it off the 10-day holdout is unchanged. Defense is all of inactive. Feeding is still measured and shown. To bring it
+  // back: { stops: 35 / 55, feeds: 20 / 55 } in 1v1 and { stops: 30 / 50, feeds: 20 / 50 } in team modes.
   const ELITE_DEF = { '1v1': [95, 1], '2v2': [90, 0], '3v3': [90, 0] };
   const eliteInactive = (mode, v) => v == null ? v : v + ELITE_DEF[mode][1] * Math.max(0, v - ELITE_DEF[mode][0]);
-  const inactiveSplit = (mode) => mode === '1v1' ? { stops: 35 / 55, feeds: 20 / 55 } : { stops: 30 / 50, feeds: 20 / 50 };
+  const inactiveSplit = () => ({ stops: 1, feeds: 0 });
   const actionWeights = (mode) => {
     const s = actionShares(mode), split = inactiveSplit(mode);
     return { points: s.active, stops: s.inactive * split.stops, feeds: s.inactive * split.feeds };
@@ -124,14 +131,17 @@
   // a team's is its drivers' average, and the gap sets the chance of winning (Bradley-Terry), fit over the games in the
   // drivers' windows. It is put on the OVR scale (75 average, 10 one spread) and mixed into the mode's OVR with this weight.
   // 1v1 keeps its result adjustment alone: there the opponent is the only other driver, which that adjustment already uses.
-  const WIN_WEIGHT = { '1v1': 0, '2v2': 0.15, '3v3': 0.15 };
+  // Off since model 37 (the owner's call: it tied on every test, so the simpler model wins). 0.15 in 2v2 and 3v3 brings it
+  // back; at 0 the fit doesn't run.
+  const WIN_WEIGHT = { '1v1': 0, '2v2': 0, '3v3': 0 };
   // How hard the win-strength fit pulls a driver toward average (as a prior on the logit scale), so few games stay modest
   const WIN_PRIOR = 1;
   // How sharply the expected result of a game follows the gap between the lineups (1: as the scoring fit predicts). Above 1
   // the level of opponents and teammates counts more: beating a stronger lineup earns more, beating a weaker one less.
   // 2 (model 24, the owner's ask to strengthen it), with RESULT_SCALE 35 so game predictions hold: an upset of a lineup
   // you'd beat 30% of the time earns about 5.5 times what beating one you'd beat 70% of the time does (was 2.3).
-  const EXPECT_SHARP = 2;
+  // Off (1) since model 37 (the owner's call: it tied on every test). RESULT_SCALE stays 35, as tested.
+  const EXPECT_SHARP = 1;
   // Team-mode defense starting point (model 25). Team defense has no per-driver data, so a driver who always plays with
   // the same strong teammates got a small share of the stops their side made (Chromey1714: 5 points in 3v3 while his
   // opponents scored about 56 under their usual). In 2v2 and 3v3 each driver's defense now starts from XDEF_RHO of their
@@ -562,7 +572,7 @@
         if (actions[metric]) actions[metric].score = round(actions[metric].raw);
       }
       // Inactive is defense and feeding, whichever are measured. Feeding gains its full weight as passing data builds up
-      // (FRSim records passing from Dec 1, 2026); until then defense carries inactive.
+      // (FRSim records passing from Dec 1, 2026). Its weight is 0 since model 37, so defense carries inactive.
       const inStops = actions.stops ? weights.stops : 0;
       const inFeeds = actions.feeds ? weights.feeds * actions.feeds.n / (actions.feeds.n + FEED_PULL) : 0;
       const inactive = eliteInactive(mode, inStops + inFeeds > 0
@@ -797,7 +807,7 @@
   // Scoring across modes (the overall board's Scoring column): each mode's active part, mixed the same way
   const scoringOverall = (player) => acrossModes(player, 'pointsScore');
 
-  // Ranked rankedWeight, tournaments the rest (0% since model 26). A tournament OVR from few games gives part of its share back to ranked; with no game
+  // Ranked rankedWeight, tournaments the rest (0% in models 26-36, 30% since 37). A tournament OVR from few games gives part of its share back to ranked; with no game
   // count given it counts in full.
   const tournamentShare = (games) => (1 - rankedWeight) * (Number.isFinite(games) ? games / (games + TOURNAMENT_PULL) : 1);
   // Joins tournament OVRs rated apart (each season rates its own tournaments). Each one weighs its recency-weighted games,

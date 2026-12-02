@@ -581,12 +581,12 @@ section[id], [data-lb] { scroll-margin-top: 110px; }
       <p class="fs-muted fp-tip">Click any stat name on the site to see what it means.</p>
       <div class="fs-key fp-how">
         <div class="fp-how-row"><h3>The scale<small>Each dot is a ranked driver.</small></h3><div data-draw="ovrscale" data-source="players"></div></div>
-        <div class="fp-how-row"><h3>What a mode OVR is made of</h3><div data-draw="howmix" data-source="meta"></div></div>
+        <div class="fp-how-row"><h3>What a mode OVR is made of<small>The same in 1v1, 2v2 and 3v3.</small></h3><div data-draw="howmix" data-source="meta"></div></div>
         <div class="fp-how-row"><h3>Who you play<small>Each game is judged against what both sides were expected to do.</small></h3><div data-draw="howresults" data-source="meta"></div></div>
         <div class="fp-how-row"><h3>Step by step</h3><div data-draw="howexample" data-source="players"></div></div>
         <div class="fp-how-row"><h3>Overall<small>A mode with few games counts closer to 75.</small></h3><div data-draw="howoverall" data-source="meta"></div></div>
         <div class="fp-how-row"><h3>Newer games count more</h3><div data-draw="howdecay" data-source="meta"></div></div>
-        <div class="fp-how-row"><h3>Not counted</h3><div class="fp-nots"><span><s>FRSim rating</s><small>shown, not used</small></span><span><s>Tournaments</s><small>have their own OVR</small></span><span><s>Blocks</s><small>points stopped count instead</small></span></div></div>
+        <div class="fp-how-row"><h3>Not counted</h3><div class="fp-nots"><span><s>FRSim rating</s><small>shown, not used</small></span><span><s>Feeding</s><small>shown, not used yet</small></span><span><s>Blocks</s><small>points stopped count instead</small></span></div></div>
         <div class="fp-how-row"><h3>To get a rank</h3><div data-draw="howgates" data-source="meta"></div></div>
         <div class="fp-how-row"><h3>Does it pick winners?</h3><div data-draw="howcheck" data-source="players eventQuals eventPlayoffs"></div></div>
         <details class="fp-built">
@@ -594,15 +594,14 @@ section[id], [data-lb] { scroll-margin-top: 110px; }
           <ul class="fp-howlist">
             <li><b>Scoring.</b> All games are fitted together. A side's points come from each driver's scoring, their robots and the other side's defense. In 2v2 and 3v3, FRSim's match feed gives each driver's own points, so no one gets credit for a partner's points.</li>
             <li><b>Defense.</b> How far below their usual your opponents score. FRSim doesn't say which teammate stopped the points, so in 2v2 and 3v3 your defense starts from your defense in other modes. One freak game, like a disconnect, can't add hundreds of points. New players count as weak defenders until their games say otherwise.</li>
-            <li><b>Feeding.</b> Fuel passed per game, from the match feed, which tracks passing since Dec 1. Until you have passing data, defense is all of Inactive.</li>
+            <li><b>Feeding.</b> Fuel passed per game, from the match feed, which tracks passing since Dec 1. It's shown but doesn't count yet, so defense is all of Inactive.</li>
             <li><b>Elite defense.</b> In 1v1, the part of Inactive above 95 counts double. Elite defenders win more than a straight line gives them.</li>
-            <li><b>Results.</b> Each game has an expected result from both sides' scoring, defense and robots. Upsets earn a lot and expected wins earn little. A short run counts little: results reach half their size after about 40 games.</li>
-            <li><b>Win strength.</b> 2v2 and 3v3 only, 15% of the mode OVR. Who wins, adjusted for teammates and opponents. Winning with a strong teammate counts less.</li>
+            <li><b>Results.</b> Each game has an expected result from both sides' scoring, defense and robots. Beating a stronger side earns more than beating a weaker one. A short run counts little: results reach half their size after about 40 games.</li>
             <li><b>Game age.</b> A game's weight halves every 21 days. A mode also loses 0.5 OVR for each day its games are older than usual, up to 30 days, and gains the same when they're newer. Players keep improving, so old wins say less.</li>
             <li><b>Other modes.</b> Good drivers are good in every mode. Each mode OVR moves part way toward your level in the modes you play: 40% in 1v1, 60% in 2v2 and 3v3. A mode you never play doesn't count. Overall uses each mode's own value.</li>
-            <li><b>Few games.</b> A part from only a few games sits near average until more games come in. In Overall, a mode with 10 games counts half and one with 30 counts three quarters.</li>
+            <li><b>Few games.</b> A part from only a few games sits near average until more games come in. In Ranked OVR, a mode with 10 games counts half and one with 30 counts three quarters.</li>
             <li><b>Where games come from.</b> Every ranked game since Nov 17, from FRSim's match feed. Before Dec 1 the feed doesn't mark ranked games, so a game counts unless the same players met again within 8 minutes (a private room).</li>
-            <li><b>Tournament OVR.</b> Worked out the same way from qualification and playoff games. A tournament's weight halves every 7 days before the latest one.</li>
+            <li><b>Tournament OVR.</b> Worked out the same way from qualification and playoff games. A tournament's weight halves every 7 days before the latest one. It's 30% of Overall. With few tournament games it counts less and Ranked OVR counts more.</li>
             <li><b>Seasons.</b> All seasons count as one ranking. Records add up across seasons.</li>
             <li><b>Tuning.</b> The settings were picked to agree with top drivers' own ranking, as long as game predictions got no worse.</li>
           </ul>
@@ -975,16 +974,18 @@ FS.parts = (p, k, color) => {
     head.append(document.createElement('span'), mark, document.createElement('span')); box.append(head);
     const parts = [
       ['Active', 'pointsScore', w.points || 0],
-      ['Inactive', 'inactiveScore', (w.stops || 0) + (w.feeds || 0)],
-      ['Defense', 'defenseScore', w.stops || 0, true],
-      ['Feeding', 'feedsScore', w.feeds || 0, true]
+      ['Inactive', 'inactiveScore', (w.stops || 0) + (w.feeds || 0)]
     ];
-    for (const [label, field, share, sub] of parts) {
+    // Defense and feeding show under Inactive only when they add something: while feeding counts (it doesn't since model
+    // 37; fuel fed is with the stats then), or when 1v1's elite bonus makes Inactive differ from defense
+    if (w.feeds) parts.push(['Defense', 'defenseScore', w.stops || 0, true], ['Feeding', 'feedsScore', w.feeds, true]);
+    else if (has('defenseScore') && has('inactiveScore') && FS.scoreText(p[k + 'defenseScore']) !== FS.scoreText(p[k + 'inactiveScore'])) parts.push(['Defense', 'defenseScore', w.stops || 0, true, ' before the 95+ bonus']);
+    for (const [label, field, share, sub, say] of parts) {
       const value = share ? p[k + field] : null;
       const r = document.createElement('div'); r.className = 'fs-part' + (sub ? ' sub' : '') + (value == null ? ' off' : '');
       const a = document.createElement('span'); a.textContent = label;
       const note = document.createElement('small'); note.className = 'fs-part-w';
-      note.textContent = share ? ' ' + Math.round(share * 100) + '%' : ' no data';
+      note.textContent = say || (share ? ' ' + Math.round(share * 100) + '%' : ' no data');
       a.append(note);
       r.append(a, FS.avgBar(value, color), FS.mark('span', FS.scoreText(value), k + field, p.player, 'pv'));
       box.append(r);
@@ -1051,8 +1052,10 @@ FS.modeCard = (p, m, k, color, cmp) => {
   row('Best robot', FS.bestRobotOf(p, k) || '—');
   row('Head-to-head', FS.rec(p[k + 'h2hWins'], p[k + 'h2hLosses']) + (p[k + 'bestWin'] ? ' · best win ' + p[k + 'bestWin'] : ''));
   row('Win margin', p[k + 'avgMargin'] == null ? '—' : (p[k + 'avgMargin'] > 0 ? '+' : '') + p[k + 'avgMargin'] + '% of points');
+  // Feeding is shown with the stats while it has no share of OVR (model 37)
+  if (p.wv === window.FP_OVR.VERSION && p[k + 'feedsN'] > 0 && !p[k + 'shares']?.feeds) row('Fuel fed / game', p[k + 'feedsRaw'] + ' (' + p[k + 'feedsAvg'] + ', robot taken out) · ' + p[k + 'feedsN'] + (p[k + 'feedsN'] === 1 ? ' game' : ' games'));
   into = built;
-  // The steps chart shows results, win strength, age and the other-modes lean; the rows stay as a fallback
+  // The steps chart shows results, age and the other-modes lean; the rows stay as a fallback
   const wf = FS.waterfall(p, k, m, color);
   if (p.wv === window.FP_OVR.VERSION) {
     const delta = p[k + 'resultAdjustment'];
@@ -1068,10 +1071,10 @@ FS.modeCard = (p, m, k, color, cmp) => {
     }
     // Relative to an average defender: positive means opponents score less than they usually do
     if (p[k + 'stopsN'] > 0) row('Points stopped / game', (p[k + 'stopsAvg'] > 0 ? '+' : '') + p[k + 'stopsAvg'] + ' · last ' + p[k + 'stopsN'] + ' games');
-    if (p[k + 'feedsN'] > 0) row('Fuel fed / game', p[k + 'feedsRaw'] + ' (' + p[k + 'feedsAvg'] + ', robot taken out) · ' + p[k + 'feedsN'] + (p[k + 'feedsN'] === 1 ? ' game' : ' games'));
+    if (p[k + 'feedsN'] > 0 && p[k + 'shares']?.feeds) row('Fuel fed / game', p[k + 'feedsRaw'] + ' (' + p[k + 'feedsAvg'] + ', robot taken out) · ' + p[k + 'feedsN'] + (p[k + 'feedsN'] === 1 ? ' game' : ' games'));
     if (!wf) row('Results', delta == null ? '—' : (delta > 0 ? '+' : '') + delta + ' OVR · last ' + p[k + 'resultGames'] + ' games');
-    // 2v2 and 3v3: who wins, adjusted for opponents and teammates (15% of the Mode OVR)
-    if (m !== '1v1' && !wf) row('Win strength', p[k + 'winOvr'] ?? '—');
+    // 2v2 and 3v3 until model 37: who wins, adjusted for opponents and teammates
+    if (p[k + 'winOvr'] != null && !wf) row('Win strength', p[k + 'winOvr']);
     // Older games count against the mode: 0.5 OVR per day their average age is past the mode's usual age, up to 30 days
     if (p[k + 'ageAdjustment'] != null && !wf) {
       const m = FS.meta() || {}, now = Date.parse(m.lightAt || m.fullAt || '') || Date.now();
@@ -1114,8 +1117,8 @@ FS.scaleW = (v) => v == null ? null : Math.max(0, Math.min(100, (v - 40) * 100 /
 FS.avgBar = (v, color) => { const b = FS.bar(FS.scaleW(v), color); b.classList.add('fp-avgbar'); return b; };
 FS.signed = (d) => (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(Math.round(d * 10) / 10).toFixed(1);
 // The steps add up exactly to the mode OVR: each part's share of the starting OVR, the result adjustment, win strength
-// (in team modes, what mixing it in moved; in 1v1 only the 99 cap can leave a gap here), game age and the lean toward
-// the driver's other modes
+// (when the mode mixes it in, what that moved; otherwise only the 40-99 bound can leave a gap here), game age and the
+// lean toward the driver's other modes
 FS.buildSteps = (p, k, m) => {
   const start = p[k + 'startingOvr'], final = p[k + 'skill'];
   if (p.wv !== window.FP_OVR.VERSION || start == null || final == null) return null;
@@ -1124,7 +1127,7 @@ FS.buildSteps = (p, k, m) => {
   const res = p[k + 'resultAdjustment'] || 0, age = p[k + 'ageAdjustment'] || 0, lean = p[k + 'borrowAdjustment'] || 0;
   const rest = (p[k + 'ownSkill'] ?? final - lean) - age - start - res;
   const steps = [['Active', scoring], ['Inactive', start - 75 - scoring], ['Results', res]];
-  if (m !== '1v1') steps.push(['Win strength', rest]); else if (Math.abs(rest) >= 0.3) steps.push(['Capped', rest]);
+  if (p[k + 'winOvr'] != null) steps.push(['Win strength', rest]); else if (Math.abs(rest) >= 0.3) steps.push(['Capped', rest]);
   steps.push(['Age', age], ['Other modes', lean]);
   return { steps: steps.filter(([, d]) => Math.abs(d) >= 0.05), final };
 };
@@ -1322,7 +1325,7 @@ dash.draw('you-top', (el) => {
   }
   el.classList.remove('dash-skeleton');
   el.append(FS.nameBlock('You', me.player));
-  // Tournaments don't count toward Overall since model 26 (Overall is Ranked OVR), so the line only splits them when they do
+  // Overall splits into ranked and tournaments when the driver has a Tournament OVR (30% since model 37; none in 26-36)
   const mixed = me.tourneyScore != null && me.overall !== me.rankedOverall;
   FS.big(el, 'Overall OVR', String(me.overall), mixed ? 'ranked ' + me.rankedOverall + ' · tournaments ' + me.tourneyScore : 'from ranked games', 'overall', me.player);
   FS.big(el, 'Overall rank', FS.rankText(me), me.overallRank ? 'of ' + FS.count + ' drivers' : FS.shortText(me), 'overallRank', me.player);
@@ -1369,9 +1372,9 @@ FS.setupRankingColumns = () => {
     const prefix = FS.MODES.find(([name]) => name === mode)?.[1];
     const rank = prefix ? prefix + 'rank' : 'overallRank';
     const columns = [[rank, '#', 'number'], ['player', 'Driver', 'driver']];
-    // The overall board shows only what Overall is made of: the three Mode OVRs. Ranked and Tournament OVR come back only
-    // while tournaments have a share (rankedWeight under 1; it is 1 since model 26, so Ranked OVR is Overall). Tournament
-    // OVR has its own board on the Tournaments page, and Scoring OVR is on each profile.
+    // The overall board shows only what Overall is made of: Ranked and Tournament OVR while tournaments have a share
+    // (rankedWeight under 1: 0.70 since model 37; it was 1 in models 26-36), and the three Mode OVRs Ranked is built from.
+    // Scoring OVR is on each profile.
     const split = !FS.modern || window.FP_OVR.rankedWeight < 1;
     if (!prefix) columns.push(['overall', 'Overall OVR', 'skill'], ...(split ? [['rankedOverall', 'Ranked OVR', 'ovr'], ['tourneyScore', 'Tournament OVR', 'ovr']] : []),
       ...FS.MODES.map(([name, k]) => [k + 'skill', name, 'ovr']));
@@ -1379,9 +1382,9 @@ FS.setupRankingColumns = () => {
       columns.push([prefix + 'skill', FS.modern ? 'Mode OVR' : 'Archived OVR', 'skill']);
       if (FS.modern) {
         // Exactly what the Mode OVR is built from: active (scoring) and inactive (defense and feeding), each with its
-        // weight for that driver, then the result adjustment (and win strength in 2v2 and 3v3)
+        // weight for that driver, then the result adjustment (and win strength while a mode mixes it in; none since model 37)
         columns.push([prefix + 'pointsScore', 'Active', 'ovr'], [prefix + 'inactiveScore', 'Inactive', 'ovr'],
-          [prefix + 'resultAdjustment', 'Results', 'adjustment'], ...(mode === '1v1' ? [] : [[prefix + 'winOvr', 'Win strength', 'ovr']]),
+          [prefix + 'resultAdjustment', 'Results', 'adjustment'], ...(window.FP_OVR.WIN_WEIGHT[mode] ? [[prefix + 'winOvr', 'Win strength', 'ovr']] : []),
           [prefix + 'ageAdjustment', 'Age', 'adjustment'], [prefix + 'borrowAdjustment', 'Other modes', 'adjustment']);
       }
     }
@@ -1409,8 +1412,8 @@ FS.overallRankingShares = (p) => {
   if (!FS.modern) return {};
   const { tournamentShare, rankedModeWeights } = window.FP_OVR;
   // Every mode keeps its weight: one not played counts 30% of the way from 75 to the driver's other modes (one from few games
-  // partly so, MODE_PULL; the shares shown stay the mode weights). Tournaments have
-  // no share since model 26 (tournamentShare is 0).
+  // partly so, MODE_PULL; the shares shown stay the mode weights). Tournaments take tournamentShare (30% at most since
+  // model 37, less with few tournament games).
   const t = p.tourneyScore == null ? 0 : tournamentShare(p.tourneyGames);
   return { rankedOverall: 1 - t, tourneyScore: t,
     ...Object.fromEntries(FS.MODES.map(([mode, k]) => [k + 'skill', rankedModeWeights[mode]])) };
@@ -1447,7 +1450,7 @@ FS.lb = (tb, mode, draw) => {
         if (!k && me?.overallRank && p.overallRank && p.overallRank < me.overallRank) cell.append(' ', FS.whyLink(p.player));
       } else if (kind === 'skill') {
         const bar = document.createElement('span'); bar.className = 'fs-sk';
-        bar.append(FS.heat(value, true), FS.bar(value == null ? value : Math.max(0, (value - 40) * 100 / 59), FS.color(p)));
+        bar.append(FS.heat(value, true), FS.avgBar(value, FS.color(p)));
         cell.append(bar);
       } else {
         cell.className = 'n';
@@ -1610,14 +1613,15 @@ dash.draw('ovrscale', (el) => {
   box.append(ticks);
   el.append(box);
 });
-// What a mode OVR is made of: the shares, as recipe bars (60/40 is the owner's spec; team modes mix in win strength)
+// What a mode OVR is made of: the shares, as recipe bars (60/40 is the owner's spec). Team modes mixed in win strength
+// until model 37; with it off every mode has the same recipe, so one row shows it.
 dash.draw('howmix', (el) => {
   el.replaceChildren();
-  const ws = window.FP_OVR.WIN_WEIGHT['2v2'] || 0;
-  for (const [label, parts] of [
-    ['1v1', [['Active', 0.6, 'a', 'scoring'], ['Inactive', 0.4, 'b', 'defense + feeding']]],
-    ['2v2, 3v3', [['Active', 0.6 * (1 - ws), 'a', 'scoring'], ['Inactive', 0.4 * (1 - ws), 'b', 'defense + feeding'], ['Win strength', ws, 'c', 'who wins']]]
-  ]) {
+  const O = window.FP_OVR, ws = O.WIN_WEIGHT['2v2'] || 0, inNote = O.inactiveSplit('1v1').feeds ? 'defense + feeding' : 'defense';
+  const one = [['Active', 0.6, 'a', 'scoring'], ['Inactive', 0.4, 'b', inNote]];
+  if (!ws) { el.append(FS.mix(one)); return; }
+  for (const [label, parts] of [['1v1', one],
+    ['2v2, 3v3', [['Active', 0.6 * (1 - ws), 'a', 'scoring'], ['Inactive', 0.4 * (1 - ws), 'b', inNote], ['Win strength', ws, 'c', 'who wins']]]]) {
     const r = document.createElement('div'); r.className = 'fp-mixrow';
     const l = document.createElement('span'); l.className = 'fp-mixrow-l'; l.textContent = label;
     r.append(l, FS.mix(parts)); el.append(r);
@@ -1654,10 +1658,17 @@ dash.draw('howexample', (el) => {
   cap.textContent = (p === me ? 'Your' : p.player + '\'s') + ' 2v2 OVR';
   el.append(cap, FS.waterfall(p, 'm2_', '2v2', FS.color(p)));
 });
-// Overall: the three modes, equal
+// Overall: Ranked OVR and Tournament OVR (model 37: 70/30), and Ranked OVR is the three modes, equal
 dash.draw('howoverall', (el) => {
   el.replaceChildren();
-  el.append(FS.mix([['1v1', 1 / 3, 'm1'], ['2v2', 1 / 3, 'm2'], ['3v3', 1 / 3, 'm3']]));
+  const rw = window.FP_OVR.rankedWeight;
+  const rows = [['Ranked', [['1v1', 1 / 3, 'm1'], ['2v2', 1 / 3, 'm2'], ['3v3', 1 / 3, 'm3']]]];
+  if (rw < 1) rows.unshift(['Overall', [['Ranked', rw, 'a', 'the three modes'], ['Tournaments', 1 - rw, 'g', 'less with few games']]]);
+  for (const [label, parts] of rows) {
+    const r = document.createElement('div'); r.className = 'fp-mixrow';
+    const l = document.createElement('span'); l.className = 'fp-mixrow-l'; l.textContent = label;
+    r.append(l, FS.mix(parts)); el.append(r);
+  }
 });
 // Newer games count more: a game's weight halves every RANKED_HALF_LIFE days; the windows are the last N games
 dash.draw('howdecay', (el) => {
@@ -1716,31 +1727,31 @@ dash.draw('howcheck', (el) => {
   if (a.po) rows.push(['Playoff matches won (' + a.po[1] + ')'], ['Higher OVR', a.po[0]]);
   if (rows.length) el.append(FS.pctBars(rows));
   const note = document.createElement('p'); note.className = 'fp-cap';
-  note.textContent = G.length >= 20 ? 'OVR never sees tournament games.' : 'OVR never sees tournament games. Ranked results show here after enough new games.';
+  // The tournament rows use Ranked OVR, which never sees tournament games (Overall does since model 37)
+  note.textContent = 'Tournament rows use Ranked OVR, which never sees tournament games.' + (G.length >= 20 ? '' : ' Ranked results show here after enough new games.');
   el.append(note);
 });
 
 /* ===== Stat explanations: one plain-words entry per stat. Used by the click-to-explain popups and by "How it works". =====
    [section, name, explanation, other labels the same stat appears under] */
 FS.HELP_LIST = [
-  ['Overall', 'Overall OVR', 'Your 1v1, 2v2 and 3v3 OVRs mixed equally. A mode with few or no games counts closer to average. Tournaments don\'t count.', ['Overall', 'Overall OVR', 'Average skill']],
+  ['Overall', 'Overall OVR', 'Ranked OVR 70%, Tournament OVR 30%. With few tournament games, tournaments count less. No tournaments: Overall is your Ranked OVR.', ['Overall', 'Overall OVR', 'Average skill']],
   ['Overall', 'Overall rank', 'Your place among ranked drivers. You need 100+ ranked games to get a rank.', ['#']],
-  ['Overall', 'Ranked', 'Your three mode OVRs mixed equally. A mode with few games counts closer to average: 10 games count half. Overall is this number.', ['Ranked OVR', 'Ranked skill']],
+  ['Overall', 'Ranked', 'Your three mode OVRs mixed equally. A mode with few games counts closer to average: 10 games count half. 70% of Overall.', ['Ranked OVR', 'Ranked skill']],
   ['Overall', 'Scoring OVR', 'Your scoring (Active) across the three modes, mixed equally.', ['Scoring overall']],
-  ['Overall', 'Tournaments', 'OVR from official tournament games, worked out the same way as ranked. Newer tournaments count more. It doesn\'t count toward Overall.', ['Tournament OVR', 'Event score']],
+  ['Overall', 'Tournaments', 'OVR from official tournament games, worked out the same way as ranked. Newer tournaments count more. 30% of Overall, less with few tournament games.', ['Tournament OVR', 'Event score']],
   ['Overall', '1v1 / 2v2 / 3v3', 'Your OVR in that mode, from your last 75 games in 1v1 or your last 150 in 2v2 and 3v3.', ['1v1', '2v2', '3v3', '1v1 OVR', '2v2 OVR', '3v3 OVR', 'Skill', 'Mode OVR', 'Average Mode OVR']],
   ['Overall', 'This week', 'How much your Overall OVR moved in the last 7 days.', ['7 days', 'Change in 7 days']],
   ['Overall', 'Last played', 'The date of your last ranked game.', ['Days since played']],
 
   ['Mode stats', 'Rating', 'Your FRSim ranked rating. It\'s shown for reference and isn\'t part of OVR.', ['Rating score', 'Average rating', 'FRSim rating']],
   ['Mode stats', 'Active', 'Scoring: the points you add, with your robot\'s help and the defense you faced taken out. 60% of the mode OVR.', ['Active contribution']],
-  ['Mode stats', 'Inactive', 'Defense (points you stop) plus feeding (fuel you pass). 40% of the mode OVR. Blocks don\'t count. In 1v1, the part above 95 counts double.', ['Inactive contribution']],
-  ['Mode stats', 'Defense', 'Points you stop: how far below their usual your opponents score against you. Blocks don\'t count. The bigger part of Inactive.', ['Defense OVR']],
-  ['Mode stats', 'Feeding', 'Fuel you pass per game, with your robot\'s help taken out. Part of Inactive. FRSim has tracked passing since Dec 1, so it counts more as data builds up.', []],
+  ['Mode stats', 'Inactive', 'Defense: the points you stop. 40% of the mode OVR. Blocks don\'t count. In 1v1, the part above 95 counts double.', ['Inactive contribution']],
+  ['Mode stats', 'Defense', 'Points you stop: how far below their usual your opponents score against you. Blocks don\'t count. All of Inactive.', ['Defense OVR']],
+  ['Mode stats', 'Feeding', 'Fuel you pass per game, with your robot\'s help taken out. Shown, but it doesn\'t count yet: FRSim has only tracked passing since Dec 1.', []],
   ['Mode stats', 'Average driver', 'Every mode OVR starts at 75, the average driver. Each step moves it up or down.', []],
-  ['Mode stats', 'Capped', 'OVR stops at 99, so a little was cut off here.', []],
-  ['Mode stats', 'Results', 'OVR gained or lost for winning more or less than expected. Upsets earn a lot. Expected wins earn little. A few games count little.', ['Result adjustment']],
-  ['Mode stats', 'Win strength', '2v2 and 3v3 only. Who wins, adjusted for teammates and opponents. 75 is average. Winning with a strong teammate counts less. 15% of the mode OVR.', []],
+  ['Mode stats', 'Capped', 'OVR stays between 40 and 99, so a little was cut off here.', []],
+  ['Mode stats', 'Results', 'OVR gained or lost for winning more or less than expected. Beating a stronger side earns more. A few games count little.', ['Result adjustment']],
   ['Mode stats', 'Age', 'OVR lost when your games in this mode are older than usual, or gained when they\'re newer: 0.5 a day, up to 30 days. Players keep improving, so old games say less.', []],
   ['Mode stats', 'Other modes', 'OVR added or taken off to move this mode part way toward your level in the modes you play: 40% in 1v1, 60% in 2v2 and 3v3. Good drivers are good in every mode. Overall doesn\'t use this.', []],
   ['Mode stats', 'This mode alone', 'This mode\'s OVR before your other modes are mixed in.', ['Own mode OVR']],
@@ -1749,7 +1760,7 @@ FS.HELP_LIST = [
   ['Mode stats', 'Average driver, same robot', 'What an average driver scores per game with the robots you used.', ['Robot baseline / game']],
   ['Mode stats', 'Scoring, robot taken out', 'Your points per game with your robot\'s help and the defense you faced taken out.', ['Robot-adjusted scoring']],
   ['Mode stats', 'Points stopped / game', 'How far below their usual your opponents score against you. Their usual already counts their robot. Below 0 means they score more than usual.', ['Points prevented / game']],
-  ['Mode stats', 'Fuel fed / game', 'Fuel you passed per ranked game, from FRSim\'s match feed (since Dec 1). The number in brackets takes out your robot\'s help.', []],
+  ['Mode stats', 'Fuel fed / game', 'Fuel you passed per ranked game, from FRSim\'s match feed (since Dec 1). The number in brackets takes out your robot\'s help. Not part of OVR yet.', []],
   ['Mode stats', 'Seasons', 'How much of this mode\'s OVR comes from each season.', []],
   ['Mode stats', 'Starting OVR', 'Your actions mixed together, before results are added.', []],
   ['Mode stats', 'Scoring', 'All scored games are fitted together. In 2v2 and 3v3, FRSim\'s match feed gives each driver\'s own points, so no one gets credit for a partner\'s points.', []],
@@ -1969,7 +1980,7 @@ dash.draw('rb-body', (tb) => {
     const tr = document.createElement('tr'); if (x.player === FS.me) tr.classList.add('me');
     const td = (v, n) => { const c = document.createElement('td'); if (n) c.className = 'n'; if (v instanceof Node) c.append(v); else c.textContent = v == null || v === '' ? '—' : v; tr.append(c); };
     td(x.rank, 1); td(x.player);
-    { const c = document.createElement('td'); const w = document.createElement('span'); w.className = 'fs-sk'; w.append(FS.heat(x.robotOvr, true), FS.bar(Math.max(0, (x.robotOvr - 40) * 100 / 59), FS.color({ player: x.player }))); c.append(w); tr.append(c); }
+    { const c = document.createElement('td'); const w = document.createElement('span'); w.className = 'fs-sk'; w.append(FS.heat(x.robotOvr, true), FS.avgBar(x.robotOvr, FS.color({ player: x.player }))); c.append(w); tr.append(c); }
     td(FS.heat(x.driverOvr, true), 1); td(FS.fmt(x.games), 1); td(x.rankedGames ? x.w + '-' + x.l : null, 1);
     td(x.winPct == null ? null : x.winPct + '%', 1); td(x.personalBest == null ? null : FS.fmt(x.personalBest), 1); td(x.pbVsField == null ? null : x.pbVsField + '%', 1);
     tb.append(tr);
@@ -2026,14 +2037,14 @@ FS.whyReasons = (a, b) => {
     if (ca && cb) {
       const total = ca.reduce((t, c) => t + c.weight, 0) || 1;
       // The parts of a Mode OVR, roughly what each adds: the two action parts at their shares (less win strength's
-      // share), then results, win strength, age
+      // share while a mode mixes it in), then results, win strength, age
       const parts = (k, mode) => {
         const sh = (p) => p[k + 'shares'] || {}, ww = OVR.WIN_WEIGHT[mode] || 0;
         const act = (p) => (sh(p).points || 0), ina = (p) => (sh(p).stops || 0) + (sh(p).feeds || 0);
         const both = (f, w) => a[k + f] == null || b[k + f] == null ? null : w * (a[k + f] - b[k + f]);
         return [
           ['scoring (Active)', both('pointsScore', (1 - ww) * (act(a) + act(b)) / 2), 'pointsScore'],
-          ['defense and feeding (Inactive)', both('inactiveScore', (1 - ww) * (ina(a) + ina(b)) / 2), 'inactiveScore'],
+          [(OVR.inactiveSplit(mode).feeds ? 'defense and feeding' : 'defense') + ' (Inactive)', both('inactiveScore', (1 - ww) * (ina(a) + ina(b)) / 2), 'inactiveScore'],
           ['results for the level of their opponents (Results)', both('resultAdjustment', 1), 'resultAdjustment'],
           ['win strength', ww ? both('winOvr', ww) : null, 'winOvr'],
           ['newer games (Age)', both('ageAdjustment', 1), 'ageAdjustment']
@@ -2052,6 +2063,7 @@ FS.whyReasons = (a, b) => {
           if (why.length) text += ' The biggest differences: ' + why.map(([w, v, f]) => w + ' (' + (v > 0 ? '+' : '') + r1(v) + ': ' + r1(a[k + f]) + ' vs your ' + r1(b[k + f]) + ')').join(' and ') + '.';
           if (gb < 30 && y.counted < y.own) text += ' You have only ' + gb + ' ' + m + ' games, so yours counts partly like a missing mode (' + r1(y.counted) + ').';
         }
+        // Overall = Ranked + the tournament impact below (share x (Tournament - Ranked)), so a mode's part of the gap is d itself
         reasons.push({ impact: d, text: text + ' Each mode is a third of Ranked OVR, so this is ' + r1(d) + ' of the gap.' });
       });
     } else {
@@ -2652,7 +2664,7 @@ dash.draw('t-body', (tb) => {
     if (r.player === FS.tsel) tr.classList.add('sel');
     for (const [f, kind, start] of FS.tcols) {
       const c = document.createElement('td'); const v = r[f];
-      if (kind === 'skill') { const w = document.createElement('span'); w.className = 'fs-sk'; w.append(FS.heat(v, true), FS.bar(v == null ? v : Math.max(0, (v - 40) * 100 / 59), FS.color(r))); c.append(w); }
+      if (kind === 'skill') { const w = document.createElement('span'); w.className = 'fs-sk'; w.append(FS.heat(v, true), FS.avgBar(v, FS.color(r))); c.append(w); }
       else c.textContent = v == null || v === '' ? '—' : kind === 'fmt' ? FS.fmt(v) : v;
       c.className = [kind === 'text' || kind === 'skill' ? '' : 'n', start ? 'gs' : ''].filter(Boolean).join(' ');
       tr.append(c);

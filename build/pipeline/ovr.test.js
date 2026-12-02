@@ -10,25 +10,26 @@ const rankedStats = require('./ranked-stats');
 const near = (a, b, tolerance = 1e-9) => assert.ok(Math.abs(a - b) <= tolerance, a + ' vs ' + b);
 
 test('overall and action weights use available sources only', () => {
-  // Model 26: tournaments don't count toward Overall (the owner's call); a driver with tournaments only keeps that OVR
-  assert.equal(OVR.rankedWeight, 1);
-  assert.equal(OVR.overall(80, 100), 80);
+  // Model 37: tournaments count 30% of Overall again (0% in models 26-36, the owner's call both times). A tournament OVR
+  // from few games gives part of its share back to ranked; a driver with tournaments only keeps that OVR.
+  assert.equal(OVR.rankedWeight, 0.70);
+  assert.equal(OVR.overall(80, 100), 86);
   assert.equal(OVR.overall(80, null), 80);
-  assert.equal(OVR.overall(80, 100, 8), 80);
+  assert.equal(OVR.overall(80, 100, 8), 83);
   assert.equal(OVR.overall(null, 100, 5), 100);
-  assert.equal(OVR.tournamentShare(20), 0);
+  near(OVR.tournamentShare(20), 0.3 * 20 / 28);
   // Model 14: the three modes count the same; a mode with no score counts 30% of the way from 75 to the driver's own
   // average (model 23)
   assert.equal(OVR.rankedOverall({ m1_skill: 90, m2_skill: 80, m3_skill: 70 }), 80);
   assert.equal(OVR.rankedOverall({ m1_skill: 80, m2_skill: 93 }), OVR.round((80 + 93 + 78.45) / 3));
-  // Active (scoring) vs inactive (defense + feeding): 60/40 in every mode (1v1 was 50/50 until model 33). Inside inactive, defense and
-  // feeding keep the earlier 35:20 / 30:20 ratio. Defense is points prevented; blocks don't count.
+  // Active (scoring) vs inactive (defense + feeding): 60/40 in every mode (1v1 was 50/50 until model 33). Feeding is off since
+  // model 37, so defense is all of inactive. Defense is points prevented; blocks don't count.
   assert.deepEqual(OVR.actionShares('1v1'), { active: 0.60, inactive: 0.40 });
   assert.deepEqual(OVR.actionShares('2v2'), { active: 0.60, inactive: 0.40 });
   const w1 = OVR.actionWeights('1v1'), w3 = OVR.actionWeights('3v3');
   assert.deepEqual(Object.keys(w1), ['points', 'stops', 'feeds']);
-  near(w1.points, 0.60); near(w1.stops, 0.40 * 35 / 55); near(w1.feeds, 0.40 * 20 / 55);
-  near(w3.points, 0.60); near(w3.stops, 0.24); near(w3.feeds, 0.16);
+  near(w1.points, 0.60); near(w1.stops, 0.40); near(w1.feeds, 0);
+  near(w3.points, 0.60); near(w3.stops, 0.40); near(w3.feeds, 0);
   for (const w of [w1, w3]) near(w.points + w.stops + w.feeds, 1);
   const drivers = [
     { name: 'A', actions: { points: { avg: 800, n: 15 }, stops: { avg: -20, n: 15 }, blocks: { avg: 9, n: 15 } } },
@@ -535,7 +536,7 @@ test('feeding counts fuel fed per game, with the robot\'s effect taken out', () 
   assert.equal(slow.m1_feedsN, 12);
 });
 
-test('measured feeding takes its share of inactive as passing data builds up', () => {
+test('feeding is measured and shown but has no share of inactive since model 37', () => {
   const full = { points: { avg: 700, n: 20 }, stops: { avg: 10, n: 20 }, blocks: { avg: 3, n: 20 }, feeds: { avg: 120, n: 20 } };
   const drivers = [
     { name: 'A', actions: full },
@@ -544,17 +545,16 @@ test('measured feeding takes its share of inactive as passing data builds up', (
   ];
   const rows = OVR.rateMode('1v1', drivers, []);
   const w = OVR.actionWeights('1v1'), a = rows.get('a'), b = rows.get('b');
-  // No passing data: defense carries all of inactive
-  near(b.partShares.stops, 0.40); near(b.partShares.feeds, 0);
+  // Feeding is still scored, so the page can show it
   assert.ok(a.actions.feeds.score > rows.get('c').actions.feeds.score);
-  // 20 games of passing data with a pull of 10: feeding at two thirds of its 35:20 weight inside inactive
-  const feeds = w.feeds * 20 / (20 + OVR.FEED_PULL);
-  near(a.partShares.feeds, 0.40 * feeds / (w.stops + feeds));
+  // With or without passing data, defense carries all of inactive (the owner's call: no test can see feeding yet)
+  near(w.feeds, 0);
+  for (const r of [a, b]) { near(r.partShares.stops, 0.40); near(r.partShares.feeds, 0); }
+  near(a.inactiveScore, a.actions.stops.score, 0.051);
   near(a.partShares.points + a.partShares.stops + a.partShares.feeds, 1);
-  near(a.inactiveScore, OVR.round((w.stops * a.actions.stops.raw + feeds * a.actions.feeds.raw) / (w.stops + feeds)), 0.051);
 });
 
-test('feeding from a game or two barely moves OVR', () => {
+test('feeding from a game or two doesn\'t move OVR', () => {
   // A strong 1v1 driver with plenty of games, but passing data from only one of them
   const names = ['Top', 'P1', 'P2', 'P3', 'P4'];
   const games = []; let id = 0;
@@ -567,7 +567,7 @@ test('feeding from a game or two barely moves OVR', () => {
   OVR.applyRanked(players, games, 2000);
   const top = players[0];
   assert.equal(top.m1_feedsN, 1);
-  assert.ok(top.m1_shares.feeds < 0.05, 'feeding share ' + top.m1_shares.feeds);
+  assert.equal(top.m1_shares.feeds, 0);
   near(top.m1_shares.points + top.m1_shares.stops + top.m1_shares.feeds, 1, 0.002);
 });
 
@@ -792,14 +792,15 @@ test('tournament OVRs rated apart are joined by recency-weighted games, aged to 
   const old = OVR.tournamentBlend([{ ovr: 88, ovrWeight: 20, ovrAt: t0 - 21 * day }], t0);
   assert.equal(old.ovr, 88);
   assert.equal(old.ovrWeight, 2.5);
-  // (Its share of Overall would fall with that weight; since model 26 tournaments have no share)
+  // Its share of Overall falls with that weight
   assert.ok(old.ovrWeight / (old.ovrWeight + OVR.TOURNAMENT_PULL) < 20 / (20 + OVR.TOURNAMENT_PULL) / 2);
   // Rows from before model 20 have no ovrAt: the latest one is used
   assert.equal(OVR.tournamentBlend([{ ovr: 70, ovrGames: 9 }, { ovr: 75, ovrGames: 12 }], t0).ovr, 75);
   assert.equal(OVR.tournamentBlend([{ ovr: null }], t0), null);
 });
 
-test('model 21: team modes mix in win strength, adjusted for opponents and teammates; 1v1 does not', () => {
+test('model 37: win strength is off, so team-mode OVR comes from actions and results alone', () => {
+  assert.deepEqual(OVR.WIN_WEIGHT, { '1v1': 0, '2v2': 0, '3v3': 0 });
   const names = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
   const others = names.slice(1);
   const games = [];
@@ -816,22 +817,17 @@ test('model 21: team modes mix in win strength, adjusted for opponents and teamm
   const players = names.map((player) => ({ player, m1_games: 10, m2_games: 30, m3_games: 0 }));
   OVR.applyRanked(players, games, 5000);
   const by = Object.fromEntries(players.map((p) => [p.player, p]));
-  assert.ok(by.A.m2_winOvr > 85, 'A wins every game: ' + by.A.m2_winOvr);
-  // Teammates only won alongside A, so they stay near the rest: they don't take A's wins
-  for (const n of others) assert.ok(by[n].m2_winOvr < 78 && by[n].m2_winOvr > 68, n + ' ' + by[n].m2_winOvr);
+  // The fit doesn't run, so there is no win-strength value in any mode
+  for (const n of names) for (const k of ['m1_', 'm2_', 'm3_']) assert.equal(by[n][k + 'winOvr'], null, n + ' ' + k);
+  // A still rates higher: the result adjustment counts the wins
   assert.ok(by.A.m2_skill > by.B.m2_skill);
-  assert.equal(by.A.m1_winOvr, null);
-  assert.equal(by.B.m1_winOvr, null);
 });
 
-test('model 24: expected results are sharpened, so the level of opponents and teammates counts more', () => {
-  assert.equal(OVR.EXPECT_SHARP, 2);
-  near(OVR.sharpen(0.5), 0.5);
-  near(OVR.sharpen(0.7), 0.49 / (0.49 + 0.09));
-  near(OVR.sharpen(0.3) + OVR.sharpen(0.7), 1);
-  // An upset (30% expected) earns far more than a routine win (70% expected): 5.5 times, was 2.3 times unsharpened
-  const upset = 1 - OVR.sharpen(0.3), routine = 1 - OVR.sharpen(0.7);
-  assert.ok(upset / routine > 5 && 0.7 / 0.3 < 2.4);
+test('model 37: expected results are not sharpened (model 24 squared the odds)', () => {
+  assert.equal(OVR.EXPECT_SHARP, 1);
+  for (const p of [0.1, 0.3, 0.5, 0.7, 0.9]) near(OVR.sharpen(p), p);
+  // An upset (30% expected) earns 0.7 / 0.3 = 2.3 times a routine win (70% expected), as the scoring fit predicts
+  near((1 - OVR.sharpen(0.3)) / (1 - OVR.sharpen(0.7)), 0.7 / 0.3);
 });
 
 test('model 25: team-mode defense starts from the driver\'s defense in their other modes', () => {
