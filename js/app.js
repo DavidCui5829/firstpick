@@ -615,13 +615,16 @@ FS.lb = (tb, mode, draw) => {
         if (kind === 'ovr') cell.append(FS.heat(value, true));
         else cell.textContent = value == null ? '—' : kind === 'rating' ? FS.fmt(value) : kind === 'adjustment' && value > 0 ? '+' + value : value;
         const share = p[field + 'Share'] ?? overallShares[field];
-        // On the overall board a mode with no score still counts in Ranked OVR, as an average driver (75)
+        // On the overall board a mode with no score still counts in Ranked OVR: 30% of the way from 75 to the driver's
+        // average in their other modes (MISSING_KEEP)
         const asAverage = value == null && !k && FS.modern && /^m[123]_skill$/.test(field) && p.rankedOverall != null;
+        const counted = asAverage ? (window.FP_OVR.modeCounts(p) || []).find((c) => c.k === field.slice(0, 3))?.counted : null;
+        const as = counted == null ? '75' : String(Math.round(counted * 10) / 10);
         if ((value != null || asAverage) && share > 0) {
           const weight = document.createElement('small'); weight.className = 'fs-ranking-weight';
           const pct = Math.round(share * 1000) / 10 + '%';
-          const label = document.createElement('span'); label.className = 'label'; label.textContent = asAverage ? ' weight as 75' : ' weight';
-          weight.title = asAverage ? pct + ' weight. No score in this mode, so it counts as average (75).' : pct + ' weight';
+          const label = document.createElement('span'); label.className = 'label'; label.textContent = asAverage ? ' weight as ' + as : ' weight';
+          weight.title = asAverage ? pct + ' weight. No score in this mode, so it counts as ' + as + ': 30% of the way from 75 to their average in the other modes.' : pct + ' weight';
           weight.append(pct, label); cell.append(weight);
         }
       }
@@ -899,9 +902,9 @@ dash.draw('glossary', (el) => {
   }
 });
 
-/* Best with each robot. Robot OVR = the driver's OVR (30%) + ranked wins with that robot, pulled toward the driver's
-   usual win rate so small samples can't top the list (25%) + best score with it vs other drivers on the same robot (25%)
-   + how much they play it (20%). Put on the same 99 scale for every robot, so robots can be compared. 10+ games to count. */
+/* Best with each robot. Robot OVR = the driver's OVR (35%) + ranked wins with that robot, pulled toward the driver's
+   usual win rate so small samples can't top the list (10%) + best score with it vs other drivers on the same robot (30%)
+   + how much they play it (25%). Put on the same 99 scale for every robot, so robots can be compared. 10+ games to count. */
 FS.rbMode = 'all';
 FS.robotScores = (mode) => {
   FS.rbCache = FS.rbCache || {};
