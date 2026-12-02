@@ -383,6 +383,8 @@ FS.modeCard = (p, m, k, color, cmp) => {
     row('Result adjustment', delta == null ? '—' : (delta > 0 ? '+' : '') + delta + ' OVR over ' + p[k + 'resultGames'] + ' ranked games');
     // 2v2 and 3v3: who wins, adjusted for opponents and teammates (15% of the Mode OVR)
     if (m !== '1v1') row('Win strength', p[k + 'winOvr'] ?? '—');
+    // Older games count against the mode: 0.5 OVR per day of their average age, up to 30 days
+    if (p[k + 'ageAdjustment'] != null) row('Age', p[k + 'ageAdjustment'] + ' OVR (games about ' + Math.round(-p[k + 'ageAdjustment'] / 0.5) + ' days old on average)');
   } else if (m !== '1v1') row('Carried check', p[k + 'carry'] ? '−' + p[k + 'carry'] + ' (wins came with strong partners)' : 'No penalty');
   if (m !== '1v1') row('Best with',p[k + 'bestWith'] ? p[k + 'bestWith'] + ' (' + p[k + 'bestWithRec'] + ')' : '—');
   row('Best against', p[k + 'bestVs'] ? p[k + 'bestVs'] + ' (' + p[k + 'bestVsRec'] + ')' : '—');
@@ -530,7 +532,8 @@ FS.setupRankingColumns = () => {
         // Exactly what the Mode OVR is built from: active (scoring) and inactive (defense and feeding), each with its
         // weight for that driver, then the result adjustment (and win strength in 2v2 and 3v3)
         columns.push([prefix + 'pointsScore', 'Active', 'ovr'], [prefix + 'inactiveScore', 'Inactive', 'ovr'],
-          [prefix + 'resultAdjustment', 'Results', 'adjustment'], ...(mode === '1v1' ? [] : [[prefix + 'winOvr', 'Win strength', 'ovr']]));
+          [prefix + 'resultAdjustment', 'Results', 'adjustment'], ...(mode === '1v1' ? [] : [[prefix + 'winOvr', 'Win strength', 'ovr']]),
+          [prefix + 'ageAdjustment', 'Age', 'adjustment']);
       }
     }
     FS.rankingColumns.set(mode, columns);
@@ -774,6 +777,7 @@ FS.HELP_LIST = [
   ['Mode stats', 'Form', 'Change in FRSim rating over the last 20 games in that mode.', ['Trend']],
   ['Mode stats', 'MVP rate', 'How often FRSim named you MVP in the sampled ranked games.', ['MVP']],
   ['Mode stats', 'Result adjustment', 'OVR gained or lost from results compared with what both sides\' scoring, defense and robots predicted. Upsets earn a lot; wins you were expected to get earn little. Small samples count less.', []],
+  ['Mode stats', 'Age', 'OVR taken off because the games behind the mode are old. Everyone keeps improving, so older results say less about now. It is 0.5 per day of the games\' average age, up to 30 days (15 OVR).', []],
   ['Mode stats', 'Win strength', '2v2 and 3v3 only. Who wins, adjusted for opponents and teammates, on the OVR scale (75 is average). Each driver has one strength and a team is the average of its drivers, fitted over every game in the window at once. Winning with a strong teammate counts less. It makes up 15% of the Mode OVR.', []],
   ['Mode stats', 'Games sampled', 'Completed ranked games with both lineups available.', []],
   ['Mode stats', 'Points / game', 'Your average points per ranked game, over your last 75 games in 1v1 or 150 in 2v2 and 3v3. Older games count less (half every 21 days). In 2v2 and 3v3 it\'s your own share of your alliance\'s points wherever the match feed lists each driver\'s points.', []],

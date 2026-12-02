@@ -276,6 +276,26 @@ test('model 29: a player with few games is taken as a weak defender until their 
   assert.ok(gap(low) < gap(plain) - 5);
 });
 
+test('model 30: a mode OVR loses 0.5 a day of its games\' average age, up to 30 days', () => {
+  const day = 864e5, now = 100 * day;
+  assert.equal(OVR.ageAdjustment(now - 4 * day, now), -2);
+  assert.equal(OVR.ageAdjustment(now - 90 * day, now), -15);
+  assert.equal(OVR.ageAdjustment(now, now), 0);
+  assert.equal(OVR.ageAdjustment(null, now), 0);
+  // Two drivers with the same games, one set played 10 days earlier: the older one ends 5 lower
+  const games = [];
+  for (let i = 0; i < 20; i++) {
+    games.push({ id: 'n' + i, mode: '1v1', A: ['Now'], B: ['Opp' + (i % 4)], y: i % 3 ? 1 : 0, score: [600 + i, 590], at: now - day + i });
+    games.push({ id: 'o' + i, mode: '1v1', A: ['Old'], B: ['Opp' + (i % 4)], y: i % 3 ? 1 : 0, score: [600 + i, 590], at: now - 11 * day + i });
+  }
+  const players = ['Now', 'Old'].map((player) => ({ player, m1_games: 20 }));
+  OVR.applyRanked(players, games, now);
+  const [a, b] = players;
+  assert.equal(a.m1_ageAdjustment, -0.5);
+  assert.equal(b.m1_ageAdjustment, -5.5);
+  assert.ok(a.m1_skill - b.m1_skill > 4);
+});
+
 test('model 15: a driver does not take the defense of the teammate they queue with', () => {
   // Wall prevents 60 points a game and Rider none. They play 40 games together and 6 each apart; others fill the pool.
   const pool = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'P8'], def = { Wall: 60 }, games = [];

@@ -82,7 +82,14 @@ players with 1-3 games score far under average (1v1: 446 vs 624 for 100+) yet we
 the same for everyone only shifts all values and does nothing. The offense side made predictions worse (1v1 error
 0.6063 -> 0.6087) and is off. Holdout (10 days) error 0.5902 -> 0.5901, team modes right 74.9% -> 75.1%; backtest on the 28
 rated archive games after 22:20: 21 right for both; built list agreement 76.5% -> 76.3% (top 27 / 15 unchanged). mry (1v1 #8)
-stays: 56-19 in their last 75 1v1 games.
+stays: 56-19 in their last 75 1v1 games. Model 30 (the owner: David "should be lower" overall; earlier, inactivity should cost
+since everyone improves): a mode OVR loses `AGE_PENALTY` 0.5 per day of its games' average age (`gamesAt` to now), up to
+`AGE_CAP` 30 days (`ageAdjustment`, shown as `m*_ageAdjustment`, the Age column). The field keeps improving, and an
+opponent is rated at their current level, so beating them a week ago over-credits you. David's team games ran Nov 17-30
+while BossCamp's 150 were Nov 27-Dec 1. Holdout (10 days, 7065 games): error 0.5901 -> 0.5864, right 4779 -> 4825 (0.3 a
+day: 0.5868, 0.75: 0.5877, 1.0: 0.5908); backtest on the 28 rated archive games after 22:20: 21 right for both; built list
+agreement 76.3% -> 77.0% (top 27 20 -> 21). Overall: BossCamp #1, David #2. Everyone's OVR is about 2-4 lower (median age
+7.6 days).
 
 ## Branches
 - `main` is the live site. A bot commits "Data update" about every 30 minutes. Only workflow and collector-infrastructure

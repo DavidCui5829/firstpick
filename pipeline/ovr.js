@@ -21,7 +21,10 @@
   // 29: thin evidence counts less (the owner's ask). A mode from few games counts partly as a missing mode in Ranked OVR
   // (MODE_PULL), and players with few games are taken as weak defenders until their games say otherwise (LOW_TARGET), so
   // big scores against random lobbies earn less.
-  const VERSION = 29;
+  // 30: old evidence counts against a mode (the owner: inactivity should cost, since everyone keeps improving). A mode
+  // OVR loses AGE_PENALTY per day between its games' average time and now, up to AGE_CAP days. Beating a driver a week
+  // ago credited you with beating who they are now; next-day predictions were best at 0.5 a day.
+  const VERSION = 30;
   const MODES = [['1v1', 'm1_'], ['2v2', 'm2_'], ['3v3', 'm3_']];
   const rankedModeWeights = { '1v1': 1 / 3, '2v2': 1 / 3, '3v3': 1 / 3 };
   // Ranked share of Overall. 0.70 until model 26; the owner cut tournaments out (1: Overall is Ranked OVR). The tournament
@@ -67,6 +70,11 @@
   // A mode from few games counts partly as a missing mode in Ranked OVR: its score keeps games / (games + this) of its
   // distance from the missing-mode value (0: every mode counts in full)
   const MODE_PULL = 10;
+  // A mode OVR loses this much per day of its games' average age (days from their mean time to now), counting up to
+  // AGE_CAP days: the field keeps improving, so older results overstate where a driver stands now
+  const AGE_PENALTY = 0.5;
+  const AGE_CAP = 30;
+  const ageAdjustment = (gamesAt, asOf) => gamesAt > 0 && asOf > 0 ? 0 - round(AGE_PENALTY * Math.min(AGE_CAP, Math.max(0, asOf - gamesAt) / 864e5)) || 0 : 0;
   // How many games of passing data feeding needs to carry half its weight inside inactive
   const FEED_PULL = 10;
   // Each driver's ranked OVR in a mode uses only their most recent games there: 75 in 1v1, 150 in 2v2
@@ -623,7 +631,10 @@
         const fed = row ? modes[k].feeding?.driver(name) : null;
         // Older field names are cleared so snapshots never mix versions
         for (const f of ['baselineOvr', 'baselineOvrShare', 'ratingOvr', 'pointsScoreShare', 'blocksScoreShare', 'pointsN', 'blocksScore', 'blocksAvg', 'blocksN']) delete p[k + f];
-        p[k + 'skill'] = row?.ovr ?? null;
+        // Age: the mode OVR loses AGE_PENALTY per day of its games' average age (gamesAt below), up to AGE_CAP days
+        const at = row?.atN ? row.atSum / row.atN : null;
+        p[k + 'ageAdjustment'] = row?.ovr == null ? null : ageAdjustment(at, asOf);
+        p[k + 'skill'] = row?.ovr == null ? null : round(bounded(row.ovr + p[k + 'ageAdjustment']));
         p[k + 'startingOvr'] = row?.startingOvr ?? null;
         p[k + 'action'] = row?.action ?? null;
         // Active contribution is scoring; inactive is defense and feeding together
@@ -773,7 +784,7 @@
     return out;
   }
 
-  const api = { VERSION, MODES, rankedModeWeights, MISSING_KEEP, MODE_PULL, LOW_TARGET, rankedWeight, TOURNAMENT_PRIOR, TOURNAMENT_PULL, tournamentShare, RANKED_HALF_LIFE, TOURNAMENT_HALF_LIFE, RANKED_WINDOW,
+  const api = { VERSION, MODES, rankedModeWeights, MISSING_KEEP, MODE_PULL, LOW_TARGET, AGE_PENALTY, AGE_CAP, ageAdjustment, rankedWeight, TOURNAMENT_PRIOR, TOURNAMENT_PULL, tournamentShare, RANKED_HALF_LIFE, TOURNAMENT_HALF_LIFE, RANKED_WINDOW,
     PART_PULL, FEED_PULL, RESULT_PULL, CLIP, MODE_MIN_GAMES, modeGames, OVERALL_MIN_GAMES, scoredGames, recentWindows, scoringOverall,
     actionShares, inactiveSplit, actionWeights, observed, validScore, completeGame, archiveGame, feedGame, attachFeedStats, likelyRanked, REMATCH_MINUTES, robotId, scoreRows, scoringModel,
     feedingModel, rateMode, applyRanked, carriedDrivers, WIN_WEIGHT, EXPECT_SHARP, sharpen, XDEF_RHO, XDEF_PULL,
