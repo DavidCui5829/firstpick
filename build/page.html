@@ -577,7 +577,7 @@ section[id], [data-lb] { scroll-margin-top: 110px; }
       <h2>How it works</h2>
       <p class="fs-muted fp-tip">Click any stat name on the site to see what it means.</p>
       <div class="fs-key fp-how">
-        <div class="fp-how-row"><h3>The scale<small>Each dot is a ranked driver.</small></h3><div data-draw="ovrscale" data-source="players"></div></div>
+        <div class="fp-how-row"><h3>The scale<small id="ovrscale-cap">Each dot is a ranked driver.</small></h3><div data-draw="ovrscale" data-source="players"></div></div>
         <div class="fp-how-row"><h3>What a mode OVR is made of<small>The same in 1v1, 2v2 and 3v3.</small></h3><div data-draw="howmix" data-source="meta"></div></div>
         <div class="fp-how-row"><h3>Who you play<small>Each game is judged against what both sides were expected to do.</small></h3><div data-draw="howresults" data-source="meta"></div></div>
         <div class="fp-how-row"><h3>Step by step</h3><div data-draw="howexample" data-source="players"></div></div>
@@ -1638,6 +1638,8 @@ dash.draw('ovrscale', (el) => {
   const box = document.createElement('div'); box.className = 'fp-strip';
   box.style.setProperty('--rows', Math.max(...[...bins.values()].map((l) => l.length)));
   const vals = P.map((p) => p.overall);
+  // The caption says how many dots there are, so the total is plain at a glance
+  const cap = document.getElementById('ovrscale-cap'); if (cap) cap.textContent = 'Each dot is one of the ' + P.length + ' drivers with an overall rank. Drivers without one (under 100 ranked games, or under 75 scored) aren\'t shown.';
   box.setAttribute('role', 'img');
   box.setAttribute('aria-label', P.length + ' ranked drivers, Overall OVR from ' + Math.min(...vals) + ' to ' + Math.max(...vals) + '. 75 is average.');
   const bands = document.createElement('div'); bands.className = 'fp-strip-bands';

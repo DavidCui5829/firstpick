@@ -999,6 +999,8 @@ dash.draw('ovrscale', (el) => {
   const box = document.createElement('div'); box.className = 'fp-strip';
   box.style.setProperty('--rows', Math.max(...[...bins.values()].map((l) => l.length)));
   const vals = P.map((p) => p.overall);
+  // The caption says how many dots there are, so the total is plain at a glance
+  const cap = document.getElementById('ovrscale-cap'); if (cap) cap.textContent = 'Each dot is one of the ' + P.length + ' drivers with an overall rank. Drivers without one (under 100 ranked games, or under 75 scored) aren\'t shown.';
   box.setAttribute('role', 'img');
   box.setAttribute('aria-label', P.length + ' ranked drivers, Overall OVR from ' + Math.min(...vals) + ' to ' + Math.max(...vals) + '. 75 is average.');
   const bands = document.createElement('div'); bands.className = 'fp-strip-bands';
