@@ -102,6 +102,10 @@
   // Inside inactive, defense and feeding keep the earlier spec's ratio (35:20 in 1v1, 30:20 in team modes). Defense is
   // points prevented: how far opponents score below what they (and their robots) usually would. FRSim's block count
   // doesn't count; a block that costs the other side points is already in points prevented.
+  // Elite defense (model 34, the owner: "low level of defense doesn't affect a match that much, but a high level defense
+  // really does"): the part of an Inactive score above ELITE_DEF[mode][0] counts ELITE_DEF[mode][1] extra.
+  const ELITE_DEF = { '1v1': [90, 0], '2v2': [90, 0], '3v3': [90, 0] };
+  const eliteInactive = (mode, v) => v == null ? v : v + ELITE_DEF[mode][1] * Math.max(0, v - ELITE_DEF[mode][0]);
   const inactiveSplit = (mode) => mode === '1v1' ? { stops: 35 / 55, feeds: 20 / 55 } : { stops: 30 / 50, feeds: 20 / 50 };
   const actionWeights = (mode) => {
     const s = actionShares(mode), split = inactiveSplit(mode);
@@ -534,8 +538,8 @@
       // (FRSim records passing from Dec 1, 2026); until then defense carries inactive.
       const inStops = actions.stops ? weights.stops : 0;
       const inFeeds = actions.feeds ? weights.feeds * actions.feeds.n / (actions.feeds.n + FEED_PULL) : 0;
-      const inactive = inStops + inFeeds > 0
-        ? (inStops * (actions.stops?.raw ?? 0) + inFeeds * (actions.feeds?.raw ?? 0)) / (inStops + inFeeds) : null;
+      const inactive = eliteInactive(mode, inStops + inFeeds > 0
+        ? (inStops * (actions.stops?.raw ?? 0) + inFeeds * (actions.feeds?.raw ?? 0)) / (inStops + inFeeds) : null);
       const active = actions.points?.raw ?? null;
       const used = active != null && inactive != null ? shares : { active: active != null ? 1 : 0, inactive: inactive != null ? 1 : 0 };
       const startingOvr = active == null && inactive == null ? null : (active ?? 0) * used.active + (inactive ?? 0) * used.inactive;
