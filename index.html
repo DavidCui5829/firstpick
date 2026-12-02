@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=202612021520">
+  <link rel="stylesheet" href="css/style.css?v=202612021542">
 </head>
 <body>
 <div class="fs">
@@ -277,13 +277,11 @@
     </section>
     <details id="pred-method">
       <summary>How the prediction works</summary>
-      <ul>
-        <li>Mode OVR counts 90%. FRSim rating counts 10%.</li>
-        <li>A 1v1 OVR lead of 6 makes about a 74% favorite. In 2v2 and 3v3, a lead of 4 does.</li>
-        <li>Teams use their drivers' averages.</li>
-        <li>No OVR in this mode? Their Overall is used. Not on the site? Average (75).</li>
-        <li>No rating in this mode? Their best rating in another mode is used. A tournament-only driver gets 1,000 unless you type one.</li>
-      </ul>
+      <div class="fp-predhow">
+        <div data-draw="predmix" data-source="meta"></div>
+        <div id="pred-curve"></div>
+        <p class="fp-cap">Teams use their drivers' averages. No OVR in this mode: Overall, or 75. No rating: their best mode, or 1,000.</p>
+      </div>
     </details>
   </div>
 
@@ -393,32 +391,17 @@
   <div class="fs-view" id="view-about" data-view-panel="about" hidden>
     <section class="fs-head" id="about-how">
       <h2>How it works</h2>
-      <div class="fs-key fp-prose">
-        <p class="fp-lead"><b>OVR</b> rates each driver from 40 to 99. 75 is average.</p>
-        <p>Click any stat on the site, or the <b>?</b> next to a column name, to see what it means.</p>
-        <h3>What goes into OVR</h3>
-        <ul class="fp-howlist">
-          <li><b>Scoring (Active), 60%.</b> The points you add, with your robot's help taken out.</li>
-          <li><b>Defense and feeding (Inactive), 40%.</b> The points you stop and the fuel you pass. Blocks don't count.</li>
-          <li><b>Who you play.</b> Beating strong sides earns more. Losing to weak sides costs more. Teammates count too.</li>
-          <li><b>Recent games.</b> Your last 75 games in 1v1 and 150 in 2v2 and 3v3. Newer games count more.</li>
-        </ul>
-        <h3>What doesn't</h3>
-        <ul class="fp-howlist">
-          <li><b>Your FRSim rating.</b> It's shown, but it isn't part of OVR.</li>
-          <li><b>Tournaments.</b> They get their own Tournament OVR.</li>
-        </ul>
-        <h3>Overall and ranks</h3>
-        <ul class="fp-howlist">
-          <li><b>Overall</b> mixes your 1v1, 2v2 and 3v3 OVRs equally. A mode with few or no games counts closer to average.</li>
-          <li><b>To be ranked</b> you need 100+ ranked games. Overall also needs 75+ that count in OVR, and a mode board 20+ in that mode.</li>
-          <li><b>Updates.</b> <span data-draw="cadence" data-source="meta">Every 30 minutes.</span></li>
-        </ul>
-        <h3>Does it work?</h3>
-        <ul class="fp-howlist">
-          <li><b>Ranked games.</b> <span data-draw="predcheck" data-source="players">—</span></li>
-          <li><b>Tournaments.</b> <span data-draw="accuracy" data-source="players eventQuals eventPlayoffs">—</span></li>
-        </ul>
+      <p class="fs-muted fp-tip">Click any stat name on the site to see what it means.</p>
+      <div class="fs-key fp-how">
+        <div class="fp-how-row"><h3>The scale<small>Each dot is a ranked driver.</small></h3><div data-draw="ovrscale" data-source="players"></div></div>
+        <div class="fp-how-row"><h3>What a mode OVR is made of</h3><div data-draw="howmix" data-source="meta"></div></div>
+        <div class="fp-how-row"><h3>Who you play<small>Each game is judged against what both sides were expected to do.</small></h3><div data-draw="howresults" data-source="meta"></div></div>
+        <div class="fp-how-row"><h3>Step by step</h3><div data-draw="howexample" data-source="players"></div></div>
+        <div class="fp-how-row"><h3>Overall<small>A mode with few games counts closer to 75.</small></h3><div data-draw="howoverall" data-source="meta"></div></div>
+        <div class="fp-how-row"><h3>Newer games count more</h3><div data-draw="howdecay" data-source="meta"></div></div>
+        <div class="fp-how-row"><h3>Not counted</h3><div class="fp-nots"><span><s>FRSim rating</s><small>shown, not used</small></span><span><s>Tournaments</s><small>have their own OVR</small></span><span><s>Blocks</s><small>points stopped count instead</small></span></div></div>
+        <div class="fp-how-row"><h3>To get a rank</h3><div data-draw="howgates" data-source="meta"></div></div>
+        <div class="fp-how-row"><h3>Does it pick winners?</h3><div data-draw="howcheck" data-source="players eventQuals eventPlayoffs"></div></div>
         <details class="fp-built">
           <summary>The full details</summary>
           <ul class="fp-howlist">
@@ -474,16 +457,16 @@
     var C = window.FP_SEASONS = {"current":"2","withData":["1","2"],"seasons":[{"id":"1","name":"Season 1","status":"ended","ranks":"s1","start":null,"ends":null,"ended":"2026-11-28"},{"id":"2","name":"Season 2","status":"live","ranks":"s2","start":"2026-11-28","ends":"2026-12-12","ended":null}]};
     // Seasons are no longer shown apart: every season with data is loaded and js/seasons.js combines them into one ranking
     window.FP_SEASON_SEL = { id: 'all', ids: C.withData, prev: null };
-    C.withData.forEach(function (id) { ['players','robots','teammates','rivals','tournament','events','playerEvents','excluded','eventQuals','eventPlayoffs','meta','history'].forEach(function (s) { document.write('<script src="seasons/' + id + '/' + s + '.js?v=202612021520"><\/script>'); }); });
+    C.withData.forEach(function (id) { ['players','robots','teammates','rivals','tournament','events','playerEvents','excluded','eventQuals','eventPlayoffs','meta','history'].forEach(function (s) { document.write('<script src="seasons/' + id + '/' + s + '.js?v=202612021542"><\/script>'); }); });
   })();
   </script>
-  <script src="js/aliases.js?v=202612021520"></script>
-  <script src="pipeline/ovr.js?v=202612021520"></script>
-  <script src="js/seasons.js?v=202612021520"></script>
-  <script src="js/predictions.js?v=202612021520"></script>
-  <script src="js/config.js?v=202612021520"></script>
-  <script src="js/runtime.js?v=202612021520"></script>
-  <script src="js/app.js?v=202612021520"></script>
+  <script src="js/aliases.js?v=202612021542"></script>
+  <script src="pipeline/ovr.js?v=202612021542"></script>
+  <script src="js/seasons.js?v=202612021542"></script>
+  <script src="js/predictions.js?v=202612021542"></script>
+  <script src="js/config.js?v=202612021542"></script>
+  <script src="js/runtime.js?v=202612021542"></script>
+  <script src="js/app.js?v=202612021542"></script>
   <script>FP_START();</script>
 </body>
 </html>

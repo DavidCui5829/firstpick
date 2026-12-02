@@ -464,13 +464,11 @@ section[id], [data-lb] { scroll-margin-top: 110px; }
     </section>
     <details id="pred-method">
       <summary>How the prediction works</summary>
-      <ul>
-        <li>Mode OVR counts 90%. FRSim rating counts 10%.</li>
-        <li>A 1v1 OVR lead of 6 makes about a 74% favorite. In 2v2 and 3v3, a lead of 4 does.</li>
-        <li>Teams use their drivers' averages.</li>
-        <li>No OVR in this mode? Their Overall is used. Not on the site? Average (75).</li>
-        <li>No rating in this mode? Their best rating in another mode is used. A tournament-only driver gets 1,000 unless you type one.</li>
-      </ul>
+      <div class="fp-predhow">
+        <div data-draw="predmix" data-source="meta"></div>
+        <div id="pred-curve"></div>
+        <p class="fp-cap">Teams use their drivers' averages. No OVR in this mode: Overall, or 75. No rating: their best mode, or 1,000.</p>
+      </div>
     </details>
   </div>
 
@@ -580,32 +578,17 @@ section[id], [data-lb] { scroll-margin-top: 110px; }
   <div class="fs-view" id="view-about" data-view-panel="about" hidden>
     <section class="fs-head" id="about-how">
       <h2>How it works</h2>
-      <div class="fs-key fp-prose">
-        <p class="fp-lead"><b>OVR</b> rates each driver from 40 to 99. 75 is average.</p>
-        <p>Click any stat on the site, or the <b>?</b> next to a column name, to see what it means.</p>
-        <h3>What goes into OVR</h3>
-        <ul class="fp-howlist">
-          <li><b>Scoring (Active), 60%.</b> The points you add, with your robot's help taken out.</li>
-          <li><b>Defense and feeding (Inactive), 40%.</b> The points you stop and the fuel you pass. Blocks don't count.</li>
-          <li><b>Who you play.</b> Beating strong sides earns more. Losing to weak sides costs more. Teammates count too.</li>
-          <li><b>Recent games.</b> Your last 75 games in 1v1 and 150 in 2v2 and 3v3. Newer games count more.</li>
-        </ul>
-        <h3>What doesn't</h3>
-        <ul class="fp-howlist">
-          <li><b>Your FRSim rating.</b> It's shown, but it isn't part of OVR.</li>
-          <li><b>Tournaments.</b> They get their own Tournament OVR.</li>
-        </ul>
-        <h3>Overall and ranks</h3>
-        <ul class="fp-howlist">
-          <li><b>Overall</b> mixes your 1v1, 2v2 and 3v3 OVRs equally. A mode with few or no games counts closer to average.</li>
-          <li><b>To be ranked</b> you need 100+ ranked games. Overall also needs 75+ that count in OVR, and a mode board 20+ in that mode.</li>
-          <li><b>Updates.</b> <span data-draw="cadence" data-source="meta">Every 30 minutes.</span></li>
-        </ul>
-        <h3>Does it work?</h3>
-        <ul class="fp-howlist">
-          <li><b>Ranked games.</b> <span data-draw="predcheck" data-source="players">—</span></li>
-          <li><b>Tournaments.</b> <span data-draw="accuracy" data-source="players eventQuals eventPlayoffs">—</span></li>
-        </ul>
+      <p class="fs-muted fp-tip">Click any stat name on the site to see what it means.</p>
+      <div class="fs-key fp-how">
+        <div class="fp-how-row"><h3>The scale<small>Each dot is a ranked driver.</small></h3><div data-draw="ovrscale" data-source="players"></div></div>
+        <div class="fp-how-row"><h3>What a mode OVR is made of</h3><div data-draw="howmix" data-source="meta"></div></div>
+        <div class="fp-how-row"><h3>Who you play<small>Each game is judged against what both sides were expected to do.</small></h3><div data-draw="howresults" data-source="meta"></div></div>
+        <div class="fp-how-row"><h3>Step by step</h3><div data-draw="howexample" data-source="players"></div></div>
+        <div class="fp-how-row"><h3>Overall<small>A mode with few games counts closer to 75.</small></h3><div data-draw="howoverall" data-source="meta"></div></div>
+        <div class="fp-how-row"><h3>Newer games count more</h3><div data-draw="howdecay" data-source="meta"></div></div>
+        <div class="fp-how-row"><h3>Not counted</h3><div class="fp-nots"><span><s>FRSim rating</s><small>shown, not used</small></span><span><s>Tournaments</s><small>have their own OVR</small></span><span><s>Blocks</s><small>points stopped count instead</small></span></div></div>
+        <div class="fp-how-row"><h3>To get a rank</h3><div data-draw="howgates" data-source="meta"></div></div>
+        <div class="fp-how-row"><h3>Does it pick winners?</h3><div data-draw="howcheck" data-source="players eventQuals eventPlayoffs"></div></div>
         <details class="fp-built">
           <summary>The full details</summary>
           <ul class="fp-howlist">
@@ -987,6 +970,9 @@ FS.parts = (p, k, color) => {
     // The parts add up to the starting OVR: active (scoring) and inactive (defense, which is points prevented, and
     // feeding, which is passing from FRSim's match feed), each at the share it had for this driver
     const w = p[k + 'shares'] || {};
+    const head = document.createElement('div'); head.className = 'fs-part head'; head.setAttribute('aria-hidden', 'true');
+    const mark = document.createElement('span'); mark.className = 'fp-avgmark'; const avg = document.createElement('small'); avg.textContent = 'avg 75'; mark.append(avg);
+    head.append(document.createElement('span'), mark, document.createElement('span')); box.append(head);
     const parts = [
       ['Active', 'pointsScore', w.points || 0],
       ['Inactive', 'inactiveScore', (w.stops || 0) + (w.feeds || 0)],
@@ -1000,7 +986,7 @@ FS.parts = (p, k, color) => {
       const note = document.createElement('small'); note.className = 'fs-part-w';
       note.textContent = share ? ' ' + Math.round(share * 100) + '%' : ' no data';
       a.append(note);
-      r.append(a, FS.bar(value, color), FS.mark('span', FS.scoreText(value), k + field, p.player, 'pv'));
+      r.append(a, FS.avgBar(value, color), FS.mark('span', FS.scoreText(value), k + field, p.player, 'pv'));
       box.append(r);
     }
     return box;
@@ -1066,6 +1052,8 @@ FS.modeCard = (p, m, k, color, cmp) => {
   row('Head-to-head', FS.rec(p[k + 'h2hWins'], p[k + 'h2hLosses']) + (p[k + 'bestWin'] ? ' · best win ' + p[k + 'bestWin'] : ''));
   row('Win margin', p[k + 'avgMargin'] == null ? '—' : (p[k + 'avgMargin'] > 0 ? '+' : '') + p[k + 'avgMargin'] + '% of points');
   into = built;
+  // The steps chart shows results, win strength, age and the other-modes lean; the rows stay as a fallback
+  const wf = FS.waterfall(p, k, m, color);
   if (p.wv === window.FP_OVR.VERSION) {
     const delta = p[k + 'resultAdjustment'];
     const shares = (window.FP_DATA?.rankingSeasons || []).map((id) => [id, p[k + 'season' + id + 'Share']]).filter(([, s]) => s > 0);
@@ -1081,17 +1069,17 @@ FS.modeCard = (p, m, k, color, cmp) => {
     // Relative to an average defender: positive means opponents score less than they usually do
     if (p[k + 'stopsN'] > 0) row('Points stopped / game', (p[k + 'stopsAvg'] > 0 ? '+' : '') + p[k + 'stopsAvg'] + ' · last ' + p[k + 'stopsN'] + ' games');
     if (p[k + 'feedsN'] > 0) row('Fuel fed / game', p[k + 'feedsRaw'] + ' (' + p[k + 'feedsAvg'] + ', robot taken out) · ' + p[k + 'feedsN'] + (p[k + 'feedsN'] === 1 ? ' game' : ' games'));
-    row('Results', delta == null ? '—' : (delta > 0 ? '+' : '') + delta + ' OVR · last ' + p[k + 'resultGames'] + ' games');
+    if (!wf) row('Results', delta == null ? '—' : (delta > 0 ? '+' : '') + delta + ' OVR · last ' + p[k + 'resultGames'] + ' games');
     // 2v2 and 3v3: who wins, adjusted for opponents and teammates (15% of the Mode OVR)
-    if (m !== '1v1') row('Win strength', p[k + 'winOvr'] ?? '—');
+    if (m !== '1v1' && !wf) row('Win strength', p[k + 'winOvr'] ?? '—');
     // Older games count against the mode: 0.5 OVR per day their average age is past the mode's usual age, up to 30 days
-    if (p[k + 'ageAdjustment'] != null) {
+    if (p[k + 'ageAdjustment'] != null && !wf) {
       const m = FS.meta() || {}, now = Date.parse(m.lightAt || m.fullAt || '') || Date.now();
       const days = p[k + 'gamesAt'] ? Math.round((now - p[k + 'gamesAt']) / 864e5) : null;
       row('Age', (p[k + 'ageAdjustment'] > 0 ? '+' : '') + p[k + 'ageAdjustment'] + ' OVR' + (days == null ? '' : ' · games ' + days + (days === 1 ? ' day' : ' days') + ' old on average'));
     }
     // The mode OVR leans part of the way toward the driver's level in the modes they play (OVR.playedLevel)
-    if (p[k + 'borrowAdjustment'] != null) {
+    if (p[k + 'borrowAdjustment'] != null && !wf) {
       row('This mode alone', p[k + 'ownSkill'] ?? '—');
       row('Other modes', (p[k + 'borrowAdjustment'] > 0 ? '+' : '') + p[k + 'borrowAdjustment'] + ' OVR · pulled toward ' + window.FP_OVR.playedLevel(p, k) + ', your level across modes');
     }
@@ -1101,20 +1089,152 @@ FS.modeCard = (p, m, k, color, cmp) => {
   row('Best against', p[k + 'bestVs'] ? p[k + 'bestVs'] + ' (' + p[k + 'bestVsRec'] + ')' : '—');
   row('Worst against', p[k + 'worstVs'] ? p[k + 'worstVs'] + ' (' + p[k + 'worstVsRec'] + ')' : '—');
   const sw = document.createElement('p'); sw.className = 'fs-muted'; sw.textContent = FS.sw(p, k);
-  c.append(t, sk, FS.bar(p[k + 'skill'], color));
+  c.append(t, sk, FS.avgBar(p[k + 'skill'], color));
   if (sw.textContent) c.append(sw);
   c.append(FS.parts(p, k, color), dl);
   const more = document.createElement('details'); more.className = 'fp-built';
   const sum = document.createElement('summary'); sum.textContent = 'Details';
   more.append(sum);
-  for (const [title, list] of [['How this OVR is built', built], ['Stats', stats], ['People', people]]) {
-    if (!list.childElementCount) continue;
+  for (const [title, list, lead] of [['How this OVR is built', built, wf], ['Stats', stats], ['People', people]]) {
+    if (!list.childElementCount && !lead) continue;
     const g = document.createElement('div'); g.className = 'fp-group';
     const h = document.createElement('h4'); h.textContent = title;
-    g.append(h, list); more.append(g);
+    g.append(h);
+    if (lead) g.append(lead);
+    if (list.childElementCount) g.append(list);
+    more.append(g);
   }
   c.append(more);
   return c;
+};
+/* ===== Pictures that explain =====
+   OVR bars run on the OVR scale (40 to 99) with a tick at 75, so a bar shows above or below average at a glance. The
+   waterfall shows how a mode OVR is built: from the average driver (75), each step moves it up (green) or down (red). */
+FS.scaleW = (v) => v == null ? null : Math.max(0, Math.min(100, (v - 40) * 100 / 59));
+FS.avgBar = (v, color) => { const b = FS.bar(FS.scaleW(v), color); b.classList.add('fp-avgbar'); return b; };
+FS.signed = (d) => (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(Math.round(d * 10) / 10).toFixed(1);
+// The steps add up exactly to the mode OVR: each part's share of the starting OVR, the result adjustment, win strength
+// (in team modes, what mixing it in moved; in 1v1 only the 99 cap can leave a gap here), game age and the lean toward
+// the driver's other modes
+FS.buildSteps = (p, k, m) => {
+  const start = p[k + 'startingOvr'], final = p[k + 'skill'];
+  if (p.wv !== window.FP_OVR.VERSION || start == null || final == null) return null;
+  const w = p[k + 'shares'] || {};
+  const scoring = p[k + 'pointsScore'] != null ? (w.points || 0) * (p[k + 'pointsScore'] - 75) : 0;
+  const res = p[k + 'resultAdjustment'] || 0, age = p[k + 'ageAdjustment'] || 0, lean = p[k + 'borrowAdjustment'] || 0;
+  const rest = (p[k + 'ownSkill'] ?? final - lean) - age - start - res;
+  const steps = [['Active', scoring], ['Inactive', start - 75 - scoring], ['Results', res]];
+  if (m !== '1v1') steps.push(['Win strength', rest]); else if (Math.abs(rest) >= 0.3) steps.push(['Capped', rest]);
+  steps.push(['Age', age], ['Other modes', lean]);
+  return { steps: steps.filter(([, d]) => Math.abs(d) >= 0.05), final };
+};
+FS.waterfall = (p, k, m, color) => {
+  const s = FS.buildSteps(p, k, m); if (!s) return null;
+  let run = 75; const ends = [75, s.final];
+  const rows = s.steps.map(([label, d]) => { const a = run; run += d; ends.push(run); return [label, a, run, d]; });
+  const lo = Math.floor((Math.min(...ends) - 0.5) / 5) * 5, hi = Math.ceil((Math.max(...ends) + 0.5) / 5) * 5;
+  const x = (v) => (v - lo) * 100 / (hi - lo);
+  const box = document.createElement('div'); box.className = 'fp-wf'; box.style.setProperty('--avg', x(75) + '%');
+  box.setAttribute('role', 'img');
+  box.setAttribute('aria-label', 'Average driver 75, ' + rows.map(([l, , , d]) => l + ' ' + FS.signed(d)).join(', ') + ', ' + m + ' OVR ' + FS.scoreText(s.final));
+  const line = (label, a, b, text, cls) => {
+    const r = document.createElement('div'); r.className = 'fp-wf-row ' + cls;
+    const l = document.createElement('span'); l.className = 'fp-wf-l'; l.textContent = label;
+    const t = document.createElement('span'); t.className = 'fp-wf-t';
+    const i = document.createElement('i');
+    if (cls === 'base') i.style.left = x(a) + '%';
+    else { i.style.left = x(Math.min(a, b)) + '%'; i.style.width = Math.max(0.8, Math.abs(x(b) - x(a))) + '%'; }
+    if (cls === 'total') i.style.background = color;
+    t.append(i);
+    const v = document.createElement('span'); v.className = 'fp-wf-v'; v.textContent = text;
+    r.append(l, t, v); box.append(r);
+  };
+  line('Average driver', 75, 75, '75', 'base');
+  for (const [label, a, b, d] of rows) line(label, a, b, FS.signed(d), d > 0 ? 'up' : 'down');
+  line(m + ' OVR', 75, s.final, FS.scoreText(s.final), 'total');
+  const ax = document.createElement('div'); ax.className = 'fp-wf-row axis'; ax.setAttribute('aria-hidden', 'true');
+  const t = document.createElement('span'); t.className = 'fp-wf-t';
+  for (let v = lo; v <= hi; v += (hi - lo > 30 ? 10 : 5)) { const n = document.createElement('small'); n.style.left = x(v) + '%'; n.textContent = v; t.append(n); }
+  ax.append(document.createElement('span'), t, document.createElement('span'));
+  box.append(ax);
+  return box;
+};
+/* A recipe bar: what a number is made of, each part's width its share. The key sits under each part when there is
+   room; on a narrow screen, or when a part is too thin for its name, it wraps as a legend with color swatches */
+FS.mix = (parts) => {
+  const d = document.createElement('div'); d.className = 'fp-mix' + (Math.min(...parts.map(([, s]) => s)) < 0.12 ? ' flow' : '');
+  d.setAttribute('role', 'img'); d.setAttribute('aria-label', parts.map(([l, s]) => l + ' ' + Math.round(s * 100) + '%').join(', '));
+  const bar = document.createElement('div'); bar.className = 'fp-mix-bar';
+  const key = document.createElement('div'); key.className = 'fp-mix-key'; key.setAttribute('aria-hidden', 'true');
+  for (const [label, share, tone, note] of parts) {
+    const seg = document.createElement('i'); seg.className = 'fp-mix-' + tone; seg.style.setProperty('--s', share); bar.append(seg);
+    const s = document.createElement('span'); s.className = 'fp-mix-' + tone; s.style.setProperty('--s', share);
+    const b = document.createElement('b'); b.textContent = Math.round(share * 100) + '%';
+    const t = document.createElement('small'); t.textContent = label;
+    s.append(b, t);
+    if (note) { const n = document.createElement('em'); n.textContent = note; s.append(n); }
+    key.append(s);
+  }
+  d.append(bar, key);
+  return d;
+};
+/* A row of labelled bars on a 0-100% scale with a dashed line at 50% (a coin flip) */
+FS.pctBars = (rows) => {
+  const box = document.createElement('div'); box.className = 'fp-pct';
+  for (const [label, v, note, tone] of rows) {
+    // A row with no value is a heading for the bars under it
+    if (v == null) { const h = document.createElement('div'); h.className = 'fp-pct-h'; h.textContent = label; box.append(h); continue; }
+    const r = document.createElement('div'); r.className = 'fp-pct-row' + (tone ? ' ' + tone : '');
+    const l = document.createElement('span'); l.className = 'fp-pct-l'; l.textContent = label;
+    if (note) { const n = document.createElement('small'); n.textContent = note; l.append(n); }
+    const t = document.createElement('span'); t.className = 'fp-pct-t';
+    const i = document.createElement('i'); i.style.width = Math.round(v * 100) + '%'; t.append(i);
+    const val = document.createElement('b'); val.textContent = Math.round(v * 100) + '%';
+    r.append(l, t, val); box.append(r);
+  }
+  const ax = document.createElement('div'); ax.className = 'fp-pct-row axis'; ax.setAttribute('aria-hidden', 'true');
+  const t = document.createElement('span'); t.className = 'fp-pct-t';
+  const c = document.createElement('small'); c.textContent = 'coin flip'; t.append(c);
+  ax.append(document.createElement('span'), t, document.createElement('span'));
+  box.append(ax);
+  return box;
+};
+/* An SVG drawn in a 0-100 box that stretches to its container; labels sit in HTML on top so text stays readable */
+FS.svgEl = (tag, attrs, parent) => {
+  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [a, v] of Object.entries(attrs || {})) e.setAttribute(a, v);
+  if (parent) parent.append(e);
+  return e;
+};
+FS.plot = (cls, label) => {
+  const box = document.createElement('div'); box.className = 'fp-plot ' + cls; box.setAttribute('role', 'img'); box.setAttribute('aria-label', label);
+  const svg = FS.svgEl('svg', { viewBox: '0 0 100 100', preserveAspectRatio: 'none', 'aria-hidden': 'true' });
+  box.append(svg);
+  const tag = (text, x, y, c) => { const s = document.createElement('small'); s.className = c || ''; s.style.left = x + '%'; s.style.top = y + '%'; s.textContent = text; box.append(s); return s; };
+  return { box, svg, tag };
+};
+/* The predictor's curve: blue's win chance (up) by blue's OVR lead (across), at this match's rating gap. The dot is
+   this match. */
+FS.predCurve = (el, dR, dK, size) => {
+  el.replaceChildren();
+  const span = size === 1 ? 20 : 12;
+  const P = (g) => FS.predictP(dR, g, size);
+  const { box, svg, tag } = FS.plot('fp-curve', 'Blue\'s win chance by OVR lead' + (dK == null ? '' : '. This match: ' + Math.round(P(dK) * 100) + '%'));
+  const X = (g) => (g + span) * 50 / span, Y = (p) => 100 - p * 100;
+  FS.svgEl('line', { x1: 0, x2: 100, y1: 50, y2: 50, class: 'mid' }, svg);
+  FS.svgEl('line', { x1: 50, x2: 50, y1: 0, y2: 100, class: 'mid' }, svg);
+  let d = '';
+  for (let g = -span; g <= span + 1e-9; g += span / 40) d += (d ? 'L' : 'M') + X(g).toFixed(2) + ' ' + Y(P(g)).toFixed(2);
+  FS.svgEl('path', { d, class: 'line' }, svg);
+  tag('100%', 0, 0, 'y'); tag('50%', 0, 50, 'y'); tag('0%', 0, 100, 'y');
+  tag('Red +' + span, 0, 100, 'x first'); tag('even', 50, 100, 'x'); tag('Blue +' + span, 100, 100, 'x last');
+  if (dK != null) {
+    const g = Math.max(-span, Math.min(span, dK));
+    const dot = document.createElement('i'); dot.className = 'dot'; dot.style.left = X(g) + '%'; dot.style.top = Y(P(g)) + '%'; box.append(dot);
+    tag('This match ' + Math.round(P(dK) * 100) + '%', X(g), Y(P(g)), 'val');
+  }
+  const cap = document.createElement('p'); cap.className = 'fp-cap'; cap.textContent = 'Blue\'s win chance by OVR lead';
+  el.append(cap, box);
 };
 FS.big = (el, k, text, sub, field, player, src) => {
   const d = document.createElement('div'); d.className = 'fs-big';
@@ -1355,9 +1475,8 @@ FS.lb = (tb, mode, draw) => {
 dash.draw('lb-note', (el) => {
   const P = FS.rows('players');
   const out = P.filter((p) => !p.rankable).length;
-  // One short line: the three game rules, and that a search finds everyone else
-  el.textContent = P.length ? 'To be ranked you need ' + FS.MIN_GAMES + '+ ranked games. Overall also needs ' + window.FP_OVR.OVERALL_MIN_GAMES +
-    '+ that count in OVR, and a mode board ' + window.FP_OVR.MODE_MIN_GAMES + '+ in that mode.' + (out ? ' Search to find the ' + out + ' others.' : '') : '';
+  // One short line: who is on the boards (How it works has the other game counts), and that a search finds everyone else
+  el.textContent = P.length ? 'Drivers with ' + FS.MIN_GAMES + '+ ranked games.' + (out ? ' Search finds the ' + out + ' others.' : '') : '';
 });
 dash.draw('lb-overall', (tb) => FS.lb(tb, 'overall', 'lb-overall'));
 dash.draw('lb-1v1', (tb) => FS.lb(tb, '1v1', 'lb-1v1'));
@@ -1454,27 +1573,151 @@ FS.accuracy = () => {
 };
 /* Prediction check: after every update, the games played since the previous update are checked against the OVRs the
    site showed at that update. Results come from build/cloud/predict.mjs (window.FP_PRED). */
-/* How often the data refreshes, from the data itself (the live site every 30 minutes; the preview less often) */
-FS.cadence = () => { const m = (FS.meta() || {}).lightEveryMinutes || 30; return m >= 60 && m % 60 === 0 ? (m === 60 ? 'hour' : m / 60 + ' hours') : m + ' minutes'; };
-dash.draw('cadence', (el) => { el.textContent = 'Every ' + FS.cadence() + '. Each update re-reads the top-100 profiles and works out every score again.'; });
 dash.draw('datadate', (el) => { const m = FS.meta(); el.textContent = m && m.fullAt ? ', updated ' + new Date(m.fullAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : ''; });
-dash.draw('predcheck', (el) => {
+/* ===== How it works, drawn: each idea is a picture with a short title instead of a paragraph ===== */
+// The scale: every ranked driver as a dot, stacked by OVR, over bands in the colors of the OVR badges
+dash.draw('ovrscale', (el) => {
+  el.replaceChildren();
+  const P = FS.rows('players').filter((p) => p.overallRank != null && p.overall != null);
+  if (!P.length) return;
+  const x = (v) => (Math.max(40, Math.min(99, v)) - 40) * 100 / 59;
+  const bins = new Map();
+  for (const p of P) { const b = Math.round(p.overall); bins.set(b, [...(bins.get(b) || []), p]); }
+  const box = document.createElement('div'); box.className = 'fp-strip';
+  box.style.setProperty('--rows', Math.max(...[...bins.values()].map((l) => l.length)));
+  const vals = P.map((p) => p.overall);
+  box.setAttribute('role', 'img');
+  box.setAttribute('aria-label', P.length + ' ranked drivers, Overall OVR from ' + Math.min(...vals) + ' to ' + Math.max(...vals) + '. 75 is average.');
+  const bands = document.createElement('div'); bands.className = 'fp-strip-bands';
+  for (const [a, b, h] of [[40, 75, 'h1'], [75, 82, 'h2'], [82, 88, 'h3'], [88, 94, 'h4'], [94, 99, 'h5']]) {
+    const s = document.createElement('span'); s.className = 'fp-heat ' + h; s.style.left = x(a) + '%'; s.style.width = (x(b) - x(a)) + '%'; bands.append(s);
+  }
+  const avg = document.createElement('b'); avg.className = 'fp-strip-avg'; avg.style.left = x(75) + '%';
+  const avgTag = document.createElement('small'); avgTag.textContent = 'average'; avg.append(avgTag);
+  box.append(bands, avg);
+  for (const [b, list] of bins) {
+    list.sort((a, c) => (a.player === FS.me) - (c.player === FS.me)).forEach((p, i) => {
+      const d = document.createElement('i'); d.style.left = x(b) + '%'; d.style.setProperty('--i', i); d.title = p.player + ' · ' + p.overall;
+      if (p.player === FS.me) {
+        d.className = 'me';
+        const t = document.createElement('small'); t.className = 'fp-strip-me'; t.textContent = 'You'; t.style.left = x(b) + '%'; t.style.setProperty('--i', i + 1); box.append(t);
+      }
+      box.append(d);
+    });
+  }
+  const ticks = document.createElement('div'); ticks.className = 'fp-strip-ticks';
+  for (const v of [40, 75, 82, 88, 94, 99]) { const t = document.createElement('small'); t.style.left = x(v) + '%'; t.textContent = v; ticks.append(t); }
+  box.append(ticks);
+  el.append(box);
+});
+// What a mode OVR is made of: the shares, as recipe bars (60/40 is the owner's spec; team modes mix in win strength)
+dash.draw('howmix', (el) => {
+  el.replaceChildren();
+  const ws = window.FP_OVR.WIN_WEIGHT['2v2'] || 0;
+  for (const [label, parts] of [
+    ['1v1', [['Active', 0.6, 'a', 'scoring'], ['Inactive', 0.4, 'b', 'defense + feeding']]],
+    ['2v2, 3v3', [['Active', 0.6 * (1 - ws), 'a', 'scoring'], ['Inactive', 0.4 * (1 - ws), 'b', 'defense + feeding'], ['Win strength', ws, 'c', 'who wins']]]
+  ]) {
+    const r = document.createElement('div'); r.className = 'fp-mixrow';
+    const l = document.createElement('span'); l.className = 'fp-mixrow-l'; l.textContent = label;
+    r.append(l, FS.mix(parts)); el.append(r);
+  }
+});
+// Who you play: a game moves OVR by how far the result is from what both sides' strength expected
+dash.draw('howresults', (el) => {
+  el.replaceChildren();
+  const box = document.createElement('div'); box.className = 'fp-div'; box.setAttribute('role', 'img');
+  box.setAttribute('aria-label', 'A win as the underdog adds the most. A loss as the favorite costs the most.');
+  for (const [label, v] of [['Win as underdog', 0.75], ['Win as favorite', 0.25], ['Loss as underdog', -0.25], ['Loss as favorite', -0.75]]) {
+    const r = document.createElement('div'); r.className = 'fp-div-row ' + (v > 0 ? 'up' : 'down');
+    const l = document.createElement('span'); l.textContent = label;
+    const t = document.createElement('span'); t.className = 'fp-div-t';
+    const i = document.createElement('i'); i.style.width = Math.abs(v) / 0.75 * 48 + '%'; t.append(i);
+    r.append(l, t); box.append(r);
+  }
+  const ax = document.createElement('div'); ax.className = 'fp-div-row axis'; ax.setAttribute('aria-hidden', 'true');
+  const t = document.createElement('span'); t.className = 'fp-div-t';
+  const lo = document.createElement('small'); lo.className = 'lo'; lo.textContent = 'OVR down';
+  const hi = document.createElement('small'); hi.className = 'hi'; hi.textContent = 'OVR up';
+  t.append(lo, hi); ax.append(document.createElement('span'), t); box.append(ax);
+  el.append(box);
+});
+// Step by step: a real driver's 2v2 OVR as a waterfall (you, when you're ranked; otherwise the #1 driver)
+dash.draw('howexample', (el) => {
+  el.replaceChildren();
+  const P = FS.rows('players');
+  const me = P.find((p) => p.player === FS.me && p.overallRank != null);
+  const top = P.filter((p) => p.overallRank != null).sort((a, b) => a.overallRank - b.overallRank)[0];
+  const p = [me, top].find((d) => d && FS.buildSteps(d, 'm2_', '2v2'));
+  if (!p) return;
+  const cap = document.createElement('p'); cap.className = 'fp-cap';
+  cap.textContent = (p === me ? 'Your' : p.player + '\'s') + ' 2v2 OVR';
+  el.append(cap, FS.waterfall(p, 'm2_', '2v2', FS.color(p)));
+});
+// Overall: the three modes, equal
+dash.draw('howoverall', (el) => {
+  el.replaceChildren();
+  el.append(FS.mix([['1v1', 1 / 3, 'm1'], ['2v2', 1 / 3, 'm2'], ['3v3', 1 / 3, 'm3']]));
+});
+// Newer games count more: a game's weight halves every RANKED_HALF_LIFE days; the windows are the last N games
+dash.draw('howdecay', (el) => {
+  el.replaceChildren();
+  const H = window.FP_OVR.RANKED_HALF_LIFE, D = H * 3;
+  const ago = (d) => d % 7 === 0 ? (d / 7) + ' weeks ago' : d + ' days ago';
+  const { box, svg, tag } = FS.plot('fp-decay', 'A game counts half after ' + ago(H) + ' and a quarter after ' + ago(2 * H) + '.');
+  const X = (d) => d * 100 / D, Y = (w) => 100 - w * 92;
+  let line = '';
+  for (let d = 0; d <= D + 1e-9; d += D / 60) line += (line ? 'L' : 'M') + X(d).toFixed(2) + ' ' + Y(Math.pow(0.5, d / H)).toFixed(2);
+  FS.svgEl('path', { d: line + 'L100 100L0 100Z', class: 'area' }, svg);
+  FS.svgEl('path', { d: line, class: 'line' }, svg);
+  for (const [d, w] of [[0, 1], [H, 0.5], [2 * H, 0.25]]) {
+    if (d) FS.svgEl('line', { x1: X(d), x2: X(d), y1: Y(w), y2: 100, class: 'grid' }, svg);
+    const dot = document.createElement('i'); dot.className = 'dot'; dot.style.left = X(d) + '%'; dot.style.top = Y(w) + '%'; box.append(dot);
+    tag(Math.round(w * 100) + '%', X(d), Y(w), 'val' + (d ? '' : ' first'));
+    tag(d ? ago(d) : 'today', X(d), 100, 'x' + (d ? '' : ' first'));
+  }
+  const W = window.FP_OVR.RANKED_WINDOW;
+  const chips = document.createElement('div'); chips.className = 'fp-chips';
+  const lead = document.createElement('span'); lead.textContent = 'Counts your last'; chips.append(lead);
+  for (const [n, m] of [[W['1v1'], 'in 1v1'], [W['2v2'], 'in 2v2 and 3v3']]) { const c = document.createElement('span'); c.className = 'fp-chip-n'; const b = document.createElement('b'); b.textContent = n; c.append(b, ' games ' + m); chips.append(c); }
+  el.append(box, chips);
+});
+// To get a rank: the three game counts
+dash.draw('howgates', (el) => {
+  el.replaceChildren();
+  const box = document.createElement('div'); box.className = 'fp-gates';
+  for (const [n, text] of [[FS.MIN_GAMES, 'ranked games, to be ranked at all'], [window.FP_OVR.OVERALL_MIN_GAMES, 'of them in OVR, for the Overall board'], [window.FP_OVR.MODE_MIN_GAMES, 'in a mode, for that mode\'s board']]) {
+    const g = document.createElement('div'); g.className = 'fp-gate';
+    const b = document.createElement('b'); b.textContent = n + '+';
+    const s = document.createElement('span'); s.textContent = text;
+    g.append(b, s); box.append(g);
+  }
+  el.append(box);
+});
+// Does it pick winners? The higher OVR against FRSim's rating and a coin flip, in ranked games and tournaments
+dash.draw('howcheck', (el) => {
+  el.replaceChildren();
   FS.prep();
+  const rows = [];
   const P = window.FP_PRED;
   const G = FS.modern && P?.version !== window.FP_OVR.VERSION ? [] : (P?.games || []);
-  if (G.length < 20) { el.textContent = 'Each update checks the new games: did the higher OVR win? Results show here once enough games are in' + (G.length ? ' (' + G.length + ' so far).' : '.'); return; }
-  const pct = (L, f) => { const v = L.filter((g) => g[f] != null); return v.length ? Math.round(100 * v.reduce((s, g) => s + g[f], 0) / v.length) : null; };
-  const by = ['1v1', '2v2', '3v3'].map((m) => { const L = G.filter((g) => g.mode === m); return L.length >= 10 ? m + ' ' + pct(L, 'ok') + '%' : null; }).filter(Boolean);
-  const big = G.filter((g) => g.gap >= 5);
-  const since = new Date(P.since || G[0].at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-  el.textContent = 'Since ' + since + ', the higher OVR won ' + pct(G, 'ok') + '% of ' + G.length + ' ranked games' + (by.length ? ' (' + by.join(', ') + ')' : '') + '. FRSim\'s rating alone: ' + pct(G, 'okR') + '%.' + (big.length >= 10 ? ' With a gap of 5 or more: ' + pct(big, 'ok') + '%.' : '') + ' A coin flip is 50%.';
-});
-dash.draw('accuracy', (el) => {
-  const a = FS.accuracy(); const pct = (x) => Math.round(x * 100) + '%';
-  if (!a.ovr) { el.textContent = 'Not enough tournament data yet.'; return; }
-  el.textContent = 'OVR never sees tournament games. In the last 3 official tournaments, the driver with the higher Ranked OVR had the better qualifying record ' + pct(a.ovr[0]) + ' of the time (' + FS.fmt(a.ovr[1]) + ' pairs).'
-    + (a.rating ? ' 3v3 rating alone: ' + pct(a.rating[0]) + '.' : '')
-    + (a.po ? ' The alliance with the higher Ranked OVR won ' + pct(a.po[0]) + ' of ' + a.po[1] + ' playoff matches.' : '') + ' A coin flip is 50%.';
+  const share = (L, f) => { const v = L.filter((g) => g[f] != null); return v.length ? v.reduce((s, g) => s + g[f], 0) / v.length : null; };
+  if (G.length >= 20) {
+    rows.push(['Ranked games won (' + FS.fmt(G.length) + ' since ' + new Date(P.since || G[0].at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ')']);
+    rows.push(['Higher OVR', share(G, 'ok')]);
+    if (share(G, 'okR') != null) rows.push(['Higher rating', share(G, 'okR'), null, 'dim']);
+  }
+  const a = FS.accuracy();
+  if (a.ovr) {
+    rows.push(['Better tournament record (' + FS.fmt(a.ovr[1]) + ' pairs)']);
+    rows.push(['Higher OVR', a.ovr[0]]);
+    if (a.rating) rows.push(['Higher 3v3 rating', a.rating[0], null, 'dim']);
+  }
+  if (a.po) rows.push(['Playoff matches won (' + a.po[1] + ')'], ['Higher OVR', a.po[0]]);
+  if (rows.length) el.append(FS.pctBars(rows));
+  const note = document.createElement('p'); note.className = 'fp-cap';
+  note.textContent = G.length >= 20 ? 'OVR never sees tournament games.' : 'OVR never sees tournament games. Ranked results show here after enough new games.';
+  el.append(note);
 });
 
 /* ===== Stat explanations: one plain-words entry per stat. Used by the click-to-explain popups and by "How it works". =====
@@ -1485,7 +1728,7 @@ FS.HELP_LIST = [
   ['Overall', 'Ranked', 'Your three mode OVRs mixed equally. A mode with few games counts closer to average: 10 games count half. Overall is this number.', ['Ranked OVR', 'Ranked skill']],
   ['Overall', 'Scoring OVR', 'Your scoring (Active) across the three modes, mixed equally.', ['Scoring overall']],
   ['Overall', 'Tournaments', 'OVR from official tournament games, worked out the same way as ranked. Newer tournaments count more. It doesn\'t count toward Overall.', ['Tournament OVR', 'Event score']],
-  ['Overall', '1v1 / 2v2 / 3v3', 'Your OVR in that mode, from your last 75 games in 1v1 or your last 150 in 2v2 and 3v3.', ['1v1', '2v2', '3v3', 'Skill', 'Mode OVR', 'Average Mode OVR']],
+  ['Overall', '1v1 / 2v2 / 3v3', 'Your OVR in that mode, from your last 75 games in 1v1 or your last 150 in 2v2 and 3v3.', ['1v1', '2v2', '3v3', '1v1 OVR', '2v2 OVR', '3v3 OVR', 'Skill', 'Mode OVR', 'Average Mode OVR']],
   ['Overall', 'This week', 'How much your Overall OVR moved in the last 7 days.', ['7 days', 'Change in 7 days']],
   ['Overall', 'Last played', 'The date of your last ranked game.', ['Days since played']],
 
@@ -1494,6 +1737,8 @@ FS.HELP_LIST = [
   ['Mode stats', 'Inactive', 'Defense (points you stop) plus feeding (fuel you pass). 40% of the mode OVR. Blocks don\'t count. In 1v1, the part above 95 counts double.', ['Inactive contribution']],
   ['Mode stats', 'Defense', 'Points you stop: how far below their usual your opponents score against you. Blocks don\'t count. The bigger part of Inactive.', ['Defense OVR']],
   ['Mode stats', 'Feeding', 'Fuel you pass per game, with your robot\'s help taken out. Part of Inactive. FRSim has tracked passing since Dec 1, so it counts more as data builds up.', []],
+  ['Mode stats', 'Average driver', 'Every mode OVR starts at 75, the average driver. Each step moves it up or down.', []],
+  ['Mode stats', 'Capped', 'OVR stops at 99, so a little was cut off here.', []],
   ['Mode stats', 'Results', 'OVR gained or lost for winning more or less than expected. Upsets earn a lot. Expected wins earn little. A few games count little.', ['Result adjustment']],
   ['Mode stats', 'Win strength', '2v2 and 3v3 only. Who wins, adjusted for teammates and opponents. 75 is average. Winning with a strong teammate counts less. 15% of the mode OVR.', []],
   ['Mode stats', 'Age', 'OVR lost when your games in this mode are older than usual, or gained when they\'re newer: 0.5 a day, up to 30 days. Players keep improving, so old games say less.', []],
@@ -1565,7 +1810,7 @@ for (const [sec, name, text, alt] of FS.HELP_LIST) for (const k of [name, ...(al
 FS.helpFor = (label) => FS.HELP[(label || '').replace(/\s+/g, ' ').trim().replace(/[:?]$/, '').toLowerCase()] || null;
 
 /* Tag every stat label on the page so it can be clicked (table headers get a small ? so sorting still works) */
-FS.HELP_SEL = '.fs-big .k, .fs-part > span:first-child, .fs-kv dt, .fp-facts span, .fp-slot > .fs-muted:first-child, .fp-quick dt, th';
+FS.HELP_SEL = '.fs-big .k, .fs-part > span:first-child, .fs-kv dt, .fp-facts span, .fp-slot > .fs-muted:first-child, .fp-quick dt, th, .fp-wf-l';
 FS.tagHelp = () => {
   document.querySelectorAll(FS.HELP_SEL).forEach((el) => {
     if (el.dataset.helpDone) return; el.dataset.helpDone = '1';
@@ -2604,18 +2849,22 @@ FS.lookup = (name, manual) => {
   if (strength == null) strength = (rating - 1350) / 300;
   return { name: p ? p.player : (t ? t.player : name.trim()), found: !!(p || t), rating, skill, strength, src, pen };
 };
+// What the predictor mixes: OVR and FRSim rating, as a recipe bar
+dash.draw('predmix', (el) => { el.replaceChildren(FS.mix([['Mode OVR', FS.PRED_W.ovr, 'a'], ['FRSim rating', FS.PRED_W.rating, 'g']])); });
 dash.draw('predict', (el) => {
   el.replaceChildren();
   if (dash.data('players').status !== 'ok') { el.classList.toggle('dash-skeleton', dash.data('players').status === 'loading'); return; }
   el.classList.remove('dash-skeleton');
   const side = (s) => { const out = []; for (let i = 1; i <= FS.pmode; i++) { const n = (document.getElementById('p' + s + i) || {}).value || ''; const r = Number((document.getElementById('r' + s + i) || {}).value) || null; if (n.trim() || r) out.push(FS.lookup(n || 'Unnamed', r)); } return out; };
   const A = side('a'), B = side('b');
-  if (A.length < FS.pmode || B.length < FS.pmode) { const p = document.createElement('p'); p.className = 'fs-muted'; p.textContent = 'Fill in ' + FS.pmode + (FS.pmode === 1 ? ' driver' : ' drivers') + ' on each side to see a prediction.'; el.append(p); return; }
+  const pc = document.getElementById('pred-curve');
+  if (A.length < FS.pmode || B.length < FS.pmode) { if (pc) FS.predCurve(pc, 0, null, FS.pmode); const p = document.createElement('p'); p.className = 'fs-muted'; p.textContent = 'Fill in ' + FS.pmode + (FS.pmode === 1 ? ' driver' : ' drivers') + ' on each side to see a prediction.'; el.append(p); return; }
   const avg = (a, f) => a.reduce((s, x) => s + x[f], 0) / a.length;
   const dR = avg(A, 'rating') - avg(B, 'rating');
   const dK = avg(A, 'skill') - avg(B, 'skill');
   const pa = FS.predictP(dR, dK, FS.pmode);
   const pct = Math.round(pa * 100);
+  if (pc) FS.predCurve(pc, dR, dK, FS.pmode);
   const names = (a) => a.map((x) => x.name).join(' + ');
   const odds = document.createElement('div'); odds.className = 'fs-odds';
   const mk = (label, v, color, align) => { const d = document.createElement('div'); d.className = 'fs-big'; d.style.textAlign = align; const k = document.createElement('span'); k.className = 'k'; k.textContent = label; const vv = document.createElement('span'); vv.className = 'v'; vv.textContent = v + '%'; vv.style.color = color; const s = document.createElement('span'); s.className = 's'; s.textContent = label === 'Blue' ? names(A) : names(B); d.append(k, vv, s); return d; };
