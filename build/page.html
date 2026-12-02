@@ -213,12 +213,12 @@ section[id], [data-lb] { scroll-margin-top: 110px; }
 <div class="fs">
   <header class="fp-top" id="top">
     <div class="fp-bar">
-      <a class="fp-brand" href="#profile" aria-label="First Pick home">
+      <a class="fp-brand" href="#whereami" aria-label="First Pick home">
         <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="8" fill="url(#fpg)"/><path d="M10 23V9h11M10 16h8" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><defs><linearGradient id="fpg" x1="0" y1="0" x2="32" y2="32"><stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#ef4444"/></linearGradient></defs></svg>
         <span>First Pick</span>
       </a>
       <nav class="fp-menu" id="fs-nav" aria-label="Sections">
-        <button type="button" data-view="profile" aria-pressed="false">Profile</button>
+        <button type="button" data-view="whereami" aria-pressed="false">Where am I?</button>
         <div class="fp-dd">
           <button type="button" class="fp-ddbtn" data-view="rankings" data-views="rankings leaders records" aria-pressed="false" aria-haspopup="true" aria-expanded="false">Rankings<i aria-hidden="true"></i></button>
           <div class="fp-ddmenu" role="menu">
@@ -274,18 +274,18 @@ section[id], [data-lb] { scroll-margin-top: 110px; }
     <p class="fs-muted" id="fp-empty-text">Stats will appear here once the season begins.</p>
   </section>
 
-  <div class="fs-view" id="view-profile" data-view-panel="profile" hidden>
-    <section class="fp-me" id="you">
-      <div class="fp-hero" data-draw="you-top"></div>
-      <div class="fs-modes" data-draw="you-modes"></div>
-      <div class="fp-more" id="you-more">
-        <div data-draw="you-highlights" data-source="players tournament"></div>
-        <div class="fp-people3">
-          <div class="fp-col blue" id="you-partners"><h3>Partners</h3><div class="fs-list" data-draw="you-partners" data-source="teammates"></div></div>
-          <div class="fp-col red" id="you-rivals"><h3>Matchups</h3><div class="fs-list" data-draw="you-rivals" data-source="rivals"></div></div>
-          <div class="fp-col" id="you-robots"><h3>Robots</h3><div class="fs-list" data-draw="you-robots" data-source="robots players"></div></div>
-        </div>
+  <div class="fs-view" id="view-whereami" data-view-panel="whereami" hidden>
+    <section class="fp-where" id="where-am-i">
+      <div class="fp-pagehead"><h2>Where am I?</h2></div>
+      <div class="fp-wa-find">
+        <label for="wa-me">Find yourself</label>
+        <input id="wa-me" type="search" list="fs-names" placeholder="Your FRSim username" autocomplete="off" spellcheck="false">
+        <button type="button" class="fs-plain-btn" id="wa-go">Show me</button>
       </div>
+      <div class="fp-wa-you" data-draw="wa-you" data-source="players"></div>
+      <div class="fp-wa-chart" data-draw="ovrscale" data-source="players"></div>
+      <p class="fp-wa-cap" id="ovrscale-cap"></p>
+      <p class="fp-legend" aria-label="OVR colors"><span class="fp-heat h6">95+</span><span class="fp-heat h5">90-94</span><span class="fp-heat h4">85-89</span><span class="fp-heat h3">80-84</span><span class="fp-heat h2">75-79</span><span class="fp-heat h1">Under 75</span><small>Hover or tap a dot to see who it is. Click it, or tap it twice, to open them in Rankings.</small></p>
     </section>
   </div>
 
@@ -577,7 +577,7 @@ section[id], [data-lb] { scroll-margin-top: 110px; }
       <h2>How it works</h2>
       <p class="fs-muted fp-tip">Click any stat name on the site to see what it means.</p>
       <div class="fs-key fp-how">
-        <div class="fp-how-row"><h3>The scale<small id="ovrscale-cap">Each dot is a ranked driver.</small></h3><div data-draw="ovrscale" data-source="players"></div></div>
+        <div class="fp-how-row"><h3>The scale<small>Every ranked driver as a dot.</small></h3><p class="fs-muted">It has its own page now: <a href="#whereami" class="fp-whylink">Where am I?</a></p></div>
         <div class="fp-how-row"><h3>What a mode OVR is made of<small>The same in 1v1, 2v2 and 3v3.</small></h3><div data-draw="howmix" data-source="meta"></div></div>
         <div class="fp-how-row"><h3>Who you play<small>Each game is judged against what both sides were expected to do.</small></h3><div data-draw="howresults" data-source="meta"></div></div>
         <div class="fp-how-row"><h3>Step by step</h3><div data-draw="howexample" data-source="players"></div></div>
@@ -647,7 +647,7 @@ const FS = window.FS;
 { const ini = document.getElementById('fs-me-i'); if (ini && FS.me) { ini.textContent = FS.me[0].toUpperCase(); ini.classList.add('on'); } }
 // '1 title', '2 titles'
 FS.plural = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
-FS.ME_DRAWS = ['me-note', 'leaders', 'lede', 'you-top', 'you-modes', 'you-highlights', 'you-partners', 'you-rivals', 'you-robots', 'lb-overall', 'lb-1v1', 'lb-2v2', 'lb-3v3', 'detail', 't-you', 't-awards', 't-body', 't-detail', 'predict', 'compare', 'alliance', 'rb-sum', 'rb-body', 'rec-body'];
+FS.ME_DRAWS = ['me-note', 'leaders', 'lede', 'wa-you', 'ovrscale', 'lb-overall', 'lb-1v1', 'lb-2v2', 'lb-3v3', 'detail', 't-you', 't-awards', 't-body', 't-detail', 'predict', 'compare', 'alliance', 'rb-sum', 'rb-body', 'rec-body'];
 FS.setMe = (typed) => {
   const lc = (typed || '').trim().toLowerCase();
   const all = [...FS.rows('players').map((p) => p.player), ...FS.rows('tournament').map((t) => t.player), ...FS.rows('excluded').map((s) => s.player)];
@@ -656,10 +656,11 @@ FS.setMe = (typed) => {
   FS.sel = FS.me; FS.tsel = FS.me;
   try { if (FS.me) localStorage.setItem('frsim-me', FS.me); else localStorage.removeItem('frsim-me'); } catch (e) { /* storage blocked */ }
   { const ini = document.getElementById('fs-me-i'); if (ini) { ini.textContent = FS.me ? FS.me[0].toUpperCase() : ''; ini.classList.toggle('on', !!FS.me); } }
+  document.querySelectorAll('#fs-me, #wa-me').forEach((i) => { if (i.value !== FS.me) i.value = FS.me; });
   document.querySelectorAll('#pa1').forEach((i) => { i.value = FS.me; });
   document.querySelectorAll('#sg-name').forEach((i) => { if (!i.value) i.value = FS.me; });
   for (const d of FS.ME_DRAWS) dash.draw(d);
-  if (hit && FS.rows('players').some((p) => p.player === hit)) FS.show('profile');
+  if (hit && FS.rows('players').some((p) => p.player === hit) && document.querySelector('[data-view-panel="rankings"]')?.hidden !== false) FS.show('whereami');
 };
 FS.show = (v) => {
   document.querySelectorAll('#fs-nav [data-view]').forEach((x) => {
@@ -1369,43 +1370,6 @@ dash.draw('lede', (el) => {
   }
 });
 
-dash.draw('you-top', (el) => {
-  const me = FS.rows('players').find((p) => p.player === FS.me);
-  el.replaceChildren();
-  if (!me) {
-    el.classList.toggle('dash-skeleton', dash.data('players').status === 'loading');
-    if (dash.data('players').status === 'ok') {
-      const msg = document.createElement('p'); msg.className = 'fp-hero-empty';
-      msg.textContent = FS.me ? FS.me + ' is not in the top 100 of any mode, so there is no ranked card. Check the Tournaments tab, or scout anyone from the rankings.' : 'Type your FRSim username at the top to see your own card here. You can still browse and scout everyone in Rankings.';
-      el.append(msg);
-    }
-    return;
-  }
-  el.classList.remove('dash-skeleton');
-  FS.hero(el, me, null);
-  { const above = FS.rows('players').find((x) => x.overallRank === me.overallRank - 1); if (above) { const w = document.createElement('p'); w.className = 'fp-whyline'; const level = above.overall === me.overall;
-      // Equal scores are ordered by the unrounded value, so a tie says so instead of calling them "ahead"
-      w.append((level ? 'Level with you: ' : 'Just above you: ') + above.player + ' (' + above.overall + ' overall). '); w.append(FS.whyLink(above.player, level ? 'How do you compare?' : 'Why are they ahead?')); el.querySelector('.fp-hero-l').append(w); } }
-});
-
-dash.draw('you-modes', (el) => {
-  const me = FS.rows('players').find((p) => p.player === FS.me);
-  el.replaceChildren();
-  el.style.minHeight = me || dash.data('players').status === 'loading' ? '' : '0';
-  // The tabs under the cards only make sense with a driver picked
-  const more = document.getElementById('you-more'); if (more) more.hidden = !me;
-  if (!me) return;
-  for (const [m, k] of FS.MODES) el.append(FS.modeCard(me, m, k, 'var(--ei-gold)', null));
-});
-dash.draw('you-highlights', (el) => { el.replaceChildren(); FS.quick(el, FS.rows('players').find((p) => p.player === FS.me)); });
-
-dash.draw('you-partners', (el) => { if (dash.data('teammates').status !== 'ok') { el.replaceChildren(); return; } FS.list(el, FS.partners(FS.me)); });
-dash.draw('you-rivals', (el) => { if (dash.data('rivals').status !== 'ok') { el.replaceChildren(); return; } FS.list(el, FS.rivals(FS.me)); });
-dash.draw('you-robots', (el) => {
-  if (dash.data('robots').status !== 'ok') { el.replaceChildren(); return; }
-  const me = FS.find && FS.find(FS.me);
-  FS.list(el, me ? FS.robotsOf(me).slice(0, 4).map((r) => [r.robot, r.ovr != null ? 'Robot OVR ' + r.ovr : FS.fmt(r.timesPlayed) + ' games']) : []);
-});
 
 FS.pick = (name) => {
   FS.sel = name;
@@ -1630,28 +1594,32 @@ dash.draw('datadate', (el) => { const m = FS.meta(); el.textContent = m && m.ful
 dash.draw('ovrscale', (el) => {
   el.replaceChildren();
   const P = FS.rows('players').filter((p) => p.overallRank != null && p.overall != null);
-  if (!P.length) return;
-  const x = (v) => (Math.max(40, Math.min(99, v)) - 40) * 100 / 59;
+  if (!P.length) { el.classList.toggle('dash-skeleton', dash.data('players').status === 'loading'); return; }
+  el.classList.remove('dash-skeleton');
+  const vals = P.map((p) => p.overall);
+  // The axis starts at the 5 below the lowest driver (55 at most), so the dots get the room
+  const lo = Math.min(55, Math.floor(Math.min(...vals) / 5) * 5), hi = 99;
+  const x = (v) => (Math.max(lo, Math.min(hi, v)) - lo) * 100 / (hi - lo);
   const bins = new Map();
   // One column per whole number (75.0-75.9 sits just right of the 75 tick), so no column straddles a color cutoff
   for (const p of P) { const b = Math.floor(p.overall) + 0.5; bins.set(b, [...(bins.get(b) || []), p]); }
   const box = document.createElement('div'); box.className = 'fp-strip';
-  box.style.setProperty('--rows', Math.max(...[...bins.values()].map((l) => l.length)));
-  const vals = P.map((p) => p.overall);
+  box.style.setProperty('--rows', Math.max(...[...bins.values()].map((l) => l.length)) + 1);
   // The caption says how many dots there are, so the total is plain at a glance
-  const cap = document.getElementById('ovrscale-cap'); if (cap) cap.textContent = 'Each dot is one of the ' + P.length + ' drivers with an overall rank. Drivers without one (under 100 ranked games, or under 75 scored) aren\'t shown.';
+  const cap = document.getElementById('ovrscale-cap'); if (cap) cap.textContent = 'Each dot is one of the ' + P.length + ' drivers with an overall rank, placed by Overall OVR. Drivers without one (under 100 ranked games, or under 75 scored) aren\'t shown.';
   box.setAttribute('role', 'img');
   box.setAttribute('aria-label', P.length + ' ranked drivers, Overall OVR from ' + Math.min(...vals) + ' to ' + Math.max(...vals) + '. 75 is average.');
   const bands = document.createElement('div'); bands.className = 'fp-strip-bands';
-  for (const [a, b, h] of [[40, 75, 'h1'], [75, 80, 'h2'], [80, 85, 'h3'], [85, 90, 'h4'], [90, 95, 'h5'], [95, 99, 'h6']]) {
+  for (const [a, b, h] of [[lo, 75, 'h1'], [75, 80, 'h2'], [80, 85, 'h3'], [85, 90, 'h4'], [90, 95, 'h5'], [95, hi, 'h6']]) {
     const s = document.createElement('span'); s.className = 'fp-heat ' + h; s.style.left = x(a) + '%'; s.style.width = (x(b) - x(a)) + '%'; bands.append(s);
   }
   const avg = document.createElement('b'); avg.className = 'fp-strip-avg'; avg.style.left = x(75) + '%';
   const avgTag = document.createElement('small'); avgTag.textContent = 'average'; avg.append(avgTag);
   box.append(bands, avg);
   for (const [b, list] of bins) {
-    list.sort((a, c) => (a.player === FS.me) - (c.player === FS.me)).forEach((p, i) => {
-      const d = document.createElement('i'); d.style.left = x(b) + '%'; d.style.setProperty('--i', i); d.title = p.player + ' · ' + p.overall; d.style.background = FS.tierColor(p.overall);
+    list.sort((a, c) => (a.player === FS.me) - (c.player === FS.me) || a.overall - c.overall).forEach((p, i) => {
+      const d = document.createElement('i'); d.style.left = x(b) + '%'; d.style.setProperty('--i', i); d.style.background = FS.tierColor(p.overall);
+      d.dataset.player = p.player;
       if (p.player === FS.me) {
         d.className = 'me';
         const t = document.createElement('small'); t.className = 'fp-strip-me'; t.textContent = 'You'; t.style.left = x(b) + '%'; t.style.setProperty('--i', i + 1); box.append(t);
@@ -1660,10 +1628,70 @@ dash.draw('ovrscale', (el) => {
     });
   }
   const ticks = document.createElement('div'); ticks.className = 'fp-strip-ticks';
-  for (const v of [40, 75, 80, 85, 90, 95, 99]) { const t = document.createElement('small'); t.style.left = x(v) + '%'; t.textContent = v; ticks.append(t); }
-  box.append(ticks);
+  for (let v = lo; v <= 95; v += 5) { const t = document.createElement('small'); t.style.left = x(v) + '%'; t.textContent = v; ticks.append(t); }
+  { const t = document.createElement('small'); t.style.left = '100%'; t.textContent = hi; ticks.append(t); }
+  const tip = document.createElement('div'); tip.className = 'fp-wa-tip'; tip.hidden = true; tip.setAttribute('role', 'status');
+  box.append(ticks, tip);
   el.append(box);
 });
+/* Hover a dot: name, overall rank and OVR. Click: open that driver in Rankings. On touch, the first tap shows who it is
+   and a second tap on the same dot opens them. */
+FS.waTip = (dot) => {
+  const box = dot.closest('.fp-strip'), tip = box.querySelector('.fp-wa-tip'), p = FS.find(dot.dataset.player);
+  if (!p) return;
+  tip.replaceChildren();
+  const n = document.createElement('b'); n.textContent = p.player + (p.player === FS.me ? ' (you)' : '');
+  const r = document.createElement('span'); r.append('Overall ', FS.medal(document.createElement('em'), p.overallRank), ' of ' + FS.count + ' · ');
+  r.querySelector('em').textContent = '#' + p.overallRank;
+  const o = document.createElement('strong'); o.textContent = p.overall + ' OVR'; o.style.color = FS.tierColor(p.overall); r.append(o);
+  const h = document.createElement('small'); h.textContent = FS.waTouch ? 'Tap again to open in Rankings' : 'Click to open in Rankings';
+  tip.append(n, r, h); tip.hidden = false; tip.dataset.player = p.player;
+  const bw = box.clientWidth, dl = dot.offsetLeft, tw = tip.offsetWidth;
+  tip.style.left = Math.max(0, Math.min(bw - tw, dl - tw / 2)) + 'px';
+  tip.style.bottom = (box.clientHeight - dot.offsetTop + 10) + 'px';
+  box.querySelectorAll('i.on').forEach((d) => d.classList.remove('on')); dot.classList.add('on');
+};
+FS.waHide = (box) => { const tip = box.querySelector('.fp-wa-tip'); if (tip) tip.hidden = true; box.querySelectorAll('i.on').forEach((d) => d.classList.remove('on')); };
+FS.openInRankings = (name) => {
+  FS.show('rankings');
+  document.querySelectorAll('#fs-modes button[data-mode="overall"]').forEach((b) => { if (b.getAttribute('aria-pressed') !== 'true') b.click(); });
+  FS.sel = name;
+  dash.draw('detail');
+  for (const id of ['lb-overall', 'lb-1v1', 'lb-2v2', 'lb-3v3']) dash.draw(id);
+  // Bring their row to the middle of the board; their card is under it
+  requestAnimationFrame(() => { const row = document.querySelector('#lb-overall tr[data-key="' + encodeURIComponent(name) + '"]'); if (row) row.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
+};
+document.addEventListener('pointerdown', (e) => { FS.waTouch = e.pointerType === 'touch'; }, true);
+document.addEventListener('pointerover', (e) => { const d = e.target.closest && e.target.closest('.fp-wa-chart .fp-strip > i'); if (d && e.pointerType === 'mouse') FS.waTip(d); });
+document.addEventListener('pointerout', (e) => { const d = e.target.closest && e.target.closest('.fp-wa-chart .fp-strip > i'); if (d && e.pointerType === 'mouse') FS.waHide(d.closest('.fp-strip')); });
+document.addEventListener('click', (e) => {
+  const d = e.target.closest && e.target.closest('.fp-wa-chart .fp-strip > i');
+  const box = document.querySelector('.fp-wa-chart .fp-strip');
+  if (!d) { if (box && FS.waTouch && !e.target.closest('.fp-wa-tip')) FS.waHide(box); return; }
+  const tip = box.querySelector('.fp-wa-tip');
+  if (FS.waTouch && (tip.hidden || tip.dataset.player !== d.dataset.player)) { FS.waTip(d); return; }
+  FS.openInRankings(d.dataset.player);
+});
+/* Where am I?: your place in one line, or how to find it */
+dash.draw('wa-you', (el) => {
+  el.replaceChildren();
+  const P = FS.rows('players'), me = FS.me ? P.find((p) => p.player === FS.me) : null;
+  if (!P.length) return;
+  if (!FS.me) { el.textContent = 'Type your FRSim username above, and your dot lights up in yellow.'; return; }
+  if (!me) { el.textContent = 'No ranked driver called "' + FS.me + '". Check the spelling, or look in Tournaments.'; return; }
+  if (!me.overallRank) { el.append(me.player + ' isn\'t on the overall board yet: ' + (FS.shortText(me) || 'not ranked') + '. '); el.append(FS.waOpen(me.player, 'See your card in Rankings')); return; }
+  const ranked = P.filter((p) => p.overallRank != null && p.overall != null), below = ranked.filter((p) => p.overall < me.overall).length;
+  const pct = Math.round(100 * below / Math.max(1, ranked.length - 1));
+  const big = document.createElement('b'); big.className = 'fp-wa-big'; big.textContent = me.overall; big.style.color = FS.tierColor(me.overall);
+  const t = document.createElement('div'); t.className = 'fp-wa-line';
+  const rk = FS.medal(document.createElement('b'), me.overallRank); rk.textContent = '#' + me.overallRank;
+  const line = document.createElement('span'); line.append(me.player + ' is ', rk, ' of ' + ranked.length + ', ahead of ' + pct + '% of ranked drivers.');
+  t.append(line);
+  const sub = document.createElement('small'); sub.append(FS.waOpen(me.player, 'See your full card in Rankings'));
+  t.append(sub);
+  el.append(big, t);
+});
+FS.waOpen = (name, text) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'fp-whylink'; b.textContent = text; b.addEventListener('click', () => FS.openInRankings(name)); return b; };
 // What a mode OVR is made of: the shares, as recipe bars (60/40 is the owner's spec). Team modes mix in win strength (25%
 // since model 38); with it off every mode has the same recipe, so one row shows it.
 dash.draw('howmix', (el) => {
@@ -3021,6 +3049,13 @@ document.querySelectorAll('.fs-allbtn').forEach((btn) => btn.addEventListener('c
   document.querySelectorAll('.fs').forEach((r) => r.classList.toggle('fs-all', FS.all));
   document.querySelectorAll('.fs-allbtn').forEach((b) => { b.setAttribute('aria-pressed', String(FS.all)); b.textContent = FS.all ? 'Show fewer stats' : 'Show all stats'; });
 }));
+document.querySelectorAll('#wa-me').forEach((inp) => {
+  inp.value = FS.me || '';
+  inp.addEventListener('change', () => FS.setMe(inp.value));
+  inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') FS.setMe(inp.value); });
+  inp.addEventListener('search', () => { if (!inp.value) FS.setMe(''); });
+});
+document.querySelectorAll('#wa-go').forEach((b) => b.addEventListener('click', () => { const i = document.getElementById('wa-me'); if (i) FS.setMe(i.value); }));
 document.querySelectorAll('#fs-me').forEach((inp) => {
   inp.value = FS.me || '';
   inp.addEventListener('change', () => FS.setMe(inp.value));
@@ -3110,8 +3145,9 @@ if (window.FP_SEASON_EMPTY) {
 {
   const views = [...document.querySelectorAll('[data-view-panel]')].map((s) => s.getAttribute('data-view-panel'));
   const fromLink = (location.hash || '').slice(1);
-  FS.show(views.includes(fromLink) ? fromLink : (FS.me ? 'profile' : 'rankings'));
-  window.addEventListener('hashchange', () => { const v = (location.hash || '').slice(1); if (views.includes(v)) FS.show(v); });
+  const route = (v) => (v === 'profile' ? 'whereami' : v);
+  FS.show(views.includes(route(fromLink)) ? route(fromLink) : 'whereami');
+  window.addEventListener('hashchange', () => { const v = route((location.hash || '').slice(1)); if (views.includes(v)) FS.show(v); });
   let keep = null; try { keep = JSON.parse(sessionStorage.getItem('fp-keep') || 'null'); sessionStorage.removeItem('fp-keep'); } catch (e) { /* ignore */ }
   if (keep) {
     if (keep.mode) { const b = document.querySelector('#fs-modes button[data-mode="' + keep.mode + '"]'); if (b) b.click(); }

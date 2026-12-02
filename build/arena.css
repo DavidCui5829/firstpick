@@ -779,3 +779,37 @@ label.fp-chip:hover { background: var(--field); }
 .fp-heat.h5 { background: rgba(185, 140, 255, .26); color: #dcc6ff; }
 .fp-heat.h6 { background: #ff9a3c; color: #1d0e00; }
 .fp-strip > i.me { background: var(--you) !important; }
+
+/* Where am I? (Dec 2026): the OVR scale at full size, a search box, hover tips and click-through to Rankings */
+.fp-where { max-width: none; }
+.fp-wa-find { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 6px 0 18px; }
+.fp-wa-find label { font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.fp-wa-find input { flex: 0 1 300px; min-width: 0; height: 38px; padding: 0 12px; border: 1px solid var(--line-hi, #3a3a3a); border-radius: 6px; background: var(--tile); color: var(--ink); font: inherit; font-size: 15px; }
+.fp-wa-find input:focus-visible { outline: 2px solid var(--you); outline-offset: 1px; }
+.fp-wa-find .fs-plain-btn { height: 38px; padding: 0 16px; }
+.fp-wa-you { display: flex; align-items: center; gap: 18px; min-height: 56px; margin-bottom: 8px; font-size: 15px; color: var(--ink-2); }
+.fp-wa-big { font-size: 64px; line-height: .9; font-weight: 900; font-stretch: 75%; font-variant-numeric: tabular-nums; }
+.fp-wa-line { display: flex; flex-direction: column; gap: 4px; font-size: 17px; color: var(--ink); }
+.fp-wa-line > b.fp-medal, .fp-wa-line > b { font-weight: 900; }
+.fp-wa-line small { font-size: 13px; }
+.fp-wa-chart { position: relative; padding: 34px 0 0; }
+.fp-wa-chart .fp-strip { --dot: 11px; --step: 13px; --base: 40px; margin: 0 14px; }
+.fp-wa-chart .fp-strip > i { cursor: pointer; opacity: .9; transition: transform .12s ease; }
+.fp-wa-chart .fp-strip > i.me { width: 15px; height: 15px; margin-left: -7.5px; }
+.fp-wa-chart .fp-strip > i:hover, .fp-wa-chart .fp-strip > i.on { z-index: 3; opacity: 1; transform: scale(1.45); box-shadow: 0 0 0 2px var(--field), 0 0 0 3px var(--ink); }
+.fp-wa-chart .fp-strip-me { bottom: calc(var(--base) + 16px + var(--i) * var(--step)); font-size: 13px; }
+.fp-wa-chart .fp-strip-bands { height: 10px; bottom: calc(var(--base) - 10px); }
+.fp-wa-chart .fp-strip-bands .fp-heat { height: 10px; }
+.fp-wa-chart .fp-strip-ticks small { font-size: 12px; }
+.fp-wa-tip { position: absolute; z-index: 5; display: flex; flex-direction: column; gap: 3px; width: max-content; max-width: 240px; padding: 9px 12px; border: 1px solid var(--line-hi, #3a3a3a); border-radius: 6px; background: var(--panel); box-shadow: 0 6px 18px rgba(0, 0, 0, .5); pointer-events: none; font-size: 13px; color: var(--ink-2); }
+.fp-wa-tip b { font-size: 15px; font-weight: 800; color: var(--ink); }
+.fp-wa-tip em { font-style: normal; font-weight: 800; color: var(--ink); }
+.fp-wa-tip small { font-size: 11px; color: var(--muted); }
+.fp-wa-cap { margin-top: 22px; font-size: 13px; color: var(--muted); }
+@media (max-width: 640px) {
+  .fp-wa-chart .fp-strip { --dot: 6px; --step: 7px; --base: 36px; margin: 0 6px; }
+  .fp-wa-chart .fp-strip > i.me { width: 10px; height: 10px; margin-left: -5px; }
+  .fp-wa-find input { flex: 1 1 100%; }
+  .fp-wa-big { font-size: 48px; }
+  .fp-wa-line { font-size: 15px; }
+}
