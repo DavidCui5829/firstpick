@@ -95,7 +95,10 @@ counts from each mode's typical age (`ageCenter`: median over drivers with `MODE
 the same 0.5 a day; mode means are back near 75 and gaps inside a mode are unchanged (holdout identical). Backtest 21 right
 of 26 decided (2 exact ties); built list agreement 77.0% -> 75.7% (top 27 21, top 15 11 -> 10): dani, Aszura, yippe_,
 dowookie lose the edge. Lab (10 days, model 30 base 0.5865): `RESULT_SCALE` 15 -> 0.5839 and 0 -> 0.5841 (the result
-adjustment barely helps predictions) but both put David #1; `SCORING_PRIOR` defense 3 -> 0.5882 (list 77.7%). Not shipped.
+adjustment barely helps predictions) but both put David #1; `SCORING_PRIOR` defense 3 -> 0.5882 (list 77.7%).; 25 -> 0.5848 and 20 -> 0.5842 also put David #1 (BossCamp leads by 0.2). Not
+shipped. Chromey's 1v1 defense (116) is real: opponents score 169 under their usual against them, next best 96;
+1v1 defense split-half reliability 0.84 (scoring 0.96). History (seasons.js) keeps the pipeline's Ranked OVR (row[0])
+for model 11+ rows: recomputing it skipped `MODE_PULL` and put 265 of 281 drivers off their board Overall.
 
 ## Branches
 - `main` is the live site. A bot commits "Data update" about every 30 minutes. Only workflow and collector-infrastructure
