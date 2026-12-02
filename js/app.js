@@ -446,7 +446,8 @@ FS.LEADERS = [
   ['Head-to-head kings', 'Best win rate against other top drivers (1v1, 10+ games).', (p) => ((p.m1_h2hWins || 0) + (p.m1_h2hLosses || 0) >= 10 ? Math.round(1000 * p.m1_h2hWins / (p.m1_h2hWins + p.m1_h2hLosses)) / 10 : null), (p, v) => v + '% · ' + p.m1_h2hWins + '-' + p.m1_h2hLosses],
   ['Biggest margins', 'Win by the most, on average (1v1).', (p) => (p.m1_marginGames >= 8 ? p.m1_avgMargin : null), (p, v) => '+' + v + '% of points'],
   ['Hottest right now', 'Most rating gained over the last 20 games (1v1).', (p) => p.m1_trend, (p, v) => (v > 0 ? '+' : '') + v],
-  ['Best all-rounders', 'Highest lowest-mode skill across 1v1, 2v2 and 3v3.', (p) => (p.m1_skill != null && p.m2_skill != null && p.m3_skill != null ? Math.min(p.m1_skill, p.m2_skill, p.m3_skill) : null), (p, v) => p.m1_skill + ' / ' + p.m2_skill + ' / ' + p.m3_skill],
+  // Only drivers ranked on all three mode boards (rankable, MODE_MIN_GAMES in each), so a mode from a few games doesn't qualify
+  ['Best all-rounders', 'Highest lowest Mode OVR across 1v1, 2v2 and 3v3. Needs a rank on all three mode boards.', (p) => (p.m1_rank != null && p.m2_rank != null && p.m3_rank != null ? Math.min(p.m1_skill, p.m2_skill, p.m3_skill) : null), (p, v) => p.m1_skill + ' / ' + p.m2_skill + ' / ' + p.m3_skill],
   ['Most games', 'Ranked games across all modes.', (p) => (p.m1_games || 0) + (p.m2_games || 0) + (p.m3_games || 0), (p, v) => FS.fmt(v) + ' games']
 ];
 FS.HIDE = new Set(['daysInactive', 'inactivityPenalty', 'eventScore', 'overall', 'points', 'finals', 'top4', 'qualWins', 'qualLosses', 'captainTitles', 'firstPickTitles', 'secondPickTitles', 'lowerBracketWins', 'lowerBracketTitles', 'avgOppStrength', 'bestQualRank', 'weight', 'game',
