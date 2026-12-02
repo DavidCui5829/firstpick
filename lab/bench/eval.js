@@ -118,6 +118,8 @@ for (const [name, settings, scope, note] of ARMS) { if (only && !only.some((o) =
   console.log('  tune:', row.tune);
   if (ck) console.log('  check n', ck.n, 'dLoss x1000', f3(ck.d), 'CI' + (ck.oneDay ? '(games)' : '') + ' [' + f3(ck.lo).trim() + ', ' + f3(ck.hi).trim() + ']', 'right', pct(ck.rA), 'vs', pct(ck.rB), 'McNemar', ck.b + '/' + ck.c, 'chi2', ck.chi.toFixed(1));
   if (bt) console.log('  backtest n', bt.n, 'dLoss x1000', f3(bt.d), '(2se ' + f3(2 * bt.se).trim() + ')', 'right', pct(bt.rA), 'vs', pct(bt.rB));
+  // supplementary, arms with one setting only (nothing picked on tune days): all 10 days, interval from 10 days
+  if (settings.length === 1) { const a10 = compare(best.S, B, (g) => g.part !== 'bt'); row.all10 = a10; if (a10) console.log('  all 10 days (supplementary) n', a10.n, 'dLoss x1000', f3(a10.d), 'CI [' + f3(a10.lo).trim() + ', ' + f3(a10.hi).trim() + ']', 'right', pct(a10.rA), 'vs', pct(a10.rB)); }
   console.log('  slices dLoss x1000:', Object.entries(row.slices).filter(([, s]) => s).map(([n, s]) => n + ' ' + f3(s.d).trim() + ' (' + s.n + ')').join(', '));
   if (row.elite) console.log('  1v1 Inactive 90+ (check): won', row.elite.won, 'expected', row.elite.exp.toFixed(1), 'of', row.elite.n, '(' + pct(row.elite.won / row.elite.exp - 1) + '%)');
 }
@@ -131,13 +133,19 @@ function ppsErr(rec, only) { const rows = []; for (const g of G) { const r = rec
     const A = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], b = [0, 0, 0]; for (const r of T) { const v = [1, r.x1, r.x2]; for (let i = 0; i < 3; i++) { b[i] += v[i] * r.y; for (let j = 0; j < 3; j++) A[i][j] += v[i] * v[j]; } }
     const det = (M) => M[0][0] * (M[1][1] * M[2][2] - M[1][2] * M[2][1]) - M[0][1] * (M[1][0] * M[2][2] - M[1][2] * M[2][0]) + M[0][2] * (M[1][0] * M[2][1] - M[1][1] * M[2][0]);
     const D = det(A), w = [0, 1, 2].map((k) => det(A.map((row, i) => row.map((v, j) => (j === k ? b[i] : v)))) / D);
-    for (const r of C) { se += (r.y - (w[0] + w[1] * r.x1 + w[2] * r.x2)) ** 2; n++; } }
-  return n ? { rmse: Math.sqrt(se / n), n } : null; }
+    for (const r of C) { r.e2 = (r.y - (w[0] + w[1] * r.x1 + w[2] * r.x2)) ** 2; se += r.e2; n++; } }
+  return n ? { rmse: Math.sqrt(se / n), n, rows: rows.filter((r) => r.e2 != null) } : null; }
+// paired interval for an RMSE difference: resample whole check days (the same sides in both)
+function ppsCI(e, b) { const by = new Map(); e.rows.forEach((r, i) => { const k = r.g.k; if (!by.has(k)) by.set(k, []); by.get(k).push([r.e2, b.rows[i].e2]); });
+  const days = [...by.keys()]; let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647), bs = [];
+  for (let i = 0; i < 4000; i++) { let a = 0, c = 0, n = 0; for (let j = 0; j < days.length; j++) for (const [x, y] of by.get(days[Math.floor(rnd() * days.length)])) { a += x; c += y; n++; } bs.push(Math.sqrt(a / n) - Math.sqrt(c / n)); }
+  bs.sort((x, y) => x - y); return [bs[100], bs[3899]]; }
 const ppsBase = ppsErr((g) => g);
 console.log('\npoints per side, check days (RMSE): base', ppsBase ? ppsBase.rmse.toFixed(2) + ' (' + ppsBase.n + ' sides)' : '-');
 // each arm on the sides where both it and the base have every input (so a variant can't win by dropping hard sides)
 const hasAll = (r) => r && [...r.A, ...r.B].every((x) => Number.isFinite(x.pAdj) && Number.isFinite(x.stops));
 for (const [name] of variants) if (name !== baseName && (!only || only.some((o) => ('in-model: ' + name).includes(o)))) { const both = (g) => hasAll(g) && hasAll(IDX.get(name).get(key(g)));
   const e = ppsErr((g) => IDX.get(name).get(key(g)), both), b = ppsErr((g) => g, both); const row = out.find((r) => r.name === 'in-model: ' + name); if (row) row.pps = { ...e, base: b?.rmse };
-  console.log('  ' + name.padEnd(16), e ? e.rmse.toFixed(2) + ' vs base ' + b.rmse.toFixed(2) + ' on the same ' + e.n + ' sides' : '-'); }
-if (process.env.OUT) fs.writeFileSync(process.env.OUT, JSON.stringify(out.map((r) => ({ ...r }))));
+  const ci = e && b && e.n === b.n ? ppsCI(e, b) : null; if (row && ci) row.pps.ci = ci;
+  console.log('  ' + name.padEnd(16), e ? e.rmse.toFixed(2) + ' vs base ' + b.rmse.toFixed(2) + ' on the same ' + e.n + ' sides' + (ci ? ', diff ' + (e.rmse - b.rmse).toFixed(2) + ' CI [' + ci[0].toFixed(2) + ', ' + ci[1].toFixed(2) + ']' : '') : '-'); }
+if (process.env.OUT) fs.writeFileSync(process.env.OUT, JSON.stringify(out.map((r) => ({ ...r, pps: r.pps && { rmse: r.pps.rmse, n: r.pps.n, base: r.pps.base, ci: r.pps.ci } }))));

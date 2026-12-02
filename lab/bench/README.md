@@ -4,26 +4,33 @@ This folder holds the tests that every change to the OVR model in `build/pipelin
 
 ## Tests
 
-### 1. Next-day holdout (main test)
+### 1. Next-day holdout and backtest (main test)
 
 ```
-bash lab/bench/run-holdout.sh <tag> <variants.json>
+PAR=5 bash lab/bench/run-holdout.sh <tag> <variants.json>     # records: lab/bench/out/<tag>.json
+node lab/bench/eval.js lab/bench/out/<tag>.json [more.json]   # the fair comparison of every arm against "base"
+node lab/bench/listcheck.js lab/bench/out/<tag>.json          # list check with split halves
 ```
 
-- **What it does:** for each of the 10 days before `last-full.json`'s `generatedAt`, it scores using only games before that day, then predicts the ranked games played that day.
-- **Speed:** 5 processes, about 5 minutes for one variant.
-- **Output:** a table with these columns:
-  - `ll1` / `ll23`: log loss in 1v1 / team modes, at the best scale.
-  - `llAll`: log loss over all games.
-  - `dAll`: change from the `BASE` variant, ×1000.
-  - `right1` / `right23`: share of games predicted right.
-  - `pairs`: agreement with the eye-test list, as the share of list pairs in the list's order.
-  - `top27`: how many list drivers are in the top 27.
-  - `places`: board spots of some list drivers.
+- **What it does:** for each of the 10 days before `last-full.json`'s `generatedAt`, it scores using only games before that day, then predicts the ranked games played that day. Cut 0 scores at `generatedAt` and predicts main's games after it (the backtest).
+- **Speed:** one process per variant and cut group, about 1.5 minutes each and 2.4 GB of memory. `PAR=4` or `5` is safe here.
 - **Variants:** each line in the variants file is one run.
   - `{"name": "x", "consts": {"CLIP": "3"}}` replaces `const CLIP = ...;` in `ovr.js`.
   - `{"name": "y", "file": "path/to/other-ovr.js"}` loads a different `ovr.js`.
+  - `{"name": "z", "env": {"AFK": "100"}}` sets a training rule (`AFK`, `MIN_AT=S2`).
   - `variants.example.json` runs the current model unchanged.
+- **`eval.js` rules** (the council's fairness rules, `council-2026-12-02.md`):
+  - One fixed test set: games where the base rates every driver. An arm that can't rate a driver counts them as 75.
+  - Tune days are cuts 10, 8, 6, 4, 2. Check days are 9, 7, 5, 3, 1. Cut 0 is the backtest.
+  - Each arm gets its own logistic slope (1v1 and team apart), fitted on tune days, so a scale can't win.
+  - An arm has at most 3 settings, picked on tune days only.
+  - Check: paired log-loss change ×1000 with a 95% interval from resampling whole days, and McNemar.
+  - Pass: a gain of 0.002 or more, an interval that excludes 0, and a backtest no worse than 2 standard errors.
+  - Slices: 1v1, team, Season 2, a top-30 driver, both sides top 50, drivers under 20 games, returners, AFK games, the 1v1 Inactive 90+ group's calibration, and points per side.
+  - `ONLY=a,b` limits the arms. `KMAX=3` keeps the newest cuts. `SUMMARY=a,b` prints step-1 rows for those variants.
+- **Post-hoc arms** in `eval.js` add one term to each driver's Mode OVR from leak-free inputs: Tommy's bonuses, the FRSim rating (from `ratings/`, main's snapshots, so only from Nov 29), blocks, idle days. `listposthoc.js` builds their boards for the list check (needs a `POOLFEAT=1` base run).
+- **Tommy's model:** `tommy/tbench.js` runs his lab in the browser at each Season 2 cut on the same games (patch: `tommy/lab-bench.patch`), and `tommy/torecs.js` turns the result into records for `eval.js`.
+- **Defense replay:** `node lab/bench/replay.js` fits known values on real lineups and checks which defense method gets them back.
 
 ### 2. Backtest (`CLAUDE.md` requires it)
 
