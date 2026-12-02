@@ -20,9 +20,17 @@ FS.setMe = (typed) => {
   document.querySelectorAll('#fs-me, #wa-me').forEach((i) => { if (i.value !== FS.me) i.value = FS.me; });
   document.querySelectorAll('#pa1').forEach((i) => { i.value = FS.me; });
   document.querySelectorAll('#sg-name').forEach((i) => { if (!i.value) i.value = FS.me; });
-  for (const d of FS.ME_DRAWS) dash.draw(d);
+  // Typing a name and then clicking "Show me" calls this twice (change, then click): the second time has nothing new to draw
+  const same = FS.meDrawn === FS.me && FS.rows('players').length > 0;
+  FS.meDrawn = FS.me;
+  if (!same) for (const d of FS.ME_DRAWS) FS.drawIfSeen(d);
   if (hit && FS.rows('players').some((p) => p.player === hit) && document.querySelector('[data-view-panel="rankings"]')?.hidden !== false) FS.show('whereami');
 };
+/* Redraw a section now if it is on screen; one on a hidden page waits until that page opens (FS.show). Redrawing every
+   board, table and tool at once froze slower phones for a second or more each time you picked your name. */
+FS.stale = new Set();
+FS.seen = (d) => [...document.querySelectorAll('[data-draw="' + d + '"]')].some((e) => { const v = e.closest('[data-view-panel]'); return !v || !v.hidden; });
+FS.drawIfSeen = (d) => { if (FS.seen(d)) { FS.stale.delete(d); dash.draw(d); } else FS.stale.add(d); };
 FS.show = (v) => {
   document.querySelectorAll('#fs-nav [data-view]').forEach((x) => {
     const views = (x.getAttribute('data-views') || x.getAttribute('data-view')).split(' ');
@@ -31,6 +39,7 @@ FS.show = (v) => {
   document.querySelectorAll('[data-view-panel]').forEach((s) => { s.hidden = s.getAttribute('data-view-panel') !== v; });
   FS.closeMenus();
   dash.setLink(v);
+  for (const d of [...FS.stale]) if (FS.seen(d)) { FS.stale.delete(d); dash.draw(d); }
 };
 /* Dropdown menus in the top bar */
 FS.closeMenus = () => document.querySelectorAll('.fp-dd').forEach((d) => { d.classList.remove('open'); d.querySelectorAll('.fp-ddbtn').forEach((b) => b.setAttribute('aria-expanded', 'false')); });
