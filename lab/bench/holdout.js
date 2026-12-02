@@ -3,6 +3,7 @@
 // agreement with the eye-test list (list.json) at the cut. Usually run through run-holdout.sh.
 //   node holdout.js <repo> <archive dir> <feed dirs, comma-separated> <out.json> <variants.json> [part/parts]
 // variants.json: [{ "name": "base", "consts": {} }, { "name": "x", "consts": { "CLIP": "3" } }, { "name": "y", "file": "path/to/ovr.js" }]
+// patch: [[old, new], ...] replaces text in ovr.js. LIST_ONLY=1 skips the cuts (list check only).
 // env sets AFK / MIN_AT for that variant only: { "name": "afk80", "env": { "AFK": "80" } }.
 // consts replace `const NAME = ...;` lines in build/pipeline/ovr.js; file loads another ovr.js instead.
 // CUTS=10,9 picks the cuts (days back; 0 = the backtest cut, generatedAt, tested on after-cut/). TRAIN_INFER=1 / TEST_INFER=1
@@ -15,7 +16,8 @@ const [repo, archDir, feedDir, outFile, varFile, varName] = process.argv.slice(2
 const S = __dirname;
 const rd = (f) => JSON.parse(fs.readFileSync(f, 'utf8').replace(/^﻿/, ''));
 const base = fs.readFileSync(path.join(repo, 'build/pipeline/ovr.js'), 'utf8');
-const load = (consts, file) => { let src = file ? fs.readFileSync(file, 'utf8') : base;
+const load = (consts, file, patch) => { let src = file ? fs.readFileSync(file, 'utf8') : base;
+  for (const [a, b] of patch || []) { if (!src.includes(a)) throw new Error('patch not found: ' + a.slice(0, 60)); src = src.replace(a, b); }
   for (const [k, v] of Object.entries(consts || {})) { const re = new RegExp('const ' + k + ' = [^;]+;'); if (!re.test(src)) throw new Error('no ' + k); src = src.replace(re, 'const ' + k + ' = ' + v + ';'); }
   const module = { exports: {} };
   vm.runInNewContext(src, { module, globalThis: {}, Math, Number, Date, Map, Set, Array, Object, String, JSON, isFinite });
@@ -56,10 +58,10 @@ const stats = rd(path.join(S, 'list.json'));
 const listed = new Map(stats.list.map((n, i) => [cn(n).toLowerCase(), i]));
 const pool = new Set(stats.drivers.filter((d) => d.career >= 100).map((d) => cn(d.name).toLowerCase()));
 const results = [];
-for (const v of variants) { const OVR = load(v.consts, v.file);
+for (const v of variants) { const OVR = load(v.consts, v.file, v.patch);
 for (const k of ['AFK', 'MIN_AT']) { if (v.env && k in v.env) process.env[k] = v.env[k]; else if (v.env) delete process.env[k]; }
 const DAY = 864e5;
-const cuts = (process.env.CUTS || '10,9,8,7,6,5,4,3,2,1').split(',').map(Number).map((k) => T0 - k * DAY);
+const cuts = process.env.LIST_ONLY ? [] : (process.env.CUTS || '10,9,8,7,6,5,4,3,2,1').split(',').map(Number).map((k) => T0 - k * DAY);
 const recs = [];
 for (const T of cuts) {
   const t = Date.now();
@@ -112,7 +114,7 @@ const L = [...listed.keys()].filter((n) => pool.has(n) && Number.isFinite(val(n)
 let c = 0, t = 0; for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const [x, y] = listed.get(L[i]) < listed.get(L[j]) ? [L[i], L[j]] : [L[j], L[i]]; t++; c += val(x) > val(y) ? 1 : val(x) === val(y) ? 0.5 : 0; }
 const ranked = [...pool].filter((n) => Number.isFinite(val(n))).sort((x, y) => val(y) - val(x));
 const top = ranked.slice(0, 15).map((n) => n + ' ' + val(n));
-results.push({ name: v.name, pairs: c / t, top27: ranked.slice(0, 27).filter((n) => listed.has(n)).length, recs, top,
+results.push({ name: v.name, pairs: c / t, top27: ranked.slice(0, 27).filter((n) => listed.has(n)).length, recs, top, board: ranked.map((n) => [n, val(n)]),
   places: Object.fromEntries(['bosscamp','einsteiner3','burgers','david','chromey1714','caseworth_1833','jorge','donbongo','nv_','dani','mathew1899','aszura','eback09005','kaiju_jones','matt','eatrocks31'].map((n) => [n, ranked.indexOf(n) + 1])) });
 console.error(v.name, 'done');
 }

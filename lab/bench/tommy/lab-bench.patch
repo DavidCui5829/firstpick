@@ -1,0 +1,42 @@
+diff --git a/lab/lab.js b/lab/lab.js
+index 5196f72..dfa9912 100644
+--- a/lab/lab.js
++++ b/lab/lab.js
+@@ -58,11 +58,11 @@
+   const S2START = Math.max(0, ...MODES.map((m) => +(L.boards && L.boards[m] && L.boards[m].seasonStart) || 0));
+   // FRSim's official top 100 per mode: place, rank, rating, season record, main robot
+   const OFF = new Map(); for (const m of MODES) for (const r of arr(L.boards && L.boards[m] && L.boards[m].rows)) { const n = nm(r.n); if (!OFF.has(n)) OFF.set(n, {}); OFF.get(n)[m] = r; }  // Tournament titles: champions of whole events (division winners don't count as titles)
+-  const TITLES = new Map(); for (const e of arr(L.events)) if (!e.parent) for (const n0 of arr(e.champ)) { const n = nm(n0); TITLES.set(n, (TITLES.get(n) || 0) + 1); }
++  let TITLES = new Map(); for (const e of arr(L.events)) if (!e.parent) for (const n0 of arr(e.champ)) { const n = nm(n0); TITLES.set(n, (TITLES.get(n) || 0) + 1); }
+   // No Season 1 data is used anywhere (only Season 2 matches, Season 2's boards, and tournaments).
+   // In-game rank: each driver's current FRSim rating in each mode (Season 2's official top-100 boards), as a share of the
+   // way from that board's #100 (0) to its #1 (1). Drivers not on a mode's board count 0 there.
+-  const GRN = {}; for (const m of MODES) { const rows = arr(L.boards && L.boards[m] && L.boards[m].rows), r1 = rows.length ? +rows[0].rating : 0, r100 = rows.length ? +rows[rows.length - 1].rating : 0;
++  let GRN = {}; for (const m of MODES) { const rows = arr(L.boards && L.boards[m] && L.boards[m].rows), r1 = rows.length ? +rows[0].rating : 0, r100 = rows.length ? +rows[rows.length - 1].rating : 0;
+     GRN[m] = new Map(); for (const r of rows) { const n = nm(r.n), v = r1 > r100 ? clamp((+r.rating - r100) / (r1 - r100), 0, 1) : 0; if (!(GRN[m].get(n) >= v)) GRN[m].set(n, v); } }
+ 
+   // ---------- Every ranked match, each driver's own numbers ----------
+@@ -161,7 +161,7 @@
+     // Tournaments: points per match compared with the rest of each event, and every game's result
+     S.TZ = new Map(); S.TG = []; S.TEV = new Map(); S.TP = new Map(); const TEQ = [];
+     for (const e of arr(L.events)) {
+-      if (!(Date.parse(e.date) < cutoff)) continue;
++      if (!(Date.parse(e.date) + 864e5 <= cutoff)) continue;   // (bench: only events whose whole day is before the cut)
+       // Points held down in tournaments: the same fit as ranked, each event against its own normal score (no robots in
+       // tournament data). Games where the two sides had different numbers of drivers (a bot filled in) are skipped.
+       const tg = arr(e.games).filter((g) => arr(g[0]).length && arr(g[0]).length === arr(g[1]).length && Array.isArray(g[2]) && isFinite(g[2][0]) && isFinite(g[2][1]));
+@@ -636,6 +636,14 @@
+     W = keep; compute(); st.done = true; return st.best;
+   }
+   window.LAB_DEBUG = { ALL, M: () => M, rows: () => ROWS, pred: () => PRED, W: () => W, backtest, fitList,
++    cutRows: (cut, o, names, ext) => { const keepM = M, keepW = W, keepG = GRN, keepT = TITLES; W = Object.assign({}, keepW, o || {});
++      // leak-free (bench): in-game rank from ratings known at the cut, titles from events before the cut
++      if (ext && ext.grn !== undefined) { GRN = {}; for (const m of MODES) GRN[m] = new Map(((ext.grn || {})[m] || []).map(([n, v]) => [nm(n), v])); }
++      if (ext && ext.titlesBefore) { TITLES = new Map(); for (const e of arr(L.events)) if (!e.parent && Date.parse(e.date) < ext.titlesBefore) for (const n0 of arr(e.champ)) { const n = nm(n0); TITLES.set(n, (TITLES.get(n) || 0) + 1); } }
++      M = build(cut); compute();
++      const out = { overall: ROWS.map((r) => [r.p, r.score, r.ovr, r.elig ? 1 : 0]), modes: Object.fromEntries(MODES.map((m) => [m, (MROWS[m] || []).map((x) => [x.p, x.score, x.ovr, x.elig ? 1 : 0])])),
++        rr: Object.fromEntries(MODES.map((m) => [m, Object.fromEntries((names || []).map((n) => [n, M.rr99(m, n)]))])) };
++      M = keepM; W = keepW; GRN = keepG; TITLES = keepT; return out; },
+     // how close the current board is to the list for some listed drivers (or all): average places off, within 3 spots
+     listFit: (names) => listFit(names ? new Set(names) : null),
+     // How close the board is to the eye-test list: rank correlation among the ranked drivers on it (1 = same order) and
