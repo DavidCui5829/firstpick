@@ -303,7 +303,9 @@
         // Earlier seasons' tournament OVRs and that day's, joined the same way as the current board
         const earlierTournaments = (archivedTournaments.get(driver.toLowerCase()) || []).filter((r) => Number.isFinite(r.ovr));
         const joined = OVR.tournamentBlend([...earlierTournaments, ...(Number.isFinite(row[8]) ? [{ ovr: row[8], ovrWeight: row[12], ovrAt: row[13] }] : [])], newestOn(snap));
-        scores[driver] = [OVR.rankedOverall(modeScores), ...row.slice(1, 8), OVR.round(joined?.ovr ?? null), joined?.ovrWeight ?? null];
+        // Model 11+ rows already hold the pipeline's Ranked OVR (row[0]), which counts each mode's scored games
+        // (MODE_PULL); history rows don't carry those, so recomputing from the mode skills would drift from the board
+        scores[driver] = [row[7] >= ALL_GAMES ? OVR.round(row[0]) : OVR.rankedOverall(modeScores), ...row.slice(1, 8), OVR.round(joined?.ovr ?? null), joined?.ovrWeight ?? null];
       }
       return [day, scores];
     }));
