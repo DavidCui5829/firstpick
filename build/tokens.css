@@ -1,15 +1,17 @@
-/* First Pick runs one deliberate look: a scoreboard by the pits. A calm dark field, solid panels, blue and red only where
-   they mean an alliance, amber only for "you". Numbers are set in a condensed cut of the same family, like a match display. */
+/* First Pick wears FRSim's own colors: a near-black field, neutral grey panels, warm off-white ink, hairline white borders,
+   and FRSim's selection yellow, which here means "you" and the selected item. Blue and red stay for alliances only.
+   One family, Mona Sans: headings and every big number in its heavy condensed cut, like FRSim's title screen. */
 :root {
-  --field: #0c1018; --panel: #141a25; --tile: #1a2130; --line: #242c3b; --line-hi: #34405a;
-  --ink: #e8ecf3; --ink-2: #c3cad8; --muted: #8f99ac;
-  --blue: #4a86ff; --red: #f2574c; --you: #f2b43a;
+  --field: #0b0d11; --panel: #161616; --tile: #232323; --line: rgba(255, 255, 255, .08); --line-hi: rgba(255, 255, 255, .15);
+  --ink: #eae8e3; --ink-2: #a8a8a8; --muted: #8f8f8f; --ink-3: #717171;
+  --blue: #3d84fa; --red: #f14445; --you: #fac800;
+  --gold: #f0c13e; --silver: #bebebe; --bronze: #cc8553;
   --color-bg: var(--field); --color-panel: var(--panel); --color-fg: var(--ink); --color-fg-muted: var(--muted); --color-border-line: var(--line);
-  --color-ok: #3fcf8e; --color-warn: #f2b43a; --color-bad: #f2574c;
-  --chart-1: #4a86ff; --chart-2: #f2574c; --chart-3: #f2b43a; --chart-4: #3fbfa8;
-  --cds-chart-grid: rgba(255, 255, 255, .07); --cds-dur-slow: .45s; --cds-ease-out: cubic-bezier(.2, .8, .2, 1);
-  --font-anthropic-sans: "Archivo", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --num: 72%;
+  --color-ok: #5fd37f; --color-warn: #fac800; --color-bad: #f14445;
+  --chart-1: #3d84fa; --chart-2: #f14445; --chart-3: #fac800; --chart-4: #3fbfa8;
+  --cds-chart-grid: rgba(255, 255, 255, .08); --cds-dur-slow: .45s; --cds-ease-out: cubic-bezier(.2, .8, .2, 1);
+  --font-anthropic-sans: "Mona Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --num: 75%;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -17,8 +19,8 @@ html { background: var(--field); overflow-x: clip; -webkit-text-size-adjust: 100
 body { overflow-x: clip; }
 body {
   margin: 0; min-height: 100vh; color: var(--color-fg);
-  padding: 12px max(16px, env(safe-area-inset-right, 0px)) 48px max(16px, env(safe-area-inset-left, 0px));
-  background: linear-gradient(180deg, #111725 0, var(--field) 420px) no-repeat, var(--field);
+  padding: 0 max(16px, env(safe-area-inset-right, 0px)) 48px max(16px, env(safe-area-inset-left, 0px));
+  background: var(--field);
 }
 .fs { margin: 0 auto; }
 img { max-width: 100%; }
