@@ -17,7 +17,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://firstpicks.github.io/og.png">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/style.css?v=202612020319">
+  <link rel="stylesheet" href="css/style.css?v=202612020321">
 </head>
 <body>
 <div class="fs">
@@ -356,7 +356,7 @@
 
   <div class="fs-view" id="view-alliance" data-view-panel="alliance" hidden>
     <section class="fp-pagehead">
-      <div><h2>Alliance builder</h2><p class="fs-muted">Pick a captain and get the best 1st and 2nd picks, using 3v3 OVR plus how well each pair has done together. Click a suggestion to lock it in.</p></div>
+      <div><h2>Alliance builder</h2><p class="fs-muted">Pick a captain and get the best 1st and 2nd picks, using 3v3 OVR plus how well each pair has done together. A driver with no 3v3 OVR uses their Overall. Click a suggestion to lock it in.</p></div>
     </section>
     <section class="fs-card fp-selcard">
       <div class="fp-board-head"><div><h3 class="fp-sel-title">Alliance selection</h3><p class="fs-muted">Type any name into a slot, or click a driver under Available to fill the next pick (captains first, then round 1 from alliance 1 to 8, then round 2 from 8 back to 1). Click a placed name to take it back out. Pick a past event and its real captains are filled in, so you can redo the picks.</p></div>
@@ -453,16 +453,16 @@
     var C = window.FP_SEASONS = {"current":"2","withData":["1","2"],"seasons":[{"id":"1","name":"Season 1","status":"ended","ranks":"s1","start":null,"ends":null,"ended":"2026-11-28"},{"id":"2","name":"Season 2","status":"live","ranks":"s2","start":"2026-11-28","ends":"2026-12-12","ended":null}]};
     // Seasons are no longer shown apart: every season with data is loaded and js/seasons.js combines them into one ranking
     window.FP_SEASON_SEL = { id: 'all', ids: C.withData, prev: null };
-    C.withData.forEach(function (id) { ['players','robots','teammates','rivals','tournament','events','playerEvents','excluded','eventQuals','eventPlayoffs','meta','history'].forEach(function (s) { document.write('<script src="seasons/' + id + '/' + s + '.js?v=202612020319"><\/script>'); }); });
+    C.withData.forEach(function (id) { ['players','robots','teammates','rivals','tournament','events','playerEvents','excluded','eventQuals','eventPlayoffs','meta','history'].forEach(function (s) { document.write('<script src="seasons/' + id + '/' + s + '.js?v=202612020321"><\/script>'); }); });
   })();
   </script>
-  <script src="js/aliases.js?v=202612020319"></script>
-  <script src="pipeline/ovr.js?v=202612020319"></script>
-  <script src="js/seasons.js?v=202612020319"></script>
-  <script src="js/predictions.js?v=202612020319"></script>
-  <script src="js/config.js?v=202612020319"></script>
-  <script src="js/runtime.js?v=202612020319"></script>
-  <script src="js/app.js?v=202612020319"></script>
+  <script src="js/aliases.js?v=202612020321"></script>
+  <script src="pipeline/ovr.js?v=202612020321"></script>
+  <script src="js/seasons.js?v=202612020321"></script>
+  <script src="js/predictions.js?v=202612020321"></script>
+  <script src="js/config.js?v=202612020321"></script>
+  <script src="js/runtime.js?v=202612020321"></script>
+  <script src="js/app.js?v=202612020321"></script>
   <script>FP_START();</script>
 </body>
 </html>

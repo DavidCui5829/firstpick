@@ -1210,7 +1210,8 @@ dash.draw('compare', (el) => {
   const row = (label, a, b, better, fmt) => rows.push({ label, a, b, better, fmt: fmt || ((v) => (v == null ? '—' : typeof v === 'number' ? FS.fmt(v) : v)) });
   sec('Overall');
   row('Overall OVR', A.overall, B.overall, 1);
-  row('Ranked OVR', A.rankedOverall, B.rankedOverall, 1);
+  // Overall is Ranked OVR while tournaments don't count toward it: one row then, so the tally doesn't count it twice
+  if (A.overall !== A.rankedOverall || B.overall !== B.rankedOverall) row('Ranked OVR', A.rankedOverall, B.rankedOverall, 1);
   row('Tournament OVR', A.tourneyScore, B.tourneyScore, 1);
   row('Change in 7 days', A.ovrDelta7, B.ovrDelta7, 1, (v) => (v == null ? '—' : (v > 0 ? '+' : '') + v));
   row('Days since played', A.daysInactive, B.daysInactive, -1);
@@ -1228,7 +1229,7 @@ dash.draw('compare', (el) => {
     row('Best robot', FS.bestRobotOf(A, k), FS.bestRobotOf(B, k), 0);
   }
   sec('Tournaments (last 3 official)');
-  row(FS.modern ? 'Tournament OVR' : 'Tournament power', ta.tournamentPower, tb.tournamentPower, 1);
+  if (!FS.modern) row('Tournament power', ta.tournamentPower, tb.tournamentPower, 1);   // modern: the Tournament OVR row above
   row('Titles', ta.titles, tb.titles, 1);
   row('Points', ta.points, tb.points, 1);
   row('Playoff record', ta.events ? ta.playoffWins + '-' + ta.playoffLosses : null, tb.events ? tb.playoffWins + '-' + tb.playoffLosses : null, 0);
@@ -1259,7 +1260,9 @@ dash.draw('compare', (el) => {
 });
 
 /* Alliance builder: 3v3 OVR plus chemistry (record together), with a small bonus or penalty per pair */
-FS.ovr3 = (p) => (p.m3_skill != null ? p.m3_skill : Math.max(40, (p.overall ?? 70) - 4));
+// No 3v3 OVR: their Overall, like the predictor (3v3 OVR averages within 0.1 of Overall for drivers with both);
+// not on the site: average (75)
+FS.ovr3 = (p) => (p.m3_skill != null ? p.m3_skill : p.overall ?? 75);
 FS.chem = (a, b) => {
   const m = FS.together(a, b);
   if (!m || m.games < 5) return { bonus: 0, text: 'no games together' };
@@ -1402,7 +1405,7 @@ FS.allianceGrid = (rows, opts) => {
       } else {
         const n = document.createElement('span'); n.className = 'nm'; n.textContent = name || '—'; r.append(n);
       }
-      if (p) { const v = document.createElement('span'); v.className = 'ov'; v.textContent = Math.round(FS.ovr3(p)); v.title = '3v3 OVR'; r.append(v); }
+      if (p) { const v = document.createElement('span'); v.className = 'ov'; v.textContent = Math.round(FS.ovr3(p)); v.title = p.m3_skill != null ? '3v3 OVR' : 'Overall (no 3v3 OVR)'; r.append(v); }
       const note = o.note ? o.note(i, s) : null;
       if (note) { const nt = document.createElement('span'); nt.className = 'fp-verdict dot ' + note.cls; nt.textContent = note.text; nt.title = note.title || ''; r.append(nt); }
       card.append(r);
