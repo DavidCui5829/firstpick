@@ -58,7 +58,7 @@ const stats = rd(path.join(S, 'list.json'));
 const listed = new Map(stats.list.map((n, i) => [cn(n).toLowerCase(), i]));
 const pool = new Set(stats.drivers.filter((d) => d.career >= 100).map((d) => cn(d.name).toLowerCase()));
 const results = [];
-for (const v of variants) { const OVR = load(v.consts, v.file, v.patch);
+for (const v of variants) { const OVR = load(v.consts, v.file, v.patch); let poolFeat = null;
 for (const k of ['AFK', 'MIN_AT']) { if (v.env && k in v.env) process.env[k] = v.env[k]; else if (v.env) delete process.env[k]; }
 const DAY = 864e5;
 const cuts = process.env.LIST_ONLY ? [] : (process.env.CUTS || '10,9,8,7,6,5,4,3,2,1').split(',').map(Number).map((k) => T0 - k * DAY);
@@ -110,6 +110,10 @@ for (const T of cuts) {
   for (const g of tests) { const m = String(g.mode)[0];
     const A = g.A.map((n) => feat(n, m)), B = g.B.map((n) => feat(n, m));
     recs.push({ id: g.id, cut: T, at: g.at, mode: m, y: g.y, score: g.score || null, afk: (sideMin(g) ?? 999) < 100, A, B }); }
+  // POOLFEAT=1: at the backtest cut, every pool driver's own Mode OVRs and add-on inputs, so listcheck.js can rebuild Overall
+  // with a post-hoc term (win rate, games played, top 30, opponent/teammate reward, rating)
+  if (process.env.POOLFEAT && T === T0) poolFeat = [...pool].map((n) => { const p = by.get(n); if (!p) return null;
+    return { n, m: Object.fromEntries(['1', '2', '3'].map((m) => [m, { own: p['m' + m + '_ownSkill'] ?? null, games: p['m' + m + '_resultGames'] ?? 0, inact: p['m' + m + '_inactiveScore'] ?? null, ...extra(n, m) }])) }; }).filter(Boolean);
   console.error('cut', new Date(T).toISOString(), 'games', games.length, 'tests', tests.length, 'records', recs.length, ((Date.now() - t) / 1000).toFixed(0) + 's');
 }
 // list agreement at T0
@@ -128,7 +132,7 @@ const third = Object.fromEntries(OVR.MODES.map(([, k]) => [k, [...pool].map((n) 
 const st = (k, v) => (Number.isFinite(v) && third[k] > 75 ? 75 + (v - 75) * 24 / (third[k] - 75) : v);
 const val99 = (n) => { const p = by.get(n); if (!p) return undefined; const q = { ...p }; for (const [, k] of OVR.MODES) { q[k + 'ownSkill'] = st(k, p[k + 'ownSkill']); q[k + 'skill'] = st(k, p[k + 'skill']); } return OVR.rankedOverall(q); };
 const board99 = [...pool].filter((n) => Number.isFinite(val99(n))).sort((x, y) => val99(y) - val99(x)).map((n) => [n, val99(n)]);
-results.push({ name: v.name, pairs: c / t, top27: ranked.slice(0, 27).filter((n) => listed.has(n)).length, recs, top, board: ranked.map((n) => [n, val(n)]), board99, third,
+results.push({ name: v.name, pairs: c / t, top27: ranked.slice(0, 27).filter((n) => listed.has(n)).length, recs, top, board: ranked.map((n) => [n, val(n)]), board99, third, poolFeat,
   places: Object.fromEntries(['bosscamp','einsteiner3','burgers','david','chromey1714','caseworth_1833','jorge','donbongo','nv_','dani','mathew1899','aszura','eback09005','kaiju_jones','matt','eatrocks31'].map((n) => [n, ranked.indexOf(n) + 1])) });
 console.error(v.name, 'done');
 }

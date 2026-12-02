@@ -1,0 +1,50 @@
+{
+ "note": "Tournament titles (whole events, not divisions) from tommys-list lab/data.json, Dec 2. Used by eval.js and listposthoc.js for the track-record test.",
+ "events": [
+  {
+   "date": "2026-11-21",
+   "champ": [
+    "David",
+    "dani",
+    "Ebelnap4522",
+    "Waiser5119"
+   ]
+  },
+  {
+   "date": "2026-11-15",
+   "champ": [
+    "RyanD",
+    "eback09005",
+    "Chipsandonions",
+    "Aviv5654"
+   ]
+  },
+  {
+   "date": "2026-10-31",
+   "champ": [
+    "BreadBandit",
+    "Aszura",
+    "eback09005",
+    "RUBIXJPERM"
+   ]
+  },
+  {
+   "date": "2026-10-25",
+   "champ": [
+    "KJPsavage",
+    "d_otters",
+    "shahjahan422",
+    "mayHEM_4308"
+   ]
+  },
+  {
+   "date": "2026-10-18",
+   "champ": [
+    "yippe_",
+    "SubTomic_1833",
+    "ZZZ1601",
+    "Ercag"
+   ]
+  }
+ ]
+}
