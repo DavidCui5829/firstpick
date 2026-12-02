@@ -24,7 +24,10 @@
   // 30: old evidence counts against a mode (the owner: inactivity should cost, since everyone keeps improving). A mode
   // OVR loses AGE_PENALTY per day between its games' average time and now, up to AGE_CAP days. Beating a driver a week
   // ago credited you with beating who they are now; next-day predictions were best at 0.5 a day.
-  const VERSION = 30;
+  // 31 (logic fix): model 30's age cost pulled every mode about 3-4 under 75, while a missing mode (and the pull on a
+  // few-game mode) still aimed near 75, so skipping a mode or playing few games in it helped. The age now counts from the
+  // mode's typical age (the median over its board drivers): the field stays near 75 and gaps between drivers are unchanged.
+  const VERSION = 31;
   const MODES = [['1v1', 'm1_'], ['2v2', 'm2_'], ['3v3', 'm3_']];
   const rankedModeWeights = { '1v1': 1 / 3, '2v2': 1 / 3, '3v3': 1 / 3 };
   // Ranked share of Overall. 0.70 until model 26; the owner cut tournaments out (1: Overall is Ranked OVR). The tournament
@@ -74,7 +77,11 @@
   // AGE_CAP days: the field keeps improving, so older results overstate where a driver stands now
   const AGE_PENALTY = 0.5;
   const AGE_CAP = 30;
-  const ageAdjustment = (gamesAt, asOf) => gamesAt > 0 && asOf > 0 ? 0 - round(AGE_PENALTY * Math.min(AGE_CAP, Math.max(0, asOf - gamesAt) / 864e5)) || 0 : 0;
+  // Since model 31 the age counts from the mode's typical age (center, the median over the mode's board drivers), so the
+  // field stays centered near 75 like a missing mode's value: fresher games than usual earn a little, older ones cost
+  const ageDays = (gamesAt, asOf) => gamesAt > 0 && asOf > 0 ? Math.min(AGE_CAP, Math.max(0, asOf - gamesAt) / 864e5) : null;
+  const ageAdjustment = (gamesAt, asOf, center = 0) => { const d = ageDays(gamesAt, asOf);
+    return d == null ? 0 : 0 - round(AGE_PENALTY * (d - Math.min(AGE_CAP, center))) || 0; };
   // How many games of passing data feeding needs to carry half its weight inside inactive
   const FEED_PULL = 10;
   // Each driver's ranked OVR in a mode uses only their most recent games there: 75 in 1v1, 150 in 2v2
@@ -621,6 +628,13 @@
 
   function applyRanked(players, games, asOf = Date.now()) {
     const modes = rankedModes(players, games, asOf);
+    // Each mode's typical age: the median over drivers with a board's worth of games (all rated drivers if none)
+    const ageCenter = Object.fromEntries(MODES.map(([, k]) => {
+      const rated = [...modes[k].rated.values()].filter((r) => r.ovr != null && r.atN);
+      const board = rated.filter((r) => r.games >= MODE_MIN_GAMES);
+      const ages = (board.length ? board : rated).map((r) => ageDays(r.atSum / r.atN, asOf)).filter((d) => d != null).sort((a, b) => a - b);
+      return [k, ages.length ? (ages[(ages.length - 1) >> 1] + ages[ages.length >> 1]) / 2 : 0];
+    }));
     for (const p of players) {
       p.wv = VERSION;
       p.inactivityPenalty = null;
@@ -631,9 +645,9 @@
         const fed = row ? modes[k].feeding?.driver(name) : null;
         // Older field names are cleared so snapshots never mix versions
         for (const f of ['baselineOvr', 'baselineOvrShare', 'ratingOvr', 'pointsScoreShare', 'blocksScoreShare', 'pointsN', 'blocksScore', 'blocksAvg', 'blocksN']) delete p[k + f];
-        // Age: the mode OVR loses AGE_PENALTY per day of its games' average age (gamesAt below), up to AGE_CAP days
+        // Age: the mode OVR loses AGE_PENALTY per day its games' average age (gamesAt below) is past the mode's typical age
         const at = row?.atN ? row.atSum / row.atN : null;
-        p[k + 'ageAdjustment'] = row?.ovr == null ? null : ageAdjustment(at, asOf);
+        p[k + 'ageAdjustment'] = row?.ovr == null ? null : ageAdjustment(at, asOf, ageCenter[k]);
         p[k + 'skill'] = row?.ovr == null ? null : round(bounded(row.ovr + p[k + 'ageAdjustment']));
         p[k + 'startingOvr'] = row?.startingOvr ?? null;
         p[k + 'action'] = row?.action ?? null;

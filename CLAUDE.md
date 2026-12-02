@@ -89,7 +89,13 @@ opponent is rated at their current level, so beating them a week ago over-credit
 while BossCamp's 150 were Nov 27-Dec 1. Holdout (10 days, 7065 games): error 0.5901 -> 0.5864, right 4779 -> 4825 (0.3 a
 day: 0.5868, 0.75: 0.5877, 1.0: 0.5908); backtest on the 28 rated archive games after 22:20: 21 right for both; built list
 agreement 76.3% -> 77.0% (top 27 20 -> 21). Overall: BossCamp #1, David #2. Everyone's OVR is about 2-4 lower (median age
-7.6 days).
+7.6 days). Model 31 (logic fix): model 30 pulled every mode 3-4 under 75, but a missing mode (`MISSING_KEEP`) and the
+`MODE_PULL` on a few-game mode still aimed near 75, so skipping a mode or playing few games in it helped. The age now
+counts from each mode's typical age (`ageCenter`: median over drivers with `MODE_MIN_GAMES`), so games newer than usual earn
+the same 0.5 a day; mode means are back near 75 and gaps inside a mode are unchanged (holdout identical). Backtest 21 right
+of 26 decided (2 exact ties); built list agreement 77.0% -> 75.7% (top 27 21, top 15 11 -> 10): dani, Aszura, yippe_,
+dowookie lose the edge. Lab (10 days, model 30 base 0.5865): `RESULT_SCALE` 15 -> 0.5839 and 0 -> 0.5841 (the result
+adjustment barely helps predictions) but both put David #1; `SCORING_PRIOR` defense 3 -> 0.5882 (list 77.7%). Not shipped.
 
 ## Branches
 - `main` is the live site. A bot commits "Data update" about every 30 minutes. Only workflow and collector-infrastructure
