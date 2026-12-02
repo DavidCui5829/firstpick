@@ -83,15 +83,23 @@ for (const T of cuts) {
       if (!(lastAt.get(k) >= g.at)) lastAt.set(k, g.at); if (g.at >= S2START) s2.set(k, (s2.get(k) || 0) + 1); } }
   for (const h of hist.values()) { h.sort((a, b) => b.at - a.at); h.length = Math.min(h.length, 50); }
   const RT = ratingsAt(T);
-  // top 30 at T: Ranked OVR among drivers with 100+ career games; each driver's level in a mode = Mode OVR (75 if none)
-  const top30 = new Set(players.filter((p) => (p.careerGames || 0) >= 100 && Number.isFinite(p.rankedOverall)).sort((a, b) => b.rankedOverall - a.rankedOverall).slice(0, 30).map((p) => p.player.toLowerCase()));
-  const rk = new Map(players.filter((p) => (p.careerGames || 0) >= 100 && Number.isFinite(p.rankedOverall)).sort((a, b) => b.rankedOverall - a.rankedOverall).map((p, i) => [p.player.toLowerCase(), i + 1]));
+  // top 30 at T: Ranked OVR on the overall board at T; each driver's level in a mode = Mode OVR (75 if none)
+  // the site's overall-board rules at T: 100+ games before T (all modes and seasons) and OVERALL_MIN_GAMES scored games
+  const career = new Map(); for (const g of games) for (const n of [...g.A, ...g.B]) { const k = n.toLowerCase(); career.set(k, (career.get(k) || 0) + 1); }
+  const board = players.filter((p) => (career.get(p.player.toLowerCase()) || 0) >= 100 && OVR.scoredGames(p) >= OVR.OVERALL_MIN_GAMES && Number.isFinite(p.rankedOverall)).sort((a, b) => b.rankedOverall - a.rankedOverall);
+  const top30 = new Set(board.slice(0, 30).map((p) => p.player.toLowerCase()));
+  const rk = new Map(board.map((p, i) => [p.player.toLowerCase(), i + 1]));
   const lvl = (m, k) => by.get(k)?.['m' + m + '_skill'] ?? 75;
-  const extra = (n, m) => { const k = n.toLowerCase(), h = hist.get(m + k) || []; let w = 0, l = 0, s30 = 0, n30 = 0, bs = 0, bn = 0;
+  // Tommy's opponent and teammate reward (oppAdjust in lab.js, one pass on the base's Mode OVRs): won - expected per decided
+  // game, expected from the two sides' average level / 8, lopsided games (80%+ expected) down to 5% weight
+  const gameW = (pf) => Math.min(1, Math.max(0.05, 1 - 0.95 * (pf - 0.8) / 0.15));
+  const extra = (n, m) => { const k = n.toLowerCase(), h = hist.get(m + k) || []; let w = 0, l = 0, s30 = 0, n30 = 0, bs = 0, bn = 0, oaR = 0, oaN = 0;
     for (const x of h) { if (x.won === 1) w++; else if (x.won === 0) l++; if (Number.isFinite(x.blk)) { bs += x.blk; bn++; }
+      if (x.won === 0 || x.won === 1) { const mn = (a) => a.reduce((s, v) => s + v, 0) / a.length;
+        const E = 1 / (1 + Math.exp(-(mn([lvl(m, k), ...x.with.map((o) => lvl(m, o))]) - mn(x.vs.map((o) => lvl(m, o)))) / 8)), gw = gameW(Math.max(E, 1 - E)); oaR += gw * (x.won - E); oaN += gw; }
       if (x.vs.some((o) => top30.has(o))) { const mean = (a) => a.reduce((s, v) => s + v, 0) / a.length;
         const E = 1 / (1 + Math.exp(-(mean([lvl(m, k), ...x.with.map((o) => lvl(m, o))]) - mean(x.vs.map((o) => lvl(m, o)))) / 8)); s30 += x.won - E; n30++; } }
-    return { w50: w, l50: l, s30, n30, blk: bn ? bs / bn : null, lastAt: lastAt.get(k) ?? null, s2: s2.get(k) || 0, rating: RT ? RT.get(k)?.[Number(m) - 1] ?? null : undefined, rk: rk.get(k) ?? null }; };
+    return { w50: w, l50: l, s30, n30, oaR, oaN, blk: bn ? bs / bn : null, lastAt: lastAt.get(k) ?? null, s2: s2.get(k) || 0, rating: RT ? RT.get(k)?.[Number(m) - 1] ?? null : undefined, rk: rk.get(k) ?? null }; };
   const feat = (n, m) => { const p = by.get(n.toLowerCase()); if (!p) return { n: n.toLowerCase(), skill: null, ...extra(n, m) }; const k = 'm' + m + '_';
     const modes = [1, 2, 3].filter((i) => p['m' + i + '_skill'] != null).length;
     return { n: n.toLowerCase(), skill: p[k + 'skill'], start: p[k + 'startingOvr'], pts: p[k + 'pointsScore'], inact: p[k + 'inactiveScore'], adj: p[k + 'resultAdjustment'],
@@ -114,7 +122,13 @@ const L = [...listed.keys()].filter((n) => pool.has(n) && Number.isFinite(val(n)
 let c = 0, t = 0; for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const [x, y] = listed.get(L[i]) < listed.get(L[j]) ? [L[i], L[j]] : [L[j], L[i]]; t++; c += val(x) > val(y) ? 1 : val(x) === val(y) ? 0.5 : 0; }
 const ranked = [...pool].filter((n) => Number.isFinite(val(n))).sort((x, y) => val(y) - val(x));
 const top = ranked.slice(0, 15).map((n) => n + ' ' + val(n));
-results.push({ name: v.name, pairs: c / t, top27: ranked.slice(0, 27).filter((n) => listed.has(n)).length, recs, top, board: ranked.map((n) => [n, val(n)]),
+// scale test (Tommy's 99): each mode stretched so its 3rd-best driver (MODE_MIN_GAMES+ games, pool) is 99, 75 kept as 75
+// (David's missing-mode value stays meaningful), then Ranked OVR rebuilt the same way
+const third = Object.fromEntries(OVR.MODES.map(([, k]) => [k, [...pool].map((n) => by.get(n)).filter((p) => p && Number.isFinite(p[k + 'ownSkill']) && OVR.modeGames(p, k) >= OVR.MODE_MIN_GAMES).map((p) => p[k + 'ownSkill']).sort((a, b) => b - a)[2]]));
+const st = (k, v) => (Number.isFinite(v) && third[k] > 75 ? 75 + (v - 75) * 24 / (third[k] - 75) : v);
+const val99 = (n) => { const p = by.get(n); if (!p) return undefined; const q = { ...p }; for (const [, k] of OVR.MODES) { q[k + 'ownSkill'] = st(k, p[k + 'ownSkill']); q[k + 'skill'] = st(k, p[k + 'skill']); } return OVR.rankedOverall(q); };
+const board99 = [...pool].filter((n) => Number.isFinite(val99(n))).sort((x, y) => val99(y) - val99(x)).map((n) => [n, val99(n)]);
+results.push({ name: v.name, pairs: c / t, top27: ranked.slice(0, 27).filter((n) => listed.has(n)).length, recs, top, board: ranked.map((n) => [n, val(n)]), board99, third,
   places: Object.fromEntries(['bosscamp','einsteiner3','burgers','david','chromey1714','caseworth_1833','jorge','donbongo','nv_','dani','mathew1899','aszura','eback09005','kaiju_jones','matt','eatrocks31'].map((n) => [n, ranked.indexOf(n) + 1])) });
 console.error(v.name, 'done');
 }

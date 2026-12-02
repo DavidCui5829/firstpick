@@ -102,4 +102,20 @@ for (const [name, settings, scope, note] of ARMS) { if (only && !only.some((o) =
   console.log('  slices dLoss x1000:', Object.entries(row.slices).filter(([, s]) => s).map(([n, s]) => n + ' ' + f3(s.d).trim() + ' (' + s.n + ')').join(', '));
   if (row.elite) console.log('  1v1 Inactive 90+ (check): won', row.elite.won, 'expected', row.elite.exp.toFixed(1), 'of', row.elite.n, '(' + pct(row.elite.won / row.elite.exp - 1) + '%)');
 }
+// Points per side (in-model arms): side points ~ a + b * own drivers' adjusted points + c * opposing drivers' stops, fitted
+// per mode group on tune days, error (RMSE) on check days, for the arm's own fields and the base's
+function ppsErr(rec) { const rows = []; for (const g of G) { const r = rec(g); if (!r || !Array.isArray(g.score) || g.score.length !== 2) continue;
+    const s = (xs, f) => xs.reduce((t, x) => t + (x[f] ?? NaN), 0);
+    for (const [own, opp, y] of [[r.A, r.B, g.score[0]], [r.B, r.A, g.score[1]]]) { const x1 = s(own, 'pAdj'), x2 = s(opp, 'stops'); if (Number.isFinite(x1) && Number.isFinite(x2) && Number.isFinite(y)) rows.push({ g, x1, x2, y }); } }
+  let se = 0, n = 0; for (const grp of ['1', '2', '3']) { const T = rows.filter((r) => r.g.mode === grp && r.g.part === 'tune'), C = rows.filter((r) => r.g.mode === grp && r.g.part === 'check'); if (T.length < 10) continue;
+    // least squares for [1, x1, x2]
+    const A = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], b = [0, 0, 0]; for (const r of T) { const v = [1, r.x1, r.x2]; for (let i = 0; i < 3; i++) { b[i] += v[i] * r.y; for (let j = 0; j < 3; j++) A[i][j] += v[i] * v[j]; } }
+    const det = (M) => M[0][0] * (M[1][1] * M[2][2] - M[1][2] * M[2][1]) - M[0][1] * (M[1][0] * M[2][2] - M[1][2] * M[2][0]) + M[0][2] * (M[1][0] * M[2][1] - M[1][1] * M[2][0]);
+    const D = det(A), w = [0, 1, 2].map((k) => det(A.map((row, i) => row.map((v, j) => (j === k ? b[i] : v)))) / D);
+    for (const r of C) { se += (r.y - (w[0] + w[1] * r.x1 + w[2] * r.x2)) ** 2; n++; } }
+  return n ? { rmse: Math.sqrt(se / n), n } : null; }
+const ppsBase = ppsErr((g) => g);
+console.log('\npoints per side, check days (RMSE): base', ppsBase ? ppsBase.rmse.toFixed(2) + ' (' + ppsBase.n + ' sides)' : '-');
+for (const [name] of variants) if (name !== baseName && (!only || only.some((o) => ('in-model: ' + name).includes(o)))) { const e = ppsErr((g) => IDX.get(name).get(key(g))); const row = out.find((r) => r.name === 'in-model: ' + name); if (row) row.pps = e;
+  console.log('  ' + name.padEnd(16), e ? e.rmse.toFixed(2) + ' (' + e.n + ' sides) vs base ' + ppsBase.rmse.toFixed(2) : '-'); }
 if (process.env.OUT) fs.writeFileSync(process.env.OUT, JSON.stringify(out.map((r) => ({ ...r }))));
