@@ -281,7 +281,7 @@ section[id], [data-lb] { scroll-margin-top: 110px; }
       <div class="fs-people">
         <div id="you-partners"><h3>Best partners</h3><div class="fs-list" data-draw="you-partners" data-source="teammates"></div></div>
         <div id="you-rivals"><h3>Matchups</h3><div class="fs-list" data-draw="you-rivals" data-source="rivals"></div></div>
-        <div id="you-robots"><h3>Your best robots</h3><div class="fs-list" data-draw="you-robots" data-source="robots"></div></div>
+        <div id="you-robots"><h3>Your best robots</h3><div class="fs-list" data-draw="you-robots" data-source="robots players"></div></div>
       </div>
     </section>
   </div>
@@ -1157,7 +1157,8 @@ dash.draw('you-partners', (el) => { if (dash.data('teammates').status !== 'ok') 
 dash.draw('you-rivals', (el) => { if (dash.data('rivals').status !== 'ok') { el.replaceChildren(); return; } FS.list(el, FS.rivals(FS.me)); });
 dash.draw('you-robots', (el) => {
   if (dash.data('robots').status !== 'ok') { el.replaceChildren(); return; }
-  FS.list(el, FS.rows('robots').filter((r) => r.player === FS.me).sort((a, b) => a.pick - b.pick).slice(0, 4).map((r) => [r.robot, 'score ' + r.score]));
+  const me = FS.find && FS.find(FS.me);
+  FS.list(el, me ? FS.robotsOf(me).slice(0, 4).map((r) => [r.robot, r.ovr != null ? 'Robot OVR ' + r.ovr : FS.fmt(r.timesPlayed) + ' games']) : []);
 });
 
 FS.pick = (name) => {
@@ -1312,13 +1313,14 @@ dash.draw('detail', (el) => {
   const wrap = document.createElement('div'); wrap.className = 'fs-wrap';
   const tbl = document.createElement('table'); tbl.className = 'fs-mini';
   const thead = document.createElement('tr');
-  for (const [txt, n] of [['Robot'], ['Score', 1], ['1v1 score', 1], ['2v2 score', 1], ['3v3 score', 1], ['1v1', 1], ['2v2', 1], ['3v3', 1], ['Personal best', 1], ['Picked', 1]]) { const th = document.createElement('th'); th.textContent = txt; if (n) th.className = 'n'; thead.append(th); }
+  for (const [txt, n] of [['Robot'], ['Robot OVR', 1], ['1v1', 1], ['2v2', 1], ['3v3', 1], ['1v1 record', 1], ['2v2 record', 1], ['3v3 record', 1], ['Personal best', 1], ['Picked', 1]]) { const th = document.createElement('th'); th.textContent = txt; if (n) th.className = 'n'; thead.append(th); }
   const th0 = document.createElement('thead'); th0.append(thead);
   const tb = document.createElement('tbody');
-  for (const r of FS.rows('robots').filter((x) => x.player === p.player).sort((a, b) => a.pick - b.pick)) {
+  // Same order and score as the Robots page, so the first robot here is the driver's best robot everywhere
+  for (const r of FS.robotsOf(p)) {
     const tr = document.createElement('tr');
     const cell = (v, n) => { const c = document.createElement('td'); c.textContent = v == null ? '—' : v; if (n) c.className = 'n'; tr.append(c); };
-    cell(r.robot); cell(r.score, 1); cell(r.score1v1, 1); cell(r.score2v2, 1); cell(r.score3v3, 1);
+    cell(r.robot); cell(r.ovr, 1); cell(r.ovr1, 1); cell(r.ovr2, 1); cell(r.ovr3, 1);
     cell(FS.rec(r.w1v1, r.l1v1), 1); cell(FS.rec(r.w2v2, r.l2v2), 1); cell(FS.rec(r.w3v3, r.l3v3), 1);
     cell(r.personalBest ? FS.fmt(r.personalBest) + (r.pbVsField ? ' (' + r.pbVsField + '% of field)' : '') : null, 1); cell(r.timesPlayed + 'x', 1);
     tb.append(tr);
@@ -1452,7 +1454,7 @@ FS.HELP_LIST = [
   ['Mode stats', 'Top-100 board', 'Your place on FRSim\'s own top-100 leaderboard for that mode.', ['Board #']],
   ['Mode stats', 'Best win streak', 'Your longest run of wins in a row.', []],
 
-  ['People and robots', 'Best robot', 'The robot you\'re best with compared with everyone else who drives it: your highest Robot OVR (see the Robots page). It needs at least 10 games with the robot, so a robot you tried twice can\'t be your best.', ['Best 1v1 robot', 'Robot', 'Score', '1v1 score', '2v2 score', '3v3 score', 'Personal best', 'Picked']],
+  ['People and robots', 'Best robot', 'The robot you\'re best with compared with everyone else who drives it: your highest Robot OVR (see the Robots page). It needs at least 10 games with the robot, so a robot you tried twice can\'t be your best.', ['Best 1v1 robot', 'Robot', 'Personal best', 'Picked']],
   ['People and robots', 'Best partner', 'The teammate you win the most with.', ['Best with', 'Best partners', 'As teammates']],
   ['People and robots', 'Best against', 'The top driver you have the best record against.', ['Matchups', 'Best win']],
   ['People and robots', 'Worst against', 'The top driver you have the worst record against.', []],
@@ -1585,6 +1587,14 @@ FS.bestRobotOf = (p, k) => {
   if (!p) return null; const mode = k === 'all' ? 'all' : String(k).charAt(1);
   const top = FS.robotScores(mode).filter((x) => x.player === p.player).sort((a, b) => b.robotOvr - a.robotOvr)[0];
   return top ? top.robot : (k === 'all' ? null : p[k + 'bestRobot'] || null);
+};
+/* A driver's robots, best first by Robot OVR (all modes), each with its Robot OVR per mode. Robots under 10 games have
+   no Robot OVR and follow in the collector's order. Used by the profile's robot table and "your robots". */
+FS.robotsOf = (p) => {
+  const ovr = (mode, robot) => (FS.robotScores(mode).find((x) => x.player === p.player && x.robot === robot) || {}).robotOvr ?? null;
+  return FS.rows('robots').filter((r) => r.player === p.player)
+    .map((r) => ({ ...r, ovr: ovr('all', r.robot), ovr1: ovr('1', r.robot), ovr2: ovr('2', r.robot), ovr3: ovr('3', r.robot) }))
+    .sort((a, b) => (b.ovr ?? -1) - (a.ovr ?? -1) || a.pick - b.pick);
 };
 FS.fillRobots = () => {
   document.querySelectorAll('#rb-pick').forEach((sel) => {
