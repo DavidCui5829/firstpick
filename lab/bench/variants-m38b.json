@@ -1,0 +1,8 @@
+[{"name":"base","consts":{}},
+ {"name":"win15","consts":{"WIN_WEIGHT":"{ '1v1': 0, '2v2': 0.15, '3v3': 0.15 }"}},
+ {"name":"sharp2","consts":{"EXPECT_SHARP":"2"}},
+ {"name":"feed","consts":{"inactiveSplit":"(mode) => mode === '1v1' ? { stops: 35 / 55, feeds: 20 / 55 } : { stops: 30 / 50, feeds: 20 / 50 }"}},
+ {"name":"win15sharp2","consts":{"WIN_WEIGHT":"{ '1v1': 0, '2v2': 0.15, '3v3': 0.15 }","EXPECT_SHARP":"2"}},
+ {"name":"age075","consts":{"AGE_PENALTY":"0.75"}},
+ {"name":"team7030","consts":{"actionShares":"(mode) => mode === '1v1' ? { active: 0.60, inactive: 0.40 } : { active: 0.70, inactive: 0.30 }"}},
+ {"name":"res55","consts":{"RESULT_SCALE":"55"}}]

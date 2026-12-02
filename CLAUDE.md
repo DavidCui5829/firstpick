@@ -3,7 +3,7 @@
 Static scouting site for FRSim Rebuilt, published by GitHub Actions to https://firstpicks.github.io/. Driver OVR follows
 the owner's spec: active (scoring) / inactive (defense + feeding) 50/50 in 1v1 (60/40 since model 33) and 60/40 in team modes, defense is points
 prevented (blocks don't count), each driver's last 75 games in 1v1 and last 150 in team modes (model 23; the spec said 50 / 70), opponent and teammate
-strength, robot choice, ranked 70% / tournaments 30% (off in models 26-36, back since model 37). Since model 22 older ranked games count less (the owner's call,
+strength, robot choice, ranked 70% / tournaments 30% (off in models 26-36, back since model 37), win strength 25% of 2v2 and 3v3 (model 38). Since model 22 older ranked games count less (the owner's call,
 reversing model 13's equal weighting): a game's weight halves every 21 days from now (`RANKED_HALF_LIFE`), and the FRSim rating is not part of OVR anywhere (no stand-in, no pull toward it). Only drivers with 100+ ranked games in
 total (all modes and seasons) are ranked. Seasons are not shown apart: the site has one ranking. Since model 11 the
 scoring itself runs over every season's games (the last 50 / 70 can come from any season), and drivers from earlier
@@ -107,7 +107,15 @@ agreement 79.3% -> 80.3% (top 27 22 -> 21). Feeding does move the Ranked OVR boa
 79.2% on, mostly Chromey1714 (#7 -> #2 on Ranked OVR). Backtest (17 games after the 15:12 cut): 15 right for both. Saved OVR
 history: the page reads only rows at the current `VERSION`, so every bump blanked the profile trend line and the weekly movers.
 `rescore.js --history` (run by `history.ps1` after it writes) re-scores the last 10 days that are missing or at an old
-`VERSION`, each with only the games before that day's end.
+`VERSION`, each with only the games before that day's end. Model 38 (the owner: "david should not be #1"): win strength is back
+in 2v2 and 3v3 at 25% (`WIN_WEIGHT`; the owner chose more than models 23-36's 15%). In model 37 David's ranked lead (90.7
+vs 90.4, 90.3, 90.0) came from team-mode points and defense, and his one tournament win (89.3) made him a clear #1; BossCamp
+and EinSteiner3 win more often against the same lineups. Holdout (10 days) error 0.5691 -> 0.5696, team right 77.3% -> 77.2%
+(15%: 0.5693 / 78.0%, 20%: 0.5694 / 77.6%, 35%: 0.5703 / 76.6%); backtest (32 archive games after the 15:12 cut, all 1v1) 27
+right for both, loss 0.3557 -> 0.3650; ranked-board list agreement 75.6% for both, places off 9.7 -> 8.9 (top 27 22). Overall:
+BossCamp 92.0, EinSteiner3 91.4, David 91.1. Tried on model 37 and not shipped (David stayed #1 overall in each): sharpening 2,
+feeding on, `AGE_PENALTY` 0.75, team active/inactive 70/30, `RESULT_SCALE` 55, a per-day level prior. Mode cards show each
+part's share of the mode OVR (45 / 30 / 25 in team modes), as the How page does.
 
 ## Branches
 - `main` is the live site. A bot commits "Data update" about every 30 minutes. Only workflow and collector-infrastructure

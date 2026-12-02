@@ -37,7 +37,9 @@
   // 37 (the owner's answers after the David + Tommy merge): tournaments count 30% of Overall again; win strength, the
   // sharpened expected result and feeding are off. Each tied on every test, so the simpler model wins. Each is one
   // setting here (rankedWeight, WIN_WEIGHT, EXPECT_SHARP, inactiveSplit) and can come back by changing it.
-  const VERSION = 37;
+  // 38 (the owner: David shouldn't be #1): win strength is back in 2v2 and 3v3 at 25% (WIN_WEIGHT). David's ranked lead
+  // came from team-mode points and defense, while BossCamp and EinSteiner3 win more often against the same lineups.
+  const VERSION = 38;
   const MODES = [['1v1', 'm1_'], ['2v2', 'm2_'], ['3v3', 'm3_']];
   const rankedModeWeights = { '1v1': 1 / 3, '2v2': 1 / 3, '3v3': 1 / 3 };
   // Ranked share of Overall; tournaments get the rest. 0.70 until model 26, 1 (no tournaments) in models 26-36, 0.70 again
@@ -131,9 +133,10 @@
   // a team's is its drivers' average, and the gap sets the chance of winning (Bradley-Terry), fit over the games in the
   // drivers' windows. It is put on the OVR scale (75 average, 10 one spread) and mixed into the mode's OVR with this weight.
   // 1v1 keeps its result adjustment alone: there the opponent is the only other driver, which that adjustment already uses.
-  // Off since model 37 (the owner's call: it tied on every test, so the simpler model wins). 0.15 in 2v2 and 3v3 brings it
-  // back; at 0 the fit doesn't run.
-  const WIN_WEIGHT = { '1v1': 0, '2v2': 0, '3v3': 0 };
+  // 0.15 in models 23-36, off in model 37 (it tied on every test). 0.25 since model 38 (the owner: David shouldn't be #1;
+  // the owner chose more than 15%). Holdout (10 days) error 0.5691 -> 0.5696, team right 77.3% -> 77.2% (15%: 0.5693,
+  // 78.0%; 35%: 0.5703, 76.6%); backtest 15 of 17 for all. At 0 the fit doesn't run.
+  const WIN_WEIGHT = { '1v1': 0, '2v2': 0.25, '3v3': 0.25 };
   // How hard the win-strength fit pulls a driver toward average (as a prior on the logit scale), so few games stay modest
   const WIN_PRIOR = 1;
   // How sharply the expected result of a game follows the gap between the lineups (1: as the scoring fit predicts). Above 1

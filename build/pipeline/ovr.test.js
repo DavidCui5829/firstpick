@@ -799,8 +799,8 @@ test('tournament OVRs rated apart are joined by recency-weighted games, aged to 
   assert.equal(OVR.tournamentBlend([{ ovr: null }], t0), null);
 });
 
-test('model 37: win strength is off, so team-mode OVR comes from actions and results alone', () => {
-  assert.deepEqual(OVR.WIN_WEIGHT, { '1v1': 0, '2v2': 0, '3v3': 0 });
+test('model 38: team modes mix in 25% win strength, adjusted for opponents and teammates; 1v1 does not', () => {
+  assert.deepEqual(OVR.WIN_WEIGHT, { '1v1': 0, '2v2': 0.25, '3v3': 0.25 });
   const names = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
   const others = names.slice(1);
   const games = [];
@@ -817,9 +817,11 @@ test('model 37: win strength is off, so team-mode OVR comes from actions and res
   const players = names.map((player) => ({ player, m1_games: 10, m2_games: 30, m3_games: 0 }));
   OVR.applyRanked(players, games, 5000);
   const by = Object.fromEntries(players.map((p) => [p.player, p]));
-  // The fit doesn't run, so there is no win-strength value in any mode
-  for (const n of names) for (const k of ['m1_', 'm2_', 'm3_']) assert.equal(by[n][k + 'winOvr'], null, n + ' ' + k);
-  // A still rates higher: the result adjustment counts the wins
+  // A wins every game with every teammate, so A's win strength is well above everyone's
+  assert.ok(by.A.m2_winOvr > 85, 'A wins every game: ' + by.A.m2_winOvr);
+  for (const n of others) assert.ok(by[n].m2_winOvr < 78 && by[n].m2_winOvr > 68, n + ' ' + by[n].m2_winOvr);
+  // 1v1 has no win strength (its result adjustment already sees the only opponent)
+  for (const n of names) assert.equal(by[n].m1_winOvr, null, n);
   assert.ok(by.A.m2_skill > by.B.m2_skill);
 });
 
