@@ -761,3 +761,21 @@ label.fp-chip:hover { background: var(--field); }
 .fs-table tbody tr:nth-child(-n+3) td:first-child:not(.fp-medal) { color: var(--muted); font-weight: 500; }
 .fs-table td.fp-medal { font-weight: 800; }
 .fs .fs-foot, .fs .fs-foot p { max-width: none; }
+/* OVR colors by level, like item rarity: under 75 grey, 75+ green, 82+ cyan, 88+ purple, 94+ orange (solid) */
+.fp-heat.h1 { background: rgba(255, 255, 255, .05); color: #9a9a9a; }
+.fp-heat.h2 { background: rgba(95, 211, 127, .16); color: #8fe6a8; }
+.fp-heat.h3 { background: rgba(63, 200, 232, .18); color: #8edff2; }
+.fp-heat.h4 { background: rgba(185, 140, 255, .24); color: #dcc6ff; }
+.fp-heat.h5 { background: #ff9a3c; color: #1d0e00; }
+.fp-strip > i { background: #b98cff; }
+.fp-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0; font-size: 12.5px; color: var(--ink-2); }
+.fp-legend .fp-heat { font-size: 13px; min-width: 0; padding: 1px 8px; }
+.fp-legend small { margin-left: 6px; font-size: 12.5px; color: var(--muted); }
+/* 5-point bands: under 75 grey, 75-79 white, 80-84 green, 85-89 cyan, 90-94 purple, 95+ solid orange */
+.fp-heat.h1 { background: rgba(255, 255, 255, .04); color: #8a8a8a; }
+.fp-heat.h2 { background: rgba(255, 255, 255, .1); color: #e2e0db; }
+.fp-heat.h3 { background: rgba(95, 211, 127, .17); color: #8fe6a8; }
+.fp-heat.h4 { background: rgba(63, 200, 232, .18); color: #8edff2; }
+.fp-heat.h5 { background: rgba(185, 140, 255, .26); color: #dcc6ff; }
+.fp-heat.h6 { background: #ff9a3c; color: #1d0e00; }
+.fp-strip > i.me { background: var(--you) !important; }

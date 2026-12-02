@@ -307,6 +307,7 @@ section[id], [data-lb] { scroll-margin-top: 110px; }
         <input id="fs-search" type="search" placeholder="Find a driver or robot" aria-label="Find a driver or robot">
       </div>
       <p class="fs-muted" data-draw="lb-note" data-source="players"></p>
+      <p class="fp-legend" aria-label="OVR colors"><span class="fp-heat h6">95+</span><span class="fp-heat h5">90-94</span><span class="fp-heat h4">85-89</span><span class="fp-heat h3">80-84</span><span class="fp-heat h2">75-79</span><span class="fp-heat h1">Under 75</span><small>75 is an average ranked driver</small></p>
     </section>
 
     <section id="lb-overall" data-lb="overall">
@@ -642,6 +643,8 @@ if (!window.FS) {
   window.FS = { me: saved, sel: saved, tsel: saved, q: '', tq: '', mode: 'overall', pmode: 1, sort: {} };
 }
 const FS = window.FS;
+// The user chip shows your initial from the first paint, before the data loads
+{ const ini = document.getElementById('fs-me-i'); if (ini && FS.me) { ini.textContent = FS.me[0].toUpperCase(); ini.classList.add('on'); } }
 // '1 title', '2 titles'
 FS.plural = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
 FS.ME_DRAWS = ['me-note', 'leaders', 'lede', 'you-top', 'you-modes', 'you-highlights', 'you-partners', 'you-rivals', 'you-robots', 'lb-overall', 'lb-1v1', 'lb-2v2', 'lb-3v3', 'detail', 't-you', 't-awards', 't-body', 't-detail', 'predict', 'compare', 'alliance', 'rb-sum', 'rb-body', 'rec-body'];
@@ -652,6 +655,7 @@ FS.setMe = (typed) => {
   FS.me = hit || (typed || '').trim();
   FS.sel = FS.me; FS.tsel = FS.me;
   try { if (FS.me) localStorage.setItem('frsim-me', FS.me); else localStorage.removeItem('frsim-me'); } catch (e) { /* storage blocked */ }
+  { const ini = document.getElementById('fs-me-i'); if (ini) { ini.textContent = FS.me ? FS.me[0].toUpperCase() : ''; ini.classList.toggle('on', !!FS.me); } }
   document.querySelectorAll('#pa1').forEach((i) => { i.value = FS.me; });
   document.querySelectorAll('#sg-name').forEach((i) => { if (!i.value) i.value = FS.me; });
   for (const d of FS.ME_DRAWS) dash.draw(d);
@@ -683,11 +687,15 @@ FS.tshow = (sub) => {
 /* Colored stat badge: one hue per band, so strong numbers stand out at a glance */
 /* Part scores (scoring, defense, rating) can run past the 40-99 OVR scale for the very best or weakest; they show as 99+ or <40 */
 FS.scoreText = (v) => (v == null ? '—' : v > 99 ? '99+' : v < 40 ? '<40' : String(v));
+/* OVR levels get a color in clean 5-point bands, like item rarity in a game: 95+ orange, 90-94 purple, 85-89 cyan,
+   80-84 green, 75-79 white, under 75 grey. Blue and red stay for alliances, yellow for you. */
+FS.TIER_COLORS = [[95, '#ff9a3c'], [90, '#b98cff'], [85, '#3fc8e8'], [80, '#5fd37f'], [75, '#d6d4cf'], [-1, '#7c7c7c']];
+FS.tierColor = (v) => v == null ? 'var(--ink-3)' : FS.TIER_COLORS.find(([min]) => v >= min)[1];
 FS.heat = (v, isOvr) => {
   const s = document.createElement('span'); s.className = 'fp-heat';
   if (v == null) { s.textContent = '—'; s.classList.add('none'); return s; }
   s.textContent = isOvr ? FS.scoreText(v) : v;
-  if (isOvr) s.classList.add(v >= 94 ? 'h5' : v >= 88 ? 'h4' : v >= 82 ? 'h3' : v >= 75 ? 'h2' : 'h1');
+  if (isOvr) s.classList.add(v >= 95 ? 'h6' : v >= 90 ? 'h5' : v >= 85 ? 'h4' : v >= 80 ? 'h3' : v >= 75 ? 'h2' : 'h1');
   else s.classList.add(v >= 85 ? 'h5' : v >= 70 ? 'h4' : v >= 55 ? 'h3' : v >= 40 ? 'h2' : 'h1');
   return s;
 };
@@ -901,6 +909,8 @@ FS.bar = (v, color) => {
   b.append(i); return b;
 };
 FS.color = (p) => (p && p.player === FS.me ? 'var(--ei-gold)' : 'var(--ink-2)');
+// A bar for another driver takes the color of its OVR level; yours stays yellow
+FS.barColor = (p, v) => (p && p.player === FS.me ? 'var(--ei-gold)' : FS.tierColor(v));
 FS.list = (el, items) => {
   el.replaceChildren();
   if (!items.length) { el.textContent = el.closest('#you') && !FS.me ? '—' : 'Nothing recorded.'; return; }
@@ -1094,7 +1104,8 @@ FS.modeCard = (p, m, k, color, cmp) => {
   row('Best against', p[k + 'bestVs'] ? p[k + 'bestVs'] + ' (' + p[k + 'bestVsRec'] + ')' : '—');
   row('Worst against', p[k + 'worstVs'] ? p[k + 'worstVs'] + ' (' + p[k + 'worstVsRec'] + ')' : '—');
   const sw = document.createElement('p'); sw.className = 'fs-muted'; sw.textContent = FS.sw(p, k);
-  c.append(t, sk, FS.avgBar(p[k + 'skill'], color));
+  sk.firstChild.style.color = FS.tierColor(p[k + 'skill']);
+  c.append(t, sk, FS.avgBar(p[k + 'skill'], p.player === FS.me ? color : FS.tierColor(p[k + 'skill'])));
   if (sw.textContent) c.append(sw);
   c.append(FS.parts(p, k, color), dl);
   const more = document.createElement('details'); more.className = 'fp-built';
@@ -1322,7 +1333,8 @@ FS.hero = (el, p, me) => {
   const sub = document.createElement('p'); sub.className = 'fp-hero-sub';
   sub.textContent = (mixed ? 'ranked ' + p.rankedOverall + ' · tournaments ' + p.tourneyScore : 'from ranked games') +
     (me && me.player !== p.player && p.overall != null && me.overall != null ? ' · ' + (p.overall >= me.overall ? '+' : '') + Math.round((p.overall - me.overall) * 10) / 10 + ' vs you' : '');
-  r.append(big, rk, sub, FS.avgBar(p.overall, FS.color(p)));
+  big.style.color = FS.tierColor(p.overall);
+  r.append(big, rk, sub, FS.avgBar(p.overall, FS.barColor(p, p.overall)));
   el.append(l, r);
 };
 /* Partners (blue edge, they're on your alliance), matchups (red edge, the other alliance) and robots, side by side */
@@ -1489,7 +1501,7 @@ FS.lb = (tb, mode, draw) => {
         if (!k && me?.overallRank && p.overallRank && p.overallRank < me.overallRank) cell.append(' ', FS.whyLink(p.player));
       } else if (kind === 'skill') {
         const bar = document.createElement('span'); bar.className = 'fs-sk';
-        bar.append(FS.heat(value, true), FS.avgBar(value, FS.color(p)));
+        bar.append(FS.heat(value, true), FS.avgBar(value, FS.barColor(p, value)));
         cell.append(bar);
       } else {
         cell.className = 'n';
@@ -1628,7 +1640,7 @@ dash.draw('ovrscale', (el) => {
   box.setAttribute('role', 'img');
   box.setAttribute('aria-label', P.length + ' ranked drivers, Overall OVR from ' + Math.min(...vals) + ' to ' + Math.max(...vals) + '. 75 is average.');
   const bands = document.createElement('div'); bands.className = 'fp-strip-bands';
-  for (const [a, b, h] of [[40, 75, 'h1'], [75, 82, 'h2'], [82, 88, 'h3'], [88, 94, 'h4'], [94, 99, 'h5']]) {
+  for (const [a, b, h] of [[40, 75, 'h1'], [75, 80, 'h2'], [80, 85, 'h3'], [85, 90, 'h4'], [90, 95, 'h5'], [95, 99, 'h6']]) {
     const s = document.createElement('span'); s.className = 'fp-heat ' + h; s.style.left = x(a) + '%'; s.style.width = (x(b) - x(a)) + '%'; bands.append(s);
   }
   const avg = document.createElement('b'); avg.className = 'fp-strip-avg'; avg.style.left = x(75) + '%';
@@ -1636,7 +1648,7 @@ dash.draw('ovrscale', (el) => {
   box.append(bands, avg);
   for (const [b, list] of bins) {
     list.sort((a, c) => (a.player === FS.me) - (c.player === FS.me)).forEach((p, i) => {
-      const d = document.createElement('i'); d.style.left = x(b) + '%'; d.style.setProperty('--i', i); d.title = p.player + ' · ' + p.overall;
+      const d = document.createElement('i'); d.style.left = x(b) + '%'; d.style.setProperty('--i', i); d.title = p.player + ' · ' + p.overall; d.style.background = FS.tierColor(p.overall);
       if (p.player === FS.me) {
         d.className = 'me';
         const t = document.createElement('small'); t.className = 'fp-strip-me'; t.textContent = 'You'; t.style.left = x(b) + '%'; t.style.setProperty('--i', i + 1); box.append(t);
@@ -1645,7 +1657,7 @@ dash.draw('ovrscale', (el) => {
     });
   }
   const ticks = document.createElement('div'); ticks.className = 'fp-strip-ticks';
-  for (const v of [40, 75, 82, 88, 94, 99]) { const t = document.createElement('small'); t.style.left = x(v) + '%'; t.textContent = v; ticks.append(t); }
+  for (const v of [40, 75, 80, 85, 90, 95, 99]) { const t = document.createElement('small'); t.style.left = x(v) + '%'; t.textContent = v; ticks.append(t); }
   box.append(ticks);
   el.append(box);
 });
