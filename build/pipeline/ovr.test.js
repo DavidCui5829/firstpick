@@ -21,13 +21,13 @@ test('overall and action weights use available sources only', () => {
   // average (model 23)
   assert.equal(OVR.rankedOverall({ m1_skill: 90, m2_skill: 80, m3_skill: 70 }), 80);
   assert.equal(OVR.rankedOverall({ m1_skill: 80, m2_skill: 93 }), OVR.round((80 + 93 + 78.45) / 3));
-  // Active (scoring) vs inactive (defense + feeding): 50/50 in 1v1, 60/40 in team modes. Inside inactive, defense and
+  // Active (scoring) vs inactive (defense + feeding): 60/40 in every mode (1v1 was 50/50 until model 33). Inside inactive, defense and
   // feeding keep the earlier 35:20 / 30:20 ratio. Defense is points prevented; blocks don't count.
-  assert.deepEqual(OVR.actionShares('1v1'), { active: 0.50, inactive: 0.50 });
+  assert.deepEqual(OVR.actionShares('1v1'), { active: 0.60, inactive: 0.40 });
   assert.deepEqual(OVR.actionShares('2v2'), { active: 0.60, inactive: 0.40 });
   const w1 = OVR.actionWeights('1v1'), w3 = OVR.actionWeights('3v3');
   assert.deepEqual(Object.keys(w1), ['points', 'stops', 'feeds']);
-  near(w1.points, 0.50); near(w1.stops, 0.50 * 35 / 55); near(w1.feeds, 0.50 * 20 / 55);
+  near(w1.points, 0.60); near(w1.stops, 0.40 * 35 / 55); near(w1.feeds, 0.40 * 20 / 55);
   near(w3.points, 0.60); near(w3.stops, 0.24); near(w3.feeds, 0.16);
   for (const w of [w1, w3]) near(w.points + w.stops + w.feeds, 1);
   const drivers = [
@@ -38,10 +38,10 @@ test('overall and action weights use available sources only', () => {
   assert.equal(a.actions.blocks, undefined);
   assert.equal(a.actions.feeds, null);
   assert.equal(a.defenseScore, a.actions.stops.score);
-  // Feeding not measured: inactive is the defense score alone and keeps its full 50%
+  // Feeding not measured: inactive is the defense score alone and keeps its full 40%
   assert.equal(a.inactiveScore, a.actions.stops.score);
-  assert.equal(a.action, OVR.round(0.50 * a.actions.points.raw + 0.50 * a.actions.stops.raw));
-  near(a.partShares.points, 0.50); near(a.partShares.stops, 0.50); near(a.partShares.feeds, 0);
+  assert.equal(a.action, OVR.round(0.60 * a.actions.points.raw + 0.40 * a.actions.stops.raw));
+  near(a.partShares.points, 0.60); near(a.partShares.stops, 0.40); near(a.partShares.feeds, 0);
 });
 
 test('model 11: the current score covers every season; records add up across seasons', () => {
@@ -545,11 +545,11 @@ test('measured feeding takes its share of inactive as passing data builds up', (
   const rows = OVR.rateMode('1v1', drivers, []);
   const w = OVR.actionWeights('1v1'), a = rows.get('a'), b = rows.get('b');
   // No passing data: defense carries all of inactive
-  near(b.partShares.stops, 0.50); near(b.partShares.feeds, 0);
+  near(b.partShares.stops, 0.40); near(b.partShares.feeds, 0);
   assert.ok(a.actions.feeds.score > rows.get('c').actions.feeds.score);
   // 20 games of passing data with a pull of 10: feeding at two thirds of its 35:20 weight inside inactive
   const feeds = w.feeds * 20 / (20 + OVR.FEED_PULL);
-  near(a.partShares.feeds, 0.50 * feeds / (w.stops + feeds));
+  near(a.partShares.feeds, 0.40 * feeds / (w.stops + feeds));
   near(a.partShares.points + a.partShares.stops + a.partShares.feeds, 1);
   near(a.inactiveScore, OVR.round((w.stops * a.actions.stops.raw + feeds * a.actions.feeds.raw) / (w.stops + feeds)), 0.051);
 });

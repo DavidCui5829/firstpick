@@ -30,7 +30,7 @@
   // 32: each mode OVR leans toward the driver's Ranked OVR (BORROW 0.4 in 1v1, 0.6 in team modes). Holdout checks found
   // a driver's other modes still predicted results after the mode's own OVR (1v1 z +4.7, team +2.3); the modes still
   // average to the same Ranked OVR, so Overall stays put and mode boards and predictions improve.
-  const VERSION = 32;
+  const VERSION = 33;
   const MODES = [['1v1', 'm1_'], ['2v2', 'm2_'], ['3v3', 'm3_']];
   const rankedModeWeights = { '1v1': 1 / 3, '2v2': 1 / 3, '3v3': 1 / 3 };
   // Ranked share of Overall. 0.70 until model 26; the owner cut tournaments out (1: Overall is Ranked OVR). The tournament
@@ -96,8 +96,9 @@
   // driver's current values.
   const RANKED_WINDOW = { '1v1': 75, '2v2': 150, '3v3': 150 };
   // The owner's spec: active contribution (scoring) and inactive contribution (what a driver does while their hub is
-  // inactive: defense and feeding) weigh 50/50 in 1v1 and 60/40 in 2v2 and 3v3.
-  const actionShares = (mode) => mode === '1v1' ? { active: 0.50, inactive: 0.50 } : { active: 0.60, inactive: 0.40 };
+  // inactive: defense and feeding) weigh 50/50 in 1v1 and 60/40 in 2v2 and 3v3. Model 33 (the owner: "change what u see
+  // fit"): 1v1 is 60/40 too. Holdout (10 days) 1v1 error 0.5977 -> 0.5941; 70/30 0.6025 and 80/20 0.6172 did worse.
+  const actionShares = (mode) => mode === '1v1' ? { active: 0.60, inactive: 0.40 } : { active: 0.60, inactive: 0.40 };
   // Inside inactive, defense and feeding keep the earlier spec's ratio (35:20 in 1v1, 30:20 in team modes). Defense is
   // points prevented: how far opponents score below what they (and their robots) usually would. FRSim's block count
   // doesn't count; a block that costs the other side points is already in points prevented.
