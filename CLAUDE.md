@@ -121,6 +121,8 @@ part's share of the mode OVR (45 / 30 / 25 in team modes), as the How page does.
 - `main` is the live site. A bot commits "Data update" about every 30 minutes. Only workflow and collector-infrastructure
   changes go on main directly, and only when the user asks.
 - `preview` is where all site and scoring work happens. It is published at `/preview/` with a banner.
+  /preview/ only updates when "Update First Pick" runs on main. After a UI-only change, start it with `mode=build`
+  (no collecting, about a minute), never `full`: the owner wants data collected only at the normal times.
 - Before promoting, or after main gets code changes: `powershell -ExecutionPolicy Bypass -File .\build\preview-sync.ps1`
   (`-NoPush` stops before pushing). Going live is the Actions workflow "Promote preview to live" (type PROMOTE), only on
   the user's say-so.
