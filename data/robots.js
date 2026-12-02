@@ -46,7 +46,7 @@
 {"player":"Z3R0","pick":5,"robot":"4414 HighTide","timesPlayed":57,"personalBest":null,"pbVsField":null,"w1v1":2,"l1v1":2,"w2v2":0,"l2v2":0,"w3v3":0,"l3v3":0,"score":66,"score1v1":69,"score2v2":64,"score3v3":64},
 {"player":"NV_","pick":1,"robot":"1678 Citrus Circuits","timesPlayed":157,"personalBest":1308,"pbVsField":115,"w1v1":3,"l1v1":2,"w2v2":3,"l2v2":0,"w3v3":4,"l3v3":0,"score":94,"score1v1":90,"score2v2":92,"score3v3":94},
 {"player":"NV_","pick":2,"robot":"7558 ALT-F4","timesPlayed":180,"personalBest":1138,"pbVsField":114,"w1v1":3,"l1v1":3,"w2v2":7,"l2v2":0,"w3v3":3,"l3v3":1,"score":93,"score1v1":92,"score2v2":93,"score3v3":91},
-{"player":"NV_","pick":3,"robot":"254 The Cheesy Poofs","timesPlayed":218,"personalBest":1301,"pbVsField":109,"w1v1":0,"l1v1":0,"w2v2":8,"l2v2":3,"w3v3":5,"l3v3":2,"score":91,"score1v1":91,"score2v2":92,"score3v3":91},
+{"player":"NV_","pick":3,"robot":"254 The Cheesy Poofs","timesPlayed":219,"personalBest":1301,"pbVsField":109,"w1v1":1,"l1v1":0,"w2v2":8,"l2v2":3,"w3v3":5,"l3v3":2,"score":92,"score1v1":91,"score2v2":92,"score3v3":91},
 {"player":"NV_","pick":4,"robot":"2056 OP Robotics","timesPlayed":146,"personalBest":1022,"pbVsField":114,"w1v1":1,"l1v1":0,"w2v2":3,"l2v2":1,"w3v3":9,"l3v3":1,"score":90,"score1v1":90,"score2v2":91,"score3v3":91},
 {"player":"NV_","pick":5,"robot":"2481 Roboteers","timesPlayed":110,"personalBest":1317,"pbVsField":111,"w1v1":0,"l1v1":1,"w2v2":0,"l2v2":0,"w3v3":0,"l3v3":0,"score":86,"score1v1":85,"score2v2":87,"score3v3":86},
 {"player":"birb","pick":1,"robot":"4946 The Alpha Dogs","timesPlayed":221,"personalBest":1213,"pbVsField":120,"w1v1":0,"l1v1":0,"w2v2":2,"l2v2":0,"w3v3":0,"l3v3":0,"score":90,"score1v1":93,"score2v2":90,"score3v3":88},
