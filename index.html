@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=202612021506">
+  <link rel="stylesheet" href="css/style.css?v=202612021520">
 </head>
 <body>
 <div class="fs">
@@ -35,7 +35,7 @@
         <div class="fp-dd">
           <button type="button" class="fp-ddbtn" data-view="rankings" data-views="rankings leaders records" aria-pressed="false" aria-haspopup="true" aria-expanded="false">Rankings<i aria-hidden="true"></i></button>
           <div class="fp-ddmenu" role="menu">
-            <button type="button" role="menuitem" data-go="rankings:overall"><b>Overall</b><span>All modes plus tournaments</span></button>
+            <button type="button" role="menuitem" data-go="rankings:overall"><b>Overall</b><span>All three modes together</span></button>
             <button type="button" role="menuitem" data-go="rankings:1v1"><b>1v1 Duel</b><span>Skill, rating and matchups</span></button>
             <button type="button" role="menuitem" data-go="rankings:2v2"><b>2v2 Doubles</b><span>Best duos and partners</span></button>
             <button type="button" role="menuitem" data-go="rankings:3v3"><b>3v3 Standard</b><span>Full alliance play</span></button>
@@ -187,7 +187,7 @@
 
     <section class="fs-head" id="t-awards-sec" data-tsub-panel="standings">
       <h2>Tournament standouts</h2>
-      <p class="fs-muted">Best in the last 3 official tournaments, including every division.</p>
+      <p class="fs-muted">From the last 3 official tournaments.</p>
       <div class="fs-awards" data-draw="t-awards" data-source="tournament"></div>
     </section>
 
@@ -211,7 +211,7 @@
       <h2>Event results</h2>
       <div class="fs-tools">
         <select class="dash-select fs-select" id="fs-evpick" data-draw="ev-pick" data-source="events" aria-label="Event"></select>
-        <p class="fs-muted">Difficulty = how much stronger your opponents were than your partners. Click any column name to learn more.</p>
+        <p class="fs-muted">Click a column name to see what it means.</p>
       </div>
       <div class="fs-split2">
         <div class="fs-head">
@@ -249,7 +249,7 @@
     <section class="fs-card" id="predictor">
       <div class="fs-head">
         <h2>Who wins the next match?</h2>
-        <p class="fs-muted">Type driver names from the list. For someone not listed, type any name and add their rating in the box next to it.</p>
+        <p class="fs-muted">Pick the drivers on each side. For someone not on the list, type their name and rating.</p>
       </div>
       <div class="fs-tools">
         <div class="fs-seg" role="group" aria-label="Match mode" id="fs-pmode">
@@ -278,19 +278,18 @@
     <details id="pred-method">
       <summary>How the prediction works</summary>
       <ul>
-        <li>It blends two things for the chosen mode. The Mode OVR gap counts 90%. The FRSim rating gap counts 10%.</li>
-        <li>With equal ratings, a Mode OVR gap of 6 in 1v1 makes about a 74% favorite. In 2v2 and 3v3 a gap of 4 does.</li>
-        <li>Teams are compared by their average rating and average Mode OVR.</li>
-        <li>Mode OVR called more games right than the rating did, so it counts most.</li>
-        <li>Mode OVR already counts how recent a driver's games are, so the prediction adds no separate penalty for not playing.</li>
-        <li>A driver with no stats in that mode uses their best rating in another mode. A tournament-only driver uses 1,000 unless you type a rating. A driver with no Mode OVR uses their Overall. One not on the site counts as average (75).</li>
+        <li>Mode OVR counts 90%. FRSim rating counts 10%.</li>
+        <li>A 1v1 OVR lead of 6 makes about a 74% favorite. In 2v2 and 3v3, a lead of 4 does.</li>
+        <li>Teams use their drivers' averages.</li>
+        <li>No OVR in this mode? Their Overall is used. Not on the site? Average (75).</li>
+        <li>No rating in this mode? Their best rating in another mode is used. A tournament-only driver gets 1,000 unless you type one.</li>
       </ul>
     </details>
   </div>
 
   <div class="fs-view" id="view-records" data-view-panel="records" hidden>
     <section class="fp-pagehead">
-      <div><h2>Records</h2><p class="fs-muted" id="rec-note">Every driver's ranked record, all seasons added together. Click a column to sort.</p></div>
+      <div><h2>Records</h2><p class="fs-muted" id="rec-note">Ranked wins and losses, all seasons added up. Click a column to sort.</p></div>
       <div class="fp-filters"><input id="rec-search" type="search" placeholder="Find a driver" aria-label="Find a driver in records"></div>
     </section>
     <section class="fs-head">
@@ -311,7 +310,7 @@
 
   <div class="fs-view" id="view-robots" data-view-panel="robots" hidden>
     <section class="fp-pagehead">
-      <div><h2>Best with each robot</h2><p class="fs-muted">Pick a robot to see who drives it best. Click any column name to see how it's worked out.</p></div>
+      <div><h2>Best with each robot</h2><p class="fs-muted">Pick a robot to see who drives it best.</p></div>
       <div class="fp-filters">
         <label class="fp-chip">Robot <select id="rb-pick" aria-label="Robot"></select></label>
         <div class="fs-seg" role="group" aria-label="Mode" id="rb-mode">
@@ -336,7 +335,7 @@
           <tbody data-draw="rb-body"></tbody>
         </table>
       </div>
-      <p class="fs-muted" id="rb-note">Each driver's 5 best robots are tracked, and a driver needs 10+ games with a robot to be ranked on it. Records with a robot only cover each driver's last 30 ranked games (all FRSim keeps), so they count very little.</p>
+      <p class="fs-muted" id="rb-note">A driver needs 10+ games with a robot to be ranked on it. Records cover only the last 30 ranked games (all FRSim keeps), so they count very little.</p>
     </section>
   </div>
 
@@ -356,10 +355,10 @@
 
   <div class="fs-view" id="view-alliance" data-view-panel="alliance" hidden>
     <section class="fp-pagehead">
-      <div><h2>Alliance builder</h2><p class="fs-muted">Pick a captain and get the best 1st and 2nd picks, using 3v3 OVR plus how well each pair has done together. A driver with no 3v3 OVR uses their Overall. Click a suggestion to lock it in.</p></div>
+      <div><h2>Alliance builder</h2><p class="fs-muted">Pick a captain to see the best 1st and 2nd picks. Picks use 3v3 OVR and how well each pair has played together. Click a pick to lock it in.</p></div>
     </section>
     <section class="fs-card fp-selcard">
-      <div class="fp-board-head"><div><h3 class="fp-sel-title">Alliance selection</h3><p class="fs-muted">Type any name into a slot, or click a driver under Available to fill the next pick (captains first, then round 1 from alliance 1 to 8, then round 2 from 8 back to 1). Click a placed name to take it back out. Pick a past event and its real captains are filled in, so you can redo the picks.</p></div>
+      <div class="fp-board-head"><div><h3 class="fp-sel-title">Alliance selection</h3><p class="fs-muted">Type a name into a slot, or click a driver under Available to fill the next pick. Click a placed name to remove it. Pick a past event to load its real captains.</p></div>
         <div class="fp-board-tools"><label class="fp-field"><span>Drivers at the event</span><select id="al-pool"></select></label><button type="button" class="fs-plain-btn" id="al-auto-cap">Fill captains</button><button type="button" class="fs-plain-btn" id="al-auto">Auto-draft the rest</button><button type="button" class="fs-plain-btn" id="al-clear">Clear picks</button></div></div>
       <div class="fp-sel">
         <div data-draw="al-draft" data-source="players teammates eventQuals eventPlayoffs"></div>
@@ -378,14 +377,14 @@
         <label class="fp-field"><span>2nd pick</span><input type="text" id="al-p2" list="fs-names" placeholder="Auto" autocomplete="off" spellcheck="false"></label>
       </div>
       <div class="fp-vs-pick">
-        <label class="fp-field wide"><span>Also taken <small class="fs-muted">(names separated by commas; anyone placed in the alliances above is already left out)</small></span><input type="text" id="al-taken" placeholder="e.g. EinSteiner3, BossCamp" autocomplete="off" spellcheck="false"></label>
+        <label class="fp-field wide"><span>Also taken <small class="fs-muted">(separate names with commas)</small></span><input type="text" id="al-taken" placeholder="e.g. EinSteiner3, BossCamp" autocomplete="off" spellcheck="false"></label>
         <button type="button" class="fs-plain-btn" id="al-reset">Clear</button>
       </div>
       <div data-draw="alliance" data-source="players teammates eventQuals"></div>
     </section>
     <section class="fs-card">
       <h3>Past events: were the picks right?</h3>
-      <p class="fs-muted">Every alliance pick from a past official event, compared with the best driver still available at that moment (using today's 3v3 OVR plus how well they've played together). Pick order is assumed to be round 1 from alliance 1 to 8, then round 2 from 8 back to 1.</p>
+      <p class="fs-muted">Each real pick from a past event, next to the best driver still free at that moment, by today's 3v3 OVR.</p>
       <label class="fp-field"><span>Event</span><select id="al-ev"></select></label>
       <div data-draw="al-review" data-source="players teammates events eventQuals eventPlayoffs playerEvents"></div>
     </section>
@@ -394,32 +393,54 @@
   <div class="fs-view" id="view-about" data-view-panel="about" hidden>
     <section class="fs-head" id="about-how">
       <h2>How it works</h2>
-      <div class="fs-key">
-        <p><b>Click any stat</b> anywhere on the site (or the little <b>?</b> next to a column name) to see what it means.</p>
-        <p><b>Driver OVR</b> combines measured actions and match results on a 40 to 99 scale.</p>
+      <div class="fs-key fp-prose">
+        <p class="fp-lead"><b>OVR</b> rates each driver from 40 to 99. 75 is average.</p>
+        <p>Click any stat on the site, or the <b>?</b> next to a column name, to see what it means.</p>
+        <h3>What goes into OVR</h3>
         <ul class="fp-howlist">
-          <li><b>Actions.</b> Active is scoring. Inactive is defense plus feeding. Active counts 60% and inactive 40% in every mode. In 1v1, the part of an Inactive score above 95 counts double: elite defense wins more games than a straight line gives it. Defense counts more than feeding: about 25% and 15% of the total in 1v1, 24% and 16% in 2v2 and 3v3. Feeding is fuel passed per game, from FRSim's official match feed, which records passing from Dec 1, 2026. Until a driver has passing data, defense makes up all of inactive. Feeding counts more as passing data builds up.</li>
-          <li><b>Scoring and defense.</b> Every scored game is fitted together: a side's points come from each driver's scoring, the robot each one used, and the other side's defense. In 2v2 and 3v3 each driver's own points (from the match feed, known for nearly every game since Nov 17) split their alliance's score, so a carried teammate isn't credited with a partner's points. Scoring is what you add with an average robot against average defense. Defense is points prevented: how far below their usual your opponents score. Blocks don't count. One freak game (say, an opponent who disconnects) counts as a strong game, not as hundreds of points. FRSim doesn't say which teammate stopped the points. So in 2v2 and 3v3 each driver's defense starts from half their defense in their other modes, and their team games move it from there. Games with different teammates tell drivers apart. Drivers who always play together still share some of theirs. Players with few games are taken as weak defenders until their games say otherwise, so big scores against new players earn less.</li>
-          <li><b>Results.</b> Each game's expected result comes from both sides' scoring, defense and robots, teammates included. Beating a stronger lineup earns more; losing to a weaker one costs more. The level of both lineups counts strongly: an upset of a lineup you'd beat 30% of the time earns about 5 times what a win you were expected to get does. A short run counts little: results reach half their full size after about 40 games.</li>
-          <li><b>Win strength (2v2 and 3v3).</b> Who wins, adjusted for opponents and teammates. Every driver gets one strength, fitted over all games in the window at once, so winning with a strong teammate counts less than winning with a weak one. It makes up 15% of the 2v2 and 3v3 OVR. Actions keep their 60/40 split in the other 85%. 1v1 doesn't use it: there the result adjustment already covers the only opponent.</li>
-          <li><b>Tournaments.</b> The same model on the scored qualification and playoff games of every tournament a driver drove in. Recent tournaments count more: a tournament's weight halves every 7 days before the latest one.</li>
-          <li><b>Games used.</b> Each driver is rated on their last 75 games in 1v1 and their last 150 in 2v2 and 3v3. Older games count less: a game's weight halves every 21 days. Old games also cost: a mode loses 0.5 OVR for each day its games are older than usual for that mode, up to 30 days. Games newer than usual earn the same. Everyone keeps improving, so a win a week ago says less about now, and a driver who stops playing slides down. A part measured from only a few games sits near average (75) until more games come in.</li>
-          <li><b>Where games come from.</b> Every ranked game since Nov 17 from FRSim's match feed. Before Dec 1 the feed doesn't mark which games are ranked. A game counts unless the same players played each other again within 8 minutes, which is how private rooms look. Games before Nov 17 aren't in the feed, so they can't be scored.</li>
-          <li><b>Other modes.</b> A good driver is usually good in every mode. So each Mode OVR moves part of the way toward the driver's level in the modes they play: 40% in 1v1 and 60% in 2v2 and 3v3, where one driver's part is harder to see. That level counts the mode itself in full and each other mode by its games (10 games count a half). A mode never played doesn't count, so skipping a mode costs nothing on the other modes' boards. This predicts games better. Ranked OVR itself is built from each mode's own value, so Overall doesn't change.</li>
-          <li><b>Not in OVR.</b> The FRSim rating is not part of OVR. It is shown for reference only.</li>
-          <li><b>Overall.</b> Overall is Ranked OVR. Tournament OVR is shown on its own but doesn't count toward Overall. Ranked OVR counts 1v1, 2v2 and 3v3 the same. A mode with no score counts 30% of the way from average (75) to the driver's own average in the other modes. A mode from few games counts partly like a missing one: 10 games count half, 30 games three quarters. Scoring OVR mixes each mode's Active part the same way.</li>
-          <li><b>Checked against top drivers.</b> The mode weights, how a missing mode counts and how much results count were picked to agree with a ranking of the best drivers made by top drivers, as long as game predictions got no worse.</li>
-          <li><b>Who is ranked.</b> Only drivers with 100 or more ranked games in total, across all modes and seasons, get a rank. The overall board also needs 75 scored games, and a mode board 20 in that mode. Others still have a score and show up when you search for them.</li>
-          <li><b>Seasons.</b> All seasons count together as one ranking. Each mode uses the driver's last 75 or 150 games from any season, newest first. A mode not played lately keeps its last score. Records add up across seasons. Season 1 was re-scored with this formula from its last 11 days of archived games (Nov 17-27).</li>
+          <li><b>Scoring (Active), 60%.</b> The points you add, with your robot's help taken out.</li>
+          <li><b>Defense and feeding (Inactive), 40%.</b> The points you stop and the fuel you pass. Blocks don't count.</li>
+          <li><b>Who you play.</b> Beating strong sides earns more. Losing to weak sides costs more. Teammates count too.</li>
+          <li><b>Recent games.</b> Your last 75 games in 1v1 and 150 in 2v2 and 3v3. Newer games count more.</li>
         </ul>
-        <p><b>Prediction check.</b> <span data-draw="predcheck" data-source="players">—</span></p>
-        <p><b>Tested against real results.</b> <span data-draw="accuracy" data-source="players eventQuals eventPlayoffs">—</span></p>
-        <p><b>Updates:</b> <span data-draw="cadence" data-source="meta">every top-100 profile is re-read and every rating, record, tournament and score is recalculated.</span></p>
-        <p><b>Fair play.</b> The ranked board filters accounts with under 15 recorded hours and a ranked rating of at least 1,250.</p>
+        <h3>What doesn't</h3>
+        <ul class="fp-howlist">
+          <li><b>Your FRSim rating.</b> It's shown, but it isn't part of OVR.</li>
+          <li><b>Tournaments.</b> They get their own Tournament OVR.</li>
+        </ul>
+        <h3>Overall and ranks</h3>
+        <ul class="fp-howlist">
+          <li><b>Overall</b> mixes your 1v1, 2v2 and 3v3 OVRs equally. A mode with few or no games counts closer to average.</li>
+          <li><b>To be ranked</b> you need 100+ ranked games. Overall also needs 75+ that count in OVR, and a mode board 20+ in that mode.</li>
+          <li><b>Updates.</b> <span data-draw="cadence" data-source="meta">Every 30 minutes.</span></li>
+        </ul>
+        <h3>Does it work?</h3>
+        <ul class="fp-howlist">
+          <li><b>Ranked games.</b> <span data-draw="predcheck" data-source="players">—</span></li>
+          <li><b>Tournaments.</b> <span data-draw="accuracy" data-source="players eventQuals eventPlayoffs">—</span></li>
+        </ul>
+        <details class="fp-built">
+          <summary>The full details</summary>
+          <ul class="fp-howlist">
+            <li><b>Scoring.</b> All games are fitted together. A side's points come from each driver's scoring, their robots and the other side's defense. In 2v2 and 3v3, FRSim's match feed gives each driver's own points, so no one gets credit for a partner's points.</li>
+            <li><b>Defense.</b> How far below their usual your opponents score. FRSim doesn't say which teammate stopped the points, so in 2v2 and 3v3 your defense starts from your defense in other modes. One freak game, like a disconnect, can't add hundreds of points. New players count as weak defenders until their games say otherwise.</li>
+            <li><b>Feeding.</b> Fuel passed per game, from the match feed, which tracks passing since Dec 1. Until you have passing data, defense is all of Inactive.</li>
+            <li><b>Elite defense.</b> In 1v1, the part of Inactive above 95 counts double. Elite defenders win more than a straight line gives them.</li>
+            <li><b>Results.</b> Each game has an expected result from both sides' scoring, defense and robots. Upsets earn a lot and expected wins earn little. A short run counts little: results reach half their size after about 40 games.</li>
+            <li><b>Win strength.</b> 2v2 and 3v3 only, 15% of the mode OVR. Who wins, adjusted for teammates and opponents. Winning with a strong teammate counts less.</li>
+            <li><b>Game age.</b> A game's weight halves every 21 days. A mode also loses 0.5 OVR for each day its games are older than usual, up to 30 days, and gains the same when they're newer. Players keep improving, so old wins say less.</li>
+            <li><b>Other modes.</b> Good drivers are good in every mode. Each mode OVR moves part way toward your level in the modes you play: 40% in 1v1, 60% in 2v2 and 3v3. A mode you never play doesn't count. Overall uses each mode's own value.</li>
+            <li><b>Few games.</b> A part from only a few games sits near average until more games come in. In Overall, a mode with 10 games counts half and one with 30 counts three quarters.</li>
+            <li><b>Where games come from.</b> Every ranked game since Nov 17, from FRSim's match feed. Before Dec 1 the feed doesn't mark ranked games, so a game counts unless the same players met again within 8 minutes (a private room).</li>
+            <li><b>Tournament OVR.</b> Worked out the same way from qualification and playoff games. A tournament's weight halves every 7 days before the latest one.</li>
+            <li><b>Seasons.</b> All seasons count as one ranking. Records add up across seasons.</li>
+            <li><b>Tuning.</b> The settings were picked to agree with top drivers' own ranking, as long as game predictions got no worse.</li>
+          </ul>
+        </details>
       </div>
     </section>
     <section class="fs-head" id="about-stats">
-      <h2>Every stat, in plain words</h2>
+      <h2>Every stat explained</h2>
       <div class="fp-glosses" data-draw="glossary"></div>
     </section>
     <section class="fs-head" id="about-smurfs">
@@ -453,16 +474,16 @@
     var C = window.FP_SEASONS = {"current":"2","withData":["1","2"],"seasons":[{"id":"1","name":"Season 1","status":"ended","ranks":"s1","start":null,"ends":null,"ended":"2026-11-28"},{"id":"2","name":"Season 2","status":"live","ranks":"s2","start":"2026-11-28","ends":"2026-12-12","ended":null}]};
     // Seasons are no longer shown apart: every season with data is loaded and js/seasons.js combines them into one ranking
     window.FP_SEASON_SEL = { id: 'all', ids: C.withData, prev: null };
-    C.withData.forEach(function (id) { ['players','robots','teammates','rivals','tournament','events','playerEvents','excluded','eventQuals','eventPlayoffs','meta','history'].forEach(function (s) { document.write('<script src="seasons/' + id + '/' + s + '.js?v=202612021506"><\/script>'); }); });
+    C.withData.forEach(function (id) { ['players','robots','teammates','rivals','tournament','events','playerEvents','excluded','eventQuals','eventPlayoffs','meta','history'].forEach(function (s) { document.write('<script src="seasons/' + id + '/' + s + '.js?v=202612021520"><\/script>'); }); });
   })();
   </script>
-  <script src="js/aliases.js?v=202612021506"></script>
-  <script src="pipeline/ovr.js?v=202612021506"></script>
-  <script src="js/seasons.js?v=202612021506"></script>
-  <script src="js/predictions.js?v=202612021506"></script>
-  <script src="js/config.js?v=202612021506"></script>
-  <script src="js/runtime.js?v=202612021506"></script>
-  <script src="js/app.js?v=202612021506"></script>
+  <script src="js/aliases.js?v=202612021520"></script>
+  <script src="pipeline/ovr.js?v=202612021520"></script>
+  <script src="js/seasons.js?v=202612021520"></script>
+  <script src="js/predictions.js?v=202612021520"></script>
+  <script src="js/config.js?v=202612021520"></script>
+  <script src="js/runtime.js?v=202612021520"></script>
+  <script src="js/app.js?v=202612021520"></script>
   <script>FP_START();</script>
 </body>
 </html>

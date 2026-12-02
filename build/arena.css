@@ -406,3 +406,25 @@ label.fp-chip:hover { background: var(--field); }
   .fs-ranking-table td:nth-child(2) { max-width: 86px; }
   .fs-ranking-table .fs-ranking-weight { display: block; white-space: normal; line-height: 1.2; }
 }
+
+/* Readable text: How it works is one column of short lines, help popups and the glossary use a larger size, and each
+   glossary section folds open on click so the page starts short */
+#view-about .fs-key.fp-prose { display: block; max-width: 760px; font-size: 15px; line-height: 1.6; color: var(--ink-2); }
+.fp-prose > * + * { margin-top: 10px; }
+.fs .fp-prose h3 { margin: 26px 0 0; font-size: 16px; }
+.fs-key.fp-prose .fp-lead { font-size: 18px; color: var(--ink); }
+.fs-key.fp-prose p b, .fs-key.fp-prose li b { font-size: inherit; color: var(--ink); }
+#view-about .fs-key.fp-prose .fp-howlist { display: grid; gap: 8px; columns: auto; margin: 8px 0 0; padding-left: 20px; max-width: none; }
+#view-about .fs-key.fp-prose .fp-howlist li { margin: 0; }
+.fp-prose > .fp-built { margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--line); }
+.fp-prose > .fp-built .fp-howlist { margin-top: 12px; }
+.fs .fp-prose > .fp-built summary { font-size: 14px; cursor: pointer; }
+.fs p.fs-muted { line-height: 1.5; }
+.fp-pop { font-size: 14px; line-height: 1.5; }
+.fp-glosses { align-items: start; }
+.fp-gloss summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; list-style: none; font-size: 15px; font-weight: 650; color: var(--ink); }
+.fp-gloss summary::-webkit-details-marker { display: none; }
+.fp-gloss summary::after { content: ""; flex: none; width: 7px; height: 7px; border-right: 1.6px solid var(--muted); border-bottom: 1.6px solid var(--muted); transform: translateY(-2px) rotate(45deg); transition: transform .15s; }
+.fp-gloss[open] summary { margin-bottom: 6px; }
+.fp-gloss[open] summary::after { transform: translateY(2px) rotate(225deg); }
+.fp-gloss dd { font-size: 14px; }

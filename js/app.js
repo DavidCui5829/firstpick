@@ -320,7 +320,7 @@ FS.parts = (p, k, color) => {
     const has = (f) => p[k + f] != null;
     if (p[k + 'skill'] != null && !has('pointsScore') && !has('stopsScore')) {
       const note = document.createElement('p'); note.className = 'fs-muted';
-      note.textContent = 'From earlier seasons only, placed on this season\'s scale. No games this season yet to split into scoring and defense.';
+      note.textContent = 'From earlier seasons only. No games this season yet.';
       box.append(note);
       return box;
     }
@@ -400,8 +400,8 @@ FS.modeCard = (p, m, k, color, cmp) => {
   row('Confidence', FS.conf(p[k + 'games']) + ' · ' + (p[k + 'games'] || 0) + ' games');
   if (cmp && cmp.player !== p.player && p[k + 'skill'] != null && cmp[k + 'skill'] != null) row('vs you', (p[k + 'skill'] >= cmp[k + 'skill'] ? '+' : '') + Math.round((p[k + 'skill'] - cmp[k + 'skill']) * 10) / 10 + ' OVR');
   into = stats;
-  row('Top-100 board', p[k + 'board'] ? '#' + p[k + 'board'] : '—');
-  if (p[k + 'trend'] != null) row('Trend', (p[k + 'trend'] >= 25 ? 'Rising ' : p[k + 'trend'] <= -25 ? 'Cooling ' : 'Steady ') + '(' + (p[k + 'trend'] > 0 ? '+' : '') + p[k + 'trend'] + ' in last 20)');
+  row('FRSim top 100', p[k + 'board'] ? '#' + p[k + 'board'] : '—');
+  if (p[k + 'trend'] != null) row('Rating trend', (p[k + 'trend'] >= 25 ? 'Rising' : p[k + 'trend'] <= -25 ? 'Cooling' : 'Steady') + ' · ' + (p[k + 'trend'] > 0 ? '+' : '') + p[k + 'trend'] + ' in last 20 games');
   row('Best robot', FS.bestRobotOf(p, k) || '—');
   row('Head-to-head', FS.rec(p[k + 'h2hWins'], p[k + 'h2hLosses']) + (p[k + 'bestWin'] ? ' · best win ' + p[k + 'bestWin'] : ''));
   row('Win margin', p[k + 'avgMargin'] == null ? '—' : (p[k + 'avgMargin'] > 0 ? '+' : '') + p[k + 'avgMargin'] + '% of points');
@@ -412,28 +412,28 @@ FS.modeCard = (p, m, k, color, cmp) => {
     if (shares.length > 1) row('Seasons', shares.map(([id, s]) => 'Season ' + id + ' ' + Math.round(100 * s) + '%').join(' · '));
     if (!window.FP_DATA?.rankingSeasons) row('Starting OVR', p[k + 'startingOvr'] ?? '—');
     // Team modes: the driver's own share of their alliance's points, where the match feed lists each driver's points
-    if (p[k + 'pointsAvg'] != null) row('Points / game', p[k + 'pointsAvg'] + ' over ' + p[k + 'pointsAdjustedN'] + ' ranked games' +
-      (m !== '1v1' && p[k + 'pointsAdjustedN'] ? ' (own points known in ' + Math.round(100 * (p[k + 'pointsSplitN'] || 0) / p[k + 'pointsAdjustedN']) + '% of them)' : ''));
+    if (p[k + 'pointsAvg'] != null) row('Points / game', p[k + 'pointsAvg'] + ' · last ' + p[k + 'pointsAdjustedN'] + ' games' +
+      (m !== '1v1' && p[k + 'pointsAdjustedN'] ? ' · ' + Math.round(100 * (p[k + 'pointsSplitN'] || 0) / p[k + 'pointsAdjustedN']) + '% with your own points' : ''));
     if (p[k + 'pointsAdjustedAvg'] != null) {
-      row('Robot baseline / game', p[k + 'robotBaseline'] ?? '—');
-      row('Robot-adjusted scoring', p[k + 'pointsAdjustedAvg']);
+      row('Average driver, same robot', p[k + 'robotBaseline'] ?? '—');
+      row('Scoring, robot taken out', p[k + 'pointsAdjustedAvg']);
     }
     // Relative to an average defender: positive means opponents score less than they usually do
-    if (p[k + 'stopsN'] > 0) row('Points prevented / game', (p[k + 'stopsAvg'] > 0 ? '+' : '') + p[k + 'stopsAvg'] + ' over ' + p[k + 'stopsN'] + ' ranked games');
-    if (p[k + 'feedsN'] > 0) row('Fuel fed / game', p[k + 'feedsRaw'] + ' over ' + p[k + 'feedsN'] + (p[k + 'feedsN'] === 1 ? ' ranked game' : ' ranked games') + ' (robot-adjusted ' + p[k + 'feedsAvg'] + ')');
-    row('Result adjustment', delta == null ? '—' : (delta > 0 ? '+' : '') + delta + ' OVR over ' + p[k + 'resultGames'] + ' ranked games');
+    if (p[k + 'stopsN'] > 0) row('Points stopped / game', (p[k + 'stopsAvg'] > 0 ? '+' : '') + p[k + 'stopsAvg'] + ' · last ' + p[k + 'stopsN'] + ' games');
+    if (p[k + 'feedsN'] > 0) row('Fuel fed / game', p[k + 'feedsRaw'] + ' (' + p[k + 'feedsAvg'] + ', robot taken out) · ' + p[k + 'feedsN'] + (p[k + 'feedsN'] === 1 ? ' game' : ' games'));
+    row('Results', delta == null ? '—' : (delta > 0 ? '+' : '') + delta + ' OVR · last ' + p[k + 'resultGames'] + ' games');
     // 2v2 and 3v3: who wins, adjusted for opponents and teammates (15% of the Mode OVR)
     if (m !== '1v1') row('Win strength', p[k + 'winOvr'] ?? '—');
     // Older games count against the mode: 0.5 OVR per day their average age is past the mode's usual age, up to 30 days
     if (p[k + 'ageAdjustment'] != null) {
       const m = FS.meta() || {}, now = Date.parse(m.lightAt || m.fullAt || '') || Date.now();
       const days = p[k + 'gamesAt'] ? Math.round((now - p[k + 'gamesAt']) / 864e5) : null;
-      row('Age', (p[k + 'ageAdjustment'] > 0 ? '+' : '') + p[k + 'ageAdjustment'] + ' OVR' + (days == null ? '' : ' (games about ' + days + ' days old on average)'));
+      row('Age', (p[k + 'ageAdjustment'] > 0 ? '+' : '') + p[k + 'ageAdjustment'] + ' OVR' + (days == null ? '' : ' · games ' + days + (days === 1 ? ' day' : ' days') + ' old on average'));
     }
     // The mode OVR leans part of the way toward the driver's level in the modes they play (OVR.playedLevel)
     if (p[k + 'borrowAdjustment'] != null) {
-      row('Own mode OVR', p[k + 'ownSkill'] ?? '—');
-      row('Other modes', (p[k + 'borrowAdjustment'] > 0 ? '+' : '') + p[k + 'borrowAdjustment'] + ' OVR (toward ' + window.FP_OVR.playedLevel(p, k) + ', the level in the modes played)');
+      row('This mode alone', p[k + 'ownSkill'] ?? '—');
+      row('Other modes', (p[k + 'borrowAdjustment'] > 0 ? '+' : '') + p[k + 'borrowAdjustment'] + ' OVR · pulled toward ' + window.FP_OVR.playedLevel(p, k) + ', your level across modes');
     }
   } else if (m !== '1v1') row('Carried check', p[k + 'carry'] ? '−' + p[k + 'carry'] + ' (wins came with strong partners)' : 'No penalty');
   into = people;
@@ -491,13 +491,13 @@ FS.rank = (rating, board, seasonId) => {
 };
 FS.conf = (g) => (!g ? 'None' : g >= 150 ? 'High' : g >= 50 ? 'Medium' : 'Low');
 FS.LEADERS = [
-  ['Longest win streak', 'Best streak in any mode.', (p) => Math.max(p.m1_bestStreak || 0, p.m2_bestStreak || 0, p.m3_bestStreak || 0), (p, v) => v + ' straight'],
-  ['Highest peak rating', 'Best rating ever reached in any mode.', (p) => Math.max(p.m1_peak || 0, p.m2_peak || 0, p.m3_peak || 0), (p, v) => FS.fmt(v)],
-  ['Head-to-head kings', 'Best win rate against other top drivers (1v1, 10+ games).', (p) => ((p.m1_h2hWins || 0) + (p.m1_h2hLosses || 0) >= 10 ? Math.round(1000 * p.m1_h2hWins / (p.m1_h2hWins + p.m1_h2hLosses)) / 10 : null), (p, v) => v + '% · ' + p.m1_h2hWins + '-' + p.m1_h2hLosses],
-  ['Biggest margins', 'Win by the most, on average (1v1).', (p) => (p.m1_marginGames >= 8 ? p.m1_avgMargin : null), (p, v) => '+' + v + '% of points'],
-  ['Hottest right now', 'Most rating gained over the last 20 games (1v1).', (p) => p.m1_trend, (p, v) => (v > 0 ? '+' : '') + v],
+  ['Longest win streak', 'Most wins in a row, any mode.', (p) => Math.max(p.m1_bestStreak || 0, p.m2_bestStreak || 0, p.m3_bestStreak || 0), (p, v) => v + ' straight'],
+  ['Highest peak rating', 'Highest rating ever, any mode.', (p) => Math.max(p.m1_peak || 0, p.m2_peak || 0, p.m3_peak || 0), (p, v) => FS.fmt(v)],
+  ['Head-to-head kings', '1v1 win rate against other top drivers, 10+ games.', (p) => ((p.m1_h2hWins || 0) + (p.m1_h2hLosses || 0) >= 10 ? Math.round(1000 * p.m1_h2hWins / (p.m1_h2hWins + p.m1_h2hLosses)) / 10 : null), (p, v) => v + '% · ' + p.m1_h2hWins + '-' + p.m1_h2hLosses],
+  ['Biggest margins', 'Biggest average winning margin in 1v1.', (p) => (p.m1_marginGames >= 8 ? p.m1_avgMargin : null), (p, v) => '+' + v + '% of points'],
+  ['Hottest right now', '1v1 rating gained over the last 20 games.', (p) => p.m1_trend, (p, v) => (v > 0 ? '+' : '') + v],
   // Only drivers ranked on all three mode boards (rankable, MODE_MIN_GAMES in each), so a mode from a few games doesn't qualify
-  ['Best all-rounders', 'Highest lowest Mode OVR across 1v1, 2v2 and 3v3. Needs a rank on all three mode boards.', (p) => (p.m1_rank != null && p.m2_rank != null && p.m3_rank != null ? Math.min(p.m1_skill, p.m2_skill, p.m3_skill) : null), (p, v) => p.m1_skill + ' / ' + p.m2_skill + ' / ' + p.m3_skill],
+  ['Best all-rounders', 'Strong in every mode: sorted by their weakest mode OVR.', (p) => (p.m1_rank != null && p.m2_rank != null && p.m3_rank != null ? Math.min(p.m1_skill, p.m2_skill, p.m3_skill) : null), (p, v) => p.m1_skill + ' / ' + p.m2_skill + ' / ' + p.m3_skill],
   ['Most games', 'Ranked games across all modes.', (p) => (p.m1_games || 0) + (p.m2_games || 0) + (p.m3_games || 0), (p, v) => FS.fmt(v) + ' games']
 ];
 FS.HIDE = new Set(['daysInactive', 'inactivityPenalty', 'eventScore', 'overall', 'points', 'finals', 'top4', 'qualWins', 'qualLosses', 'captainTitles', 'firstPickTitles', 'secondPickTitles', 'lowerBracketWins', 'lowerBracketTitles', 'avgOppStrength', 'bestQualRank', 'weight', 'game',
@@ -696,8 +696,8 @@ dash.draw('lb-note', (el) => {
   const P = FS.rows('players');
   const out = P.filter((p) => !p.rankable).length;
   // One short line: the three game rules, and that a search finds everyone else
-  el.textContent = P.length ? 'Ranked drivers have ' + FS.MIN_GAMES + '+ ranked games. The overall board also needs ' + window.FP_OVR.OVERALL_MIN_GAMES +
-    '+ of them counted in OVR, a mode board ' + window.FP_OVR.MODE_MIN_GAMES + '+ in that mode.' + (out ? ' Search a name to find the ' + out + ' others.' : '') : '';
+  el.textContent = P.length ? 'To be ranked you need ' + FS.MIN_GAMES + '+ ranked games. Overall also needs ' + window.FP_OVR.OVERALL_MIN_GAMES +
+    '+ that count in OVR, and a mode board ' + window.FP_OVR.MODE_MIN_GAMES + '+ in that mode.' + (out ? ' Search to find the ' + out + ' others.' : '') : '';
 });
 dash.draw('lb-overall', (tb) => FS.lb(tb, 'overall', 'lb-overall'));
 dash.draw('lb-1v1', (tb) => FS.lb(tb, '1v1', 'lb-1v1'));
@@ -771,7 +771,7 @@ dash.draw('leaders', (el) => {
   const duos = FS.rows('teammates').filter((m) => m.games >= 30).sort((a, b) => b.winPct - a.winPct || b.games - a.games);
   const seen = new Set(); const best = [];
   for (const m of duos) { const key = [m.player, m.teammate].sort().join('|'); if (seen.has(key)) continue; seen.add(key); best.push(m); if (best.length === 10) break; }
-  card('Best duos', 'Highest win rate together, 30+ games.', best.map((m, j) => [(j + 1) + '. ' + m.player + ' + ' + m.teammate, m.wins + '-' + m.losses + ' · ' + m.winPct + '%']), 'duos');
+  card('Best duos', 'Best win rate together, 30+ games.', best.map((m, j) => [(j + 1) + '. ' + m.player + ' + ' + m.teammate, m.wins + '-' + m.losses + ' · ' + m.winPct + '%']), 'duos');
 });
 
 /* Accuracy check, recalculated on every update: ranked skill against the last 3 official tournaments (which it never sees). */
@@ -796,109 +796,111 @@ FS.accuracy = () => {
    site showed at that update. Results come from build/cloud/predict.mjs (window.FP_PRED). */
 /* How often the data refreshes, from the data itself (the live site every 30 minutes; the preview less often) */
 FS.cadence = () => { const m = (FS.meta() || {}).lightEveryMinutes || 30; return m >= 60 && m % 60 === 0 ? (m === 60 ? 'hour' : m / 60 + ' hours') : m + ' minutes'; };
-dash.draw('cadence', (el) => { el.textContent = 'every ' + FS.cadence() + ', around the clock, every top-100 profile is re-read and every rating, record, tournament and score is recalculated.'; });
+dash.draw('cadence', (el) => { el.textContent = 'Every ' + FS.cadence() + '. Each update re-reads the top-100 profiles and works out every score again.'; });
 dash.draw('datadate', (el) => { const m = FS.meta(); el.textContent = m && m.fullAt ? ', updated ' + new Date(m.fullAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : ''; });
 dash.draw('predcheck', (el) => {
   FS.prep();
   const P = window.FP_PRED;
   const G = FS.modern && P?.version !== window.FP_OVR.VERSION ? [] : (P?.games || []);
-  if (G.length < 20) { el.textContent = 'Every update, the site checks the games played since the last update: did the driver (or alliance) with the higher OVR win? Results will show here once enough games have been checked' + (G.length ? ' (' + G.length + ' so far).' : '.'); return; }
+  if (G.length < 20) { el.textContent = 'Each update checks the new games: did the higher OVR win? Results show here once enough games are in' + (G.length ? ' (' + G.length + ' so far).' : '.'); return; }
   const pct = (L, f) => { const v = L.filter((g) => g[f] != null); return v.length ? Math.round(100 * v.reduce((s, g) => s + g[f], 0) / v.length) : null; };
   const by = ['1v1', '2v2', '3v3'].map((m) => { const L = G.filter((g) => g.mode === m); return L.length >= 10 ? m + ' ' + pct(L, 'ok') + '%' : null; }).filter(Boolean);
   const big = G.filter((g) => g.gap >= 5);
   const since = new Date(P.since || G[0].at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-  el.textContent = 'Since ' + since + ', the higher OVR won ' + pct(G, 'ok') + '% of ' + G.length + ' ranked games' + (by.length ? ' (' + by.join(', ') + ')' : '') + '. FRSim\'s rating alone picked ' + pct(G, 'okR') + '%.' + (big.length >= 10 ? ' When the OVR gap was 5 or more, the higher OVR won ' + pct(big, 'ok') + '%.' : '') + ' A coin flip would be 50%.';
+  el.textContent = 'Since ' + since + ', the higher OVR won ' + pct(G, 'ok') + '% of ' + G.length + ' ranked games' + (by.length ? ' (' + by.join(', ') + ')' : '') + '. FRSim\'s rating alone: ' + pct(G, 'okR') + '%.' + (big.length >= 10 ? ' With a gap of 5 or more: ' + pct(big, 'ok') + '%.' : '') + ' A coin flip is 50%.';
 });
 dash.draw('accuracy', (el) => {
   const a = FS.accuracy(); const pct = (x) => Math.round(x * 100) + '%';
   if (!a.ovr) { el.textContent = 'Not enough tournament data yet.'; return; }
-  el.textContent = 'Every update, Ranked OVR is checked against the last 3 official tournaments, which it never sees when scoring. Right now the driver with the higher Ranked OVR had the better qualification record ' + pct(a.ovr[0]) + ' of the time (' + FS.fmt(a.ovr[1]) + ' pairs)'
-    + (a.rating ? ', against ' + pct(a.rating[0]) + ' for 3v3 rating alone' : '') + '.'
-    + (a.po ? ' The alliance with the higher average Ranked OVR won ' + pct(a.po[0]) + ' of ' + a.po[1] + ' playoff matches.' : '') + ' A coin flip would be 50%.';
+  el.textContent = 'OVR never sees tournament games. In the last 3 official tournaments, the driver with the higher Ranked OVR had the better qualifying record ' + pct(a.ovr[0]) + ' of the time (' + FS.fmt(a.ovr[1]) + ' pairs).'
+    + (a.rating ? ' 3v3 rating alone: ' + pct(a.rating[0]) + '.' : '')
+    + (a.po ? ' The alliance with the higher Ranked OVR won ' + pct(a.po[0]) + ' of ' + a.po[1] + ' playoff matches.' : '') + ' A coin flip is 50%.';
 });
 
 /* ===== Stat explanations: one plain-words entry per stat. Used by the click-to-explain popups and by "How it works". =====
    [section, name, explanation, other labels the same stat appears under] */
 FS.HELP_LIST = [
-  ['Overall', 'Overall OVR', 'Overall is Ranked OVR. Tournament OVR is shown on its own but doesn\'t count toward it. A driver with tournament games only uses Tournament OVR.', ['Overall', 'Overall OVR', 'Average skill']],
-  ['Overall', 'Overall rank', 'Where your Overall OVR places you among the top drivers on First Pick. Only drivers with 100 or more ranked games in total (all modes and seasons) get a rank.', ['#']],
-  ['Overall', 'Ranked', 'Ranked OVR combines the three modes, each counting the same. A mode with no score counts 30% of the way from average (75) to your average in the other modes. A mode from few games counts partly like a missing one: 10 games count half.', ['Ranked OVR', 'Ranked skill']],
-  ['Overall', 'Scoring OVR', 'Your scoring (Active) across the three modes, each counting the same. A mode with no score counts 30% of the way from average (75) to your average in the other modes.', ['Scoring overall']],
-  ['Overall', 'Tournaments', 'Tournament OVR uses the same model as ranked on the scored qualification and playoff games of every tournament the driver drove in. A tournament\'s weight halves every 7 days before the latest one. It is shown on its own and doesn\'t count toward Overall.', ['Tournament OVR', 'Event score']],
-  ['Overall', '1v1 / 2v2 / 3v3', 'Your score in that mode comes from your last 75 games in 1v1 or your last 150 in 2v2 and 3v3: measured actions, plus an adjustment for results and the strength of each side.', ['1v1', '2v2', '3v3', 'Skill']],
-  ['Overall', 'This week', 'How much your Overall OVR went up or down in the last 7 days. The line shows your OVR day by day.', ['7 days', 'Change in 7 days']],
-  ['Overall', 'Last played', 'The date of your most recent ranked game.', ['Days since played']],
+  ['Overall', 'Overall OVR', 'Your 1v1, 2v2 and 3v3 OVRs mixed equally. A mode with few or no games counts closer to average. Tournaments don\'t count.', ['Overall', 'Overall OVR', 'Average skill']],
+  ['Overall', 'Overall rank', 'Your place among ranked drivers. You need 100+ ranked games to get a rank.', ['#']],
+  ['Overall', 'Ranked', 'Your three mode OVRs mixed equally. A mode with few games counts closer to average: 10 games count half. Overall is this number.', ['Ranked OVR', 'Ranked skill']],
+  ['Overall', 'Scoring OVR', 'Your scoring (Active) across the three modes, mixed equally.', ['Scoring overall']],
+  ['Overall', 'Tournaments', 'OVR from official tournament games, worked out the same way as ranked. Newer tournaments count more. It doesn\'t count toward Overall.', ['Tournament OVR', 'Event score']],
+  ['Overall', '1v1 / 2v2 / 3v3', 'Your OVR in that mode, from your last 75 games in 1v1 or your last 150 in 2v2 and 3v3.', ['1v1', '2v2', '3v3', 'Skill', 'Mode OVR', 'Average Mode OVR']],
+  ['Overall', 'This week', 'How much your Overall OVR moved in the last 7 days.', ['7 days', 'Change in 7 days']],
+  ['Overall', 'Last played', 'The date of your last ranked game.', ['Days since played']],
 
-  ['Mode stats', 'Rating', 'Your FRSim ranked rating. It is shown for reference and is not part of OVR. A rating from an earlier season is marked with that season.', ['Rating score', 'Average rating', 'FRSim rating']],
-  ['Mode stats', 'Active', 'Scoring: what you add to your side\'s score with an average robot against average defense, compared with the other rated drivers. 60% of the mix in every mode.', ['Active contribution']],
-  ['Mode stats', 'Inactive', 'Defense (points prevented) plus feeding (fuel passed). 40% of the mix in every mode. Defense counts more than feeding. Blocks don\'t count. In 1v1, the part above 95 counts double.', ['Inactive contribution']],
-  ['Mode stats', 'Results', 'OVR added or taken away for winning more or less than both sides\' scoring, defense and robots predicted. Small samples count less: it reaches half its full size after about 40 games.', []],
-  ['Mode stats', 'Starting OVR', 'The weighted mix of the driver’s measured actions and the baseline, before applying the result adjustment.', []],
-  ['Mode stats', 'Best rating', 'The driver\'s highest current rating in any of the three modes, with the in-game rank it gives.', []],
-  ['Mode stats', 'Peak rating', 'The highest rating you have ever reached in that mode.', []],
-  ['Mode stats', 'Win %', 'Share of ranked games won. A draw counts as half a win.', ['Win % score', 'W', 'L', 'Record']],
-  ['Mode stats', 'Head-to-head', 'Wins and losses from the sampled ranked games.', ['H2H', 'Head-to-head score', 'Head-to-head strength']],
-  ['Mode stats', 'Team-adjusted', 'An archived score part based on teammate and opponent strength.', []],
-  ['Mode stats', 'Carried check', 'An adjustment from the archived team-mode formula.', []],
-  ['Mode stats', 'Win margin','How much you win or lose by on average as a share of the points scored.', ['Margin']],
-  ['Mode stats', 'Scoring', 'Every scored game is fitted at once. In 2v2 and 3v3 each driver\'s own points from FRSim\'s match feed decide their share of the alliance\'s score, so a teammate isn\'t credited with a partner\'s points.', []],
-  ['Mode stats', 'Form', 'Change in FRSim rating over the last 20 games in that mode.', ['Trend']],
-  ['Mode stats', 'MVP rate', 'How often FRSim named you MVP in the sampled ranked games.', ['MVP']],
-  ['Mode stats', 'Result adjustment', 'OVR gained or lost from results compared with what both sides\' scoring, defense and robots predicted. Upsets earn a lot; wins you were expected to get earn little. Small samples count less.', []],
-  ['Mode stats', 'Age', 'OVR taken off when the games behind the mode are older than usual for that mode, or added when they are newer. Everyone keeps improving, so older results say less about now. It is 0.5 per day, counting ages up to 30 days.', []],
-  ['Mode stats', 'Other modes', 'OVR added or taken off to move the mode part of the way toward the driver\'s level in the modes they play: 40% in 1v1, 60% in 2v2 and 3v3. A good driver is usually good in every mode, so the other modes help, most of all in team modes where one driver\'s part is hard to see. A mode with few games counts little and a mode never played not at all. Ranked OVR itself uses each mode\'s own value, so Overall doesn\'t change.', ['Own mode OVR']],
-  ['Mode stats', 'Win strength', '2v2 and 3v3 only. Who wins, adjusted for opponents and teammates, on the OVR scale (75 is average). Each driver has one strength and a team is the average of its drivers, fitted over every game in the window at once. Winning with a strong teammate counts less. It makes up 15% of the Mode OVR.', []],
-  ['Mode stats', 'Games sampled', 'Completed ranked games with both lineups available.', []],
-  ['Mode stats', 'Points / game', 'Your average points per ranked game, over your last 75 games in 1v1 or 150 in 2v2 and 3v3. Older games count less (half every 21 days). In 2v2 and 3v3 it\'s your own share of your alliance\'s points wherever the match feed lists each driver\'s points.', []],
-  ['Mode stats', 'Replay fuel / game', 'Your alliance\'s average score per driver in ranked 2v2 or 3v3, over your last 75 games in 1v1 or 150 in 2v2 and 3v3. Every game counts the same.', []],
-  ['Mode stats', 'Robot baseline / game', 'Points per game the robots you used would score for an average driver. Drivers who switch robots show how much each robot adds.', []],
-  ['Mode stats', 'Robot-adjusted scoring', 'Your points per game with the robot effect and the defense you faced taken out.', []],
-  ['Tournaments', 'Own points / game', 'Individual points per qualification game as reported in official standings.', []],
-  ['Mode stats', 'Defense', 'Points prevented per game: how far below their usual your opponents score against you, compared with an average defender. Blocks don\'t count. Part of inactive: about 32% of the mix in 1v1 and 24% in 2v2 and 3v3.', ['Defense OVR']],
-  ['Mode stats', 'Points prevented / game', 'How many points below their usual your opponents score against you, compared with an average defender. Their usual already accounts for their robot.', []],
-  ['Mode stats', 'Alliance points / driver', 'Your alliance\'s average score divided by its drivers, over your last 75 games in 1v1 or 150 in 2v2 and 3v3. Every game counts the same.', []],
-  ['Mode stats', 'Seasons', 'How much of this mode score comes from each season. Each mode uses your last 75 games in 1v1 or last 150 in 2v2 and 3v3, newest first.', []],
-  ['Mode stats', 'Fuel fed / game', 'Fuel you passed per ranked game, from FRSim\'s match feed (Dec 1, 2026 on), over your last 75 games in 1v1 or 150 in 2v2 and 3v3. Older games count less (half every 21 days). Robot-adjusted takes out how much your robot usually adds.', []],
-  ['Mode stats', 'Feeding', 'Fuel passed per game, from FRSim\'s official match feed (it records passing from Dec 1, 2026), with the robot\'s effect taken out. Part of inactive: up to about 18% of the mix in 1v1 and 16% in 2v2 and 3v3. It gets that full weight as passing data builds up. Until then, defense makes up all of inactive.', []],
-  ['Mode stats', 'Confidence', 'How sure the numbers are, from how many games you have played: Low under 50, Medium 50-149, High 150+.', []],
-  ['Mode stats', 'Top-100 board', 'Your place on FRSim\'s own top-100 leaderboard for that mode.', ['Board #']],
+  ['Mode stats', 'Rating', 'Your FRSim ranked rating. It\'s shown for reference and isn\'t part of OVR.', ['Rating score', 'Average rating', 'FRSim rating']],
+  ['Mode stats', 'Active', 'Scoring: the points you add, with your robot\'s help and the defense you faced taken out. 60% of the mode OVR.', ['Active contribution']],
+  ['Mode stats', 'Inactive', 'Defense (points you stop) plus feeding (fuel you pass). 40% of the mode OVR. Blocks don\'t count. In 1v1, the part above 95 counts double.', ['Inactive contribution']],
+  ['Mode stats', 'Defense', 'Points you stop: how far below their usual your opponents score against you. Blocks don\'t count. The bigger part of Inactive.', ['Defense OVR']],
+  ['Mode stats', 'Feeding', 'Fuel you pass per game, with your robot\'s help taken out. Part of Inactive. FRSim has tracked passing since Dec 1, so it counts more as data builds up.', []],
+  ['Mode stats', 'Results', 'OVR gained or lost for winning more or less than expected. Upsets earn a lot. Expected wins earn little. A few games count little.', ['Result adjustment']],
+  ['Mode stats', 'Win strength', '2v2 and 3v3 only. Who wins, adjusted for teammates and opponents. 75 is average. Winning with a strong teammate counts less. 15% of the mode OVR.', []],
+  ['Mode stats', 'Age', 'OVR lost when your games in this mode are older than usual, or gained when they\'re newer: 0.5 a day, up to 30 days. Players keep improving, so old games say less.', []],
+  ['Mode stats', 'Other modes', 'OVR added or taken off to move this mode part way toward your level in the modes you play: 40% in 1v1, 60% in 2v2 and 3v3. Good drivers are good in every mode. Overall doesn\'t use this.', []],
+  ['Mode stats', 'This mode alone', 'This mode\'s OVR before your other modes are mixed in.', ['Own mode OVR']],
+  ['Mode stats', 'Confidence', 'How sure the numbers are, from how many games you\'ve played: Low under 50, Medium 50-149, High 150+.', []],
+  ['Mode stats', 'Points / game', 'Your average points per ranked game in this mode. Newer games count more. In 2v2 and 3v3 it\'s your own points, not your alliance\'s.', []],
+  ['Mode stats', 'Average driver, same robot', 'What an average driver scores per game with the robots you used.', ['Robot baseline / game']],
+  ['Mode stats', 'Scoring, robot taken out', 'Your points per game with your robot\'s help and the defense you faced taken out.', ['Robot-adjusted scoring']],
+  ['Mode stats', 'Points stopped / game', 'How far below their usual your opponents score against you. Their usual already counts their robot. Below 0 means they score more than usual.', ['Points prevented / game']],
+  ['Mode stats', 'Fuel fed / game', 'Fuel you passed per ranked game, from FRSim\'s match feed (since Dec 1). The number in brackets takes out your robot\'s help.', []],
+  ['Mode stats', 'Seasons', 'How much of this mode\'s OVR comes from each season.', []],
+  ['Mode stats', 'Starting OVR', 'Your actions mixed together, before results are added.', []],
+  ['Mode stats', 'Scoring', 'All scored games are fitted together. In 2v2 and 3v3, FRSim\'s match feed gives each driver\'s own points, so no one gets credit for a partner\'s points.', []],
+  ['Mode stats', 'Win %', 'Share of ranked games won. A draw counts as half.', ['Win % score', 'W', 'L', 'Record']],
+  ['Mode stats', 'Best rating', 'Your highest current rating in any mode.', []],
+  ['Mode stats', 'Peak rating', 'The highest rating you\'ve ever reached in that mode.', []],
+  ['Mode stats', 'Rating trend', 'How much your FRSim rating moved over your last 20 games in that mode.', ['Form', 'Trend']],
+  ['Mode stats', 'FRSim top 100', 'Your place on FRSim\'s own top-100 board for that mode.', ['Top-100 board', 'Board #']],
+  ['Mode stats', 'Head-to-head', 'Wins and losses against other top drivers.', ['H2H', 'Head-to-head score', 'Head-to-head strength']],
+  ['Mode stats', 'Win margin', 'How much you win or lose by on average, as a share of the points.', ['Margin']],
   ['Mode stats', 'Best win streak', 'Your longest run of wins in a row.', []],
+  ['Mode stats', 'MVP rate', 'How often FRSim named you MVP.', ['MVP']],
+  ['Mode stats', 'Games sampled', 'Ranked games with both lineups known.', []],
+  ['Mode stats', 'Replay fuel / game', 'Your alliance\'s average score per driver.', []],
+  ['Mode stats', 'Alliance points / driver', 'Your alliance\'s average score divided by its drivers.', []],
+  ['Mode stats', 'Team-adjusted', 'An older score part (earlier seasons) based on teammate and opponent strength.', []],
+  ['Mode stats', 'Carried check', 'An older team-mode adjustment (earlier seasons).', []],
 
-  ['People and robots', 'Best robot', 'The robot you\'re best with compared with everyone else who drives it: your highest Robot OVR (see the Robots page). It needs at least 10 games with the robot, so a robot you tried twice can\'t be your best.', ['Best 1v1 robot', 'Robot', 'Personal best', 'Picked']],
+  ['People and robots', 'Best robot', 'The robot you\'re best with compared with others who drive it (see Robots). Needs 10+ games with it.', ['Best 1v1 robot', 'Robot', 'Personal best', 'Picked']],
   ['People and robots', 'Best partner', 'The teammate you win the most with.', ['Best with', 'Best partners', 'As teammates']],
   ['People and robots', 'Best against', 'The top driver you have the best record against.', ['Matchups', 'Best win']],
   ['People and robots', 'Worst against', 'The top driver you have the worst record against.', []],
-  ['People and robots', 'vs you', 'How this driver\'s OVR compares with yours.', []],
+  ['People and robots', 'vs you', 'This driver\'s OVR minus yours.', []],
+  ['People and robots', 'Head-to-head record', 'Wins and losses against other top drivers in recent ranked games.', []],
 
-  ['Tournaments', 'Tournament power', 'Tournament OVR for current rankings. Archived seasons use their original event scoring formula.', []],
-  ['Tournaments', 'Points', 'Tournament points. Winning earns points, more against stronger alliances and in stronger events; losing costs a few. Placing top 4 adds a bonus. Newer events count more. Playoff and placing points are split by draft role: the captain gets the biggest share (45%), the 1st pick 35% and the 2nd pick 20%, since picks are often carried.', []],
+  ['Tournaments', 'Tournament power', 'Tournament OVR. Older seasons used a different formula.', []],
+  ['Tournaments', 'Points', 'Tournament points. Wins earn points, more against stronger alliances and in stronger events. A top-4 finish adds a bonus. The captain gets the biggest share, then the 1st pick, then the 2nd.', []],
   ['Tournaments', 'Events', 'How many of the last 3 official tournaments you played.', []],
-  ['Tournaments', 'Titles', 'Tournaments won. Finals = reached the final and lost. Top 4 = finished in the top 4. Captain / 1st pick / 2nd pick titles = titles won in that role.', ['Finals', 'Top 4', 'Captain titles', '1st pick titles', '2nd pick titles']],
-  ['Tournaments', 'Roles', 'How often you were captain, 1st pick or 2nd pick in alliance selection.', ['As captain', 'As 1st pick', 'As 2nd pick']],
-  ['Tournaments', 'Qualifications', 'Qual wins and losses. In quals your partners and opponents are random.', ['Qual W', 'Qual L', 'W-L-T', 'Best qual rank', 'Rank', 'Avg RP', 'Avg score']],
-  ['Tournaments', 'Playoffs', 'Playoff wins and losses (best-of series games).', ['Playoff W', 'Playoff L', 'Playoff record']],
-  ['Tournaments', 'SOS', 'Strength of schedule: the average rating of the opponents you faced. Higher = tougher opponents.', ['Qual SOS', 'Playoff SOS', 'Avg opponent', 'Opponents']],
-  ['Tournaments', 'Partners', 'The average rating of the partners you got in quals. Higher = stronger help.', []],
-  ['Tournaments', 'Difficulty', 'How much stronger your opponents were than your partners. Big plus = you faced tough opponents with weak partners. Minus = easy draw.', []],
-  ['Tournaments', 'Event rating', 'The rating used for a driver in events: their rating in that mode. If they rarely play that mode, it is blended toward their rating in another mode, so a 2v2 star isn\'t treated as weak in 3v3.', []],
+  ['Tournaments', 'Titles', 'Tournaments won. Finals: lost in the final. Top 4: finished in the top 4. Role titles: won as captain, 1st pick or 2nd pick.', ['Finals', 'Top 4', 'Captain titles', '1st pick titles', '2nd pick titles']],
+  ['Tournaments', 'Roles', 'How often you were captain, 1st pick or 2nd pick.', ['As captain', 'As 1st pick', 'As 2nd pick']],
+  ['Tournaments', 'Qualifications', 'Qualification wins and losses. Partners and opponents are random.', ['Qual W', 'Qual L', 'W-L-T', 'Best qual rank', 'Rank', 'Avg RP', 'Avg score']],
+  ['Tournaments', 'Playoffs', 'Playoff wins and losses.', ['Playoff W', 'Playoff L', 'Playoff record']],
+  ['Tournaments', 'Own points / game', 'Your own points per qualification game, from the official standings.', []],
+  ['Tournaments', 'SOS', 'Strength of schedule: the average rating of your opponents. Higher means tougher.', ['Qual SOS', 'Playoff SOS', 'Avg opponent', 'Opponents']],
+  ['Tournaments', 'Partners', 'The average rating of your qualification partners. Higher means more help.', []],
+  ['Tournaments', 'Difficulty', 'How much stronger your opponents were than your partners. A big plus means a tough draw.', []],
+  ['Tournaments', 'Event rating', 'The rating used for a driver at an event: their rating in that mode, moved toward another mode if they rarely play it.', []],
   ['Tournaments', 'Comebacks', 'Playoff series won after losing the first game.', []],
-  ['Tournaments', 'Clutch / upset wins', 'Clutch: won by under 3% of the points. Upset: beat an alliance clearly stronger on paper.', ['Clutch W', 'Upset W']],
-  ['Tournaments', 'Lower bracket', 'Wins (and titles) from the lower bracket, after already losing once.', ['Lower bracket W', 'Lower bracket titles', 'From lower bracket']],
-  ['Tournaments', 'Field strength', 'How strong an event was: the average rating of its best 8 teams. Stronger events give more points.', ['Value']],
+  ['Tournaments', 'Clutch / upset wins', 'Clutch: won by under 3% of the points. Upset: beat a clearly stronger alliance.', ['Clutch W', 'Upset W']],
+  ['Tournaments', 'Lower bracket', 'Wins and titles from the lower bracket, after losing once.', ['Lower bracket W', 'Lower bracket titles', 'From lower bracket']],
+  ['Tournaments', 'Field strength', 'How strong an event was: the average rating of its best 8 teams.', ['Value']],
 
-  ['People and robots', 'Head-to-head record', 'Wins and losses in recent ranked games against other top drivers.', []],
-  ['Records', 'Total record', 'All your ranked games in the season you picked, across 1v1, 2v2 and 3v3 added together: wins-losses (and draws, if any). In Season 2 and later, only that season\'s games count. Overall adds every season together.', ['Total games', '1v1 record', '2v2 record', '3v3 record']],
-  ['Records', 'Total win %', 'Wins divided by games with a result, across all three modes (a draw counts as half a win).', ['1v1 win %', '2v2 win %', '3v3 win %']],
-  ['Robots', 'Robot OVR', 'How good a driver is with one robot, on the same 99 scale for every robot. It mixes the driver\'s OVR (35%), their best score with it compared with other drivers on the same robot (30%), how much they play it (25%), and their recent wins with it (10%, pulled hard toward their usual win rate, since FRSim only keeps the last 30 games). Needs 10+ games with the robot.', ['Best driver', 'Best driver with this robot']],
-  ['Robots', 'Driver OVR', 'The driver\'s own OVR (overall, or for the mode you picked), so great drivers rank above lucky ones.', []],
-  ['Robots', 'Games with it', 'How many games the driver has played with this robot (all game types).', ['Drivers']],
-  ['Robots', 'Recent record', 'Ranked wins and losses with this robot in the driver\'s last 30 ranked games. FRSim only keeps the last 30, so this is a small sample and counts very little.', ['Recent win %', 'Ranked record', 'Ranked win %']],
+  ['Records', 'Total record', 'All your ranked games in 1v1, 2v2 and 3v3 added up: wins-losses, then draws if any.', ['Total games', '1v1 record', '2v2 record', '3v3 record']],
+  ['Records', 'Total win %', 'Wins divided by games across all three modes. A draw counts as half.', ['1v1 win %', '2v2 win %', '3v3 win %']],
+
+  ['Robots', 'Robot OVR', 'How good a driver is with one robot, on the same scale for every robot. It mixes their OVR (35%), their best score with it against others on it (30%), how much they play it (25%) and recent wins with it (10%). Needs 10+ games.', ['Best driver', 'Best driver with this robot']],
+  ['Robots', 'Driver OVR', 'The driver\'s own OVR, so great drivers rank above lucky ones.', []],
+  ['Robots', 'Games with it', 'Games played with this robot (all game types).', ['Drivers']],
+  ['Robots', 'Recent record', 'Ranked wins and losses with this robot in the last 30 ranked games, all FRSim keeps. It counts very little.', ['Recent win %', 'Ranked record', 'Ranked win %']],
   ['Robots', 'Best score', 'The driver\'s highest score with this robot.', []],
-  ['Robots', 'Score vs field', 'That best score compared with the typical best score of top drivers on the same robot. 100% = typical; 120% = 20% higher.', []],  ['Tools', '1v1 win chance', 'Who would likely win a 1v1, from rating (45%), head-to-head (35%) and OVR (20%).', []],
-  ['Overall', 'Seasons combined', 'All seasons count together as one ranking. Records add up, each mode uses your last 75 games in 1v1 or last 150 in 2v2 and 3v3 from any season, and tournaments from every season count, newer ones more. Season 1 was re-scored with the current formula. Rank badges follow each season\'s own rank names.', ['All seasons', 'Season', 'Season 1', 'Season 2']],
-  ['Tools', 'Alliance OVR', 'The average OVR of the three drivers, plus or minus a little for how well each pair has done together.', ['Chemistry']],
-];
-FS.HELP = {};
+  ['Robots', 'Score vs field', 'That best score compared with top drivers on the same robot. 100% is typical.', []],
+
+  ['Tools', '1v1 win chance', 'Who would likely win a 1v1. 1v1 OVR counts 90% and FRSim rating 10%.', []],
+  ['Tools', 'Alliance OVR', 'The average OVR of the three drivers, adjusted a little for how well each pair has done together.', ['Chemistry']],
+  ['Overall', 'Seasons combined', 'All seasons count as one ranking. Records add up, and each mode uses your latest games from any season.', ['All seasons', 'Season', 'Season 1', 'Season 2']],
+];FS.HELP = {};
 for (const [sec, name, text, alt] of FS.HELP_LIST) for (const k of [name, ...(alt || [])]) FS.HELP[k.toLowerCase()] = { sec, name, text };
 FS.helpFor = (label) => FS.HELP[(label || '').replace(/\s+/g, ' ').trim().replace(/[:?]$/, '').toLowerCase()] || null;
 
@@ -949,8 +951,8 @@ dash.draw('glossary', (el) => {
   el.replaceChildren();
   const secs = [...new Set(FS.HELP_LIST.map((x) => x[0]))];
   for (const s of secs) {
-    const box = document.createElement('div'); box.className = 'fp-gloss';
-    const h = document.createElement('h3'); h.textContent = s; box.append(h);
+    const box = document.createElement('details'); box.className = 'fp-gloss';
+    const h = document.createElement('summary'); h.textContent = s; box.append(h);
     const dl = document.createElement('dl');
     for (const [sec, name, text] of FS.HELP_LIST) { if (sec !== s) continue; const dt = document.createElement('dt'); dt.textContent = name; const dd = document.createElement('dd'); dd.textContent = text; dl.append(dt, dd); }
     box.append(dl); el.append(box);
@@ -1024,7 +1026,7 @@ dash.draw('rb-mine', (el) => {
   const mine = all.filter((x) => x.player === me.player).sort((a, b) => b.robotOvr - a.robotOvr);
   const h = document.createElement('h3'); h.textContent = 'Your robots' + (FS.rbMode === 'all' ? '' : ' · ' + FS.rbMode + 'v' + FS.rbMode);
   const best = FS.bestRobotOf(me, FS.rbMode === 'all' ? 'all' : 'm' + FS.rbMode + '_');
-  const p = document.createElement('p'); p.className = 'fs-muted'; p.textContent = 'Ranked by your Robot OVR on each one, which compares you with everyone else who drives it.' + (best ? ' The top one is your best robot, the same one shown on your profile.' : '') + ' Click a robot to see all its drivers.';
+  const p = document.createElement('p'); p.className = 'fs-muted'; p.textContent = 'Best first, by your Robot OVR on each.' + ' Click a robot to see all its drivers.';
   el.append(h, p);
   if (!mine.length) { const m = document.createElement('p'); m.className = 'fs-muted'; m.textContent = 'You need 10+ games with a robot to be ranked on it.'; el.append(m); return; }
   const list = document.createElement('div'); list.className = 'fp-board fp-myrobots';
@@ -1206,7 +1208,7 @@ FS.showWhy = (name) => {
   if (!reasons.length) { const li = document.createElement('li'); li.textContent = 'It\'s very close: you\'re within a point or two in every mode, so small differences in rating or wins decide it.'; ul.append(li); }
   card.append(close, h, sum, ul);
   if (youAhead.length) { const p = document.createElement('p'); p.className = 'fp-why-good'; p.textContent = 'Where you\'re ahead: ' + youAhead.join(', ') + '.'; card.append(p); }
-  const tip = document.createElement('p'); tip.className = 'fs-muted'; tip.textContent = 'Click any stat name on the site for a plain explanation of what it means.'; card.append(tip);
+  const tip = document.createElement('p'); tip.className = 'fs-muted'; tip.textContent = 'Click any stat name to see what it means.'; card.append(tip);
   box.replaceChildren(card); box.hidden = false; close.focus();
 };
 FS.whyLink = (name, text) => { const a = document.createElement('button'); a.type = 'button'; a.className = 'fp-whylink'; a.textContent = text || 'why?'; a.title = 'Why is ' + name + ' ahead of you?'; a.addEventListener('click', (e) => { e.stopPropagation(); FS.showWhy(name); }); return a; };
@@ -1242,7 +1244,7 @@ dash.draw('compare', (el) => {
   el.replaceChildren();
   const P = FS.rows('players'); if (!P.length) return;
   const A = FS.find(FS.cmpA), B = FS.find(FS.cmpB);
-  if (!A || !B) { const m = document.createElement('p'); m.className = 'fs-muted'; m.textContent = 'Type two drivers from the list (top-100 ranked drivers).'; el.append(m); return; }
+  if (!A || !B) { const m = document.createElement('p'); m.className = 'fs-muted'; m.textContent = 'Pick two drivers from the list.'; el.append(m); return; }
   const T = {}; for (const t of FS.rows('tournament')) T[t.player] = t;
   const ta = T[A.player] || {}, tb = T[B.player] || {};
   const vs = document.createElement('div'); vs.className = 'fp-vs';
@@ -1968,12 +1970,16 @@ dash.draw('predict', (el) => {
   verdict.textContent = fp < 55 ? 'Coin flip. Either side can take it.' : fp < 65 ? fav + (one ? ' is a slight favorite.' : ' are slight favorites.') : fp < 80 ? fav + (one ? ' is a clear favorite.' : ' are clear favorites.') : fav + ' should win this most of the time.';
   const dl = document.createElement('dl'); dl.className = 'fs-kv';
   const row = (a, b) => { const dt = document.createElement('dt'); dt.textContent = a; const dd = document.createElement('dd'); dd.textContent = b; dl.append(dt, dd); };
-  row('Average rating', FS.fmt(Math.round(avg(A, 'rating'))) + ' vs ' + FS.fmt(Math.round(avg(B, 'rating'))) + ' (' + (dR >= 0 ? '+' : '') + Math.round(dR) + ' blue)');
-  const r1 = (v) => Math.round(v * 10) / 10;
-  row('Average Mode OVR', r1(avg(A, 'skill')) + ' vs ' + r1(avg(B, 'skill')) + ' (' + (dK >= 0 ? '+' : '') + r1(dK) + ' blue)');
+  const r1 = (v) => (Math.round(v * 10) / 10).toFixed(1);
+  row(one ? 'Mode OVR' : 'Average Mode OVR', 'Blue ' + r1(avg(A, 'skill')) + ', Red ' + r1(avg(B, 'skill')));
+  row(one ? 'Rating' : 'Average rating', 'Blue ' + FS.fmt(Math.round(avg(A, 'rating'))) + ', Red ' + FS.fmt(Math.round(avg(B, 'rating'))));
   const who = document.createElement('div'); who.className = 'fs-list';
-  FS.list(who, [...A.map((x) => ['Blue · ' + x.name, FS.fmt(Math.round(x.rating)) + ' (' + x.src + (x.pen ? ', -' + x.pen + ' inactive' : '') + ')']), ...B.map((x) => ['Red · ' + x.name, FS.fmt(Math.round(x.rating)) + ' (' + x.src + (x.pen ? ', -' + x.pen + ' inactive' : '') + ')'])]);
-  el.append(odds, split, verdict, dl, who);
+  const plain = FS.pmode + 'v' + FS.pmode + ' rating';
+  const line = (x) => 'OVR ' + r1(x.skill) + ', rating ' + FS.fmt(Math.round(x.rating)) + (x.src && x.src !== plain ? ' (' + x.src + ')' : '') + (x.pen ? ', lowered for time off' : '');
+  FS.list(who, [...A.map((x) => ['Blue · ' + x.name, line(x)]), ...B.map((x) => ['Red · ' + x.name, line(x)])]);
+  // In 1v1 the two rows above already say it all, unless a driver's rating needs a note
+  const noted = [...A, ...B].some((x) => (x.src && x.src !== plain) || x.pen);
+  el.append(odds, split, verdict, dl, ...(one && !noted ? [] : [who]));
 });
 
 /* Controls */
