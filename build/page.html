@@ -1864,7 +1864,7 @@ dash.draw('compare', (el) => {
     row('Peak rating', A[k + 'peak'], B[k + 'peak'], 1);
     row('Win %', A[k + 'winPct'], B[k + 'winPct'], 1, (v) => (v == null ? '—' : v + '%'));
     row('Record', A[k + 'games'] ? A[k + 'wins'] + '-' + A[k + 'losses'] : null, B[k + 'games'] ? B[k + 'wins'] + '-' + B[k + 'losses'] : null, 0);
-    row('Head-to-head score', A[k + 'cH2H'], B[k + 'cH2H'], 1);
+    if (!FS.modern) row('Head-to-head score', A[k + 'cH2H'], B[k + 'cH2H'], 1);   // a part of the archived formula only
     row('Best win streak', A[k + 'bestStreak'], B[k + 'bestStreak'], 1);
     row('Best robot', FS.bestRobotOf(A, k), FS.bestRobotOf(B, k), 0);
   }
