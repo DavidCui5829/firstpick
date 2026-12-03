@@ -1116,7 +1116,7 @@ body { background: var(--field); }
 .fp-menu > button:hover, .fp-ddbtn:hover, .fp-dd.open .fp-ddbtn { background: rgba(255, 255, 255, .08) !important; }
 .fp-menu [aria-pressed="true"] { color: #0b0d11 !important; background: #fff !important; }
 .fp-menu [aria-pressed="true"]::after { display: none; }
-.fp-ddmenu { top: calc(100% + 10px); border-radius: 14px; background: rgba(18, 19, 24, .97); border-color: var(--glass-edge); box-shadow: 0 24px 48px -16px rgba(0, 0, 0, .85); }
+.fp-ddmenu { top: calc(100% + 10px); border-radius: 14px; background: #15161b; border-color: var(--glass-edge); box-shadow: 0 24px 48px -16px rgba(0, 0, 0, .85); }
 .fp-you { border-radius: 999px !important; background: rgba(20, 21, 26, .82) !important; border: 1px solid var(--glass-edge) !important; box-shadow: 0 12px 34px -14px rgba(0, 0, 0, .8);
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
 .fp-you-i { border-radius: 999px !important; }
@@ -1130,8 +1130,30 @@ body { background: var(--field); }
 .fp-wa-you .fp-wa-near { background: var(--panel-glass); border: 1px solid var(--glass-edge); border-radius: 14px; overflow: hidden; }
 .fp-wa-you .fp-wa-near li:last-child { border-bottom: 0; }
 
-@media (max-width: 860px) {
-  .fp-menu { border-radius: 22px; flex-wrap: wrap; }
+/* Below 1120px the name, menu and your chip don't fit on one line, so the menu takes its own row. */
+@media (max-width: 1120px) {
+  .fp-bar { flex-wrap: wrap; gap: 10px 12px; }
+  .fp-you { margin-left: auto; }
+  .fp-menu { order: 3; flex-basis: 100%; flex-wrap: nowrap; margin: 0; }
+  .fp-dd { position: relative; }
+  .fp-ddmenu { left: 0; right: auto; min-width: 270px; }
+  .fp-ddmenu.right { left: auto; right: 0; min-width: 270px; }
+}
+/* Phones: the menu stays one pill row that slides sideways, with a soft shade at an edge that has more. It loses its
+   own blur and position so the open dropdown hangs from the whole bar and isn't cut off by the row. */
+@media (max-width: 700px) {
+  .fp-menu { position: static; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+    backdrop-filter: none; -webkit-backdrop-filter: none;
+    background:
+      linear-gradient(90deg, #14151a 40%, rgba(20, 21, 26, 0)) left / 36px 100% no-repeat local,
+      linear-gradient(270deg, #14151a 40%, rgba(20, 21, 26, 0)) right / 36px 100% no-repeat local,
+      radial-gradient(farthest-side at 0 50%, rgba(255, 255, 255, .22), transparent) left / 16px 100% no-repeat scroll,
+      radial-gradient(farthest-side at 100% 50%, rgba(255, 255, 255, .22), transparent) right / 16px 100% no-repeat scroll,
+      #14151a; }
+  .fp-menu::-webkit-scrollbar { display: none; }
+  .fp-menu > button, .fp-ddbtn { padding: 8px 12px !important; flex: none; }
+  .fp-dd { position: static; }
+  .fp-ddmenu, .fp-ddmenu.right { left: 0; right: 0; top: calc(100% + 8px); min-width: 0; background: #15161b; }
 }
 @media (max-width: 640px) {
   .fs-view:not(#view-whereami), .fp-panel { padding: 18px 14px 24px; border-radius: 16px; }

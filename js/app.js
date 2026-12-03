@@ -53,10 +53,18 @@ FS.show = (v) => {
     const views = (x.getAttribute('data-views') || x.getAttribute('data-view')).split(' ');
     x.setAttribute('aria-pressed', String(views.includes(v)));
   });
+  FS.navEdge();
   document.querySelectorAll('[data-view-panel]').forEach((s) => { s.hidden = s.getAttribute('data-view-panel') !== v; });
   FS.closeMenus();
   dash.setLink(v);
   for (const d of [...FS.stale]) if (FS.seen(d)) { FS.stale.delete(d); dash.draw(d); }
+};
+/* On a phone the menu is one row that slides sideways: keep the open section in view */
+FS.navEdge = () => {
+  const nav = document.getElementById('fs-nav'), on = nav && nav.querySelector('[aria-pressed="true"]');
+  if (!on || nav.scrollWidth <= nav.clientWidth) return;
+  const a = on.getBoundingClientRect(), b = nav.getBoundingClientRect();
+  if (a.left < b.left + 8 || a.right > b.right - 8) nav.scrollLeft += a.left - b.left - 24;
 };
 /* Dropdown menus in the top bar */
 FS.closeMenus = () => document.querySelectorAll('.fp-dd').forEach((d) => { d.classList.remove('open'); d.querySelectorAll('.fp-ddbtn').forEach((b) => b.setAttribute('aria-expanded', 'false')); });
