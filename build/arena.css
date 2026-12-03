@@ -1166,3 +1166,6 @@ body { background: var(--field); }
 @media (max-width: 700px) {
   .fs .fp-pagehead h2, .fs .fp-fun-head h2 { font-size: 46px; }
 }
+
+/* The empty row at the end of a board that brings in the next rows as it comes near */
+.fs-table tbody tr.fp-more td { height: 1px; padding: 0; border: 0; background: none; }

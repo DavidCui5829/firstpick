@@ -1092,16 +1092,23 @@ FS.lb = (tb, mode, draw) => {
     tr.addEventListener('click', () => FS.pick(p.player));
     return tr;
   };
-  // A board has up to 650 rows, which kept a phone busy for a quarter second in one go. The rows down to the open driver
-  // and you (and 60 at least) are drawn now, the rest in small batches right after, so the page answers in between.
+  // A board has up to 650 rows. Drawing them all made every visit to Rankings lay out and paint about 12,000 elements
+  // (0.2 s on a laptop, 0.8 s on a phone). The rows down to the open driver and you (100 at least) are drawn now, and 100
+  // more each time the bottom of the board comes near the screen.
   const at = (n) => (n ? rows.findIndex((p) => p.player === n) : -1);
-  const first = Math.min(rows.length, Math.max(60, at(FS.sel) + 30, at(FS.me) + 30));
+  let next = Math.min(rows.length, Math.max(100, at(FS.sel) + 30, at(FS.me) + 30));
   const put = (from, to) => { const f = document.createDocumentFragment(); for (let i = from; i < to; i++) f.append(row(rows[i])); tb.append(f); };
-  const gen = tb._gen = (tb._gen || 0) + 1;
-  put(0, first);
-  let next = first;
-  const more = () => { if (tb._gen !== gen || next >= rows.length) return; const end = Math.min(rows.length, next + 80); put(next, end); next = end; if (next < rows.length) setTimeout(more, 16); };
-  if (next < rows.length) setTimeout(more, 16);
+  if (tb._io) { tb._io.disconnect(); tb._io = null; }
+  put(0, next);
+  if (next >= rows.length || !window.IntersectionObserver) { if (next < rows.length) put(next, rows.length); return; }
+  const end = document.createElement('tr'); end.className = 'fp-more'; end.setAttribute('aria-hidden', 'true');
+  const cell = document.createElement('td'); cell.colSpan = columns.length; end.append(cell); tb.append(end);
+  tb._io = new IntersectionObserver((seen) => {
+    if (!seen.some((e) => e.isIntersecting)) return;
+    const to = Math.min(rows.length, next + 100); end.remove(); put(next, to); next = to;
+    if (next < rows.length) tb.append(end); else { tb._io.disconnect(); tb._io = null; }
+  }, { root: FS.scrollBox(tb), rootMargin: '1200px 0px' });
+  tb._io.observe(end);
 };
 dash.draw('lb-note', (el) => {
   const P = FS.rows('players');
@@ -1109,6 +1116,8 @@ dash.draw('lb-note', (el) => {
   // One short line: who is on the boards (How it works has the other game counts), and that a search finds everyone else
   el.textContent = P.length ? 'Drivers with ' + FS.MIN_GAMES + '+ ranked games.' + (out ? ' Search finds the ' + out + ' others.' : '') : '';
 });
+// The box a board scrolls in (its own when it has a height limit), so new rows come in before its bottom shows
+FS.scrollBox = (el) => { const box = el.closest('.fs-scroll'); if (!box) return null; const cs = getComputedStyle(box); return /(auto|scroll)/.test(cs.overflowY) && cs.maxHeight !== 'none' ? box : null; };
 dash.draw('lb-overall', (tb) => FS.lb(tb, 'overall', 'lb-overall'));
 dash.draw('lb-1v1', (tb) => FS.lb(tb, '1v1', 'lb-1v1'));
 dash.draw('lb-2v2', (tb) => FS.lb(tb, '2v2', 'lb-2v2'));
