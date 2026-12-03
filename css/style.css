@@ -1377,3 +1377,85 @@ body { background: var(--field); }
 
 /* The empty row at the end of a board that brings in the next rows as it comes near */
 .fs-table tbody tr.fp-more td { height: 1px; padding: 0; border: 0; background: none; }
+/* How it works: a short plain note above a picture (Overall: why every mode counts the same) */
+.fs .fp-how-note { max-width: 640px; margin: 0 0 14px; font-size: 14px; line-height: 1.55; color: var(--ink-2); }
+/* ===== "Go more in depth" (Dec 2026): every stat in "Every stat explained" can open a longer explanation in place, and
+   every stat popup links straight to it. The panel reads like the rest of the page: small FRSim-yellow headings over
+   short grey paragraphs, on a slightly raised panel with a yellow edge. ===== */
+.fp-gloss dd p { margin: 0; }
+.fp-deepbtn { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 6px; margin: 6px 0 2px; padding: 3px 0; font-size: 12.5px; font-weight: 700; color: var(--ink); cursor: pointer;
+  border-bottom: 1px dotted var(--ink-3); }
+.fp-deepbtn::after { content: ""; width: 6px; height: 6px; border-right: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform .15s; }
+.fp-deepbtn[aria-expanded="true"]::after { transform: translateY(1px) rotate(225deg); }
+.fp-deepbtn:hover { color: var(--you); border-bottom-color: var(--you); }
+.fp-deepbtn:focus-visible { outline: 2px solid var(--you); outline-offset: 3px; border-radius: 2px; }
+.fp-deep { display: grid; gap: 12px; margin: 8px 0 6px; padding: 14px 16px; border-radius: 10px; background: var(--tile); border: 1px solid var(--line); box-shadow: inset 3px 0 0 var(--you); }
+.fp-deep[hidden] { display: none; }
+.fs .fp-deep h4 { margin: 0 0 3px; font-size: 11.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--you); }
+.fs .fp-deep p { margin: 0; max-width: none; font-size: 13.5px; line-height: 1.55; color: var(--ink-2); }
+/* A stat opened from a popup glows for a moment so the eye finds it */
+.fp-gloss dt { scroll-margin-top: 110px; border-radius: 4px; }
+.fp-gloss dt.fp-flash { animation: fp-flash 1.6s ease-out; }
+@keyframes fp-flash { 0%, 30% { background: rgba(244, 206, 35, .22); box-shadow: 0 0 0 6px rgba(244, 206, 35, .22); } 100% { background: transparent; box-shadow: 0 0 0 6px transparent; } }
+/* The same link under each picture's title at the top of How it works, and in every stat popup */
+.fp-how-row > h3 .fp-deeplink { display: inline-block; margin-top: 8px; font-size: 12.5px; font-weight: 700; color: var(--ink); text-decoration: none; border-bottom: 1px dotted var(--ink-3); }
+.fp-how-row > h3 .fp-deeplink::after { content: " ›"; }
+.fp-how-row > h3 .fp-deeplink:hover { color: var(--you); border-bottom-color: var(--you); }
+.fp-pop a.fp-pop-more { display: inline-block; margin-top: 2px; font-size: 13px; font-weight: 700; color: var(--you); text-decoration: none; }
+.fp-pop a.fp-pop-more:hover { text-decoration: underline; text-underline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .fp-gloss dt.fp-flash { animation: none; } }
+/* ===== Every stat explained (Dec 2026): always open and even. Chips jump to a group; each group has a heading like the
+   Fun stats sections and a grid of same-size cards; "Go more in depth" sits at the bottom of every card. An opened card
+   takes the full row, with its parts side by side. ===== */
+.fp-glossary { display: grid; gap: 34px; margin-top: 6px; }
+.fp-gloss-nav { display: flex; flex-wrap: wrap; gap: 8px; }
+.fp-gloss-nav a { padding: 7px 15px; border-radius: 999px; border: 1px solid var(--line-hi); background: rgba(255, 255, 255, .03); color: var(--ink-2); font-size: 13px; font-weight: 650; text-decoration: none; transition: color .15s, border-color .15s; }
+.fp-gloss-nav a:hover, .fp-gloss-nav a:focus-visible { color: var(--ink); border-color: var(--ink-3); }
+.fp-gloss-sec { scroll-margin-top: 100px; }
+.fs .fp-gloss-h { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font-size: 26px; line-height: 1; font-weight: 900; font-stretch: 75%; text-transform: uppercase; letter-spacing: .01em; color: var(--ink); }
+.fp-gloss-h::before { content: ""; width: 5px; height: 22px; border-radius: 3px; background: var(--you); }
+.fp-gloss-h small { font-size: 13px; font-weight: 600; font-stretch: 100%; text-transform: none; letter-spacing: 0; color: var(--ink-3); }
+.fp-gloss-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); grid-auto-flow: row dense; gap: 12px; }
+.fp-gloss-card { display: flex; flex-direction: column; min-width: 0; padding: 16px 18px 14px; border-radius: 12px; background: rgba(255, 255, 255, .03); border: 1px solid var(--line);
+  scroll-margin-top: 110px; transition: border-color .15s; }
+.fp-gloss-card:hover { border-color: var(--line-hi); }
+.fs .fp-gloss-card h4 { margin: 0 0 6px; font-size: 15px; line-height: 1.25; font-weight: 800; color: var(--ink); }
+.fs .fp-gloss-card > p { margin: 0 0 12px; max-width: none; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); }
+.fp-gloss-card > .fp-deepbtn { margin: auto 0 0; align-self: flex-start; }
+.fp-gloss-card.open { grid-column: 1 / -1; border-color: rgba(244, 206, 35, .35); background: rgba(244, 206, 35, .03); }
+.fp-gloss-card.open .fp-deep { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px 26px; margin: 12px 0 2px; }
+.fp-gloss-card.fp-flash { animation: fp-flash-card 1.6s ease-out; }
+@keyframes fp-flash-card { 0%, 30% { box-shadow: 0 0 0 3px rgba(244, 206, 35, .5); } 100% { box-shadow: 0 0 0 3px transparent; } }
+@media (prefers-reduced-motion: reduce) { .fp-gloss-card.fp-flash { animation: none; } }
+@media (max-width: 560px) { .fp-gloss-grid { grid-template-columns: minmax(0, 1fr); } .fs .fp-gloss-h { font-size: 22px; } }
+/* Fun stats sections fed by the match feed say so under their heading */
+.fs .fp-fun-sech small { margin-left: 4px; font-size: 13px; font-weight: 600; font-stretch: 100%; text-transform: none; letter-spacing: 0; color: var(--ink-3); }
+
+/* ===== A driver's own fun stats on their card (Dec 2026): tiles in the Fun stats colors with an icon, the number, a short
+   line under it and where the driver ranks (gold, silver, bronze for the top 3). The last 20 games show as a strip of
+   wins and losses. A hot streak of 5+ glows. ===== */
+.fp-funp { display: grid; gap: 10px; margin-top: 8px; }
+.fp-funp-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.fp-funp-all { font-size: 13px; font-weight: 700; color: var(--ink-2); text-decoration: none; }
+.fp-funp-all:hover { color: var(--you); }
+.fs .fp-funp > .fs-muted { margin: -4px 0 4px; max-width: none; font-size: 13px; }
+.fp-funp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); gap: 10px; }
+.fp-funp-tile { position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 13px 14px 12px; border-radius: 12px; overflow: hidden;
+  background: radial-gradient(120% 120% at 100% 0%, color-mix(in srgb, var(--acc) 13%, transparent), transparent 60%), rgba(255, 255, 255, .03);
+  border: 1px solid color-mix(in srgb, var(--acc) 22%, var(--line)); }
+.fp-funp-tile .top { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.fp-funp-tile .ic { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 8px; background: color-mix(in srgb, var(--acc) 18%, transparent); color: var(--acc); }
+.fp-funp-tile .ic svg { width: 15px; height: 15px; }
+.fp-funp-tile .lbl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
+.fp-funp-tile .rk { flex: none; font-size: 12px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+.fp-funp-tile .rk small { font-weight: 600; color: var(--ink-3); }
+.fp-funp-tile .val { font-size: 30px; line-height: 1; font-weight: 900; font-stretch: 75%; font-variant-numeric: tabular-nums; color: var(--ink); }
+.fp-funp-tile .val small { margin-left: 6px; font-size: 13px; font-weight: 600; font-stretch: 100%; color: var(--ink-2); }
+.fp-funp-tile .sub { font-size: 12px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fp-funp-tile.blaze { border-color: color-mix(in srgb, var(--acc) 60%, transparent); box-shadow: 0 0 22px -8px var(--acc), inset 0 0 0 1px color-mix(in srgb, var(--acc) 25%, transparent); }
+.fp-funp-tile.blaze .val { color: #ffb37a; text-shadow: 0 0 18px color-mix(in srgb, var(--acc) 70%, transparent); }
+.fp-form { display: flex; gap: 3px; }
+.fp-form i { flex: 1; max-width: 9px; height: 14px; border-radius: 2px; background: var(--ink-3); }
+.fp-form i.w { background: var(--color-ok); }
+.fp-form i.l { background: var(--red); }
+@media (max-width: 520px) { .fp-funp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .fp-funp-tile .val { font-size: 24px; } }

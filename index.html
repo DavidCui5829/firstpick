@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=0bbdccf26b">
+  <link rel="stylesheet" href="css/style.css?v=172866aecf">
 </head>
 <body>
 <div class="fs">
@@ -405,13 +405,16 @@
     <section class="fp-pagehead"><div><h2>How it works</h2><p class="fs-muted fp-tip">Click any stat name on the site to see what it means.</p></div></section>
     <section class="fs-head" id="about-how">
       <div class="fs-key fp-how">
-        <div class="fp-how-row"><h3>What a mode OVR is made of<small>The same in 1v1, 2v2 and 3v3.</small></h3><div data-draw="howmix" data-source="meta"></div></div>
-        <div class="fp-how-row"><h3>Who you play<small>Each game is judged against what both sides were expected to do.</small></h3><div data-draw="howresults" data-source="meta"></div></div>
+        <div class="fp-how-row"><h3>What a mode OVR is made of<small>The same in 1v1, 2v2 and 3v3.</small><a href="#about" class="fp-deeplink" data-deep="1v1 / 2v2 / 3v3">Go more in depth</a></h3><div data-draw="howmix" data-source="meta"></div></div>
+        <div class="fp-how-row"><h3>Who you play<small>Each game is judged against what both sides were expected to do.</small><a href="#about" class="fp-deeplink" data-deep="Results">Go more in depth</a></h3><div data-draw="howresults" data-source="meta"></div></div>
         <div class="fp-how-row"><h3>Step by step</h3><div data-draw="howexample" data-source="players"></div></div>
-        <div class="fp-how-row"><h3>Overall<small>A mode with few games counts closer to 75.</small></h3><div data-draw="howoverall" data-source="meta"></div></div>
-        <div class="fp-how-row"><h3>Newer games count more</h3><div data-draw="howdecay" data-source="meta"></div></div>
-        <div class="fp-how-row"><h3>Not counted</h3><div class="fp-nots"><span><s>FRSim rating</s><small>shown, not used</small></span><span><s>Feeding</s><small>shown, not used yet</small></span><span><s>Blocks</s><small>points stopped count instead</small></span></div></div>
-        <div class="fp-how-row"><h3>To get a rank</h3><div data-draw="howgates" data-source="meta"></div></div>
+        <div class="fp-how-row"><h3>Overall<small>The most complete driver.</small><a href="#about" class="fp-deeplink" data-deep="Overall OVR">Go more in depth</a></h3><div>
+          <p class="fp-how-note">1v1, 2v2 and 3v3 are three different games, so each counts the same: a third of your Ranked OVR. No mode counts more than another. A high Overall means you are strong in all three. Great at one mode only? Look at that mode's board, where you rank on that mode alone. A mode with few games counts closer to 75.</p>
+          <div data-draw="howoverall" data-source="meta"></div>
+        </div></div>
+        <div class="fp-how-row"><h3>Newer games count more<a href="#about" class="fp-deeplink" data-deep="Age">Go more in depth</a></h3><div data-draw="howdecay" data-source="meta"></div></div>
+        <div class="fp-how-row"><h3>Not counted<a href="#about" class="fp-deeplink" data-deep="Rating">Go more in depth</a></h3><div class="fp-nots"><span><s>FRSim rating</s><small>shown, not used</small></span><span><s>Feeding</s><small>shown, not used yet</small></span><span><s>Blocks</s><small>points stopped count instead</small></span></div></div>
+        <div class="fp-how-row"><h3>To get a rank<a href="#about" class="fp-deeplink" data-deep="Overall rank">Go more in depth</a></h3><div data-draw="howgates" data-source="meta"></div></div>
         <div class="fp-how-row"><h3>Does it pick winners?</h3><div data-draw="howcheck" data-source="players eventQuals eventPlayoffs"></div></div>
         <details class="fp-built">
           <summary>The full details</summary>
@@ -434,7 +437,7 @@
     </section>
     <section class="fs-head" id="about-stats">
       <h2>Every stat explained</h2>
-      <div class="fp-glosses" data-draw="glossary"></div>
+      <div class="fp-glossary" data-draw="glossary"></div>
     </section>
     <section class="fs-head" id="about-smurfs">
       <h2>Left out as likely smurfs</h2>
@@ -466,14 +469,15 @@
     window.FP_SEASON_SEL = { id: 'all', ids: C.withData, prev: null };
   })();
   </script>
-  <script src="js/config.js?v=308f3e1d37"></script>
-  <script src="js/data.js?v=1f69d4f9f4"></script>
-  <script src="js/aliases.js?v=d44295924a"></script>
-  <script src="pipeline/ovr.js?v=7d3091bacd"></script>
-  <script src="js/seasons.js?v=dc683fce51"></script>
+  <script src="js/config.js?v=50f825c047"></script>
+  <script src="js/data.js?v=ab4e7424fe"></script>
+  <script src="js/aliases.js?v=cb9350360e"></script>
+  <script src="pipeline/ovr.js?v=6680d29c1a"></script>
+  <script src="js/seasons.js?v=05e4796430"></script>
   <script src="js/predictions.js?v=cbb84bd6e1"></script>
-  <script src="js/runtime.js?v=a472238aa0"></script>
-  <script src="js/app.js?v=9f539137ca"></script>
+  <script src="js/feed-stats.js?v=49be1b736e"></script>
+  <script src="js/runtime.js?v=7766702bf3"></script>
+  <script src="js/app.js?v=ecf42fb5c6"></script>
   <script>FP_START();</script>
 </body>
 </html>
