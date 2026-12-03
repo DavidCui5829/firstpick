@@ -126,11 +126,12 @@ FS.tshow = (sub) => {
 /* Colored stat badge: one hue per band, so strong numbers stand out at a glance */
 /* Part scores (scoring, defense, rating) can run past the 40-99 OVR scale for the very best or weakest; they show as 99+ or <40 */
 FS.scoreText = (v) => (v == null ? '—' : v > 99 ? '99+' : v < 40 ? '<40' : String(v));
-/* OVR levels in clean 5-point bands, like item rarity, on a heat spectrum from cool to hot: grey under 75, blue 75-79,
-   teal 80-84, amber 85-89, hot orange 90-94, and FRSim's red only for the very top (95+, glowing). It skips yellow, which marks you.
+/* OVR levels in clean 5-point bands in the item-rarity order players know from games, so each step up is a new hue:
+   grey under 75, green 75-79, blue 80-84, purple 85-89, orange 90-94, and FRSim's red only for the very top (95+,
+   glowing). It skips yellow, which marks you.
    FS.TIER_TEXT is the same set for numbers written in the color (a touch lighter so it reads as text). */
-FS.TIER_COLORS = [[95, '#f91418'], [90, '#ff5b1f'], [85, '#ffa41b'], [80, '#19c39a'], [75, '#3f86ff'], [-1, '#6b7280']];
-FS.TIER_TEXT = [[95, '#ff4a4e'], [90, '#ff7a45'], [85, '#ffb54d'], [80, '#3fdcb4'], [75, '#7fb0ff'], [-1, '#8f96a0']];
+FS.TIER_COLORS = [[95, '#f91418'], [90, '#ff8a00'], [85, '#9b4dff'], [80, '#2f7bff'], [75, '#22b45a'], [-1, '#6b7280']];
+FS.TIER_TEXT = [[95, '#ff4a4e'], [90, '#ffa33a'], [85, '#c08bff'], [80, '#6aa8ff'], [75, '#4ade80'], [-1, '#8f96a0']];
 FS.tierColor = (v) => v == null ? 'var(--ink-3)' : FS.TIER_COLORS.find(([min]) => v >= min)[1];
 FS.tierText = (v) => v == null ? 'var(--ink-3)' : FS.TIER_TEXT.find(([min]) => v >= min)[1];
 FS.heat = (v, isOvr) => {
@@ -835,15 +836,15 @@ FS.copy = (text, btn) => {
   if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(() => done(true), fallback); else fallback();
 };
 /* Driver card, drawn on a 1080x1350 canvas: the same picture on the page and in the download.
-   The look follows the OVR band: the site's spectrum: 95+ red, 90-94 hot orange, 85-89 amber, 80-84 teal, 75-79 blue, under 75 grey. */
+   The look follows the OVR band, in the site's rarity colors: 95+ red, 90-94 orange, 85-89 purple, 80-84 blue, 75-79 green, under 75 grey. */
 (function () {
   const W = 1080, H = 1350;
   const BANDS = [
     [95, { main: '#f91418', hi: '#ff8a8c', glow: 'rgba(249,20,24,.6)', name: '95+' }],
-    [90, { main: '#ff5b1f', hi: '#ffb08f', glow: 'rgba(255,91,31,.45)', name: '90-94' }],
-    [85, { main: '#ffa41b', hi: '#ffd69a', glow: 'rgba(255,164,27,.4)', name: '85-89' }],
-    [80, { main: '#19c39a', hi: '#9ff0dc', glow: 'rgba(25,195,154,.32)', name: '80-84' }],
-    [75, { main: '#3f86ff', hi: '#b9d3ff', glow: 'rgba(63,134,255,.3)', name: '75-79' }],
+    [90, { main: '#ff8a00', hi: '#ffc98a', glow: 'rgba(255,138,0,.5)', name: '90-94' }],
+    [85, { main: '#9b4dff', hi: '#d9bdff', glow: 'rgba(155,77,255,.45)', name: '85-89' }],
+    [80, { main: '#2f7bff', hi: '#b3cfff', glow: 'rgba(47,123,255,.38)', name: '80-84' }],
+    [75, { main: '#22b45a', hi: '#a8efc2', glow: 'rgba(34,180,90,.32)', name: '75-79' }],
     [-1, { main: '#7d8590', hi: '#cfd3d8', glow: 'rgba(125,133,144,.16)', name: 'Under 75' }]
   ];
   // Whole numbers on the card are rounded down, like the chart's columns, so the number always matches its color band
