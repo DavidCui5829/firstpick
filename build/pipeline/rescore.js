@@ -198,6 +198,11 @@ if (at >= 0) {
   const cur = season.seasons.find((s) => String(s.id) === String(season.current));
   out.players.push(...OVR.discoveredDrivers(out.players, games, cur?.start ? day(cur.start) : 0, out.excluded || []));
   applyRanked(out.players, games, asOf);
+  // Partners and matchups from the games for drivers without a People tab read (found, discovered, earlier seasons)
+  out.teammates = (out.teammates || []).filter((r) => !r.fromGames); out.rivals = (out.rivals || []).filter((r) => !r.fromGames);
+  { const has = new Set([...out.teammates, ...out.rivals].map((r) => r.player));
+    const fg = OVR.peopleFromGames(out.players.map((p) => p.player).filter((n) => !has.has(n)), games);
+    out.teammates.push(...fg.teammates); out.rivals.push(...fg.rivals); }
   fs.writeFileSync(outFile, JSON.stringify(out));
   console.log(`Re-scored ${out.players.length} drivers (${out.players.filter((p) => p.carried).length} from earlier seasons, ${out.players.filter((p) => p.discovered).length} found in the games) as of ${out.generatedAt} with model ${OVR.VERSION}: ${games.length} games (${added} from the archive; feed stats on ${joined}, ${fromFeed} more from the feed).`);
 }

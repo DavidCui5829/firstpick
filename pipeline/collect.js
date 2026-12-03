@@ -311,6 +311,10 @@ window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [
       // Model 39: everyone else with 100+ ranked games in hand (archive and feed) too
       out.players.push(...window.FP_OVR.discoveredDrivers(out.players, out.games, window.FP_SEASON_START ? Date.parse(window.FP_SEASON_START + 'T00:00:00Z') : 0, out.excluded || []));
       window.FP_OVR.applyRanked(out.players, out.games, asOf);
+      // Partners and matchups from the games for drivers without a People tab read (found, discovered, earlier seasons)
+      { const has = new Set([...(out.teammates || []), ...(out.rivals || [])].map((r) => r.player));
+        const fg = window.FP_OVR.peopleFromGames(out.players.map((p) => p.player).filter((n) => !has.has(n)), out.games);
+        out.teammates = [...(out.teammates || []), ...fg.teammates]; out.rivals = [...(out.rivals || []), ...fg.rivals]; }
       // The archive and the match feed keep every game; only the games read from profiles are saved with the output
       out.games = out.games.filter((g) => !g.archived && !g.fromFeed);
     }

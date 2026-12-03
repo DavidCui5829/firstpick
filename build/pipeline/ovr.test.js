@@ -1010,3 +1010,14 @@ test('games in hand from raw archive rows and feed matches, under current names 
   assert.equal(g.length, 2);                       // the feed copy of a1 isn't counted twice
   assert.ok(g.every((x) => x.A[0] === 'NewName'));
 });
+
+test('peopleFromGames: partners and matchups from the games in hand', () => {
+  const games = [];
+  for (let i = 0; i < 10; i++) games.push({ mode: '2v2', A: ['xav', 'pal'], B: ['foe', 'other'], y: i < 7 ? 1 : 0 });
+  for (let i = 0; i < 9; i++) games.push({ mode: '1v1', A: ['boss'], B: ['xav'], y: i < 8 ? 1 : 0 });
+  const { teammates, rivals } = OVR.peopleFromGames(['xav'], games);
+  assert.deepEqual(teammates.map((r) => [r.teammate, r.wins, r.losses]), [['pal', 7, 3]]);
+  assert.equal(rivals.find((r) => r.kind === 'Best matchup').opponent, 'foe');
+  assert.equal(rivals.find((r) => r.kind === 'Toughest matchup').opponent, 'boss');
+  assert.ok(rivals.every((r) => r.player === 'xav' && r.fromGames));
+});

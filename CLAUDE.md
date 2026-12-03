@@ -132,7 +132,8 @@ is read again at most every `FOUND_EVERY` 6 hours (`FOUND_PER_RUN` 200 a run, ol
 `last-full.json` is kept (`FP_PREV_FOUND`, `profileAt`): about 1,800 reads a day on the live updates instead of 22,000.
 `lifetimeGames` (FRSim's total over every mode) counts for the 100-game rule. Found rows don't set the scale either.
 `discovered` rows stay the fallback (profile not read, or `rescore.js` with no network). Same scores as model 39 on saved
-data until a collection reads the profiles.
+data until a collection reads the profiles. Partners and matchups for drivers whose People tab isn't read (found, discovered, earlier seasons) come from the games in
+hand (`peopleFromGames`, 5+ games together or against, rows marked `fromGames`), in the collector and `rescore.js`. Display only.
 
 ## Branches
 - `main` is the live site. A bot commits "Data update" about every 30 minutes. Only workflow and collector-infrastructure

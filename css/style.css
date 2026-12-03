@@ -1309,3 +1309,55 @@ body { background: var(--field); }
 .fp-wa-chart .fp-strip > i.me.focus { box-shadow: 0 0 0 2px var(--field), 0 0 0 3.5px var(--you), 0 0 14px rgba(244, 206, 35, .7); }
 .fp-wa-chart .fp-strip-me.focus { color: var(--ink); font-weight: 800; white-space: nowrap; }
 .fp-mini .fp-strip-me { bottom: calc(var(--base) + 12px + var(--i) * var(--step)); font-size: 12px; }
+/* Mini map: ordinary dots on one canvas; the ghost is the dot under the pointer */
+.fp-strip-cv { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+.fp-strip > i.ghost[hidden] { display: none; }
+
+/* ===== OVR spectrum (Dec 2026, the owner: colors back on the numbers, bands clearly apart, the top kept red). A heat
+   ramp, cool to hot: grey under 75, blue 75-79, teal 80-84, amber 85-89, hot orange 90-94, FRSim red 95+ (glowing). Yellow stays
+   yours. The same colors run through the badges, the Rankings numbers, the map's dots and the driver card. ===== */
+.fp-heat.h1 { background: rgba(125, 133, 144, .16); color: #9aa1ab; box-shadow: none; }
+.fp-heat.h2 { background: rgba(63, 134, 255, .2); color: #8ab6ff; box-shadow: none; }
+.fp-heat.h3 { background: rgba(25, 195, 154, .2); color: #3fdcb4; box-shadow: none; }
+.fp-heat.h4 { background: rgba(255, 164, 27, .2); color: #ffb54d; box-shadow: none; }
+.fp-heat.h5 { background: #ff5b1f; color: #fff; box-shadow: 0 0 12px -4px rgba(255, 91, 31, .8); }
+.fp-heat.h6 { background: #f91418; color: #fff; box-shadow: 0 0 22px -2px rgba(249, 20, 24, 1); }
+/* Rankings: the other columns are numbers in their band's color (no box) */
+.fs-ranking-table td:nth-child(n+4) .fp-heat { background: none; box-shadow: none; font-weight: 700; }
+.fs-ranking-table td:nth-child(n+4) .fp-heat.h1 { color: #8f96a0; }
+.fs-ranking-table td:nth-child(n+4) .fp-heat.h2 { color: #7fb0ff; }
+.fs-ranking-table td:nth-child(n+4) .fp-heat.h3 { color: #3fdcb4; }
+.fs-ranking-table td:nth-child(n+4) .fp-heat.h4 { color: #ffb54d; }
+.fs-ranking-table td:nth-child(n+4) .fp-heat.h5 { color: #ff7a45; }
+.fs-ranking-table td:nth-child(n+4) .fp-heat.h6 { color: #ff4a4e; font-weight: 800; }
+/* The color bar under the maps: solid band colors */
+.fp-strip-bands .fp-heat { box-shadow: none; }
+.fp-strip-bands .fp-heat.h1 { background: #4b515a; }
+.fp-strip-bands .fp-heat.h2 { background: #3f86ff; }
+.fp-strip-bands .fp-heat.h3 { background: #19c39a; }
+.fp-strip-bands .fp-heat.h4 { background: #ffa41b; }
+.fp-strip-bands .fp-heat.h5 { background: #ff5b1f; }
+.fp-strip-bands .fp-heat.h6 { background: #f91418; }
+
+/* ===== Motion that answers a click (Dec 2026): pages and boards fade up into place, dropdowns pop open, and the
+   highlight in the menu and the mode pills slides to the new choice. Transform and opacity only. ===== */
+.fp-has-thumb { position: relative; isolation: isolate; }
+.fp-thumb { position: absolute; top: 0; left: 0; width: 0; height: 0; border-radius: 999px; background: var(--ink); pointer-events: none; z-index: -1; opacity: 0; }
+.fp-menu.fp-has-thumb [aria-pressed="true"], .fs .fs-seg.fp-has-thumb:not(.big) > button[aria-pressed="true"] { background: transparent !important; box-shadow: none !important; }
+@keyframes fp-enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes fp-pop { from { opacity: 0; transform: translateY(-6px) scale(.97); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .fp-thumb { transition: transform .32s cubic-bezier(.2, .9, .25, 1.12), width .32s cubic-bezier(.2, .9, .25, 1), opacity .2s; }
+  .fp-menu > button, .fp-ddbtn, .fs .fs-seg:not(.big) > button { transition: color .22s, background-color .15s; }
+  .fp-enter { animation: fp-enter .32s cubic-bezier(.2, .8, .2, 1) both; }
+  .fp-dd.open .fp-ddmenu { animation: fp-pop .18s cubic-bezier(.2, .8, .2, 1) both; transform-origin: top left; }
+  .fp-dd.open .fp-ddmenu.right { transform-origin: top right; }
+  .fp-ddbtn i { transition: transform .2s; }
+  .fp-menu > button:active, .fp-ddbtn:active, .fs .fs-seg:not(.big) > button:active { transform: scale(.96); }
+}
+/* Phones: the menu row scrolls and its dropdowns hang from the whole bar, so it keeps the plain highlight */
+@media (max-width: 700px) {
+  #fs-nav.fp-has-thumb { position: static; isolation: auto; }
+  #fs-nav > .fp-thumb { display: none; }
+  #fs-nav.fp-has-thumb [aria-pressed="true"] { background: var(--ink) !important; }
+}

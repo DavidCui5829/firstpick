@@ -916,6 +916,38 @@
     return out.sort((a, b) => b.gamesInHand - a.gamesInHand);
   }
 
+  // Partners and matchups from the games in hand, for drivers whose FRSim People tab isn't read (found and discovered
+  // players get a profile read only). Same rules as score.js (8+ games together or against there; 5 here, since fewer games are in hand than FRSim counts): partners by (wins + 3) /
+  // (games + 5), the best and toughest matchup by win and loss rate, and who they lose to most. Rows carry fromGames.
+  const PEOPLE_MIN = 5;
+  function peopleFromGames(names, games) {
+    const want = new Map(names.map((n) => [key(n), n])), P = new Map();
+    const rec = (m, n) => { let r = m.get(n); if (!r) { r = { w: 0, l: 0, t: 0, games: 0 }; m.set(n, r); } return r; };
+    for (const g of games) {
+      if (!g || !Array.isArray(g.A) || !Array.isArray(g.B)) continue;
+      for (const [mine, opp, res] of [[g.A, g.B, g.y], [g.B, g.A, g.y == null ? null : 1 - g.y]]) for (const n of mine) {
+        const me = typeof n === 'string' && want.get(key(n)); if (!me) continue;
+        let p = P.get(me); if (!p) { p = { with: new Map(), vs: new Map() }; P.set(me, p); }
+        const add = (r) => { r.games++; if (res === 1) r.w++; else if (res === 0) r.l++; else r.t++; };
+        for (const t of mine) if (t !== n && typeof t === 'string') add(rec(p.with, t));
+        for (const o of opp) if (typeof o === 'string') add(rec(p.vs, o));
+      }
+    }
+    const teammates = [], rivals = [];
+    for (const [n, p] of P) {
+      [...p.with].filter(([, r]) => r.games >= PEOPLE_MIN).map(([t, r]) => [t, r, (r.w + 3) / (r.games + 5)]).sort((a, b) => b[2] - a[2]).slice(0, 3)
+        .forEach(([t, r], j) => teammates.push({ player: n, pick: j + 1, teammate: t, wins: r.w, losses: r.l, draws: r.t, games: r.games, winPct: Math.round(1000 * r.w / r.games) / 10, fromGames: true }));
+      const vs = [...p.vs].filter(([, r]) => r.games >= PEOPLE_MIN);
+      const easy = vs.slice().sort((a, b) => b[1].w / b[1].games - a[1].w / a[1].games || b[1].w - a[1].w)[0];
+      const tough = vs.filter(([, r]) => r.l > 0).sort((a, b) => b[1].l / b[1].games - a[1].l / a[1].games || b[1].l - a[1].l)[0];
+      const most = [...p.vs].filter(([, r]) => r.l > 0).sort((a, b) => b[1].l - a[1].l || a[1].w - b[1].w)[0];
+      if (easy) rivals.push({ player: n, kind: 'Best matchup', opponent: easy[0], wins: easy[1].w, losses: easy[1].l, fromGames: true });
+      if (tough) rivals.push({ player: n, kind: 'Toughest matchup', opponent: tough[0], wins: tough[1].w, losses: tough[1].l, fromGames: true });
+      if (most && most[0] !== (tough && tough[0])) rivals.push({ player: n, kind: 'Loses to most', opponent: most[0], wins: most[1].w, losses: most[1].l, fromGames: true });
+    }
+    return { teammates, rivals };
+  }
+
   // Model 40: the games in hand (raw archive rows and feed matches) under current names, for finding players to read
   // before scoring. alias: old name -> current (lowercase keys). Unmarked feed matches count when likelyRanked.
   function gamesInHand(archive = [], feed = [], alias = {}) {
@@ -931,7 +963,7 @@
   const api = { VERSION, MODES, rankedModeWeights, MISSING_KEEP, MODE_PULL, BORROW, LOW_TARGET, AGE_PENALTY, AGE_CAP, ageAdjustment, rankedWeight, TOURNAMENT_PRIOR, TOURNAMENT_PULL, tournamentShare, RANKED_HALF_LIFE, TOURNAMENT_HALF_LIFE, RANKED_WINDOW,
     PART_PULL, FEED_PULL, RESULT_PULL, CLIP, MODE_MIN_GAMES, modeGames, OVERALL_MIN_GAMES, scoredGames, recentWindows, scoringOverall,
     actionShares, inactiveSplit, actionWeights, observed, validScore, completeGame, archiveGame, feedGame, fillScore, attachFeedStats, likelyRanked, REMATCH_MINUTES, robotId, scoreRows, scoringModel,
-    feedingModel, rateMode, applyRanked, carriedDrivers, discoveredDrivers, DISCOVER_GAMES, gamesInHand, WIN_WEIGHT, EXPECT_SHARP, sharpen, XDEF_RHO, XDEF_PULL, ELITE_DEF, eliteInactive,
+    feedingModel, rateMode, applyRanked, carriedDrivers, discoveredDrivers, DISCOVER_GAMES, gamesInHand, peopleFromGames, WIN_WEIGHT, EXPECT_SHARP, sharpen, XDEF_RHO, XDEF_PULL, ELITE_DEF, eliteInactive,
     rankPositions, rankedOverall, modeCounts, playedLevel, overall, tournamentBlend, archivedScale, weighted, round, recency };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else globalThis.FP_OVR = api;

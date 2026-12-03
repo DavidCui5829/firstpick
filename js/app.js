@@ -61,6 +61,45 @@ FS.show = (v) => {
   dash.setLink(v);
   FS.catchUp();
 };
+/* Motion that answers a click: the page, section or board that opens fades up into place, and the highlight in the menu
+   and the mode pills slides to the new choice. Off when the system asks for less motion. */
+FS.calm = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+FS.enter = (el) => {
+  if (!el || FS.calm() || !FS.ready) return;
+  el.classList.remove('fp-enter'); void el.offsetWidth; el.classList.add('fp-enter');
+};
+document.addEventListener('animationend', (e) => { if (e.animationName === 'fp-enter') e.target.classList.remove('fp-enter'); });
+FS.THUMBS = '#fs-nav, .fs .fs-seg:not(.big)';
+FS.thumb = (box) => {
+  if (!box.offsetParent) return;
+  let t = box.querySelector(':scope > .fp-thumb');
+  if (!t) { t = document.createElement('span'); t.className = 'fp-thumb'; t.setAttribute('aria-hidden', 'true'); box.prepend(t); box.classList.add('fp-has-thumb'); }
+  const on = [...box.querySelectorAll('[aria-pressed="true"]')].find((b) => b.closest('.fp-ddmenu') == null);
+  if (!on || !on.offsetWidth) { t.style.opacity = '0'; return; }
+  const a = on.getBoundingClientRect(), b = box.getBoundingClientRect();
+  const x = a.left - b.left + box.scrollLeft - box.clientLeft, y = a.top - b.top + box.scrollTop - box.clientTop;
+  // The first placement doesn't slide in from the left edge
+  if (!t._placed) { t.style.transition = 'none'; requestAnimationFrame(() => requestAnimationFrame(() => { t.style.transition = ''; })); t._placed = true; }
+  t.style.opacity = '1'; t.style.width = a.width + 'px'; t.style.height = a.height + 'px'; t.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+};
+FS.thumbs = () => document.querySelectorAll(FS.THUMBS).forEach(FS.thumb);
+{
+  let queued = false;
+  const later = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; FS.thumbs(); }); };
+  const panels = '[data-view-panel], [data-lb], [data-tsub-panel]';
+  new MutationObserver((list) => {
+    let move = false;
+    for (const m of list) {
+      if (m.attributeName === 'aria-pressed') move = true;
+      else if (m.attributeName === 'hidden') { move = true; if (!m.target.hidden && m.target.matches(panels)) FS.enter(m.target); }
+    }
+    if (move) later();
+  }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['aria-pressed', 'hidden'] });
+  addEventListener('resize', later, { passive: true });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(later);
+  // Motion starts after the first paint, so opening the site doesn't animate every panel
+  addEventListener('load', () => { later(); setTimeout(() => { FS.ready = true; }, 300); });
+}
 /* On a phone the menu is one row that slides sideways: keep the open section in view */
 FS.navEdge = () => {
   const nav = document.getElementById('fs-nav'), on = nav && nav.querySelector('[aria-pressed="true"]');
@@ -87,11 +126,11 @@ FS.tshow = (sub) => {
 /* Colored stat badge: one hue per band, so strong numbers stand out at a glance */
 /* Part scores (scoring, defense, rating) can run past the 40-99 OVR scale for the very best or weakest; they show as 99+ or <40 */
 FS.scoreText = (v) => (v == null ? '—' : v > 99 ? '99+' : v < 40 ? '<40' : String(v));
-/* OVR levels in clean 5-point bands, like item rarity, in FRSim's accent colors: under 75 grey, 75-79 off-white,
-   80-84 green ("go"), 85-89 teal ("algae"), and one bright red for the best (90+; 95+ glows harder). Yellow stays for
-   you. FS.TIER_TEXT is the same set for numbers written in the color (the red a touch lighter so it reads as text). */
-FS.TIER_COLORS = [[95, '#ec1a20'], [90, '#ec1a20'], [85, '#1bd4b7'], [80, '#5fd37f'], [75, '#eae8e3'], [-1, '#717171']];
-FS.TIER_TEXT = [[95, '#ff3d42'], [90, '#ff3d42'], [85, '#1bd4b7'], [80, '#5fd37f'], [75, '#eae8e3'], [-1, '#8f8f8f']];
+/* OVR levels in clean 5-point bands, like item rarity, on a heat spectrum from cool to hot: grey under 75, blue 75-79,
+   teal 80-84, amber 85-89, hot orange 90-94, and FRSim's red only for the very top (95+, glowing). It skips yellow, which marks you.
+   FS.TIER_TEXT is the same set for numbers written in the color (a touch lighter so it reads as text). */
+FS.TIER_COLORS = [[95, '#f91418'], [90, '#ff5b1f'], [85, '#ffa41b'], [80, '#19c39a'], [75, '#3f86ff'], [-1, '#6b7280']];
+FS.TIER_TEXT = [[95, '#ff4a4e'], [90, '#ff7a45'], [85, '#ffb54d'], [80, '#3fdcb4'], [75, '#7fb0ff'], [-1, '#8f96a0']];
 FS.tierColor = (v) => v == null ? 'var(--ink-3)' : FS.TIER_COLORS.find(([min]) => v >= min)[1];
 FS.tierText = (v) => v == null ? 'var(--ink-3)' : FS.TIER_TEXT.find(([min]) => v >= min)[1];
 FS.heat = (v, isOvr) => {
@@ -796,16 +835,16 @@ FS.copy = (text, btn) => {
   if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(() => done(true), fallback); else fallback();
 };
 /* Driver card, drawn on a 1080x1350 canvas: the same picture on the page and in the download.
-   The look follows the OVR band: 95+ orange, 90-94 purple, then cyan, green, silver and steel. */
+   The look follows the OVR band: the site's spectrum: 95+ red, 90-94 hot orange, 85-89 amber, 80-84 teal, 75-79 blue, under 75 grey. */
 (function () {
   const W = 1080, H = 1350;
   const BANDS = [
-    [95, { main: '#ff9a3c', hi: '#ffd08a', glow: 'rgba(255,154,60,.55)', name: '95+' }],
-    [90, { main: '#b98cff', hi: '#e4d4ff', glow: 'rgba(185,140,255,.5)', name: '90-94' }],
-    [85, { main: '#3fc8e8', hi: '#b8f0ff', glow: 'rgba(63,200,232,.38)', name: '85-89' }],
-    [80, { main: '#5fd37f', hi: '#c4f5d2', glow: 'rgba(95,211,127,.32)', name: '80-84' }],
-    [75, { main: '#d6d4cf', hi: '#ffffff', glow: 'rgba(214,212,207,.22)', name: '75-79' }],
-    [-1, { main: '#8a8a8a', hi: '#cfcfcf', glow: 'rgba(138,138,138,.16)', name: 'Under 75' }]
+    [95, { main: '#f91418', hi: '#ff8a8c', glow: 'rgba(249,20,24,.6)', name: '95+' }],
+    [90, { main: '#ff5b1f', hi: '#ffb08f', glow: 'rgba(255,91,31,.45)', name: '90-94' }],
+    [85, { main: '#ffa41b', hi: '#ffd69a', glow: 'rgba(255,164,27,.4)', name: '85-89' }],
+    [80, { main: '#19c39a', hi: '#9ff0dc', glow: 'rgba(25,195,154,.32)', name: '80-84' }],
+    [75, { main: '#3f86ff', hi: '#b9d3ff', glow: 'rgba(63,134,255,.3)', name: '75-79' }],
+    [-1, { main: '#7d8590', hi: '#cfd3d8', glow: 'rgba(125,133,144,.16)', name: 'Under 75' }]
   ];
   // Whole numbers on the card are rounded down, like the chart's columns, so the number always matches its color band
   const band = (v) => BANDS.find(([m]) => (v ?? -1) >= m)[1];
@@ -1045,6 +1084,9 @@ dash.draw('detail', (el) => {
   const p = P.find((x) => x.player === FS.sel) || P.find((x) => x.overallRank === 1);
   if (!p) { el.classList.toggle('dash-skeleton', dash.data('players').status === 'loading'); return; }
   el.classList.remove('dash-skeleton');
+  // A new driver fades in; a redraw of the same one (data refresh, mode switch) doesn't move
+  if (el._shown && el._shown !== p.player) FS.enter(el);
+  el._shown = p.player;
   const me = P.find((x) => x.player === FS.me);
   const head = document.createElement('div'); head.className = 'fp-hero';
   FS.hero(head, p, me || undefined);
@@ -1387,8 +1429,18 @@ FS.strip = (width, o = {}) => {
   // their column, with a label over the dot.
   const dots = document.createDocumentFragment(), firstCol = Math.min(...bins.keys());
   const lift = (p) => (p.player === FS.me ? 2 : p.player === o.focus ? 1 : 0);
+  // The mini map draws its ordinary dots on one canvas (FS.paintStrip): 600+ separate dots cost about 0.2 s of layout and
+  // paint on a slow phone each time a driver opened. A single reusable dot (ghost) moves to the one under the pointer, so
+  // the tip and click work as on the Home map.
+  if (o.mini) {
+    box._dots = [];
+    const cv = document.createElement('canvas'); cv.className = 'fp-strip-cv'; cv.setAttribute('aria-hidden', 'true');
+    const ghost = document.createElement('i'); ghost.className = 'ghost'; ghost.hidden = true;
+    box.append(cv, ghost);
+  }
   for (const [b, list] of bins) {
     list.sort((a, c) => lift(a) - lift(c) || val(a) - val(c)).forEach((p, i) => {
+      if (o.mini && p.player !== FS.me && p.player !== o.focus) { box._dots.push({ l: x(b), i, c: FS.tierColor(val(p)), n: p.player }); return; }
       const d = document.createElement('i'); d.style.left = x(b) + '%'; d.style.setProperty('--i', i); d.style.setProperty('--c', b - firstCol); d.style.background = FS.tierColor(val(p));
       d.dataset.player = p.player;
       const isMe = p.player === FS.me, isFocus = p.player === o.focus;
@@ -1424,6 +1476,7 @@ FS.miniMap = (p) => {
     if (!c.isConnected || !c.clientWidth) return;
     const s = FS.strip(c.clientWidth, { mode: 'overall', maxH: 170, focus: p.player, mini: true });
     c.replaceChildren(...(s ? [s] : [])); c._w = c.clientWidth;
+    if (s) FS.paintStrip(s);
   };
   if (window.ResizeObserver) {
     const ro = new ResizeObserver(() => { if (!c.isConnected && c._w) { ro.disconnect(); return; } if (c.clientWidth && c.clientWidth !== c._w) c._draw(); });
@@ -1433,6 +1486,34 @@ FS.miniMap = (p) => {
   setTimeout(() => { if (!c._w) c._draw(); }, 0);
   return c;
 };
+// Draws a mini map's canvas dots where the CSS would put them (bottom: base + 4px + i x step), and remembers each
+// dot's spot for the pointer
+FS.paintStrip = (box) => {
+  const cv = box.querySelector('.fp-strip-cv'); if (!cv || !box._dots) return;
+  const w = box.clientWidth, h = box.clientHeight, cs = getComputedStyle(box), r = window.devicePixelRatio || 1;
+  const base = parseFloat(cs.getPropertyValue('--base')) || 30, dot = parseFloat(box.style.getPropertyValue('--dot')) || 6, step = parseFloat(box.style.getPropertyValue('--step')) || 7;
+  cv.width = Math.round(w * r); cv.height = Math.round(h * r);
+  const g = cv.getContext('2d'); g.scale(r, r); g.globalAlpha = 0.75;
+  box._pts = box._dots.map((d) => ({ ...d, x: d.l / 100 * w, y: h - (base + 4 + d.i * step) - dot / 2 }));
+  box._hit = dot / 2 + 1.5;
+  for (const d of box._pts) { g.fillStyle = d.c; g.beginPath(); g.arc(d.x, d.y, dot / 2, 0, 6.2832); g.fill(); }
+};
+// The canvas dot under a point (or null), moved into the ghost so the usual dot code can use it
+FS.stripHit = (box, e) => {
+  if (!box._pts) return null;
+  const rc = box.getBoundingClientRect(), px = e.clientX - rc.left, py = e.clientY - rc.top;
+  let best = null, bd = box._hit * box._hit;
+  for (const d of box._pts) { const dd = (d.x - px) ** 2 + (d.y - py) ** 2; if (dd <= bd) { bd = dd; best = d; } }
+  if (!best) return null;
+  const gh = box.querySelector('i.ghost');
+  gh.style.left = best.l + '%'; gh.style.setProperty('--i', best.i); gh.style.background = best.c; gh.dataset.player = best.n; gh.hidden = false;
+  return gh;
+};
+document.addEventListener('pointermove', (e) => {
+  if (e.pointerType !== 'mouse' || !e.target.classList || !e.target.classList.contains('fp-strip-cv')) return;
+  const box = e.target.parentElement, gh = FS.stripHit(box, e);
+  if (gh) FS.waTip(gh); else FS.waHide(box);
+});
 /* Hover a dot: name, rank and OVR in that map's mode. Click: open that driver in Rankings. On touch, the first tap shows
    who it is and a second tap on the same dot opens them. */
 FS.waTip = (dot) => {
@@ -1479,11 +1560,13 @@ dash.draw('hero-me', (el) => {
   }
   txt.append(t1, t2); b.append(dot, txt, go); el.append(b);
 });
-FS.waHide = (box) => { const tip = box.querySelector('.fp-wa-tip'); if (tip) tip.hidden = true; box.querySelectorAll('i.on').forEach((d) => d.classList.remove('on')); };
+FS.waHide = (box) => { const tip = box.querySelector('.fp-wa-tip'); if (tip) tip.hidden = true; box.querySelectorAll('i.on').forEach((d) => d.classList.remove('on')); const gh = box.querySelector('i.ghost'); if (gh) gh.hidden = true; };
 document.addEventListener('pointerover', (e) => { const d = e.target.closest && e.target.closest('.fp-wa-chart .fp-strip > i'); if (d && e.pointerType === 'mouse') FS.waTip(d); });
 document.addEventListener('pointerout', (e) => { const d = e.target.closest && e.target.closest('.fp-wa-chart .fp-strip > i'); if (d && e.pointerType === 'mouse') FS.waHide(d.closest('.fp-strip')); });
 document.addEventListener('click', (e) => {
-  const d = e.target.closest && e.target.closest('.fp-wa-chart .fp-strip > i');
+  // A tap on a mini map's canvas: the dot under it, if any, through the ghost
+  const cvHit = e.target.classList && e.target.classList.contains('fp-strip-cv') ? FS.stripHit(e.target.parentElement, e) : null;
+  const d = cvHit || (e.target.closest && e.target.closest('.fp-wa-chart .fp-strip > i'));
   // A tap anywhere else closes any open tip (there can be two maps: Home's and a driver card's)
   if (!d) { if (FS.touch && !e.target.closest('.fp-wa-tip')) document.querySelectorAll('.fp-wa-chart .fp-strip').forEach(FS.waHide); return; }
   const box = d.closest('.fp-strip'), tip = box.querySelector('.fp-wa-tip');
