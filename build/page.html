@@ -712,7 +712,8 @@ FS.thumbs = () => document.querySelectorAll(FS.THUMBS).forEach(FS.thumb);
     let move = false;
     for (const m of list) {
       if (m.attributeName === 'aria-pressed') move = true;
-      else if (m.attributeName === 'hidden') { move = true; if (!m.target.hidden && m.target.matches(panels)) FS.enter(m.target); }
+      // Other hidden switches (rows, notes) don't move a highlight, and measuring after each one cost a phone ~40 ms at load
+      else if (m.attributeName === 'hidden' && m.target.matches(panels)) { move = true; if (!m.target.hidden) FS.enter(m.target); }
     }
     if (move) later();
   }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['aria-pressed', 'hidden'] });
@@ -1648,7 +1649,7 @@ FS.lb = (tb, mode, draw) => {
     && (!FS.region || p.region === FS.region) && (!FS.tier || FS.tierOf(rating(p)) === FS.tier) && games(p) >= (FS.ming || 0));
   const rows = FS.sorted(filtered, draw, rankKey, 'asc');
   const me = FS.me ? D.data.find((p) => p.player === FS.me) : null;
-  for (const p of rows) {
+  const row = (p) => {
     const tr = document.createElement('tr'); tr.dataset.key = encodeURIComponent(p.player);
     tr.classList.toggle('me', p.player === FS.me);
     tr.classList.toggle('sel', p.player === FS.sel);
@@ -1686,8 +1687,18 @@ FS.lb = (tb, mode, draw) => {
       tr.append(cell);
     }
     tr.addEventListener('click', () => FS.pick(p.player));
-    tb.append(tr);
-  }
+    return tr;
+  };
+  // A board has up to 650 rows, which kept a phone busy for a quarter second in one go. The rows down to the open driver
+  // and you (and 60 at least) are drawn now, the rest in small batches right after, so the page answers in between.
+  const at = (n) => (n ? rows.findIndex((p) => p.player === n) : -1);
+  const first = Math.min(rows.length, Math.max(60, at(FS.sel) + 30, at(FS.me) + 30));
+  const put = (from, to) => { const f = document.createDocumentFragment(); for (let i = from; i < to; i++) f.append(row(rows[i])); tb.append(f); };
+  const gen = tb._gen = (tb._gen || 0) + 1;
+  put(0, first);
+  let next = first;
+  const more = () => { if (tb._gen !== gen || next >= rows.length) return; const end = Math.min(rows.length, next + 80); put(next, end); next = end; if (next < rows.length) setTimeout(more, 16); };
+  if (next < rows.length) setTimeout(more, 16);
 };
 dash.draw('lb-note', (el) => {
   const P = FS.rows('players');
@@ -2505,6 +2516,21 @@ FS.robotScores = (mode) => {
   for (const x of rows) x.robotOvr = Math.max(40, Math.min(99, Math.round(99 - 6.5 * (anchor - x.raw) / sd)));
   FS.rbCache[mode] = rows; return rows;
 };
+// Each driver's rows for a mode, best Robot OVR first, and one row by driver and robot: lookups for one driver were a scan
+// of every robot row, done for every driver on the boards
+FS.robotIndex = (mode) => {
+  FS.rbIndex = FS.rbIndex || {};
+  if (FS.rbIndex[mode]) return FS.rbIndex[mode];
+  const byPlayer = new Map(), byPair = new Map();
+  for (const x of FS.robotScores(mode)) {
+    if (!byPlayer.has(x.player)) byPlayer.set(x.player, []);
+    byPlayer.get(x.player).push(x);
+    const key = x.player + '\u0001' + x.robot; if (!byPair.has(key)) byPair.set(key, x);
+  }
+  // Stable sort keeps the first of equal Robot OVRs, as the filter-then-sort did
+  for (const L of byPlayer.values()) L.sort((a, b) => b.robotOvr - a.robotOvr);
+  return (FS.rbIndex[mode] = { byPlayer, byPair });
+};
 FS.robotList = () => {
   const by = {}; for (const x of FS.robotScores('all')) (by[x.robot] = by[x.robot] || []).push(x);
   return Object.entries(by).map(([name, L]) => ({ name, drivers: L.length })).sort((a, b) => b.drivers - a.drivers || a.name.localeCompare(b.name));
@@ -2513,13 +2539,13 @@ FS.robotList = () => {
    for that mode ('m1_'/'m2_'/'m3_' or 'all'). Falls back to the saved pick when they have no robot with 10+ games. */
 FS.bestRobotOf = (p, k) => {
   if (!p) return null; const mode = k === 'all' ? 'all' : String(k).charAt(1);
-  const top = FS.robotScores(mode).filter((x) => x.player === p.player).sort((a, b) => b.robotOvr - a.robotOvr)[0];
+  const top = (FS.robotIndex(mode).byPlayer.get(p.player) || [])[0];
   return top ? top.robot : (k === 'all' ? null : p[k + 'bestRobot'] || null);
 };
 /* A driver's robots, best first by Robot OVR (all modes), each with its Robot OVR per mode. Robots under 10 games have
    no Robot OVR and follow in the collector's order. Used by the profile's robot table and "your robots". */
 FS.robotsOf = (p) => {
-  const ovr = (mode, robot) => (FS.robotScores(mode).find((x) => x.player === p.player && x.robot === robot) || {}).robotOvr ?? null;
+  const ovr = (mode, robot) => (FS.robotIndex(mode).byPair.get(p.player + '\u0001' + robot) || {}).robotOvr ?? null;
   return FS.rows('robots').filter((r) => r.player === p.player)
     .map((r) => ({ ...r, ovr: ovr('all', r.robot), ovr1: ovr('1', r.robot), ovr2: ovr('2', r.robot), ovr3: ovr('3', r.robot) }))
     .sort((a, b) => (b.ovr ?? -1) - (a.ovr ?? -1) || a.pick - b.pick);

@@ -28,7 +28,13 @@ foreach ($s in $sets) { if (-not (Test-Path "$b\data\$s.json")) { [System.IO.Fil
 $hostCfg = Get-Content -Raw "$b\hosting.json" | ConvertFrom-Json
 $siteUrl = if ($hostCfg.provider -eq 'github' -and $hostCfg.owner) { if ($hostCfg.repo -ieq "$($hostCfg.owner).github.io") { "https://$($hostCfg.repo.ToLower())/" } else { "https://$($hostCfg.owner.ToLower()).github.io/$($hostCfg.repo)/" } } else { 'https://firstpicks.netlify.app/' }
 [System.IO.File]::WriteAllText("$root\js\config.js", [System.IO.File]::ReadAllText("$b\config.js") + "`nwindow.FP_SITE = '$siteUrl';`n", $enc)
-$v = Get-Date -Format 'yyyyMMddHHmm'   # cache-buster: visitors get fresh files after each rebuild
+$v = Get-Date -Format 'yyyyMMddHHmm'   # cache-buster for the per-season files (the fallback loader)
+# Each file's version is a hash of its content, so a visitor downloads a file again only when it changed. A data update
+# (every 30 minutes on the live site) used to give every file a new address, even the page script and the styles.
+function Ver([string]$rel) {
+  $sha = [System.Security.Cryptography.SHA1]::Create()
+  try { -join ($sha.ComputeHash([System.IO.File]::ReadAllBytes("$root\$rel")) | Select-Object -First 5 | ForEach-Object { $_.ToString('x2') }) } finally { $sha.Dispose() }
+}
 $tags = @()
 foreach ($s in $sets) {
   $json = [System.IO.File]::ReadAllText("$b\data\$s.json").Trim()
@@ -67,19 +73,35 @@ $pj = if (Test-Path "$b\data\predictions.json") { [System.IO.File]::ReadAllText(
 [System.IO.File]::WriteAllText("$root\js\predictions.js", "window.FP_PRED = $pj;`n", $enc)
 $seasonInfo = [ordered]@{ current = [string]$cfg.current; withData = $withData; seasons = @($cfg.seasons | ForEach-Object { [ordered]@{ id = [string]$_.id; name = $_.name; status = $_.status; ranks = $_.ranks; start = $_.start; ends = $_.ends; ended = $_.ended } }) } | ConvertTo-Json -Compress -Depth 4
 $setList = ($sets | ForEach-Object { "'$_'" }) -join ','
+# The seasons are joined once here (build/combine.js runs js/seasons.js in Node), so visitors load one data file and their
+# browser skips the join. Without Node, or if the join fails, the page loads every season's files and joins them itself.
+$combined = $false
+if (Get-Command node -ErrorAction SilentlyContinue) {
+  & node "$b\combine.js" "$root" ($withData -join ',')
+  $combined = $LASTEXITCODE -eq 0
+}
+if (-not $combined -and (Test-Path "$root\js\data.js")) { Remove-Item "$root\js\data.js" }
+$seasonLoad = if ($combined) { "  <script src=`"js/data.js?v=$(Ver 'js\data.js')`"></script>" } else { @"
+  <script>
+  (function () {
+    var C = window.FP_SEASONS;
+    C.withData.forEach(function (id) { [$setList].forEach(function (s) { document.write('<script src="seasons/' + id + '/' + s + '.js?v=$v"><\/script>'); }); });
+  })();
+  </script>
+"@ }
 $tags += @"
   <script>
   (function () {
     var C = window.FP_SEASONS = $seasonInfo;
     // Seasons are no longer shown apart: every season with data is loaded and js/seasons.js combines them into one ranking
     window.FP_SEASON_SEL = { id: 'all', ids: C.withData, prev: null };
-    C.withData.forEach(function (id) { [$setList].forEach(function (s) { document.write('<script src="seasons/' + id + '/' + s + '.js?v=$v"><\/script>'); }); });
   })();
   </script>
-  <script src="js/aliases.js?v=$v"></script>
-  <script src="pipeline/ovr.js?v=$v"></script>
-  <script src="js/seasons.js?v=$v"></script>
-  <script src="js/predictions.js?v=$v"></script>
+$seasonLoad
+  <script src="js/aliases.js?v=$(Ver 'js\aliases.js')"></script>
+  <script src="pipeline/ovr.js?v=$(Ver 'pipeline\ovr.js')"></script>
+  <script src="js/seasons.js?v=$(Ver 'js\seasons.js')"></script>
+  <script src="js/predictions.js?v=$(Ver 'js\predictions.js')"></script>
 "@
 
 $html = @"
@@ -105,14 +127,14 @@ $html = @"
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=$v">
+  <link rel="stylesheet" href="css/style.css?v=$(Ver 'css\style.css')">
 </head>
 <body>
 $markup
 $($tags -join "`n")
-  <script src="js/config.js?v=$v"></script>
-  <script src="js/runtime.js?v=$v"></script>
-  <script src="js/app.js?v=$v"></script>
+  <script src="js/config.js?v=$(Ver 'js\config.js')"></script>
+  <script src="js/runtime.js?v=$(Ver 'js\runtime.js')"></script>
+  <script src="js/app.js?v=$(Ver 'js\app.js')"></script>
   <script>FP_START();</script>
 </body>
 </html>

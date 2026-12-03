@@ -149,6 +149,10 @@ hand (`peopleFromGames`, 5+ games together or against, rows marked `fromGames`),
 - Edit sources only: `build/page.html` (markup, CSS and app script), `build/seasons.js`, `build/pipeline/*.js`
   (collector and scoring; `ovr.js` is the driver OVR model), `build/cloud/*.mjs` (runs on GitHub), `build/*.ps1`.
 - Generated, never hand-edit: `index.html`, `css/`, `js/`, `data/`, `seasons/`, `pipeline/`. Rebuild with `build.ps1`.
+- `build.ps1` joins the seasons once with Node (`build/combine.js` runs `js/seasons.js` on the season files) into
+  `js/data.js` (`window.FP_COMBINED`), and the page loads that instead of every season's files. Without Node, or if the
+  join fails, the page loads `seasons/<n>/*.js` and joins in the browser as before. Files are versioned by a hash of
+  their content (`Ver`), so a data update doesn't make visitors download the page script and styles again.
 - Saved data: `build/data/*.json` (current season), `build/seasons/<n>/` (season copies; ended seasons are frozen apart
   from `finalize-season.ps1`), `build/pipeline/last-full.json` (last full collection plus block-count cache).
 - `build/feed-earlier/` is the same feed for earlier seasons' days (Nov 17-27), filled once by `build/cloud/feed-earlier.mjs`.

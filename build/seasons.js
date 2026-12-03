@@ -10,10 +10,12 @@
   for (const k of Object.keys(AL)) { let v = AL[k], guard = 0; while (AL[v] && guard++ < 10) v = AL[v]; AL[k] = v; }
   window.FP_ALIASES = AL;
   if (Object.keys(AL).length) {
-    const fix = (s) => (AL[s] ? AL[s] : s.replace(/[^,:]+/g, (tok) => { const t = tok.trim(); return AL[t] ? tok.replace(t, AL[t]) : tok; }));
+    // A plain name is one lookup; only lists ("a, b") and labels ("x: y") are split into names
+    const fix = (s) => (AL[s] ? AL[s] : s.indexOf(',') < 0 && s.indexOf(':') < 0 ? s : s.replace(/[^,:]+/g, (tok) => { const t = tok.trim(); return AL[t] ? tok.replace(t, AL[t]) : tok; }));
     for (const id of Object.keys(S)) for (const set of Object.keys(S[id] || {})) {
       const rows = S[id][set]; if (!Array.isArray(rows)) continue;
-      for (const r of rows) if (r && typeof r === 'object') for (const f of Object.keys(r)) { if (typeof r[f] === 'string' && f !== 'event' && f !== 'eventId') r[f] = fix(r[f]); }
+      // (for...in and writing only what changes: rows have hundreds of fields and most are numbers)
+      for (const r of rows) if (r && typeof r === 'object') for (const f in r) { const v = r[f]; if (typeof v === 'string' && f !== 'event' && f !== 'eventId') { const n = fix(v); if (n !== v) r[f] = n; } }
       if (set === 'players') {
         // Both names in one season: keep the row with more games, and remember the old name
         const by = new Map();
@@ -99,6 +101,13 @@
   };
   const adjust = (rows) => { winFix(rows); carryFix(rows); };
   window.FP_ARCHIVED_SCORES = { stats: st, scale, adjust };
+  // The build joins the seasons once (build/combine.js, js/data.js) and the page uses that, skipping the join below
+  const pre = window.FP_COMBINED;
+  if (pre && pre.data) {
+    window.FP_ALIASES = pre.aliases; window.FP_CAREER = pre.career; window.FP_SEASON_EMPTY = false; window.FP_PREV_PLAYERS = null;
+    window.FP_DATA = pre.data; window.FP_COMBINED = null;
+    return;
+  }
 
   const parts = sel.ids.map((i) => S[i]).filter((p) => p && p.players && p.players.length);
   window.FP_SEASON_EMPTY = !parts.length;
@@ -215,6 +224,17 @@
       }
     }
   };
+  // How each field is joined across seasons depends only on its name, so each name is worked out once, not once per driver
+  const KINDS = new Map();
+  const kindOf = (f) => {
+    let k = KINDS.get(f); if (k) return k;
+    const sample = SAMPLE_WEIGHT[f.slice(3)];
+    k = { skip: modern && /^m[123]_skill$/.test(f), whole: !!(WINDOW_SUM.test(f) || sample || /^m[123]_(c[A-Z][A-Za-z0-9]*|gamesAt|startingOvr|ratingOvr|action)$/.test(f)),
+      sum: SUM.test(f), windowSum: WINDOW_SUM.test(f), sample: !!sample, weightBy: f.slice(0, 3) + (sample || 'games'),
+      pick: /^m[123]_(bestRobot|mostPlayed|bestWith|bestWithRec|bestVs|bestVsRec|worstVs|worstVsRec|bestWin)$/.test(f) };
+    k.max = !k.sum && MAX.test(f); k.avg = !k.sum && !k.max && !!(AVG.test(f) || sample);
+    KINDS.set(f, k); return k;
+  };
   D.players = Object.values(by).map((rows) => {
     if (rows.length === 1) {
       const player = rateFrom({ ...rows[0] }, rows);
@@ -227,20 +247,20 @@
     const fit = modern ? windowShares(whole ? [whole] : rows) : null;
     const inWindow = (f, r) => fit[f.slice(0, 3)].get(r) || { share: 0, recency: 0 };
     for (const f of keys) {
-      const vals = rows.map((r) => r[f]);
-      if (modern && /^m[123]_skill$/.test(f)) continue;
+      const kind = kindOf(f);
+      if (kind.skip) continue;
       // The games behind a model 11 score and their per-game stats: that row's own (records still add up below)
-      if (whole && (WINDOW_SUM.test(f) || SAMPLE_WEIGHT[f.slice(3)] || /^m[123]_(c[A-Z][A-Za-z0-9]*|gamesAt|startingOvr|ratingOvr|action)$/.test(f))) { o[f] = whole[f] ?? null; continue; }
-      if (SUM.test(f)) {
-        o[f] = modern && WINDOW_SUM.test(f) ? rows.reduce((s, r) => s + Math.round((r[f] || 0) * inWindow(f, r).share), 0)
+      if (whole && kind.whole) { o[f] = whole[f] ?? null; continue; }
+      const vals = rows.map((r) => r[f]);
+      if (kind.sum) {
+        o[f] = modern && kind.windowSum ? rows.reduce((s, r) => s + Math.round((r[f] || 0) * inWindow(f, r).share), 0)
           : vals.reduce((s, v) => s + (v || 0), 0);
-      } else if (MAX.test(f)) { const v = vals.filter((x) => x != null); o[f] = v.length ? Math.max(...v) : null; }
-      else if (AVG.test(f) || SAMPLE_WEIGHT[f.slice(3)]) {
-        const g = f.slice(0, 3) + (SAMPLE_WEIGHT[f.slice(3)] || 'games');
+      } else if (kind.max) { const v = vals.filter((x) => x != null); o[f] = v.length ? Math.max(...v) : null; }
+      else if (kind.avg) {
+        const g = kind.weightBy;
         // Per-game stats behind the score: only the games that fit the window, newer ones counting more
-        o[f] = OVR.round(OVR.weighted(rows.map((r) => [r[f], (r[g] || 0) *
-          (modern && SAMPLE_WEIGHT[f.slice(3)] ? inWindow(f, r).share * inWindow(f, r).recency : 1)])));
-      } else if (/^m[123]_(bestRobot|mostPlayed|bestWith|bestWithRec|bestVs|bestVsRec|worstVs|worstVsRec|bestWin)$/.test(f)) {
+        o[f] = OVR.round(OVR.weighted(rows.map((r) => { const w = modern && kind.sample ? inWindow(f, r) : null; return [r[f], (r[g] || 0) * (w ? w.share * w.recency : 1)]; })));
+      } else if (kind.pick) {
         // Per-mode picks (best robot, best partner, matchups): from the season with the most games in that mode
         const g = f.slice(0, 3) + 'games'; const r = rows.filter((x) => x[f] != null).sort((a, b) => (b[g] || 0) - (a[g] || 0))[0]; o[f] = r ? r[f] : null;
       } else if (o[f] == null) { const v = vals.filter((x) => x != null); o[f] = v.length ? v[v.length - 1] : null; }
