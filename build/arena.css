@@ -772,7 +772,6 @@ label.fp-chip:hover { background: var(--field); }
 .fp-wa-find input:focus-visible { outline: 2px solid var(--you); outline-offset: 1px; }
 .fp-wa-find .fs-plain-btn { height: 38px; padding: 0 16px; }
 .fp-wa-you { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 18px 40px; min-height: 56px; margin-bottom: 18px; font-size: 15px; color: var(--ink-2); }
-.fp-wa-head { display: flex; align-items: center; gap: 18px; min-width: 0; }
 .fp-wa-week { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-2); }
 .fp-wa-near { flex: 0 1 440px; min-width: 0; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
 .fp-wa-near li { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px 112px; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border-bottom: 1px solid var(--line); font-size: 13px; font-variant-numeric: tabular-nums; }
@@ -784,7 +783,6 @@ label.fp-chip:hover { background: var(--field); }
 .fp-wa-near .o { font-weight: 800; text-align: right; }
 .fp-wa-near .g { text-align: right; color: var(--muted); font-size: 12px; }
 .fp-wa-modes { margin: 0 0 4px; }
-.fp-wa-big { font-size: 64px; line-height: .9; font-weight: 900; font-stretch: 75%; font-variant-numeric: tabular-nums; }
 .fp-wa-line { display: flex; flex-direction: column; gap: 4px; font-size: 17px; color: var(--ink); }
 .fp-wa-line > b.fp-medal, .fp-wa-line > b { font-weight: 900; }
 .fp-wa-line small { font-size: 13px; }
@@ -806,7 +804,6 @@ label.fp-chip:hover { background: var(--field); }
   .fp-wa-chart .fp-strip { --dot: 6px; --step: 7px; --base: 36px; margin: 0 6px; }
   .fp-wa-chart .fp-strip > i.me { width: 10px; height: 10px; margin-left: -5px; }
   .fp-wa-find input { flex: 1 1 100%; }
-  .fp-wa-big { font-size: 48px; }
   .fp-wa-line { font-size: 15px; }
   .fp-wa-near { flex-basis: 100%; }
   .fp-wa-near li { grid-template-columns: 40px minmax(0, 1fr) 40px 96px; padding: 0 4px; }
@@ -818,3 +815,33 @@ label.fp-chip:hover { background: var(--field); }
 .fp-copylink:focus-visible { outline: 2px solid var(--you); outline-offset: 2px; }
 /* The wide name needs a little less room on the narrowest phones, so the name box stays on the same line */
 @media (max-width: 360px) { .fp-brand { font-size: 13px; gap: 7px; } .fp-brand svg { width: 22px; height: 22px; } }
+
+/* Driver card (Dec 2026): a collectible card per driver, its look set by the OVR band. Drawn on a canvas so the page
+   and the download match. 90+ cards get a moving foil shine; every card tilts a little under the mouse. */
+.fp-card { position: relative; width: 100%; aspect-ratio: 1080 / 1350; border-radius: 5.2%/4.15%; transform-style: preserve-3d;
+  transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .25s ease-out;
+  filter: drop-shadow(0 18px 34px rgba(0, 0, 0, .55)) drop-shadow(0 0 26px color-mix(in srgb, var(--card) 28%, transparent)); }
+.fp-card canvas { display: block; width: 100%; height: 100%; border-radius: inherit; }
+.fp-card.shine::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; mix-blend-mode: screen;
+  background: linear-gradient(112deg, transparent 38%, rgba(255, 255, 255, .26) 47%, rgba(255, 255, 255, .06) 53%, transparent 62%) 0 0 / 260% 100% no-repeat;
+  animation: fp-shine 5.5s ease-in-out infinite; }
+@keyframes fp-shine { 0%, 18% { background-position: 120% 0; } 62%, 100% { background-position: -40% 0; } }
+.fp-card.flip { animation: fp-flip .75s cubic-bezier(.2, .85, .25, 1) both; }
+@keyframes fp-flip { from { opacity: 0; transform: perspective(1100px) rotateY(-80deg) translateX(-30px) scale(.92); } }
+.fp-wa-you:has(> .fp-wa-cardcol) { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); align-items: center; gap: 22px 48px; }
+.fp-wa-cardcol { min-width: 0; }
+.fp-wa-info { display: flex; flex-direction: column; gap: 16px; min-width: 0; max-width: 560px; }
+.fp-wa-info .fp-wa-near { flex: none; }
+.fp-wa-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.fp-cardbtn { color: var(--ink); border-color: color-mix(in srgb, var(--you) 55%, transparent); }
+.fp-cardbtn:hover { border-color: var(--you); }
+/* First view of Where am I?: the dots drop into place, column by column */
+.fp-strip.intro > i { animation: fp-drop .6s cubic-bezier(.2, .9, .3, 1.15) backwards; animation-delay: calc(var(--c, 0) * 13ms + var(--i) * 16ms); }
+@keyframes fp-drop { from { opacity: 0; transform: translateY(-46px); } }
+@media (max-width: 640px) {
+  .fp-wa-you:has(> .fp-wa-cardcol) { grid-template-columns: minmax(0, 1fr); }
+  .fp-wa-cardcol { width: min(300px, 100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fp-card, .fp-card.flip, .fp-card.shine::after, .fp-strip.intro > i { animation: none; transition: none; transform: none; }
+}

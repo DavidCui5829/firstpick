@@ -1315,7 +1315,7 @@ FS.hero = (el, p, me) => {
   const cp = document.createElement('button'); cp.type = 'button'; cp.className = 'fp-copylink'; cp.textContent = 'Copy link';
   cp.title = 'Copy a link to ' + p.player + '\'s card';
   cp.addEventListener('click', () => FS.copy(FS.driverLink(p.player), cp));
-  stats.append(tr, rec, last, cp);
+  stats.append(tr, rec, last, cp, FS.cardBtn(p));
   l.append(kick, nm, stats);
   const r = document.createElement('div'); r.className = 'fp-hero-r';
   const big = FS.mark('span', p.overall == null ? '—' : String(p.overall), 'overall', p.player, 'fp-hero-ovr');
@@ -1369,6 +1369,126 @@ FS.copy = (text, btn) => {
   const fallback = () => { const t = document.createElement('textarea'); t.value = text; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0'; document.body.append(t); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; } t.remove(); done(ok); };
   if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(() => done(true), fallback); else fallback();
 };
+/* Driver card, drawn on a 1080x1350 canvas: the same picture on the page and in the download.
+   The look follows the OVR band: 95+ orange foil, 90-94 purple holo, then cyan, green, silver and steel. */
+(function () {
+  const W = 1080, H = 1350;
+  const BANDS = [
+    [95, { main: '#ff9a3c', hi: '#ffd08a', glow: 'rgba(255,154,60,.55)', foil: true, name: '95+' }],
+    [90, { main: '#b98cff', hi: '#e4d4ff', glow: 'rgba(185,140,255,.5)', holo: true, name: '90-94' }],
+    [85, { main: '#3fc8e8', hi: '#b8f0ff', glow: 'rgba(63,200,232,.38)', name: '85-89' }],
+    [80, { main: '#5fd37f', hi: '#c4f5d2', glow: 'rgba(95,211,127,.32)', name: '80-84' }],
+    [75, { main: '#d6d4cf', hi: '#ffffff', glow: 'rgba(214,212,207,.22)', name: '75-79' }],
+    [-1, { main: '#8a8a8a', hi: '#cfcfcf', glow: 'rgba(138,138,138,.16)', name: 'Under 75' }]
+  ];
+  // Whole numbers on the card are rounded down, like the chart's columns, so the number always matches its color band
+  const band = (v) => BANDS.find(([m]) => (v ?? -1) >= m)[1];
+  const MARK = new Path2D('M9 15H31V22.5H17.5V49H9Z'), ARROW = new Path2D('M17.5 28.5H24V24.5L31.5 32L24 39.5V35.5H17.5Z'),
+    P = new Path2D('M34.5 15H46A10 10 0 0 1 46 35H43V49H34.5ZM43 22.5V27.5H45.5A2.5 2.5 0 0 0 45.5 22.5Z');
+  const rr = (c, x, y, w, h, r) => { c.beginPath(); c.roundRect(x, y, w, h, r); };
+  const font = (c, weight, size, stretch) => { c.font = weight + ' ' + size + 'px "Mona Sans", system-ui, sans-serif'; if ('fontStretch' in c) c.fontStretch = stretch || 'normal'; };
+  // Shrink a line until it fits
+  const fit = (c, text, weight, size, stretch, maxW) => { let s = size; font(c, weight, s, stretch); while (c.measureText(text).width > maxW && s > 20) { s -= 4; font(c, weight, s, stretch); } return s; };
+  window.FPCard = { W, H, band, BANDS,
+    draw(cv, d) {
+      cv.width = W; cv.height = H; const c = cv.getContext('2d'); const b = band(d.ovr);
+      c.clearRect(0, 0, W, H);
+      // Card body
+      c.save(); rr(c, 0, 0, W, H, 56); c.clip();
+      c.fillStyle = '#0d0e12'; c.fillRect(0, 0, W, H);
+      let g = c.createRadialGradient(W * .85, H * .08, 20, W * .85, H * .08, W * 1.05); g.addColorStop(0, b.glow); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+      g = c.createRadialGradient(W * .05, H * 1, 10, W * .05, H, W * .9); g.addColorStop(0, b.glow.replace(/[\d.]+\)$/, (m) => (parseFloat(m) * .45) + ')')); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+      if (b.foil || b.holo) {
+        // Foil: diagonal light bands across the card
+        c.globalCompositeOperation = 'screen';
+        const stops = b.foil ? ['rgba(255,190,110,0)', 'rgba(255,190,110,.20)', 'rgba(255,240,200,.34)', 'rgba(255,170,80,.14)', 'rgba(255,190,110,0)']
+          : ['rgba(150,120,255,0)', 'rgba(120,180,255,.16)', 'rgba(255,150,230,.22)', 'rgba(160,120,255,.12)', 'rgba(150,120,255,0)'];
+        for (const [x0, w] of [[-200, 520], [360, 300], [760, 420]]) {
+          g = c.createLinearGradient(x0, 0, x0 + w, w * .6); stops.forEach((s, i) => g.addColorStop(i / (stops.length - 1), s)); c.fillStyle = g; c.fillRect(0, 0, W, H);
+        }
+        c.globalCompositeOperation = 'source-over';
+      }
+      // Fine lines, like a printed card
+      c.strokeStyle = 'rgba(255,255,255,.035)'; c.lineWidth = 2;
+      for (let x = -H; x < W; x += 34) { c.beginPath(); c.moveTo(x, H); c.lineTo(x + H, 0); c.stroke(); }
+      c.restore();
+      // Border in the band color
+      c.save(); rr(c, 9, 9, W - 18, H - 18, 50); c.lineWidth = 14;
+      g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, b.hi); g.addColorStop(.45, b.main); g.addColorStop(1, b.foil || b.holo ? b.hi : b.main); c.strokeStyle = g; c.stroke(); c.restore();
+      const L = 84, R = W - 84;
+      // Mark, top right
+      c.save(); c.translate(R - 132, 78); c.scale(132 / 64, 132 / 64); rr(c, 0, 0, 64, 64, 14); c.fillStyle = '#0f0f0f'; c.fill();
+      c.fillStyle = '#fff'; c.fill(MARK); c.fill(P, 'evenodd'); c.fillStyle = '#e8262f'; c.fill(ARROW); c.restore();
+      // Big OVR
+      c.textBaseline = 'alphabetic'; c.textAlign = 'left';
+      font(c, 900, 330, 'condensed'); c.fillStyle = b.foil ? (() => { const t = c.createLinearGradient(0, 120, 0, 380); t.addColorStop(0, '#fff3dc'); t.addColorStop(.55, b.main); t.addColorStop(1, '#ff7a1a'); return t; })() : b.main;
+      c.fillText(d.ovr == null ? '—' : String(Math.floor(d.ovr)), L - 8, 370);
+      font(c, 800, 44, 'expanded'); c.fillStyle = '#eae8e3'; c.fillText('OVR', L, 436);
+      font(c, 600, 40, 'normal'); c.fillStyle = 'rgba(234,232,227,.62)';
+      c.fillText(d.rank ? 'Overall #' + d.rank + ' of ' + d.count : 'Not ranked yet', L + 150, 436);
+      // Top % badge, right
+      if (d.rank && d.count) {
+        const pct = Math.max(1, Math.ceil(100 * d.rank / d.count)); const t = pct <= 50 ? 'TOP ' + pct + '%' : '#' + d.rank;
+        font(c, 900, 44, 'expanded'); const tw = c.measureText(t).width + 56; rr(c, R - tw, 262, tw, 76, 38); c.fillStyle = b.main; c.fill();
+        c.fillStyle = '#100a04'; c.textAlign = 'center'; c.fillText(t, R - tw / 2, 316); c.textAlign = 'left';
+      }
+      // Name
+      const name = d.name.toUpperCase(); fit(c, name, 900, 132, 'expanded', R - L); c.fillStyle = '#ffffff'; c.fillText(name, L - 4, 640);
+      font(c, 500, 40, 'normal'); c.fillStyle = 'rgba(234,232,227,.62)'; c.fillText([d.region, d.season].filter(Boolean).join('  ·  '), L, 706);
+      // Divider
+      g = c.createLinearGradient(L, 0, R, 0); g.addColorStop(0, b.main); g.addColorStop(1, 'rgba(255,255,255,.08)'); c.fillStyle = g; c.fillRect(L, 766, R - L, 4);
+      // Three modes
+      const colW = (R - L) / 3;
+      d.modes.forEach((m, i) => {
+        const x = L + i * colW; const mb = band(m.ovr);
+        font(c, 800, 40, 'expanded'); c.fillStyle = 'rgba(234,232,227,.62)'; c.fillText(m.label, x, 850);
+        font(c, 900, 170, 'condensed'); c.fillStyle = m.ovr == null ? 'rgba(234,232,227,.3)' : mb.main; c.fillText(m.ovr == null ? '—' : String(Math.floor(m.ovr)), x - 4, 1010);
+        font(c, 600, 38, 'normal'); c.fillStyle = 'rgba(234,232,227,.55)'; c.fillText(m.rank ? '#' + m.rank : 'no rank', x, 1064);
+      });
+      // Bottom: record and this week
+      c.fillStyle = 'rgba(255,255,255,.08)'; c.fillRect(L, 1120, R - L, 2);
+      font(c, 800, 46, 'normal'); c.fillStyle = '#eae8e3'; c.fillText(d.record || '', L, 1196);
+      if (d.winPct != null) { const rw = c.measureText(d.record || '').width; font(c, 500, 40, 'normal'); c.fillStyle = 'rgba(234,232,227,.62)'; c.fillText('  ' + d.winPct + '% win', L + rw, 1196); }
+      if (d.week != null && d.week !== 0) { font(c, 800, 44, 'normal'); c.textAlign = 'right'; c.fillStyle = d.week > 0 ? '#5fd37f' : d.week < 0 ? '#f14445' : '#a8a8a8'; c.fillText((d.week > 0 ? '▲ +' : d.week < 0 ? '▼ ' : '') + d.week + ' this week', R, 1196); c.textAlign = 'left'; }
+      font(c, 600, 32, 'normal'); c.fillStyle = 'rgba(234,232,227,.42)'; c.fillText('firstpicks.github.io', L, 1272);
+      c.textAlign = 'right'; c.fillText('FRSim Rebuilt', R, 1272); c.textAlign = 'left';
+    }
+  };
+})();
+
+/* The driver card on the page and as a download. FPCard (above) draws it; this fills it from a driver's row. */
+FS.cardData = (p) => {
+  const sz = FS.seasonInfo(), sel = (window.FP_SEASON_SEL || {}).id;
+  return { name: p.player, ovr: p.overall, rank: p.overallRank, count: FS.count, region: p.region,
+    season: sel === 'all' ? 'All seasons' : sz.label || (sz.id ? 'Season ' + sz.id : ''),
+    modes: [['1V1', 'm1_'], ['2V2', 'm2_'], ['3V3', 'm3_']].map(([label, k]) => ({ label, ovr: p[k + 'skill'], rank: p[k + 'rank'] })),
+    record: FS.recStr(p.tot_wins, p.tot_losses, p.tot_draws), winPct: p.tot_winPct, week: p.ovrDelta7 };
+};
+// The card's lettering needs Mona Sans at full weight, narrow and wide, before it is drawn
+FS.cardFonts = () => FS._cardFonts || (FS._cardFonts = document.fonts ? Promise.all(['900 condensed', '900 expanded', '800 expanded', '800', '600', '500'].map((f) => document.fonts.load(f + ' 100px "Mona Sans"'))).catch(() => null) : Promise.resolve());
+FS.cardEl = (p) => {
+  const wrap = document.createElement('div'); wrap.className = 'fp-card'; const b = FPCard.band(p.overall);
+  if (b.foil || b.holo) wrap.classList.add('shine'); wrap.style.setProperty('--card', b.main);
+  const cv = document.createElement('canvas'); cv.setAttribute('role', 'img');
+  cv.setAttribute('aria-label', p.player + ' driver card: Overall ' + (p.overall ?? 'not rated') + (p.overallRank ? ', #' + p.overallRank + ' of ' + FS.count : ''));
+  FPCard.draw(cv, FS.cardData(p)); FS.cardFonts().then(() => FPCard.draw(cv, FS.cardData(p)));
+  wrap.append(cv); return wrap;
+};
+/* Save the card as a picture. On a phone that can share files, the share sheet opens instead (straight to Discord). */
+FS.saveCard = async (p, btn) => {
+  await FS.cardFonts();
+  const cv = document.createElement('canvas'); FPCard.draw(cv, FS.cardData(p));
+  const blob = await new Promise((r) => cv.toBlob(r, 'image/png')); if (!blob) return;
+  const fname = 'first-pick-' + p.player.replace(/[^\w-]+/g, '_') + '.png';
+  const file = typeof File === 'function' ? new File([blob], fname, { type: 'image/png' }) : null;
+  if (file && FS.waTouch && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: p.player + ' on First Pick', url: FS.driverLink(p.player) }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  if (btn) { const was = btn.textContent; btn.textContent = 'Saved'; setTimeout(() => { btn.textContent = was; }, 1600); }
+};
+FS.cardBtn = (p, text = 'Download card') => { const b = document.createElement('button'); b.type = 'button'; b.className = 'fp-copylink fp-cardbtn'; b.textContent = text; b.addEventListener('click', () => FS.saveCard(p, b)); return b; };
 /* Open a shared driver link. A name nobody has goes into the Rankings search instead, so the board shows there is no match. */
 FS.openLinked = (name) => {
   const p = FS.find(name);
@@ -1645,9 +1765,11 @@ dash.draw('ovrscale', (el) => {
   box.append(bands, avg);
   // Built as one fragment: 180-odd dots go into the page in a single step
   const dots = document.createDocumentFragment();
+  const firstCol = Math.min(...bins.keys());
+  if (!FS.waIntroDone && FS.seen('ovrscale')) { box.classList.add('intro'); FS.waIntroDone = true; }
   for (const [b, list] of bins) {
     list.sort((a, c) => (a.player === FS.me) - (c.player === FS.me) || FS.waVal(a) - FS.waVal(c)).forEach((p, i) => {
-      const d = document.createElement('i'); d.style.left = x(b) + '%'; d.style.setProperty('--i', i); d.style.background = FS.tierColor(FS.waVal(p));
+      const d = document.createElement('i'); d.style.left = x(b) + '%'; d.style.setProperty('--i', i); d.style.setProperty('--c', b - firstCol); d.style.background = FS.tierColor(FS.waVal(p));
       d.dataset.player = p.player;
       if (p.player === FS.me) {
         d.className = 'me';
@@ -1695,6 +1817,14 @@ FS.openInRankings = (name, mode = 'overall') => {
   requestAnimationFrame(() => { const row = document.querySelector('#lb-' + mode + ' tr[data-key="' + encodeURIComponent(name) + '"]'); if (row) row.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
 };
 document.addEventListener('pointerdown', (e) => { FS.waTouch = e.pointerType === 'touch'; }, true);
+/* Cards tilt a little toward the mouse */
+document.addEventListener('pointermove', (e) => {
+  if (e.pointerType !== 'mouse') return;
+  const c = e.target.closest && e.target.closest('.fp-card'); if (!c) return;
+  const r = c.getBoundingClientRect(), px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5;
+  c.style.setProperty('--ry', (px * 14).toFixed(2) + 'deg'); c.style.setProperty('--rx', (-py * 12).toFixed(2) + 'deg');
+});
+document.addEventListener('pointerout', (e) => { const c = e.target.closest && e.target.closest('.fp-card'); if (c && !c.contains(e.relatedTarget)) { c.style.removeProperty('--rx'); c.style.removeProperty('--ry'); } });
 document.addEventListener('pointerover', (e) => { const d = e.target.closest && e.target.closest('.fp-wa-chart .fp-strip > i'); if (d && e.pointerType === 'mouse') FS.waTip(d); });
 document.addEventListener('pointerout', (e) => { const d = e.target.closest && e.target.closest('.fp-wa-chart .fp-strip > i'); if (d && e.pointerType === 'mouse') FS.waHide(d.closest('.fp-strip')); });
 document.addEventListener('click', (e) => {
@@ -1710,39 +1840,45 @@ dash.draw('wa-you', (el) => {
   el.replaceChildren();
   const all = FS.rows('players'); if (!all.length) return;
   const me = FS.me ? all.find((p) => p.player === FS.me) : null, label = FS.waLabel();
-  if (!FS.me) { el.textContent = 'Type your FRSim username above, and your dot lights up in yellow.'; return; }
+  if (!FS.me) { el.textContent = 'Type your FRSim username above to get your driver card and see where you stand.'; return; }
   if (!me) { el.textContent = 'No ranked driver called "' + FS.me + '". Check the spelling, or look in Tournaments.'; return; }
+  // Your card on the left; it flips in when the name changes
+  const side = document.createElement('div'); side.className = 'fp-wa-cardcol';
+  const card = FS.cardEl(me); if (FS.waCardFor !== me.player) { card.classList.add('flip'); FS.waCardFor = me.player; }
+  side.append(card);
+  const info = document.createElement('div'); info.className = 'fp-wa-info';
+  const acts = document.createElement('div'); acts.className = 'fp-wa-acts';
+  const cp = document.createElement('button'); cp.type = 'button'; cp.className = 'fp-copylink'; cp.textContent = 'Copy link'; cp.addEventListener('click', () => FS.copy(FS.driverLink(me.player), cp));
+  acts.append(FS.cardBtn(me), cp, FS.waOpen(me.player, 'See your full card in Rankings'));
   const P = FS.waRows(), at = P.findIndex((p) => p.player === me.player);
   if (at < 0) {
     const why = FS.waMode === 'overall' ? (FS.shortText(me) || 'not ranked') : 'a ' + label + ' rank needs ' + window.FP_OVR.MODE_MIN_GAMES + ' ' + label + ' games';
-    el.append(me.player + ' isn\'t on the ' + label + ' board yet: ' + why + '. ', FS.waOpen(me.player, 'See your card in Rankings'));
-    return;
+    const t = document.createElement('p'); t.className = 'fp-wa-line'; t.textContent = me.player + ' isn\'t on the ' + label + ' board yet: ' + why + '.';
+    info.append(t, acts); el.append(side, info); return;
   }
   const v = FS.waVal(me), below = P.filter((p) => FS.waVal(p) < v).length;
   const pct = Math.round(100 * below / Math.max(1, P.length - 1));
-  const head = document.createElement('div'); head.className = 'fp-wa-head';
-  const big = document.createElement('b'); big.className = 'fp-wa-big'; big.textContent = v; big.style.color = FS.tierColor(v);
   const t = document.createElement('div'); t.className = 'fp-wa-line';
   const line = document.createElement('span'); const rk = FS.medal(document.createElement('b'), at + 1); rk.textContent = '#' + (at + 1);
-  line.append(me.player + ' is ', rk, ' of ' + P.length + (FS.waMode === 'overall' ? '' : ' in ' + label) + ', ahead of ' + pct + '% of ranked drivers.');
+  const o = document.createElement('b'); o.textContent = v; o.style.color = FS.tierColor(v);
+  line.append(me.player + ' is ', rk, ' of ' + P.length + (FS.waMode === 'overall' ? '' : ' in ' + label) + ' at ', o, ' OVR, ahead of ' + pct + '% of ranked drivers.');
   t.append(line);
   // This week's change is tracked for Overall only
   if (FS.waMode === 'overall' && me.ovrDelta7 != null) { const w = document.createElement('span'); w.className = 'fp-wa-week'; w.append(FS.delta(me.ovrDelta7), ' this week', FS.spark(me.ovrHist)); t.append(w); }
-  const sub = document.createElement('small'); sub.append(FS.waOpen(me.player, 'See your full card in Rankings')); t.append(sub);
-  head.append(big, t);
   // Who you can catch, and who is catching you: the gap is the OVR between you
   const near = document.createElement('ol'); near.className = 'fp-wa-near'; near.setAttribute('aria-label', 'Drivers around you');
   for (const p of P.slice(Math.max(0, at - 3), at + 4)) {
     const li = document.createElement('li'); if (p.player === me.player) li.className = 'me';
     const r = document.createElement('span'); r.className = 'r'; r.textContent = '#' + FS.waRank(p);
     const n = document.createElement('button'); n.type = 'button'; n.className = 'n'; n.textContent = p.player; n.addEventListener('click', () => FS.openInRankings(p.player, FS.waMode));
-    const o = document.createElement('span'); o.className = 'o'; o.textContent = FS.waVal(p); o.style.color = FS.tierColor(FS.waVal(p));
+    const ov = document.createElement('span'); ov.className = 'o'; ov.textContent = FS.waVal(p); ov.style.color = FS.tierColor(FS.waVal(p));
     const g = document.createElement('span'); g.className = 'g';
     const gap = Math.round((FS.waVal(p) - v) * 10) / 10;
     g.textContent = p.player === me.player ? 'you' : gap > 0 ? '+' + gap + ' to pass' : gap < 0 ? Math.abs(gap) + ' behind you' : 'level';
-    li.append(r, n, o, g); near.append(li);
+    li.append(r, n, ov, g); near.append(li);
   }
-  el.append(head, near);
+  info.append(t, near, acts);
+  el.append(side, info);
 });
 FS.waOpen = (name, text) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'fp-whylink'; b.textContent = text; b.addEventListener('click', () => FS.openInRankings(name, FS.waMode)); return b; };
 // What a mode OVR is made of: the shares, as recipe bars (60/40 is the owner's spec). Team modes mix in win strength (25%
