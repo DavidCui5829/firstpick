@@ -71,6 +71,12 @@ foreach ($sz in $cfg.seasons) { $f = "$b\seasons\$($sz.id)\players.json"; if (-n
 # Prediction check results (written by build/cloud/predict.mjs on GitHub)
 $pj = if (Test-Path "$b\data\predictions.json") { [System.IO.File]::ReadAllText("$b\data\predictions.json").Trim() } else { 'null' }
 [System.IO.File]::WriteAllText("$root\js\predictions.js", "window.FP_PRED = $pj;`n", $enc)
+# Fun stats from the saved match feed (pipeline/feed-stats.js): unique ranked matches, each once, and per-driver streaks,
+# single-game records and the like. Needs node; without it (or without a feed) the site leaves those parts out.
+$fj = "$root\js\feed-stats.js"; $none = "window.FP_MATCHES = null;`nwindow.FP_FUN = null;`n"
+$node = (Get-Command node -ErrorAction SilentlyContinue).Source; if (-not $node -and (Test-Path "$env:ProgramFiles\nodejs\node.exe")) { $node = "$env:ProgramFiles\nodejs\node.exe" }
+[System.IO.File]::WriteAllText($fj, $none, $enc)
+if ($node -and (Test-Path "$b\feed")) { & $node "$b\pipeline\feed-stats.js" $fj | Out-Null; if ($LASTEXITCODE) { [System.IO.File]::WriteAllText($fj, $none, $enc) } }
 $seasonInfo = [ordered]@{ current = [string]$cfg.current; withData = $withData; seasons = @($cfg.seasons | ForEach-Object { [ordered]@{ id = [string]$_.id; name = $_.name; status = $_.status; ranks = $_.ranks; start = $_.start; ends = $_.ends; ended = $_.ended } }) } | ConvertTo-Json -Compress -Depth 4
 $setList = ($sets | ForEach-Object { "'$_'" }) -join ','
 # The seasons are joined once here (build/combine.js runs js/seasons.js in Node), so visitors load one data file and their
@@ -103,6 +109,7 @@ $seasonLoad
   <script src="pipeline/ovr.js?v=$(Ver 'pipeline\ovr.js')"></script>
   <script src="js/seasons.js?v=$(Ver 'js\seasons.js')"></script>
   <script src="js/predictions.js?v=$(Ver 'js\predictions.js')"></script>
+  <script src="js/feed-stats.js?v=$(Ver 'js\feed-stats.js')"></script>
 "@
 
 $html = @"

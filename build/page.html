@@ -563,13 +563,16 @@ section[id], [data-lb] { scroll-margin-top: 110px; }
     <section class="fp-pagehead"><div><h2>How it works</h2><p class="fs-muted fp-tip">Click any stat name on the site to see what it means.</p></div></section>
     <section class="fs-head" id="about-how">
       <div class="fs-key fp-how">
-        <div class="fp-how-row"><h3>What a mode OVR is made of<small>The same in 1v1, 2v2 and 3v3.</small></h3><div data-draw="howmix" data-source="meta"></div></div>
-        <div class="fp-how-row"><h3>Who you play<small>Each game is judged against what both sides were expected to do.</small></h3><div data-draw="howresults" data-source="meta"></div></div>
+        <div class="fp-how-row"><h3>What a mode OVR is made of<small>The same in 1v1, 2v2 and 3v3.</small><a href="#about" class="fp-deeplink" data-deep="1v1 / 2v2 / 3v3">Go more in depth</a></h3><div data-draw="howmix" data-source="meta"></div></div>
+        <div class="fp-how-row"><h3>Who you play<small>Each game is judged against what both sides were expected to do.</small><a href="#about" class="fp-deeplink" data-deep="Results">Go more in depth</a></h3><div data-draw="howresults" data-source="meta"></div></div>
         <div class="fp-how-row"><h3>Step by step</h3><div data-draw="howexample" data-source="players"></div></div>
-        <div class="fp-how-row"><h3>Overall<small>A mode with few games counts closer to 75.</small></h3><div data-draw="howoverall" data-source="meta"></div></div>
-        <div class="fp-how-row"><h3>Newer games count more</h3><div data-draw="howdecay" data-source="meta"></div></div>
-        <div class="fp-how-row"><h3>Not counted</h3><div class="fp-nots"><span><s>FRSim rating</s><small>shown, not used</small></span><span><s>Feeding</s><small>shown, not used yet</small></span><span><s>Blocks</s><small>points stopped count instead</small></span></div></div>
-        <div class="fp-how-row"><h3>To get a rank</h3><div data-draw="howgates" data-source="meta"></div></div>
+        <div class="fp-how-row"><h3>Overall<small>The most complete driver.</small><a href="#about" class="fp-deeplink" data-deep="Overall OVR">Go more in depth</a></h3><div>
+          <p class="fp-how-note">1v1, 2v2 and 3v3 are three different games, so each counts the same: a third of your Ranked OVR. No mode counts more than another. A high Overall means you are strong in all three. Great at one mode only? Look at that mode's board, where you rank on that mode alone. A mode with few games counts closer to 75.</p>
+          <div data-draw="howoverall" data-source="meta"></div>
+        </div></div>
+        <div class="fp-how-row"><h3>Newer games count more<a href="#about" class="fp-deeplink" data-deep="Age">Go more in depth</a></h3><div data-draw="howdecay" data-source="meta"></div></div>
+        <div class="fp-how-row"><h3>Not counted<a href="#about" class="fp-deeplink" data-deep="Rating">Go more in depth</a></h3><div class="fp-nots"><span><s>FRSim rating</s><small>shown, not used</small></span><span><s>Feeding</s><small>shown, not used yet</small></span><span><s>Blocks</s><small>points stopped count instead</small></span></div></div>
+        <div class="fp-how-row"><h3>To get a rank<a href="#about" class="fp-deeplink" data-deep="Overall rank">Go more in depth</a></h3><div data-draw="howgates" data-source="meta"></div></div>
         <div class="fp-how-row"><h3>Does it pick winners?</h3><div data-draw="howcheck" data-source="players eventQuals eventPlayoffs"></div></div>
         <details class="fp-built">
           <summary>The full details</summary>
@@ -592,7 +595,7 @@ section[id], [data-lb] { scroll-margin-top: 110px; }
     </section>
     <section class="fs-head" id="about-stats">
       <h2>Every stat explained</h2>
-      <div class="fp-glosses" data-draw="glossary"></div>
+      <div class="fp-glossary" data-draw="glossary"></div>
     </section>
     <section class="fs-head" id="about-smurfs">
       <h2>Left out as likely smurfs</h2>
@@ -1743,8 +1746,12 @@ FS.lb = (tb, mode, draw) => {
 dash.draw('lb-note', (el) => {
   const P = FS.rows('players');
   const out = P.filter((p) => !p.rankable).length;
-  // One short line: who is on the boards (How it works has the other game counts), and that a search finds everyone else
-  el.textContent = P.length ? 'Drivers with ' + FS.MIN_GAMES + '+ ranked games.' + (out ? ' Search finds the ' + out + ' others.' : '') : '';
+  // What this board means (Overall: the most complete driver, every mode counting the same; a mode tab: that mode alone),
+  // who is on it (How it works has the other game counts), and that a search finds everyone else
+  const what = (FS.mode || 'overall') === 'overall'
+    ? 'Overall ranks the most complete drivers: 1v1, 2v2 and 3v3 are different games, so each counts a third. For the best at one mode, pick its tab.'
+    : 'The best at ' + FS.mode + ' alone. A ' + FS.mode + ' rank needs ' + window.FP_OVR.MODE_MIN_GAMES + ' ' + FS.mode + ' games.';
+  el.textContent = P.length ? what + ' Drivers with ' + FS.MIN_GAMES + '+ ranked games.' + (out ? ' Search finds the ' + out + ' others.' : '') : '';
 });
 // The box a board scrolls in (its own when it has a height limit), so new rows come in before its bottom shows
 FS.scrollBox = (el) => { const box = el.closest('.fs-scroll'); if (!box) return null; const cs = getComputedStyle(box); return /(auto|scroll)/.test(cs.overflowY) && cs.maxHeight !== 'none' ? box : null; };
@@ -1790,7 +1797,8 @@ dash.draw('detail', (el) => {
   const hl = document.createElement('div'); FS.quick(hl, p);
   const rt = document.createElement('h3'); rt.className = 'fp-subhead'; rt.textContent = 'Robots';
   robotsWrap.prepend(rt);
-  el.append(head, modes, hl, FS.people3(p), robotsWrap);
+  const fun = FS.funPanel(p);
+  el.append(head, modes, hl, FS.people3(p), ...(fun ? [fun] : []), robotsWrap);
 });
 
 dash.draw('leaders', (el) => {
@@ -1850,7 +1858,13 @@ FS.FUN_ICONS = {
   robot: '<rect x="5" y="8" width="14" height="11" rx="2"/><path d="M12 4v4M9 16h6M9 12.5h.5M14.5 12.5h.5"/>',
   gauge: '<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/>',
   lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
-  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9S9.5 5.5 12 3z"/>'
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9S9.5 5.5 12 3z"/>',
+  calendar: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+  ball: '<circle cx="12" cy="12" r="8"/><path d="M12 4c3 3 3 13 0 16M12 4c-3 3-3 13 0 16M4.5 9h15M4.5 15h15"/>',
+  up: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+  down: '<path d="M3 7l6 6 4-4 8 8"/><path d="M15 17h6v-6"/>',
+  weight: '<path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/>',
+  form: '<path d="M4 18V12M9 18V6M14 18v-8M19 18V9"/>'
 };
 FS.funIcon = (k) => { const s = document.createElement('span'); s.className = 'ic'; s.setAttribute('aria-hidden', 'true'); s.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + FS.FUN_ICONS[k] + '</svg>'; return s; };
 // Count a big number up from 0 the first time it shows (skipped when the system asks for less motion)
@@ -1864,10 +1878,16 @@ FS.countUp = (b, n, fmt) => {
 dash.draw('fun-totals', (el) => {
   el.replaceChildren();
   const P = FS.rows('players'); if (!P.length) return;
-  const hours = P.reduce((t, p) => t + (p.hoursPlayed || 0), 0), games = P.reduce((t, p) => t + FS.funSum(p, 'games'), 0);
+  const hours = P.reduce((t, p) => t + (p.hoursPlayed || 0), 0);
   const robots = new Set(FS.rows('robots').map((r) => r.robot)).size, animate = FS.seen('fun-totals') && !FS.funCounted;
   if (animate) FS.funCounted = true;
-  for (const [v, k, ic, acc] of [[P.length, 'drivers tracked', 'users', '#3d84fa'], [Math.round(hours), 'hours played, all added up', 'clock', '#ebab08'], [games, 'ranked games, all added up', 'target', '#1bd4b7'], [robots, 'different robots driven', 'robot', '#5fd37f']]) {
+  // Matches are counted once each (from the match feed at build time). Adding up every driver's own games would count a
+  // 2v2 up to 4 times and a 3v3 up to 6 times.
+  const M = window.FP_MATCHES, since = M && M.from ? new Date(M.from).toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' }) : null;
+  const tiles = [[P.length, 'drivers tracked', 'users', '#3d84fa'], [Math.round(hours), 'hours played, all added up', 'clock', '#ebab08']];
+  if (M && M.ranked) tiles.push([M.ranked, 'ranked matches since ' + since + ', each counted once', 'target', '#1bd4b7']);
+  tiles.push([robots, 'different robots driven', 'robot', '#5fd37f']);
+  for (const [v, k, ic, acc] of tiles) {
     const t = document.createElement('div'); t.className = 'fp-fun-total'; t.style.setProperty('--acc', acc);
     const b = document.createElement('b'); if (animate) FS.countUp(b, v, FS.fmt); else b.textContent = FS.fmt(v);
     const s = document.createElement('span'); s.textContent = k;
@@ -1892,12 +1912,16 @@ dash.draw('fun-stats', (el) => {
     });
     return w;
   };
-  // Sections, each in one FRSim accent color
-  const SECTIONS = { grind: ['The grind', '#ebab08'], skill: ['Skill', '#1bd4b7'], rivals: ['Rivals', '#f14445'], team: ['Teammates', '#3d84fa'], robots: ['Robots', '#5fd37f'], world: ['Around the world', '#bebebe'] };
+  // Sections, each in one FRSim accent color (Streaks in FRSim's pumpkin orange, records in podium gold). The match-feed
+  // sections say where their numbers come from.
+  const FEED_NOTE = 'Since ' + (window.FP_MATCHES && window.FP_MATCHES.from ? new Date(window.FP_MATCHES.from).toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' }) : 'Nov 17') + ', ranked games only.';
+  const SECTIONS = { streaks: ['Streaks', '#f06a12', FEED_NOTE], records: ['Single-game records', '#f0c13e', FEED_NOTE], grind: ['The grind', '#cc8553'], skill: ['Skill', '#1bd4b7'],
+    rivals: ['Rivals', '#f14445'], team: ['Teammates', '#3d84fa'], robots: ['Robots', '#5fd37f'], world: ['Around the world', '#bebebe'] };
   const grids = {};
-  for (const [k, [name, acc]] of Object.entries(SECTIONS)) {
+  for (const [k, [name, acc, note]] of Object.entries(SECTIONS)) {
     const s = document.createElement('section'); s.className = 'fp-fun-sec'; s.style.setProperty('--acc', acc);
     const h = document.createElement('h3'); h.className = 'fp-fun-sech'; h.textContent = name;
+    if (note) { const n = document.createElement('small'); n.textContent = note; h.append(n); }
     const g = document.createElement('div'); g.className = 'fp-fun-grid';
     s.append(h, g); grids[k] = g; s.hidden = true; el.append(s);
   }
@@ -1946,13 +1970,42 @@ dash.draw('fun-stats', (el) => {
     return [...best.values()].sort((x, y) => score(y) - score(x)).slice(0, 5);
   };
 
+  // From the match feed (feed-stats.js at build time): every ranked game since Nov 17, each once, under current names
+  const FF = (window.FP_FUN && window.FP_FUN.d) || {}, hasFeed = Object.keys(FF).length > 0;
+  const dShort = (d) => (d ? new Date(d + 'T00:00:00Z').toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' }) : '');
+  // The 5 biggest (or smallest) of one feed number; ties go to the hotter current streak, then more games
+  const ftop = (get, keep = (x) => x > 0, low = false) => Object.entries(FF).filter(([n]) => known.has(n)).map(([n, o]) => [n, o, get(o)])
+    .filter(([, , x]) => x != null && Number.isFinite(x) && keep(x)).sort((a, b) => (low ? a[2] - b[2] : b[2] - a[2]) || b[1].cs - a[1].cs || b[1].g - a[1].g).slice(0, 5);
+  const feach = (list, f) => list.map(([n, o, x]) => Object.assign({ names: [n], n: x }, f(x, o)));
+  const wins20 = (o) => (o.f20.length >= 20 ? (o.f20.match(/W/g) || []).length : null);
+  if (hasFeed) {
+    // Streaks
+    card('streaks', 'flame', 'On fire', 'Longest win streak going right now.', feach(ftop((o) => o.cs), (x) => ({ value: x, unit: x === 1 ? 'win in a row' : 'wins in a row', note: 'still going' })));
+    card('streaks', 'snow', 'Cold streak', 'Longest losing streak going right now.', feach(ftop((o) => o.cs, (x) => x < 0, true), (x) => ({ n: -x, value: -x, unit: x === -1 ? 'loss in a row' : 'losses in a row', note: 'still going' })));
+    card('streaks', 'zap', 'Unstoppable', 'Longest win streak since Nov 17.', feach(ftop((o) => o.ws), (x, o) => ({ value: x, unit: 'wins in a row', note: o.cs === x ? 'still going' : 'ended ' + dShort(o.wsD) })));
+    card('streaks', 'down', 'Rough patch', 'Longest losing streak since Nov 17.', feach(ftop((o) => o.ls), (x, o) => ({ value: x, unit: 'losses in a row', note: -o.cs === x ? 'still going' : 'ended ' + dShort(o.lsD) })));
+    card('streaks', 'form', 'In form', 'Most wins in their last 20 ranked games.', feach(ftop(wins20), (x, o) => ({ value: x + '-' + (o.f20.match(/L/g) || []).length, note: 'in their last 20 games' })));
+  }
+  // Single-game records
+  card('records', 'star', 'High score', 'Best score in a single match, from their FRSim profile.', each(top5((p) => p.highScore), (x) => ({ value: fmt(x), unit: 'points' })));
+  if (hasFeed) {
+    card('records', 'target', 'Point explosion', 'Most points by one driver in a ranked game.', feach(ftop((o) => o.pts), (x, o) => ({ value: fmt(x), unit: 'points', note: o.ptsM + ' · ' + dShort(o.ptsD) })));
+    card('records', 'shield', 'The wall', 'Most blocks in one ranked game.', feach(ftop((o) => o.blk), (x, o) => ({ value: x, unit: 'blocks', note: dShort(o.blkD) })));
+    card('records', 'ball', 'Fuel line', 'Most fuel fed to teammates in one game. Passing is tracked since Dec 1.', feach(ftop((o) => o.fed), (x, o) => ({ value: x, unit: 'fuel fed', note: dShort(o.fedD) })));
+    card('records', 'up', 'Blowout', 'Biggest winning margin in one ranked game.', feach(ftop((o) => o.bw), (x, o) => ({ value: '+' + fmt(x), unit: 'points', note: o.bwM + ' · ' + dShort(o.bwD) })));
+    card('records', 'clock', 'Clutch gene', 'Most wins by under 3% of the points.', feach(ftop((o) => o.cl), (x, o) => ({ value: x, unit: 'close wins', note: 'of ' + fmt(o.w) + ' wins' })));
+  }
   // The grind
   card('grind', 'clock', 'The grinder', 'Most hours played.', each(top5((p) => p.hoursPlayed), (x) => ({ value: fmt(x), unit: 'hours' })));
   card('grind', 'users', 'Social butterfly', 'Most different players met in games.', each(top5((p) => p.playersMet), (x) => ({ value: fmt(x), unit: 'players' })));
   card('grind', 'trophy', 'Win collector', 'Most ranked wins, every mode added up.', each(top5((p) => FS.funSum(p, 'wins')), (x, p) => ({ value: fmt(x), unit: 'wins', note: fmt(FS.funSum(p, 'games')) + ' games played' })));
   card('grind', 'equals', 'Draw magnet', 'Most games that ended in a draw.', each(top5((p) => FS.funSum(p, 'draws')), (x) => ({ value: x, unit: x === 1 ? 'draw' : 'draws' })));
+  if (hasFeed) {
+    card('grind', 'calendar', 'Marathon', 'Most ranked games in one day.', feach(ftop((o) => o.md), (x, o) => ({ value: x, unit: 'games', note: dShort(o.mdD) })));
+    card('grind', 'calendar', 'Every day', 'Most days with a ranked game since Nov 17.', feach(ftop((o) => o.days), (x, o) => ({ value: x, unit: 'days', note: fmt(o.g) + ' games' })));
+    card('grind', 'crown', 'Perfect day', 'Most wins in one day without a loss.', feach(ftop((o) => o.pd), (x, o) => ({ value: x + '-0', note: dShort(o.pdD) })));
+  }
   // Skill
-  card('skill', 'star', 'High score', 'Best score in a single match.', each(top5((p) => p.highScore), (x) => ({ value: fmt(x), unit: 'points' })));
   card('skill', 'shield', 'Hard to beat', 'Best win rate with 100+ ranked games.', each(top5((p) => { const g = FS.funSum(p, 'games'); return g >= 100 ? Math.round(1000 * FS.funSum(p, 'wins') / g) / 10 : null; }), (x, p) => ({ value: x + '%', note: FS.funSum(p, 'wins') + '-' + FS.funSum(p, 'losses') + ' record' })));
   // The MVP rate comes from the games with full score details (marginGames), so it needs 20 of those to count
   card('skill', 'crown', 'MVP magnet', 'MVP most often in 3v3, 20+ 3v3 games with full scores.', each(top5((p) => (p.m3_marginGames >= 20 ? p.m3_mvpRate : null)), (x, p) => ({ value: x + '%', unit: 'of games', note: 'in ' + p.m3_marginGames + ' 3v3 games with full scores' })));
@@ -1961,7 +2014,8 @@ dash.draw('fun-stats', (el) => {
     const m = [['1v1', p.m1_skill], ['2v2', p.m2_skill], ['3v3', p.m3_skill]].sort((a, b) => b[1] - a[1]);
     return { value: x, unit: 'OVR apart', note: 'best in ' + m[0][0] + ' (' + m[0][1] + '), weakest in ' + m[2][0] + ' (' + m[2][1] + ')' };
   }));
-  card('skill', 'snow', 'Ice cold', 'Most 1v1 rating lost over their last 20 games.', each(top5((p) => p.m1_trend, (x) => x < 0, true), (x) => ({ value: '−' + Math.abs(x), unit: 'rating' })));
+  card('skill', 'down', 'Rating slide', 'Most 1v1 rating lost over their last 20 games.', each(top5((p) => p.m1_trend, (x) => x < 0, true), (x) => ({ value: '−' + Math.abs(x), unit: 'rating' })));
+  if (hasFeed) card('skill', 'weight', 'Carry job', 'Biggest share of their team\'s points in 2v2 and 3v3, 30+ games.', feach(ftop((o) => (o.carryN >= 30 ? o.carry : null)), (x, o) => ({ value: '+' + Math.round(100 * (x - 1)) + '%', unit: 'over an even share', note: 'in ' + o.carryN + ' team games' })));
   // Rivals
   card('rivals', 'swords', 'Longest rivalry', 'Most games played against each other.', pairs(FS.rows('rivals'), 'player', 'opponent', (r) => (r.wins || 0) + (r.losses || 0)).map((r) => {
     const lead = r.wins === r.losses ? 'dead even at ' + r.wins + '-' + r.losses : (r.wins > r.losses ? r.player + ' leads ' + r.wins + '-' + r.losses : r.opponent + ' leads ' + r.losses + '-' + r.wins);
@@ -1987,12 +2041,82 @@ dash.draw('fun-stats', (el) => {
     card('robots', 'gauge', 'Most driven robot', 'Games in each robot, every driver added up.', [...byRobot].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([n, c]) => ({ names: [n], n: c, value: fmt(c), unit: 'games' })));
     card('robots', 'lock', 'One-robot wonder', 'Biggest share of games in one robot, 100+ games.', [...perDriver].filter(([n, d]) => d.total >= 100 && known.has(n)).map(([n, d]) => [n, d, Math.round(100 * d.top.timesPlayed / d.total)])
       .sort((a, b) => b[2] - a[2] || b[1].total - a[1].total).slice(0, 5).map(([n, d, s]) => ({ names: [n], n: s, value: s + '%', unit: 'in one robot', note: d.top.robot })));
+    if (hasFeed) card('robots', 'robot', 'Robot collector', 'Most different robots driven since Nov 17.', feach(ftop((o) => o.rb), (x, o) => ({ value: x, unit: 'robots', note: fmt(o.g) + ' games' })));
   }
   { // Where the drivers play from
     const g = new Map(); for (const p of P) if (p.region) g.set(p.region, (g.get(p.region) || 0) + 1);
     card('world', 'globe', 'Where everyone plays', 'Drivers on the board by region.', [...g].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([r, c]) => ({ names: [FS.REGION_NAMES[r] || r], n: c, value: c, unit: c === 1 ? 'driver' : 'drivers' })));
   }
 });
+
+/* A driver's own fun stats, on their card in Rankings: tiles in the Fun stats colors (streaks orange, records gold, the
+   grind bronze), each with where the driver ranks among everyone. Feed numbers count ranked games since Nov 17. */
+FS.funRank = (id, get, v, low = false) => {
+  FS._funRanks = FS._funRanks || new Map();
+  if (!FS._funRanks.has(id)) FS._funRanks.set(id, get().filter((x) => x != null && Number.isFinite(x)));
+  const vals = FS._funRanks.get(id); return { r: 1 + vals.filter((x) => (low ? x < v : x > v)).length, of: vals.length };
+};
+FS.funPanel = (p) => {
+  const F = (window.FP_FUN && window.FP_FUN.d) || {}, o = F[p.player] || null;
+  const P = FS.rows('players'), feedVals = (k, keep = () => true) => () => Object.values(F).map((x) => x[k]).filter((x) => x != null && keep(x));
+  const profVals = (k) => () => P.map((x) => x[k]);
+  const dShort = (d) => (d ? new Date(d + 'T00:00:00Z').toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' }) : '');
+  const tiles = [];
+  const tile = (acc, icon, label, value, unit, sub, rank, extra, cls) => tiles.push({ acc, icon, label, value, unit, sub, rank, extra, cls });
+  const STREAK = '#f06a12', COLD = '#3d84fa', REC = '#f0c13e', GRIND = '#cc8553';
+  if (o) {
+    if (o.cs > 0) tile(STREAK, 'flame', 'Hot streak', o.cs, o.cs === 1 ? 'win in a row' : 'wins in a row', 'still going', FS.funRank('csHot', feedVals('cs', (x) => x > 0), o.cs), null, o.cs >= 5 ? 'blaze' : '');
+    else if (o.cs < 0) tile(COLD, 'snow', 'Cold streak', -o.cs, o.cs === -1 ? 'loss in a row' : 'losses in a row', 'still going', FS.funRank('csCold', feedVals('cs', (x) => x < 0), o.cs, true));
+    else tile(STREAK, 'flame', 'Streak', '—', '', 'last game was a draw');
+    tile(STREAK, 'zap', 'Best win run', o.ws, 'wins', o.cs === o.ws ? 'still going' : 'ended ' + dShort(o.wsD), FS.funRank('ws', feedVals('ws'), o.ws));
+    // Ranked shortest first: #1 has the shortest worst run
+    tile(STREAK, 'down', 'Worst losing run', o.ls, o.ls === 1 ? 'loss' : 'losses', o.ls ? 'ended ' + dShort(o.lsD) : 'never lost', FS.funRank('ls', feedVals('ls'), o.ls, true));
+    if (o.f20) {
+      const w = (o.f20.match(/W/g) || []).length, l = (o.f20.match(/L/g) || []).length;
+      const strip = document.createElement('span'); strip.className = 'fp-form'; strip.setAttribute('aria-label', 'Last ' + o.f20.length + ' games, oldest first: ' + o.f20);
+      for (const c of o.f20) { const i = document.createElement('i'); i.className = c === 'W' ? 'w' : c === 'L' ? 'l' : 'd'; strip.append(i); }
+      tile(STREAK, 'form', 'Last ' + o.f20.length + ' games', w + '-' + l, '', 'oldest first', o.f20.length >= 20 ? FS.funRank('f20', () => Object.values(F).filter((x) => x.f20 && x.f20.length >= 20).map((x) => (x.f20.match(/W/g) || []).length), w) : null, strip);
+    }
+    if (o.pts != null) tile(REC, 'target', 'Points record', FS.fmt(o.pts), 'points', 'in one game · ' + o.ptsM + ' · ' + dShort(o.ptsD), FS.funRank('pts', feedVals('pts'), o.pts));
+    if (o.blk != null) tile(REC, 'shield', 'Blocks record', o.blk, 'blocks', 'in one game · ' + dShort(o.blkD), FS.funRank('blk', feedVals('blk'), o.blk));
+    if (o.fed != null) tile(REC, 'ball', 'Fuel record', o.fed, 'fuel fed', 'in one game · ' + dShort(o.fedD), FS.funRank('fed', feedVals('fed'), o.fed));
+    if (o.bw != null) tile(REC, 'up', 'Biggest win', '+' + FS.fmt(o.bw), 'points', 'winning margin · ' + o.bwM + ' · ' + dShort(o.bwD), FS.funRank('bw', feedVals('bw'), o.bw));
+    tile(REC, 'clock', 'Clutch wins', o.cl, o.cl === 1 ? 'win' : 'wins', 'by under 3% of the points', FS.funRank('cl', feedVals('cl'), o.cl));
+  }
+  if (p.highScore) tile(REC, 'star', 'High score', FS.fmt(p.highScore), 'points', 'best single match, from FRSim', FS.funRank('hs', profVals('highScore'), p.highScore));
+  if (p.hoursPlayed) tile(GRIND, 'clock', 'Hours played', FS.fmt(p.hoursPlayed), 'hours', 'from FRSim', FS.funRank('hrs', profVals('hoursPlayed'), p.hoursPlayed));
+  if (p.playersMet) tile(GRIND, 'users', 'Players met', FS.fmt(p.playersMet), 'players', 'from FRSim', FS.funRank('met', profVals('playersMet'), p.playersMet));
+  if (o) {
+    tile(GRIND, 'calendar', 'Days played', o.days, 'days', FS.fmt(o.g) + ' ranked games', FS.funRank('days', feedVals('days'), o.days));
+    tile(GRIND, 'calendar', 'Busiest day', o.md, 'games', dShort(o.mdD), FS.funRank('md', feedVals('md'), o.md));
+    if (o.pd) tile(GRIND, 'crown', 'Perfect day', o.pd + '-0', '', dShort(o.pdD), FS.funRank('pd', feedVals('pd'), o.pd));
+    if (o.carryN >= 30) tile('#1bd4b7', 'weight', 'Carry', (o.carry >= 1 ? '+' : '−') + Math.abs(Math.round(100 * (o.carry - 1))) + '%', 'vs an even share', 'of team points, ' + o.carryN + ' team games', FS.funRank('carry', () => Object.values(F).filter((x) => x.carryN >= 30).map((x) => x.carry), o.carry));
+    tile('#5fd37f', 'robot', 'Robots driven', o.rb, 'robots', 'since Nov 17', FS.funRank('rb', feedVals('rb'), o.rb));
+  }
+  if (!tiles.length) return null;
+  const box = document.createElement('section'); box.className = 'fp-funp';
+  const head = document.createElement('div'); head.className = 'fp-funp-head';
+  const h = document.createElement('h3'); h.className = 'fp-subhead'; h.textContent = 'Fun stats';
+  const note = document.createElement('p'); note.className = 'fs-muted'; note.textContent = 'Streaks and records from ranked games since Nov 17. Just for fun: none of this changes OVR.';
+  const all = document.createElement('a'); all.href = '#stats'; all.className = 'fp-funp-all'; all.textContent = 'All fun stats →'; all.addEventListener('click', (e) => { e.preventDefault(); FS.go('stats'); });
+  head.append(h, all); box.append(head, note);
+  const grid = document.createElement('div'); grid.className = 'fp-funp-grid';
+  for (const t of tiles) {
+    const c = document.createElement('div'); c.className = 'fp-funp-tile' + (t.cls ? ' ' + t.cls : ''); c.style.setProperty('--acc', t.acc);
+    const top = document.createElement('div'); top.className = 'top';
+    const lbl = document.createElement('span'); lbl.className = 'lbl'; lbl.textContent = t.label;
+    top.append(FS.funIcon(t.icon), lbl);
+    if (t.rank && t.rank.of > 1) { const rk = FS.medal(document.createElement('span'), t.rank.r); rk.classList.add('rk'); rk.textContent = '#' + t.rank.r; const of = document.createElement('small'); of.textContent = ' of ' + FS.fmt(t.rank.of); rk.append(of); top.append(rk); }
+    const v = document.createElement('b'); v.className = 'val'; v.textContent = t.value;
+    if (t.unit) { const u = document.createElement('small'); u.textContent = t.unit; v.append(u); }
+    c.append(top, v);
+    if (t.extra) c.append(t.extra);
+    if (t.sub) { const s = document.createElement('span'); s.className = 'sub'; s.textContent = t.sub; c.append(s); }
+    grid.append(c);
+  }
+  box.append(grid);
+  return box;
+};
 
 /* Accuracy check, recalculated on every update: ranked skill against the last 3 official tournaments (which it never sees). */
 FS.accuracy = () => {
@@ -2379,9 +2503,9 @@ dash.draw('howcheck', (el) => {
 /* ===== Stat explanations: one plain-words entry per stat. Used by the click-to-explain popups and by "How it works". =====
    [section, name, explanation, other labels the same stat appears under] */
 FS.HELP_LIST = [
-  ['Overall', 'Overall OVR', 'Ranked OVR 70%, Tournament OVR 30%. With few tournament games, tournaments count less. No tournaments: Overall is your Ranked OVR.', ['Overall', 'Overall OVR', 'Average skill']],
+  ['Overall', 'Overall OVR', 'The most complete driver: strong in 1v1, 2v2 and 3v3 together. For the best at one mode, see that mode\'s board. Ranked OVR 70%, Tournament OVR 30%. With few tournament games, tournaments count less. No tournaments: Overall is your Ranked OVR.', ['Overall', 'Overall OVR', 'Average skill']],
   ['Overall', 'Overall rank', 'Your place among ranked drivers. You need 100+ ranked games to get a rank.', ['#']],
-  ['Overall', 'Ranked', 'Your three mode OVRs mixed equally. A mode with few games counts closer to average: 10 games count half. 70% of Overall.', ['Ranked OVR', 'Ranked skill']],
+  ['Overall', 'Ranked', 'Your three mode OVRs mixed equally. They are three different games, so none counts more than another. A mode with few games counts closer to average: 10 games count half. 70% of Overall.', ['Ranked OVR', 'Ranked skill']],
   ['Overall', 'Scoring OVR', 'Your scoring (Active) across the three modes, mixed equally.', ['Scoring overall']],
   ['Overall', 'Tournaments', 'OVR from official tournament games, worked out the same way as ranked. Newer tournaments count more. 30% of Overall, less with few tournament games.', ['Tournament OVR', 'Event score']],
   ['Overall', '1v1 / 2v2 / 3v3', 'Your OVR in that mode, from your last 75 games in 1v1 or your last 150 in 2v2 and 3v3.', ['1v1', '2v2', '3v3', '1v1 OVR', '2v2 OVR', '3v3 OVR', 'Skill', 'Mode OVR', 'Average Mode OVR']],
@@ -2464,6 +2588,237 @@ FS.HELP_LIST = [
 ];FS.HELP = {};
 for (const [sec, name, text, alt] of FS.HELP_LIST) for (const k of [name, ...(alt || [])]) FS.HELP[k.toLowerCase()] = { sec, name, text };
 FS.helpFor = (label) => FS.HELP[(label || '').replace(/\s+/g, ' ').trim().replace(/[:?]$/, '').toLowerCase()] || null;
+/* ===== "Go more in depth": a longer, plain explanation per stat, opened from the stat list in How it works and from
+   every stat's popup. Each entry is [heading, text] parts. Numbers come from the model (window.FP_OVR) where it has
+   them, so the text stays right when the model changes. ===== */
+FS.deepText = () => {
+  const O = window.FP_OVR || {}, W = O.RANKED_WINDOW || {}, B = O.BORROW || {}, E = (O.ELITE_DEF || {})['1v1'] || [95, 1];
+  const half = O.RANKED_HALF_LIFE, tHalf = O.TOURNAMENT_HALF_LIFE, tPull = O.TOURNAMENT_PULL, rw = O.rankedWeight;
+  const tPct = Math.round(100 * (1 - rw)), rPct = Math.round(100 * rw), win = Math.round(100 * ((O.WIN_WEIGHT || {})['2v2'] || 0));
+  const notOvr = 'It is not part of OVR.';
+  return {
+    'Overall OVR': [
+      ['How it\'s worked out', 'Overall mixes your Ranked OVR (' + rPct + '%) and your Tournament OVR (' + tPct + '%). The tournament share shrinks when you have few tournament games: it is ' + tPct + '% x games / (games + ' + tPull + '), with newer tournaments counting more. With no tournaments, Overall is just your Ranked OVR.'],
+      ['What it means', 'Overall shows the most complete driver. 1v1, 2v2 and 3v3 are different games, so each counts the same. A high Overall means you are strong in all three. A driver who is the best at one mode can sit lower here and still top that mode\'s board.'],
+      ['Example', 'Ranked OVR 90 and Tournament OVR 80, with plenty of tournament games: 0.' + rPct + ' x 90 + 0.' + tPct + ' x 80 = ' + (rw * 90 + (1 - rw) * 80).toFixed(0) + '. With only ' + tPull + ' tournament games, tournaments count half as much (' + tPct / 2 + '%), so Overall is ' + ((1 - (1 - rw) / 2) * 90 + (1 - rw) / 2 * 80).toFixed(1) + '.']
+    ],
+    'Overall rank': [
+      ['How it\'s worked out', 'Drivers are sorted by Overall OVR. To get a rank you need ' + O.DISCOVER_GAMES + '+ ranked games in total (every mode and season, old names joined to the current one). ' + O.OVERALL_MIN_GAMES + ' of them must be scored games: games inside your recent windows, the ones OVR is built from.'],
+      ['Why', 'A few lucky games shouldn\'t put anyone on the board, and an OVR built on very few games can swing a lot. Drivers without a rank still have a card: search finds them.']
+    ],
+    'Ranked': [
+      ['How it\'s worked out', 'Ranked OVR is your 1v1, 2v2 and 3v3 OVRs, a third each. It uses each mode\'s own value, before Other modes is added, so nothing counts twice.'],
+      ['Few games and missing modes', 'A mode with few games counts less: it keeps games / (games + ' + O.MODE_PULL + ') of its distance from your missing-mode value, so ' + O.MODE_PULL + ' games count half. A mode you don\'t play counts as 75 plus ' + Math.round(100 * O.MISSING_KEEP) + '% of the way from 75 to your average in the modes you do play.'],
+      ['Example', 'You are 90 in 1v1 and 2v2 and never play 3v3. Your 3v3 counts as 75 + ' + O.MISSING_KEEP + ' x (90 - 75) = ' + (75 + O.MISSING_KEEP * 15) + ', so Ranked OVR is (90 + 90 + ' + (75 + O.MISSING_KEEP * 15) + ') / 3 = ' + ((180 + 75 + O.MISSING_KEEP * 15) / 3).toFixed(1) + '. Playing every mode well ranks above skipping one.'],
+      ['Why equal', 'They are three different games. None counts more than another.']
+    ],
+    'Scoring OVR': [
+      ['How it\'s worked out', 'Your Active part (scoring) from each mode, mixed like Ranked OVR: a third per mode, with a mode from few games counting less.'],
+      ['What it shows', 'Who puts up the most points across all three modes, with robots and opponents taken out. Defense, results and win strength are left out.']
+    ],
+    'Tournaments': [
+      ['How it\'s worked out', 'Official tournament games are scored the same way as ranked games: the points you add and stop, with robots and opponents taken out, then results against what was expected.'],
+      ['Newer tournaments count more', 'Every tournament counts, but its weight halves every ' + tHalf + ' days. The clock starts at the latest tournament, not today, so a quiet week between events doesn\'t fade them.'],
+      ['Share of Overall', tPct + '% when you have enough tournament games, less with few: ' + tPct + '% x games / (games + ' + tPull + '). The rest goes to Ranked OVR.']
+    ],
+    '1v1 / 2v2 / 3v3': [
+      ['Which games', 'Each mode OVR is built from your recent games in that mode: the last ' + W['1v1'] + ' in 1v1 and the last ' + W['2v2'] + ' in 2v2 and 3v3, from any season. Newer games count more: a game\'s weight halves every ' + half + ' days.'],
+      ['The steps', 'It starts at 75, the average top driver. Active (scoring) and Inactive (defense) make the starting OVR. Then Results, Win strength (2v2 and 3v3), Age and Other modes add or take away. It stays between 40 and 99.'],
+      ['The scale', '10 points is one standard step between drivers. Roughly 1 in 6 drivers is 10 or more above average.'],
+      ['Mode boards', 'A rank on a mode\'s board needs ' + O.MODE_MIN_GAMES + ' games in that mode.']
+    ],
+    'This week': [
+      ['How it\'s worked out', 'Your Overall OVR now minus your Overall OVR 7 days ago, from the history saved every day.'],
+      ['Good to know', 'When the scoring changes, the last 10 days are worked out again with the new model, so the change shows how you played, not a change in the formula.']
+    ],
+    'Last played': [
+      ['Where it comes from', 'The date of your latest ranked game in any mode.'],
+      ['Why it matters', 'If you stop playing, the Age step slowly lowers your mode OVRs: 0.5 a day older than usual, up to 30 days.']
+    ],
+    'Seasons combined': [
+      ['How it works', 'Every season counts as one ranking. Records add up across seasons, and each mode uses your latest ' + W['1v1'] + ' / ' + W['2v2'] + ' games from any season. Renamed drivers are joined under their current name.']
+    ],
+
+    'Rating': [
+      ['What it is', 'FRSim\'s own ranked rating, the number FRSim shows. It moves with every win and loss.'],
+      ['Why OVR leaves it out', 'OVR is built from what you did in games: points scored and stopped, against whom, with which robot. The rating is shown for reference and isn\'t part of OVR anywhere. The 1v1 win chance tool uses it a little (10%).']
+    ],
+    'Active': [
+      ['How it\'s worked out', 'Your scoring. All scored games in a mode are fit together: each side\'s points are explained by its drivers\' scoring, their robots, and the other side\'s defense. What is left is your own scoring, put on the OVR scale (75 = an average top driver).'],
+      ['Few games', 'A part from few games sits near 75: it keeps games / (games + ' + O.PART_PULL + ') of its distance. After 5 games it counts half.'],
+      ['Example', 'Two drivers both score 600 a game. One drives a robot that usually scores 650, the other one that usually scores 500. The second is far above their robot\'s usual, so they get the higher Active.'],
+      ['Share', '60% of the starting OVR. In 2v2 and 3v3, win strength takes ' + win + '% of the mode OVR, so Active ends up ' + Math.round(60 * (1 - win / 100)) + '%.']
+    ],
+    'Inactive': [
+      ['How it\'s worked out', 'Your defense: the points you stop (see Defense). Feeding will count here too, but its weight is 0 for now.'],
+      ['Elite 1v1 defense', 'In 1v1, the part of Inactive above ' + E[0] + ' counts double. Elite 1v1 defense decides more games than a plain 60/40 split shows. Example: Inactive 105 in 1v1 counts as 115.'],
+      ['Share', '40% of the starting OVR. In 2v2 and 3v3 that is ' + Math.round(40 * (1 - win / 100)) + '% of the mode OVR, after win strength.']
+    ],
+    'Defense': [
+      ['How it\'s worked out', 'How far below their usual your opponents score when they play you. Their usual already counts their robot and their own skill.'],
+      ['Team modes', 'In 2v2 and 3v3 there is no defense data per driver, only per side. So your team defense starts from ' + Math.round(100 * O.XDEF_RHO) + '% of your defense in your other modes, worth ' + O.XDEF_PULL + ' games, and team games move it from there.'],
+      ['New players', 'Players with very few games are taken as weak defenders until their games say otherwise. Players with 1-3 games score far under average, so treating them as average defenders flattered everyone who beat them.'],
+      ['Blocks', 'Blocks don\'t count. Points prevented do: a block that doesn\'t change the score doesn\'t help.']
+    ],
+    'Feeding': [
+      ['What it is', 'Fuel you pass to teammates per game, with your robot\'s usual passing taken out.'],
+      ['Why it doesn\'t count yet', 'FRSim only started recording passing on Dec 1, 2026. It is shown, but its weight in OVR is 0 for now. When it counts, it will gain weight as passing data builds up: ' + O.FEED_PULL + ' games count half.']
+    ],
+    'Average driver': [
+      ['How it works', 'Every mode OVR starts at 75: an average top driver. Each step after it (Active, Inactive, Results, Win strength, Age, Other modes) adds or takes away.'],
+      ['The scale', 'All steps are on the same scale: 10 points is one standard step between drivers.']
+    ],
+    'Capped': [
+      ['How it works', 'Mode OVRs stay between 40 and 99. If the steps add up past 99, or under 40, the extra is cut off here.'],
+      ['Good to know', 'Parts like Active can show 99+ on their own. The cap only applies to the final mode OVR.']
+    ],
+    'Results': [
+      ['How it\'s worked out', 'For every game in your window, the site works out how likely your side was to win from both sides\' starting OVRs. A win you weren\'t expected to get adds a lot; a loss you weren\'t expected to take costs a lot. The adjustment adds up result minus expected over your games, newer games counting more.'],
+      ['Few games count little', 'It is divided by (games + ' + O.RESULT_PULL + '), so it takes about ' + O.RESULT_PULL + ' games to reach half size. A short lucky run can\'t lift a mode.'],
+      ['Example', 'Beating a side 10 OVR stronger (you had about a 27% chance) adds far more than beating a side 10 weaker (about 73%).']
+    ],
+    'Win strength': [
+      ['How it\'s worked out', '2v2 and 3v3 only. One strength number per driver, fit over every game from who won. A team\'s strength is its drivers\' average, so teammates and opponents are taken into account: winning with a strong teammate counts less, winning with weak teammates counts more.'],
+      ['Share', 'It is put on the OVR scale and makes up ' + win + '% of the 2v2 and 3v3 mode OVR. 1v1 doesn\'t use it.'],
+      ['Why', 'Some drivers win more than their points and defense show: positioning, timing, calls. This catches that.']
+    ],
+    'Age': [
+      ['How it\'s worked out', 'For each mode, the site takes the average age of your games and compares it with the typical age for that mode. Each day older than typical costs ' + O.AGE_PENALTY + '; each day newer earns ' + O.AGE_PENALTY + '. It counts up to ' + O.AGE_CAP + ' days.'],
+      ['Example', 'Your 3v3 games are on average 4 days older than typical: -' + 4 * O.AGE_PENALTY + '.'],
+      ['Why', 'Players keep improving, and an opponent is rated at their level today. Beating them weeks ago says less about you now.']
+    ],
+    'Other modes': [
+      ['How it\'s worked out', 'Your OVR in a mode is first worked out from that mode\'s games alone. Then it moves part of the way toward your level in all the modes you play: ' + Math.round(100 * B['1v1']) + '% of the gap in 1v1, ' + Math.round(100 * B['2v2']) + '% in 2v2 and 3v3. Your level counts this mode in full and your other modes more the more games you have in them.'],
+      ['Example', 'Your 2v2 games alone say 95, but your level across your modes is 90. The gap is 5, and ' + Math.round(100 * B['2v2']) + '% of 5 is ' + 5 * B['2v2'] + ', so your 2v2 OVR becomes ' + (95 - 5 * B['2v2']) + ' and Other modes shows -' + 5 * B['2v2'] + '.'],
+      ['Why', 'Good drivers tend to be good in every mode. Your other modes say something extra about you, most of all in team modes, where results also depend on teammates. It made the site better at picking real winners.'],
+      ['Overall doesn\'t use it', 'Ranked OVR and Overall use each mode\'s own value, from before this step. Otherwise the same games would count twice. So it moves the mode boards a little, but never your Overall.']
+    ],
+    'This mode alone': [
+      ['What it is', 'The mode OVR before Other modes: built only from this mode\'s own games.'],
+      ['Where it\'s used', 'Ranked OVR and Overall use this value, so your other modes are never counted twice.']
+    ],
+    'Confidence': [
+      ['How it\'s worked out', 'From how many games the mode is built on: Low under 50, Medium 50-149, High 150+.'],
+      ['What it means', 'With low confidence, a few more games can still move the OVR a lot.']
+    ],
+    'Points / game': [
+      ['How it\'s worked out', 'Your average points per ranked game in this mode, newer games counting more. In 2v2 and 3v3 it is your own points from FRSim\'s match feed, not your alliance\'s.'],
+      ['Good to know', 'Robots and opponents aren\'t taken out here. See Scoring, robot taken out for the number Active uses.']
+    ],
+    'Average driver, same robot': [
+      ['What it is', 'What an average top driver scores per game with the same robots you used, weighted by how often you used each.'],
+      ['How to read it', 'Compare it with your Points / game. Above it means you get more out of your robot than most.']
+    ],
+    'Scoring, robot taken out': [
+      ['What it is', 'Your points per game with your robot\'s usual help and the defense you faced taken out.'],
+      ['Where it\'s used', 'This is the number behind Active, before it is put on the 75 scale.']
+    ],
+    'Points stopped / game': [
+      ['What it is', 'How many fewer points your opponents score against you than they usually do. Their usual already counts their robot and their skill.'],
+      ['How to read it', 'Above 0: you hold them under their usual. Below 0: they score more than usual against you. This is the number behind Defense.']
+    ],
+    'Fuel fed / game': [
+      ['What it is', 'Fuel you passed per ranked game, from FRSim\'s match feed (since Dec 1). The number in brackets takes out your robot\'s usual passing.'],
+      ['Good to know', 'Not part of OVR yet. See Feeding.']
+    ],
+    'Seasons': [
+      ['What it is', 'Which seasons this mode\'s games come from. Your window (the last ' + W['1v1'] + ' / ' + W['2v2'] + ' games) can reach into earlier seasons.']
+    ],
+    'Starting OVR': [
+      ['What it is', 'Active and Inactive mixed (60/40), before Results, Win strength, Age and Other modes are added.'],
+      ['Where it\'s used', 'The Results step uses it to work out how likely each side was to win each game.']
+    ],
+    'Scoring': [
+      ['How it works', 'All scored games in a mode are fit together at once: every driver\'s scoring and defense, and every robot\'s usual output. In 2v2 and 3v3, FRSim\'s match feed gives each driver\'s own points, so no one gets credit for a partner\'s points.'],
+      ['Freak games', 'The fit runs twice. After the first pass, a side\'s points more than ' + O.CLIP + ' spreads from what was expected are pulled in, so one strange game can\'t make or break anyone.']
+    ],
+    'Win %': [
+      ['How it\'s worked out', 'Wins divided by games, with a draw counting as half.'],
+      ['Why OVR doesn\'t use it', 'Beating weak sides is easy. OVR uses Results instead: wins and losses against what was expected.']
+    ],
+    'Best rating': [['What it is', 'Your highest current FRSim rating across 1v1, 2v2 and 3v3. ' + notOvr]],
+    'Peak rating': [['What it is', 'The highest FRSim rating you\'ve ever reached in that mode. ' + notOvr]],
+    'Rating trend': [['What it is', 'How much your FRSim rating moved over your last 20 games in that mode. Above 0 means you\'re climbing. ' + notOvr]],
+    'FRSim top 100': [
+      ['What it is', 'Your place on FRSim\'s own top-100 board for that mode, which sorts by FRSim rating.'],
+      ['Why it can differ', 'First Pick\'s boards sort by OVR instead, so the two orders can be different.']
+    ],
+    'Head-to-head': [['What it is', 'Your wins and losses against other drivers on the top boards, in recent ranked games. It shows how you do against strong opponents.']],
+    'Win margin': [['What it is', 'How much you win or lose by on average, as a share of the points in the game. Above 0 means your side usually scores more.']],
+    'Best win streak': [['What it is', 'Your longest run of ranked wins in a row in that mode, from the games on record.']],
+    'MVP rate': [['What it is', 'How often FRSim named you MVP, out of the games with full score details. It means the most in 2v2 and 3v3.']],
+    'Games sampled': [['What it is', 'Ranked games with both lineups known. Head-to-head and win margin come from these.']],
+    'Replay fuel / game': [['What it is', 'Your alliance\'s average score per driver, from replays. Shown for reference.']],
+    'Alliance points / driver': [['What it is', 'Your alliance\'s average score divided by its drivers. In team modes it shows the team, not you alone.']],
+    'Team-adjusted': [['What it is', 'A score part from earlier seasons\' formula, based on teammate and opponent strength. Today\'s model uses Results and Win strength instead.']],
+    'Carried check': [['What it is', 'An older team-mode adjustment from earlier seasons. Today the scoring fit and Win strength handle teammates.']],
+
+    'Best robot': [['How it\'s picked', 'The robot with your highest Robot OVR: how you do with it compared with other drivers who use it. It needs 10+ games with that robot. See Robot OVR.']],
+    'Best partner': [['How it\'s picked', 'The teammate you have the best record with in your recent team games.']],
+    'Best against': [['How it\'s picked', 'The top driver you have the best record against in recent ranked games.']],
+    'Worst against': [['How it\'s picked', 'The top driver you have the worst record against in recent ranked games.']],
+    'vs you': [['How to read it', 'This driver\'s Overall OVR minus yours. +3 means they are 3 OVR above you.']],
+    'Head-to-head record': [['What it is', 'Wins and losses against other top drivers in recent ranked games.']],
+
+    'Tournament power': [['What it is', 'Tournament OVR. Earlier seasons used a different formula, so old seasons show that instead.']],
+    'Points': [['How it works', 'Tournament points are a tally of results. Each win earns points, more against stronger alliances and in stronger events, and a top-4 finish adds a bonus. On an alliance, the captain gets the biggest share, then the 1st pick, then the 2nd. Tournament OVR is worked out from the games themselves.']],
+    'Events': [['What it is', 'How many of the last 3 official tournaments you played.']],
+    'Titles': [['What it is', 'Tournaments won. Finals: lost in the final. Top 4: finished in the top 4. Role titles split your wins by role: captain, 1st pick or 2nd pick.']],
+    'Roles': [['What it is', 'How often you were captain, 1st pick or 2nd pick. Being picked early means other captains rated you highly.']],
+    'Qualifications': [['What it is', 'Qualification wins and losses. In quals, partners and opponents are random, so a strong record means you won with whoever you got.']],
+    'Playoffs': [['What it is', 'Playoff wins and losses, where alliances are picked.']],
+    'Own points / game': [['What it is', 'Your own points per qualification game, from the official standings, not your alliance\'s.']],
+    'SOS': [['What it is', 'Strength of schedule: the average rating of your opponents. A high SOS makes a good record more impressive.']],
+    'Partners': [['What it is', 'The average rating of your qualification partners. Higher means you had more help.']],
+    'Difficulty': [['What it is', 'Opponents\' average rating minus partners\' average rating. A big plus means a tough draw.']],
+    'Event rating': [['What it is', 'The rating used for a driver at an event: their rating in that mode, moved toward another mode if they rarely play it.']],
+    'Comebacks': [['What it is', 'Playoff series won after losing the first game.']],
+    'Clutch / upset wins': [['What it is', 'Clutch: won by under 3% of the points. Upset: beat a clearly stronger alliance.']],
+    'Lower bracket': [['What it is', 'Wins and titles from the lower bracket, after losing once. A title from there means winning every series after a loss.']],
+    'Field strength': [['What it is', 'How strong an event was: the average rating of its best 8 teams. Points from strong events count more.']],
+
+    'Total record': [['What it is', 'All your ranked games in 1v1, 2v2 and 3v3 added up: wins-losses, then draws if any, from every season.']],
+    'Total win %': [['What it is', 'Wins divided by games across all three modes, with a draw counting as half. OVR uses Results instead, which takes who you played into account.']],
+
+    'Robot OVR': [
+      ['How it\'s worked out', 'Robot OVR rates a driver with one robot, on one scale for every robot so robots can be compared. It mixes the driver\'s OVR (35%), their best score with the robot compared with other top drivers on it (30%), how much they play it (25%), and recent ranked wins with it (10%).'],
+      ['Fair to small samples', 'Games played count on a log scale, so 1,000 games isn\'t ten times better than 100. Wins are pulled hard toward the driver\'s usual win rate, because FRSim keeps only the last 30 games.'],
+      ['The scale', 'The second-best driver on the list sits near 99, and everyone else is placed below by how far behind they are. It needs 10+ games with the robot.']
+    ],
+    'Driver OVR': [['Why it\'s there', 'The driver\'s own OVR, so a great driver ranks above a lucky one on a robot\'s list. 35% of Robot OVR.']],
+    'Games with it': [['What it is', 'Games played with this robot in every game type. In Robot OVR it counts on a log scale (25%).']],
+    'Recent record': [['What it is', 'Ranked wins and losses with this robot in the last 30 ranked games, all FRSim keeps. Because it is so few games it counts only 10% of Robot OVR.']],
+    'Best score': [['What it is', 'The driver\'s highest score with this robot.']],
+    'Score vs field': [['What it is', 'That best score compared with top drivers on the same robot. 100% is typical. 30% of Robot OVR.']],
+
+    '1v1 win chance': [
+      ['How it\'s worked out', 'Both drivers\' 1v1 OVR counts 90% and FRSim rating 10%. The gap is turned into a chance: about 5 OVR apart makes the stronger driver a 3-in-4 favorite.'],
+      ['Checked on real games', 'On recent archive games it picked the winner more often than the older mix of OVR, rating and head-to-head.']
+    ],
+    'Alliance OVR': [['How it\'s worked out', 'The average OVR of the three drivers, nudged a little for how well each pair has done together (chemistry).']]
+  };
+};
+FS.deepFor = (name) => { if (!FS._deep) FS._deep = FS.deepText(); return FS._deep[name] || null; };
+FS.deepId = (name) => 'stat-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+// The in-depth panel for one stat: small headings over short paragraphs
+FS.deepPanel = (name) => {
+  const parts = FS.deepFor(name); if (!parts) return null;
+  const box = document.createElement('div'); box.className = 'fp-deep'; box.hidden = true;
+  for (const [h, t] of parts) { const s = document.createElement('section'); const b = document.createElement('h4'); b.textContent = h; const p = document.createElement('p'); p.textContent = t; s.append(b, p); box.append(s); }
+  return box;
+};
+// Open How it works at one stat, with its in-depth part open (from a popup or a "Go more in depth" link)
+FS.openDeep = (name) => {
+  FS.closeHelp(); FS.go('about');
+  setTimeout(() => {
+    const card = document.getElementById(FS.deepId(name)); if (!card) return;
+    const btn = card.querySelector('.fp-deepbtn'); if (btn && btn.getAttribute('aria-expanded') !== 'true') btn.click();
+    card.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    card.classList.remove('fp-flash'); void card.offsetWidth; card.classList.add('fp-flash');
+  }, 120);
+};
+document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('[data-deep]'); if (!a) return; e.preventDefault(); FS.openDeep(a.dataset.deep); });
+
 
 /* Tag every stat label on the page so it can be clicked (table headers get a small ? so sorting still works) */
 FS.HELP_SEL = '.fs-big .k, .fs-part > span:first-child, .fs-kv dt, .fp-facts span, .fp-slot > .fs-muted:first-child, .fp-quick dt, th, .fp-wf-l';
@@ -2489,7 +2844,10 @@ FS.popHelp = (el) => {
   pop.replaceChildren();
   const b = document.createElement('b'); b.textContent = el.dataset.help.replace(/\s*\?$/, '');
   const p = document.createElement('p'); p.textContent = h.text;
-  const more = document.createElement('a'); more.href = '#about'; more.textContent = 'All stats explained'; more.addEventListener('click', (e) => { e.preventDefault(); FS.closeHelp(); FS.go('about'); });
+  // The link opens this stat's longer explanation in How it works (every stat in the list has one)
+  const more = document.createElement('a'); more.href = '#about'; more.className = 'fp-pop-more';
+  if (FS.deepFor(h.name)) { more.textContent = 'Go more in depth →'; more.dataset.deep = h.name; }
+  else { more.textContent = 'All stats explained'; more.addEventListener('click', (e) => { e.preventDefault(); FS.closeHelp(); FS.go('about'); }); }
   pop.append(b, p, more); pop.hidden = false;
   const r = el.getBoundingClientRect(); const w = Math.min(320, window.innerWidth - 24);
   pop.style.width = w + 'px';
@@ -2515,19 +2873,40 @@ new MutationObserver((recs) => {
   clearTimeout(FS.helpT); FS.helpT = setTimeout(() => { const q = [...FS.helpQ]; FS.helpQ.clear(); for (const n of q) if (n.isConnected) FS.tagHelp(n); }, 30);
 }).observe(document.querySelector('.fs'), { childList: true, subtree: true });
 
-/* "How it works": every stat, grouped, from the same list */
+/* "Every stat explained" in How it works: every group always open, a row of chips to jump to a group, and each stat on
+   an even card (name, the short explanation, then "Go more in depth"). An opened card spans the full width so the longer
+   text reads easily, and the other cards keep their places. */
 dash.draw('glossary', (el) => {
   el.replaceChildren();
+  const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const secs = [...new Set(FS.HELP_LIST.map((x) => x[0]))];
+  const nav = document.createElement('nav'); nav.className = 'fp-gloss-nav'; nav.setAttribute('aria-label', 'Stat groups');
+  el.append(nav);
   for (const s of secs) {
-    const box = document.createElement('details'); box.className = 'fp-gloss';
-    const h = document.createElement('summary'); h.textContent = s; box.append(h);
-    const dl = document.createElement('dl');
-    for (const [sec, name, text] of FS.HELP_LIST) { if (sec !== s) continue; const dt = document.createElement('dt'); dt.textContent = name; const dd = document.createElement('dd'); dd.textContent = text; dl.append(dt, dd); }
-    box.append(dl); el.append(box);
+    const id = 'gloss-' + slug(s), list = FS.HELP_LIST.filter((x) => x[0] === s);
+    const chip = document.createElement('a'); chip.href = '#about'; chip.textContent = s;
+    chip.addEventListener('click', (e) => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
+    nav.append(chip);
+    const sec = document.createElement('section'); sec.className = 'fp-gloss-sec'; sec.id = id;
+    const h = document.createElement('h3'); h.className = 'fp-gloss-h'; h.textContent = s;
+    const n = document.createElement('small'); n.textContent = FS.plural(list.length, 'stat'); h.append(n);
+    const grid = document.createElement('div'); grid.className = 'fp-gloss-grid';
+    for (const [, name, text] of list) {
+      const card = document.createElement('article'); card.className = 'fp-gloss-card'; card.id = FS.deepId(name);
+      const t = document.createElement('h4'); t.textContent = name;
+      const p = document.createElement('p'); p.textContent = text;
+      card.append(t, p);
+      const deep = FS.deepPanel(name);
+      if (deep) {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'fp-deepbtn'; b.setAttribute('aria-expanded', 'false'); b.textContent = 'Go more in depth';
+        b.addEventListener('click', () => { const open = deep.hidden; deep.hidden = !open; card.classList.toggle('open', open); b.setAttribute('aria-expanded', String(open)); b.textContent = open ? 'Show less' : 'Go more in depth'; });
+        card.append(b, deep);
+      }
+      grid.append(card);
+    }
+    sec.append(h, grid); el.append(sec);
   }
 });
-
 /* Best with each robot. Robot OVR = the driver's OVR (35%) + ranked wins with that robot, pulled toward the driver's
    usual win rate so small samples can't top the list (10%) + best score with it vs other drivers on the same robot (30%)
    + how much they play it (25%). Put on the same 99 scale for every robot, so robots can be compared. 10+ games to count. */
@@ -3658,6 +4037,7 @@ document.querySelectorAll('#fs-modes button').forEach((btn) => btn.addEventListe
   FS.mode = btn.getAttribute('data-mode');
   document.querySelectorAll('#fs-modes button').forEach((x) => x.setAttribute('aria-pressed', String(x === btn)));
   document.querySelectorAll('[data-lb]').forEach((s) => { s.hidden = s.getAttribute('data-lb') !== FS.mode; });
+  dash.draw('lb-note');
   FS.catchUp();
 }));
 document.querySelectorAll('#fs-pmode button').forEach((btn) => btn.addEventListener('click', () => {
