@@ -1054,3 +1054,42 @@ label.fp-chip:hover { background: var(--field); }
 @media (prefers-reduced-motion: reduce) {
   .fp-card, .fp-card.flip, .fp-card.shine::after, .fp-strip.intro > i { animation: none; transition: none; transform: none; }
 }
+
+/* Places moved this week: ▲ green, ▼ red, NEW yellow */
+.fp-move { display: inline-block; margin-right: 6px; padding: 0 4px; border-radius: 3px; font-size: 10.5px; font-weight: 800; line-height: 16px; vertical-align: 1px; font-variant-numeric: tabular-nums; }
+.fp-move.up { color: #5fd37f; background: rgba(95, 211, 127, .12); }
+.fp-move.down { color: #f47b7c; background: rgba(241, 68, 69, .12); }
+.fp-move.new { color: var(--you); background: rgba(250, 200, 0, .12); letter-spacing: .03em; }
+.fp-wa-near .n .fp-move { margin: 0 0 0 4px; }
+
+/* This week on the board: one tile per story, each opens the driver */
+.fp-week { margin: 10px 0 26px; }
+.fp-week h3 { margin: 0 0 10px; font-size: 20px; font-weight: 900; font-stretch: 75%; text-transform: uppercase; letter-spacing: .01em; }
+.fp-week h3 small { font-size: 13px; font-weight: 500; font-stretch: 100%; text-transform: none; color: var(--muted); }
+.fp-week-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.fp-week-tile { all: unset; box-sizing: border-box; display: grid; gap: 2px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); cursor: pointer; min-width: 0; box-shadow: inset 3px 0 0 var(--tile-c, var(--ink-3)); }
+.fp-week-tile:hover, .fp-week-tile:focus-visible { border-color: var(--line-hi); background: var(--tile); }
+.fp-week-tile:focus-visible { outline: 2px solid var(--you); outline-offset: 2px; }
+.fp-week-tile .k { font-size: 12px; font-weight: 700; color: var(--muted); }
+.fp-week-tile .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; font-weight: 800; color: var(--ink); }
+.fp-week-tile .v { font-size: 30px; line-height: 1.05; font-weight: 900; font-stretch: 75%; font-variant-numeric: tabular-nums; color: var(--tile-c, var(--ink)); }
+.fp-week-tile .s { font-size: 12px; color: var(--ink-2); }
+.fp-week-tile.gold { --tile-c: var(--gold); }
+.fp-week-tile.up { --tile-c: #5fd37f; }
+.fp-week-tile.down { --tile-c: #f47b7c; }
+.fp-week-tile.new { --tile-c: var(--you); }
+/* No name yet: the top three cards */
+.fp-wa-hint { margin: 0 0 14px; font-size: 15px; color: var(--ink-2); }
+.fp-wa-top { display: grid; grid-template-columns: repeat(3, minmax(0, 250px)); gap: 26px; }
+.fp-wa-topcard { all: unset; cursor: pointer; display: block; min-width: 0; border-radius: 14px; }
+.fp-wa-topcard:focus-visible { outline: 2px solid var(--you); outline-offset: 4px; }
+@media (max-width: 640px) {
+  .fp-wa-top { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 62%; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 2px 14px; }
+  .fp-wa-topcard { scroll-snap-align: start; }
+  /* The side-scrolling strip clips the glow into a hard box, so cards in it go without */
+  .fp-wa-top .fp-card { filter: none; }
+  .fp-week-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .fp-week-tile { padding: 10px 11px; }
+  .fp-week-tile .v { font-size: 26px; }
+  .fp-week-tile .n { font-size: 14px; }
+}

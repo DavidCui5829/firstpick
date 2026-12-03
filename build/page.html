@@ -251,6 +251,7 @@ section[id], [data-lb] { scroll-margin-top: 110px; }
         <button type="button" class="fs-plain-btn" id="wa-go">Show me</button>
       </div>
       <div class="fp-wa-you" data-draw="wa-you" data-source="players"></div>
+      <section class="fp-week" data-draw="wa-week" data-source="players" aria-label="This week on the board"></section>
       <div class="fs-seg fp-wa-modes" role="group" aria-label="Mode" data-draw="wa-modes" data-source="players"></div>
       <div class="fp-wa-chart" data-draw="ovrscale" data-source="players"></div>
       <p class="fp-wa-cap" id="ovrscale-cap"></p>
@@ -889,6 +890,24 @@ FS.prep = () => {
     const base = h.find(([d]) => d >= weekAgo);
     p.ovrDelta7 = h.length > 1 && base && base !== h[h.length - 1] ? Math.round((p.overall - base[1]) * 10) / 10 : null;   // rounded: OVRs have one decimal
   }
+  /* Places moved this week on the overall board: today's board ranked by each driver's Overall on the first saved day
+     of the last 7 (the same day the OVR change counts from). A driver with no OVR that day is new. */
+  FS.weekBase = days.find((d) => d >= weekAgo) || null;
+  for (const p of P) p.rankDelta7 = null;
+  if (FS.weekBase && FS.weekBase !== days[days.length - 1]) {
+    const board = P.filter((p) => p.overallRank != null);
+    const then = board.map((p) => [p, (p.ovrHist.find(([d]) => d === FS.weekBase) || [])[1]]).filter(([, v]) => v != null).sort((a, b) => b[1] - a[1]);
+    then.forEach(([p], i) => { p.rankDelta7 = i + 1 - p.overallRank; });
+    for (const p of board) if (p.rankDelta7 == null) p.rankDelta7 = 'new';
+  }
+};
+/* ▲3 / ▼2 / NEW next to a rank: places moved on the overall board this week (nothing when unchanged) */
+FS.moveBadge = (p) => {
+  const m = p && p.rankDelta7; if (m == null || m === 0) return null;
+  const b = document.createElement('span'); b.className = 'fp-move ' + (m === 'new' ? 'new' : m > 0 ? 'up' : 'down');
+  b.textContent = m === 'new' ? 'NEW' : (m > 0 ? '▲' : '▼') + Math.abs(m);
+  b.title = m === 'new' ? 'New on the board this week' : (m > 0 ? 'Up ' : 'Down ') + Math.abs(m) + ' place' + (Math.abs(m) === 1 ? '' : 's') + ' this week';
+  return b;
 };
 FS.meta = () => { if (window.FP_DATA && window.FP_DATA.meta) return window.FP_DATA.meta; const d = dash.data('meta'); return d.status === 'ok' && d.data && !Array.isArray(d.data) ? d.data : null; };
 FS.mark = (tag, text, field, player, cls, src) => {
@@ -1600,6 +1619,7 @@ FS.lb = (tb, mode, draw) => {
         if (kind === 'number' && field === rankKey) FS.medal(cell, value);
         if (kind === 'ovr') cell.append(FS.heat(value, true));
         else cell.textContent = value == null ? '—' : kind === 'rating' ? FS.fmt(value) : kind === 'adjustment' && value > 0 ? '+' + value : value;
+        if (!k && field === rankKey && value != null) { const mv = FS.moveBadge(p); if (mv) cell.prepend(mv); }
         const share = p[field + 'Share'] ?? overallShares[field];
         // On the overall board a mode with no score still counts in Ranked OVR: 30% of the way from 75 to the driver's
         // average in their other modes (MISSING_KEEP)
@@ -1840,7 +1860,17 @@ dash.draw('wa-you', (el) => {
   el.replaceChildren();
   const all = FS.rows('players'); if (!all.length) return;
   const me = FS.me ? all.find((p) => p.player === FS.me) : null, label = FS.waLabel();
-  if (!FS.me) { el.textContent = 'Type your FRSim username above to get your driver card and see where you stand.'; return; }
+  if (!FS.me) {
+    // No name yet: show what a card looks like with the top three, and the one thing to do next
+    const top = all.filter((p) => p.overallRank && p.overallRank <= 3).sort((a, b) => a.overallRank - b.overallRank);
+    const hint = document.createElement('p'); hint.className = 'fp-wa-hint'; hint.textContent = 'Type your FRSim username above to get your own card and see where you stand. The top three right now:';
+    const row = document.createElement('div'); row.className = 'fp-wa-top';
+    for (const p of top) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'fp-wa-topcard'; b.setAttribute('aria-label', 'Open ' + p.player + ' in Rankings');
+      b.append(FS.cardEl(p)); b.addEventListener('click', () => FS.openInRankings(p.player)); row.append(b);
+    }
+    el.append(hint, row); return;
+  }
   if (!me) { el.textContent = 'No ranked driver called "' + FS.me + '". Check the spelling, or look in Tournaments.'; return; }
   // Your card on the left; it flips in when the name changes
   const side = document.createElement('div'); side.className = 'fp-wa-cardcol';
@@ -1871,6 +1901,7 @@ dash.draw('wa-you', (el) => {
     const li = document.createElement('li'); if (p.player === me.player) li.className = 'me';
     const r = document.createElement('span'); r.className = 'r'; r.textContent = '#' + FS.waRank(p);
     const n = document.createElement('button'); n.type = 'button'; n.className = 'n'; n.textContent = p.player; n.addEventListener('click', () => FS.openInRankings(p.player, FS.waMode));
+    if (FS.waMode === 'overall') { const mv = FS.moveBadge(p); if (mv) n.append(' ', mv); }
     const ov = document.createElement('span'); ov.className = 'o'; ov.textContent = FS.waVal(p); ov.style.color = FS.tierColor(FS.waVal(p));
     const g = document.createElement('span'); g.className = 'g';
     const gap = Math.round((FS.waVal(p) - v) * 10) / 10;
@@ -1879,6 +1910,37 @@ dash.draw('wa-you', (el) => {
   }
   info.append(t, near, acts);
   el.append(side, info);
+});
+/* This week on the board: who is #1, the biggest climb, the biggest OVR gain and who is new. A reason to come back. */
+dash.draw('wa-week', (el) => {
+  el.replaceChildren();
+  const P = FS.rows('players').filter((p) => p.overallRank != null);
+  if (!P.length || !FS.weekBase || !P.some((p) => p.rankDelta7 != null)) { el.hidden = true; return; }
+  el.hidden = false;
+  const since = d3.utcFormat('%b %-d')(new Date(FS.weekBase + 'T00:00:00Z'));
+  const head = document.createElement('h3'); head.textContent = 'This week on the board'; const sm = document.createElement('small'); sm.textContent = 'since ' + since; head.append(' ', sm);
+  const grid = document.createElement('div'); grid.className = 'fp-week-grid';
+  const tile = (label, p, big, sub, cls) => {
+    if (!p) return;
+    const t = document.createElement('button'); t.type = 'button'; t.className = 'fp-week-tile' + (cls ? ' ' + cls : '');
+    const k = document.createElement('span'); k.className = 'k'; k.textContent = label;
+    const n = document.createElement('b'); n.className = 'n'; n.textContent = p.player;
+    const v = document.createElement('span'); v.className = 'v'; v.append(big);
+    const s2 = document.createElement('span'); s2.className = 's'; s2.textContent = sub;
+    t.append(k, n, v, s2); t.addEventListener('click', () => FS.openInRankings(p.player)); grid.append(t);
+  };
+  const first = P.find((p) => p.overallRank === 1);
+  const took = typeof first.rankDelta7 === 'number' && first.rankDelta7 > 0;
+  tile(took ? 'New #1' : 'Still #1', first, String(first.overall), took ? 'up from #' + (1 + first.rankDelta7) : 'top of the board since ' + since, 'gold');
+  const climbs = P.filter((p) => typeof p.rankDelta7 === 'number' && p.rankDelta7 > 0).sort((a, b) => b.rankDelta7 - a.rankDelta7 || a.overallRank - b.overallRank);
+  if (climbs[0]) tile('Biggest climb', climbs[0], '▲' + climbs[0].rankDelta7, 'now #' + climbs[0].overallRank, 'up');
+  const gains = P.filter((p) => p.ovrDelta7 > 0).sort((a, b) => b.ovrDelta7 - a.ovrDelta7);
+  if (gains[0]) tile('Biggest OVR gain', gains[0], '+' + gains[0].ovrDelta7, 'now ' + gains[0].overall + ' OVR', 'up');
+  const drops = P.filter((p) => typeof p.rankDelta7 === 'number' && p.rankDelta7 < 0).sort((a, b) => a.rankDelta7 - b.rankDelta7 || a.overallRank - b.overallRank);
+  if (drops[0]) tile('Biggest drop', drops[0], '▼' + Math.abs(drops[0].rankDelta7), 'now #' + drops[0].overallRank, 'down');
+  const fresh = P.filter((p) => p.rankDelta7 === 'new').sort((a, b) => a.overallRank - b.overallRank);
+  if (fresh[0]) tile(fresh.length === 1 ? 'New on the board' : fresh.length + ' new on the board', fresh[0], '#' + fresh[0].overallRank, fresh.length === 1 ? 'highest new entry' : 'highest of them', 'new');
+  el.append(head, grid);
 });
 FS.waOpen = (name, text) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'fp-whylink'; b.textContent = text; b.addEventListener('click', () => FS.openInRankings(name, FS.waMode)); return b; };
 // What a mode OVR is made of: the shares, as recipe bars (60/40 is the owner's spec). Team modes mix in win strength (25%
