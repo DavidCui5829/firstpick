@@ -959,10 +959,8 @@ FS.copy = (text, btn) => {
       c.strokeStyle = b.main; c.stroke(); c.restore();
       const L = 84, R = W - 84;
       // Mark, top right
-      // The FP mark on FRSim red, as in the header and the tab icon (Dec 3 2026)
-      c.save(); c.translate(R - 132, 78); c.scale(132 / 64, 132 / 64); rr(c, 0, 0, 64, 64, 14);
-      const red = c.createLinearGradient(0, 0, 0, 64); red.addColorStop(0, '#ff3a3e'); red.addColorStop(1, '#d80c11'); c.fillStyle = red; c.fill();
-      c.fillStyle = '#fff'; c.fill(MARK); c.fill(P, 'evenodd'); c.fillStyle = '#0b0b0c'; c.fill(ARROW); c.restore();
+      c.save(); c.translate(R - 132, 78); c.scale(132 / 64, 132 / 64); rr(c, 0, 0, 64, 64, 14); c.fillStyle = '#0f0f0f'; c.fill();
+      c.fillStyle = '#fff'; c.fill(MARK); c.fill(P, 'evenodd'); c.fillStyle = '#f91418'; c.fill(ARROW); c.restore();
       // Big OVR
       c.textBaseline = 'alphabetic'; c.textAlign = 'left';
       font(c, 900, 330, 'condensed'); c.fillStyle = b.main;
