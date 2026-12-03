@@ -18,9 +18,12 @@ New-Item -ItemType Directory -Force "$root\css", "$root\js", "$root\data" | Out-
 New-Item -ItemType Directory -Force "$root\pipeline" | Out-Null
 foreach ($f in 'ovr.js','replay-stats.js','ranked-stats.js','event-ovr.js','score.js','collect.js') { Copy-Item "$b\pipeline\$f" "$root\pipeline\$f" -Force }
 [System.IO.File]::WriteAllText("$root\js\app.js", $app.Trim() + "`n", $enc)
-# Link preview image (made from build/og.html) and the tab icon
+# Link preview image (made from build/og.html), the phone icon (build/icon.html; it goes in css/ because the site
+# publishes only index.html, favicon.svg, og.png and its folders) and the tab icon. Dec 3 2026: the FP mark on FRSim red.
 if (Test-Path "$b\og.png") { Copy-Item "$b\og.png" "$root\og.png" -Force }
-[System.IO.File]::WriteAllText("$root\favicon.svg", '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0f0f0f"/><path d="M9 15H31V22.5H17.5V49H9Z" fill="#fff"/><path d="M17.5 28.5H24V24.5L31.5 32L24 39.5V35.5H17.5Z" fill="#f91418"/><path fill="#fff" fill-rule="evenodd" d="M34.5 15H46A10 10 0 0 1 46 35H43V49H34.5ZM43 22.5V27.5H45.5A2.5 2.5 0 0 0 45.5 22.5Z"/></svg>', $enc)
+New-Item -ItemType Directory -Force "$root\css" | Out-Null
+if (Test-Path "$b\icon-512.png") { Copy-Item "$b\icon-512.png" "$root\css\icon-512.png" -Force }
+[System.IO.File]::WriteAllText("$root\favicon.svg", '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff3a3e"/><stop offset="1" stop-color="#d80c11"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#g)"/><path d="M9 15H31V22.5H17.5V49H9Z" fill="#fff"/><path d="M17.5 28.5H24V24.5L31.5 32L24 39.5V35.5H17.5Z" fill="#0b0b0c"/><path fill="#fff" fill-rule="evenodd" d="M34.5 15H46A10 10 0 0 1 46 35H43V49H34.5ZM43 22.5V27.5H45.5A2.5 2.5 0 0 0 45.5 22.5Z"/></svg>', $enc)
 
 $sets = 'players','robots','teammates','rivals','tournament','events','playerEvents','excluded','eventQuals','eventPlayoffs','meta','history'
 foreach ($s in $sets) { if (-not (Test-Path "$b\data\$s.json")) { [System.IO.File]::WriteAllText("$b\data\$s.json", $(if ($s -in 'meta','history') { '{}' } else { '[]' }), $enc) } }
@@ -119,19 +122,21 @@ $html = @"
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>First Pick &middot; FRSim scouting</title>
-  <meta name="description" content="OVR ratings, tournament brackets and match predictions for the top FRSim Rebuilt drivers.">
+  <meta name="description" content="OVR ratings, rankings, tournaments and match predictions for every ranked FRSim Rebuilt driver.">
   <meta name="theme-color" content="#0b0d11">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="First Pick">
   <meta property="og:title" content="First Pick &middot; FRSim scouting">
   <meta property="og:description" content="OVR ratings, rankings, tournaments and match predictions for every ranked FRSim Rebuilt driver.">
   <meta property="og:url" content="$siteUrl">
-  <meta property="og:image" content="$($siteUrl)og.png">
+  <meta property="og:image" content="$($siteUrl)og.png?v=$(Ver 'og.png')">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="$($siteUrl)og.png">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="twitter:image" content="$($siteUrl)og.png?v=$(Ver 'og.png')">
+  <link rel="icon" href="favicon.svg?v=$(Ver 'favicon.svg')" type="image/svg+xml">
+  <link rel="icon" href="css/icon-512.png?v=$(Ver 'css\icon-512.png')" type="image/png" sizes="512x512">
+  <link rel="apple-touch-icon" href="css/icon-512.png?v=$(Ver 'css\icon-512.png')">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&display=swap">
