@@ -37,6 +37,7 @@ FS.drawIfSeen = (d) => { if (FS.seen(d)) { FS.stale.delete(d); dash.draw(d); } e
 window.FP_DEFER = (d) => { if (FS.seen(d) && d !== 'names') return false; FS.stale.add(d); return true; };
 FS.idle = window.requestIdleCallback ? (fn) => requestIdleCallback(fn, { timeout: 2000 }) : (fn) => setTimeout(() => fn({ timeRemaining: () => 8 }), 50);
 window.FP_AFTER_START = () => {
+  if (FS.linkedDriver) { FS.openLinked(FS.linkedDriver); FS.linkedDriver = null; }
   const step = (deadline) => {
     // One section per idle slot at least, more while there is idle time left
     do { const d = FS.stale.values().next().value; if (d === undefined) return; FS.stale.delete(d); dash.draw(d); } while (deadline.timeRemaining() > 12);
@@ -703,7 +704,10 @@ FS.hero = (el, p, me) => {
   rec.append(FS.mark('b', FS.recStr(p.tot_wins, p.tot_losses, p.tot_draws), 'tot_wins', p.player), ' ' + (p.tot_winPct != null ? p.tot_winPct + '% win' : 'no games'));
   const last = document.createElement('span'); last.className = 'fp-hero-last';
   last.append('Last played ', FS.mark('b', p.lastPlayed ? d3.utcFormat('%b %-d')(new Date(p.lastPlayed + 'T00:00:00Z')) : '—', 'lastPlayed', p.player));
-  stats.append(tr, rec, last);
+  const cp = document.createElement('button'); cp.type = 'button'; cp.className = 'fp-copylink'; cp.textContent = 'Copy link';
+  cp.title = 'Copy a link to ' + p.player + '\'s card';
+  cp.addEventListener('click', () => FS.copy(FS.driverLink(p.player), cp));
+  stats.append(tr, rec, last, cp);
   l.append(kick, nm, stats);
   const r = document.createElement('div'); r.className = 'fp-hero-r';
   const big = FS.mark('span', p.overall == null ? '—' : String(p.overall), 'overall', p.player, 'fp-hero-ovr');
@@ -751,8 +755,24 @@ dash.draw('lede', (el) => {
 });
 
 
+/* A link straight to a driver's card: #driver/Name. Picking a driver puts it in the address bar, so it can be shared. */
+FS.copy = (text, btn) => {
+  const done = (ok) => { if (!btn) return; const was = btn.dataset.label || btn.textContent; btn.dataset.label = was; btn.textContent = ok ? 'Link copied' : 'Copy failed'; clearTimeout(btn._t); btn._t = setTimeout(() => { btn.textContent = was; }, 1600); };
+  const fallback = () => { const t = document.createElement('textarea'); t.value = text; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0'; document.body.append(t); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; } t.remove(); done(ok); };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(() => done(true), fallback); else fallback();
+};
+/* Open a shared driver link. A name nobody has goes into the Rankings search instead, so the board shows there is no match. */
+FS.openLinked = (name) => {
+  const p = FS.find(name);
+  if (p) { FS.openInRankings(p.player); return; }
+  FS.show('rankings');
+  const q = document.getElementById('fs-search'); if (q) { q.value = name; q.dispatchEvent(new Event('input', { bubbles: true })); }
+};
+FS.driverLink = (name) => location.origin + location.pathname + location.search + '#driver/' + encodeURIComponent(name);
+FS.linkTo = (name) => { if (name && document.querySelector('[data-view-panel="rankings"]')?.hidden === false) dash.setLink('driver/' + encodeURIComponent(name)); };
 FS.pick = (name) => {
   FS.sel = name;
+  FS.linkTo(name);
   dash.draw('detail');
   for (const id of ['lb-overall', 'lb-1v1', 'lb-2v2', 'lb-3v3']) dash.draw(id);
   const s = document.getElementById('scout');
@@ -1057,8 +1077,11 @@ FS.waHide = (box) => { const tip = box.querySelector('.fp-wa-tip'); if (tip) tip
 /* Open a driver in Rankings, on the board of the given mode (Overall by default), with their row in the middle */
 FS.openInRankings = (name, mode = 'overall') => {
   FS.show('rankings');
+  // A search left in the box could hide the driver's row, so it is cleared
+  const q = document.getElementById('fs-search'); if (q && q.value) { q.value = ''; q.dispatchEvent(new Event('input', { bubbles: true })); }
   document.querySelectorAll('#fs-modes button[data-mode="' + mode + '"]').forEach((b) => { if (b.getAttribute('aria-pressed') !== 'true') b.click(); });
   FS.sel = name;
+  FS.linkTo(name);
   dash.draw('detail');
   for (const id of ['lb-overall', 'lb-1v1', 'lb-2v2', 'lb-3v3']) dash.draw(id);
   requestAnimationFrame(() => { const row = document.querySelector('#lb-' + mode + ' tr[data-key="' + encodeURIComponent(name) + '"]'); if (row) row.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
@@ -2490,6 +2513,16 @@ document.querySelectorAll('#wa-me').forEach((inp) => {
   inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') FS.setMe(inp.value); });
   inp.addEventListener('search', () => { if (!inp.value) FS.setMe(''); });
 });
+/* Press / to jump to the search box of the page you are on (as on most sites); Escape leaves it */
+FS.SEARCH_FOR = { whereami: '#wa-me', rankings: '#fs-search', records: '#rec-search', tournaments: '#fs-tsearch', alliance: '#al-board-q' };
+document.addEventListener('keydown', (e) => {
+  const typing = e.target.closest && e.target.closest('input, textarea, select, [contenteditable="true"]');
+  if (e.key === 'Escape' && typing && typing.type === 'search') { typing.blur(); return; }
+  if (e.key !== '/' || typing || e.ctrlKey || e.metaKey || e.altKey) return;
+  const view = document.querySelector('[data-view-panel]:not([hidden])')?.getAttribute('data-view-panel');
+  const box = [...document.querySelectorAll(FS.SEARCH_FOR[view] || '#fs-me')].find((x) => x.offsetParent) || document.getElementById('fs-me');
+  if (box) { e.preventDefault(); box.focus(); box.select(); }
+});
 document.querySelectorAll('#wa-go').forEach((b) => b.addEventListener('click', () => { const i = document.getElementById('wa-me'); if (i) FS.setMe(i.value); }));
 document.querySelectorAll('#fs-me').forEach((inp) => {
   inp.value = FS.me || '';
@@ -2580,9 +2613,16 @@ if (window.FP_SEASON_EMPTY) {
 {
   const views = [...document.querySelectorAll('[data-view-panel]')].map((s) => s.getAttribute('data-view-panel'));
   const fromLink = (location.hash || '').slice(1);
-  const route = (v) => (v === 'profile' ? 'whereami' : v);
+  const route = (v) => (v === 'profile' ? 'whereami' : v.startsWith('driver/') ? 'rankings' : v);
+  const linked = (v) => { if (!v.startsWith('driver/')) return null; try { return decodeURIComponent(v.slice(7)); } catch (e) { return null; } };
   FS.show(views.includes(route(fromLink)) ? route(fromLink) : 'whereami');
-  window.addEventListener('hashchange', () => { const v = route((location.hash || '').slice(1)); if (views.includes(v)) FS.show(v); });
+  // A shared driver link: open their card once the first draw is done
+  if (linked(fromLink)) { const p = FS.find(linked(fromLink)); if (p) FS.sel = p.player; FS.linkedDriver = linked(fromLink); }
+  window.addEventListener('hashchange', () => {
+    const h = (location.hash || '').slice(1), v = route(h), d = linked(h);
+    if (d) { FS.openLinked(d); return; }
+    if (views.includes(v)) FS.show(v);
+  });
   let keep = null; try { keep = JSON.parse(sessionStorage.getItem('fp-keep') || 'null'); sessionStorage.removeItem('fp-keep'); } catch (e) { /* ignore */ }
   if (keep) {
     if (keep.mode) { const b = document.querySelector('#fs-modes button[data-mode="' + keep.mode + '"]'); if (b) b.click(); }

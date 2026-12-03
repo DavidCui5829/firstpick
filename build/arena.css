@@ -809,3 +809,8 @@ label.fp-chip:hover { background: var(--field); }
   .fp-wa-near { flex-basis: 100%; }
   .fp-wa-near li { grid-template-columns: 40px minmax(0, 1fr) 40px 96px; padding: 0 4px; }
 }
+
+/* Copy a link to a driver's card */
+.fp-copylink { all: unset; cursor: pointer; padding: 3px 10px; border: 1px solid var(--line-hi); border-radius: 6px; font-size: 12px; font-weight: 700; color: var(--ink-2); }
+.fp-copylink:hover { color: var(--ink); border-color: var(--ink-3); }
+.fp-copylink:focus-visible { outline: 2px solid var(--you); outline-offset: 2px; }
