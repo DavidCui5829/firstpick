@@ -865,5 +865,15 @@
 {"id":"af65281053b26fce","at":1796288378465,"m":"1v1","r":"win","s":[958,712],"a":["ispanda"],"b":["BadOhmen"],"ra":[1690],"rb":[2481],"mvp":"ispanda"},
 {"id":"def838bfd491f900","at":1796288664241,"m":"3v3","r":"win","s":[1882,1579],"a":["AntPoison","dragonfire","Luger"],"b":["connor2412","DonBongo","valk"],"ra":[254,5460,2910],"rb":[1323,2910,254],"mvp":"AntPoison"},
 {"id":"b6d7a62cd481ecd8","at":1796288787853,"m":"1v1","r":"win","s":[834,677],"a":["ispanda"],"b":["charliet38"],"ra":[1690],"rb":[4946],"mvp":"ispanda"},
-{"id":"bef3f79bfe339dc7","at":1796289031336,"m":"3v3","r":"loss","s":[1546,1588],"a":["AntPoison","connor2412","dragonfire"],"b":["valk","Luger","DonBongo"],"ra":[2056,1323,9496],"rb":[1690,1323,2056],"mvp":null}
+{"id":"bef3f79bfe339dc7","at":1796289031336,"m":"3v3","r":"loss","s":[1546,1588],"a":["AntPoison","connor2412","dragonfire"],"b":["valk","Luger","DonBongo"],"ra":[2056,1323,9496],"rb":[1690,1323,2056],"mvp":null},
+{"id":"2ae5de5a4fa7e0b3","at":1796289195903,"m":"1v1","r":"win","s":[869,482],"a":["ispanda"],"b":["Kareem2102"],"ra":[2910],"rb":[2910],"mvp":"ispanda"},
+{"id":"43d0f78ed26411ac","at":1796289364702,"m":"3v3","r":"win","s":[1637,1354],"a":["AntPoison","dragonfire","DonBongo"],"b":["Loozer","valk","Luger"],"ra":[1690,9496,7769],"rb":[1690,7769,9496],"mvp":null},
+{"id":"7de34db90b50e9e3","at":1796289595625,"m":"2v2","r":"loss","s":[1172,1213],"a":["ispanda","av_n0a"],"b":["AnneClank","Loozer"],"ra":[2910,2056],"rb":[7558,2910],"mvp":null},
+{"id":"17aa35d5b0ae90eb","at":1796289958817,"m":"1v1","r":"win","s":[669,483],"a":["AntPoison"],"b":["Giraffe"],"ra":[9496],"rb":[9496],"mvp":"AntPoison"},
+{"id":"035df08923fff7c1","at":1796289975447,"m":"2v2","r":"loss","s":[1268,1457],"a":["DonBongo","AnneClank"],"b":["featurescript","Luger"],"ra":[2910,254],"rb":[2910,254],"mvp":null},
+{"id":"f3518ce602d7ecd7","at":1796290246495,"m":"2v2","r":"win","s":[1493,1332],"a":["AntPoison","Luger"],"b":["dragonfire","valk"],"ra":[7558,254],"rb":[254,7558],"mvp":null},
+{"id":"5774b2ce3024bfe1","at":1796290492798,"m":"2v2","r":"loss","s":[1404,1647],"a":["AntPoison","AnneClank"],"b":["DonBongo","dragonfire"],"ra":[1678,254],"rb":[254,1678],"mvp":null},
+{"id":"3a8155f2f590be8c","at":1796290750389,"m":"2v2","r":"loss","s":[1253,1462],"a":["AntPoison","AnneClank"],"b":["Luger","dragonfire"],"ra":[1114,4414],"rb":[4414,1114],"mvp":null},
+{"id":"81acf023118ed1b4","at":1796290929361,"m":"1v1","r":"loss","s":[797,807],"a":["TehChesyPofs"],"b":["charliet38"],"ra":[7558],"rb":[2910],"mvp":null},
+{"id":"8d195a63f2a7d582","at":1796291003459,"m":"2v2","r":"loss","s":[1140,1237],"a":["AntPoison","featurescript"],"b":["dragonfire","Luger"],"ra":[1690,2910],"rb":[1690,2910],"mvp":null}
 ]
