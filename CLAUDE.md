@@ -124,7 +124,15 @@ scale (`reference` in `rateMode`, the win-strength scale and the age center use 
 everyone about 4 points and put David #1; anchored, existing drivers move at most 0.4. Holdout (10 days, model 38 as base)
 identical on the shared games (log loss +0.0001, right 69.9% vs 69.8%), and 7,291 more holdout games become predictable
 (76.4% right); backtest (after-cut of Dec 3, 50 games) 17/19 for both on shared games, 33/37 for model 39 overall. The help
-"?" tagging now scans only what a draw adds (a whole-page scan after every draw cost 0.4 s on a slow phone).
+"?" tagging now scans only what a draw adds (a whole-page scan after every draw cost 0.4 s on a slow phone). Model 40 (the owner: "we can read their profiles"; renames should be solved):
+the collector reads the FRSim profiles of those players too (`found: true`, profile only, no People tab), so they get
+region, rating, rank, FRSim's own records, old names and the smurf check like board drivers. Asking for an old name returns
+the current profile, so renames resolve there (Pongo -> DonBongo), and their games in hand join the current name. A profile
+is read again at most every `FOUND_EVERY` 6 hours (`FOUND_PER_RUN` 200 a run, oldest first); in between the row saved in
+`last-full.json` is kept (`FP_PREV_FOUND`, `profileAt`): about 1,800 reads a day on the live updates instead of 22,000.
+`lifetimeGames` (FRSim's total over every mode) counts for the 100-game rule. Found rows don't set the scale either.
+`discovered` rows stay the fallback (profile not read, or `rescore.js` with no network). Same scores as model 39 on saved
+data until a collection reads the profiles.
 
 ## Branches
 - `main` is the live site. A bot commits "Data update" about every 30 minutes. Only workflow and collector-infrastructure

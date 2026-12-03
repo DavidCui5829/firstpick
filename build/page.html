@@ -770,8 +770,8 @@ FS.prep = () => {
   /* Who gets a rank: 100+ ranked games in total, every season and mode added together (names merged after renames) */
   const CAREER = window.FP_CAREER || {};
   for (const p of P) {
-    // Players found in the games (model 39) carry their count of games in hand, every season and mode
-    p.careerGames = Math.max(CAREER[p.player] || 0, p.gamesInHand || 0, MK.reduce((s, k) => s + (p[k + 'games'] || 0), 0));
+    // Players under the boards (models 39-40) carry their games in hand and FRSim's lifetime total, every season and mode
+    p.careerGames = Math.max(CAREER[p.player] || 0, p.gamesInHand || 0, p.lifetimeGames || 0, MK.reduce((s, k) => s + (p[k + 'games'] || 0), 0));
     p.rankable = p.careerGames >= FS.MIN_GAMES;
   }
   const rankableName = (n) => (byName[n] ? byName[n].rankable : (CAREER[n] || 0) >= FS.MIN_GAMES);

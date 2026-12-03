@@ -69,6 +69,15 @@ window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [
 
     // ---------- 2. Profiles (full only) ----------
     const names = [...new Set(Object.values(boards).flat().map((r) => r.player))];
+    // Model 40: players under the boards with 100+ ranked games in hand (archive and feed) are read too, profile only (no
+    // People tab): a few hundred targeted reads, not a sweep of everyone. Asking for an old name returns the current
+    // profile, so renames resolve here. Earlier seasons' saved drivers keep their saved rows (carriedDrivers).
+    const found = [], foundCount = new Map();
+    if (MODE === 'full' && src.loadProfile && window.FP_OVR.discoveredDrivers) {
+      const inHand = window.FP_OVR.gamesInHand(archive, src.feed || [], window.FP_ALIASES || {});
+      const skip = [...names, ...(window.FP_EARLIER || []).map((r) => r.player)].map((n) => ({ player: n }));
+      for (const r of window.FP_OVR.discoveredDrivers(skip, inHand, 0, [])) foundCount.set(r.player, r.gamesInHand);
+    }
     if (MODE === 'full' && src.loadProfile) {
       // Read directly, a few drivers at a time
       FP.profiles = {}; FP.people = {};
@@ -80,6 +89,27 @@ window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [
           if (pr) FP.profiles[n] = pr;
           if (pe) FP.people[n] = pe;
           step('profile ' + (++done) + ' of ' + names.length + ': ' + n);
+        }
+      }));
+      // Each profile is read again at most every FOUND_EVERY hours (up to FOUND_PER_RUN a run, oldest first); in between,
+      // the row saved last time (window.FP_PREV_FOUND, from last-full.json) is kept and scored again. About 1,800 reads a
+      // day on the live updates (every 30 minutes) instead of 22,000.
+      const FOUND_EVERY = 6, FOUND_PER_RUN = 200, nowMs = Date.now();
+      const prevAt = new Map((window.FP_PREV_FOUND || []).map((r) => [r.player.toLowerCase(), r.profileAt || 0]));
+      const want = [...foundCount.keys()].filter((n) => nowMs - (prevAt.get(n.toLowerCase()) || 0) >= FOUND_EVERY * 3600e3)
+        .sort((a, b) => (prevAt.get(a.toLowerCase()) || 0) - (prevAt.get(b.toLowerCase()) || 0)).slice(0, FOUND_PER_RUN);
+      const have = new Set(names.map((n) => n.toLowerCase())); let i = 0, read = 0;
+      await Promise.all(Array.from({ length: 2 }, async () => {
+        while (i < want.length) {
+          const asked = want[i++];
+          const pr = await src.loadProfile(asked).catch(() => null);
+          step('profile of a player under the boards ' + (++read) + ' of ' + want.length + ': ' + asked);
+          if (!pr || !pr.name || !pr.rebuiltRanked) continue;
+          // Renamed (asked under an old name): the games in hand under the old name belong to the current one
+          const n = pr.name, lc = n.toLowerCase(), extra = n === asked ? 0 : foundCount.get(asked) || 0;
+          if (have.has(lc)) { const f = found.find((x) => x.toLowerCase() === lc); if (f && extra) foundCount.set(f, (foundCount.get(f) || 0) + extra); continue; }
+          have.add(lc); found.push(n); FP.profiles[n] = pr;
+          if (extra) foundCount.set(n, (foundCount.get(n) || 0) + extra);
         }
       }));
     } else if (MODE === 'full') {
@@ -252,7 +282,22 @@ window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [
     // ---------- 6. Ranked scoring (full only) ----------
     if (MODE === 'full') {
       step('scoring ranked');
-      Object.assign(out, window.FP_SCORE_RANKED(names, FP.profiles, FP.people, boards, asOf, archive, src.feed || []));
+      Object.assign(out, window.FP_SCORE_RANKED([...names, ...found], FP.profiles, FP.people, boards, asOf, archive, src.feed || []));
+      // Players under the boards: marked (they don't set the OVR scale) and their game counts kept for the 100-game rule,
+      // the larger of the games in hand and FRSim's lifetime total over every mode
+      const isFound = new Set(found);
+      for (const p of out.players) if (isFound.has(p.player)) {
+        const modes = (FP.profiles[p.player].rebuiltRanked || {}).modes || {};
+        p.found = true; p.gamesInHand = foundCount.get(p.player) || 0; p.profileAt = asOf;
+        p.lifetimeGames = Object.values(modes).reduce((t, x) => t + ((x && x.games) || 0), 0);
+      }
+      // Found players not read this run keep last run's row (still under the boards and with 100+ games in hand)
+      const inOut = new Set([...out.players.map((p) => p.player), ...(out.excluded || []).map((x) => x.player)].map((n) => n.toLowerCase()));
+      const stillFound = new Map([...foundCount.keys()].map((n) => [n.toLowerCase(), n]));
+      for (const r of window.FP_PREV_FOUND || []) {
+        const lc = r.player.toLowerCase(); if (inOut.has(lc) || !stillFound.has(lc)) continue;
+        inOut.add(lc); out.players.push({ ...r, found: true, gamesInHand: foundCount.get(stillFound.get(lc)) || r.gamesInHand || 0 });
+      }
       step('reading ranked match-history blocks');
       // Block counts only matter for rated drivers, so only games with a top-board driver are looked up (newest first)
       const top = new Set(names.map((n) => n.toLowerCase()));

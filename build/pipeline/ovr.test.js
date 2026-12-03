@@ -1000,3 +1000,13 @@ test('players with 100+ games in hand get a row (model 39)', () => {
   assert.equal(x.m2_games, 0); assert.equal(x.m1_rating, null); assert.equal(x.region, null);
   assert.equal(x.lastPlayed, '2026-11-28');
 });
+
+test('games in hand from raw archive rows and feed matches, under current names (model 40)', () => {
+  const at = Date.parse('2026-12-01T12:00:00Z');
+  const archive = [{ id: 'a1', at, m: '1v1', r: 'win', s: [700, 600], a: ['OldName'], b: ['Other'] }];
+  const feed = [{ id: 'f1', at: at + 1, m: '1v1', k: 'ranked', s: [650, 640], d: [['OldName', 'r', 254, 650, 0, null], ['Other', 'b', 254, 640, 0, null]] },
+    { id: 'a1', at, m: '1v1', k: 'ranked', s: [700, 600], d: [['OldName', 'r', 254, 700, 0, null], ['Other', 'b', 254, 600, 0, null]] }];
+  const g = OVR.gamesInHand(archive, feed, { oldname: 'NewName' });
+  assert.equal(g.length, 2);                       // the feed copy of a1 isn't counted twice
+  assert.ok(g.every((x) => x.A[0] === 'NewName'));
+});

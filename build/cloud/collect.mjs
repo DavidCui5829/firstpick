@@ -116,6 +116,11 @@ for (const script of ['ovr.js', 'replay-stats.js', 'ranked-stats.js', 'event-ovr
 ctx.FP_SEASON_START = cur.start || null;
 ctx.FP_ALIASES = Object.fromEntries(earlier.aliases);
 ctx.FP_EARLIER = earlier.players;
+// Model 40: players under the boards whose profiles were read on an earlier run (each is read again every 6 hours)
+try {
+  const lf = JSON.parse(readFileSync(join(here, '..', 'pipeline', 'last-full.json'), 'utf8').replace(/^\uFEFF/, ''));
+  ctx.FP_PREV_FOUND = (lf.players || []).filter((p) => p.found);
+} catch (error) { ctx.FP_PREV_FOUND = []; }
 try {
   log('collecting (' + mode + ')');
   let last = '';
@@ -137,7 +142,8 @@ try {
   // A full update needs nearly every top driver's profile; better to fail than to publish a board with drivers missing
   if (mode === 'full') {
     const wanted = new Set(Object.values(o.boards || {}).flat().map((r) => r.player)).size;
-    const loaded = Object.values(ctx.__FP.profiles || {}).filter(Boolean).length;
+    const loaded = [...new Set(Object.values(o.boards || {}).flat().map((r) => r.player))].filter((n) => (ctx.__FP.profiles || {})[n]).length;
+    log('profiles of players under the boards read:', (o.players || []).filter((p) => p.found).length);
     log('profiles read:', loaded, 'of', wanted);
     if (loaded < 0.95 * wanted) throw new Error('Only ' + loaded + ' of ' + wanted + ' top-driver profiles could be read');
   }
