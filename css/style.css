@@ -1096,7 +1096,7 @@ label.fp-chip:hover { background: var(--field); }
 
 /* ===== Aura (Dec 2026): the FRS look (black, white, red, yellow for you) with more air and depth: a soft stadium-light
    glow at the top of every page, a floating glass menu and content on floating panels. ===== */
-:root { --panel-glass: rgba(17, 18, 22, .78); --glass-edge: rgba(255, 255, 255, .09); }
+:root { --panel-glass: rgba(17, 18, 22, .9); --glass-edge: rgba(255, 255, 255, .09); }
 body { background: var(--field); }
 .fp-sky { position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background:
@@ -1121,9 +1121,10 @@ body { background: var(--field); }
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
 .fp-you-i { border-radius: 999px !important; }
 
-/* Every page's content on a floating panel; inside it the boards read exactly as before */
+/* Every page's content on a floating panel; inside it the boards read exactly as before. No blur behind it: the page behind is
+   nearly plain, and blurring a page-tall panel made every long scroll slow to paint. */
 .fs-view:not(#view-whereami), .fp-panel { background: var(--panel-glass); border: 1px solid var(--glass-edge); border-radius: 22px;
-  padding: 30px 32px 36px; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 30px 70px -36px rgba(0, 0, 0, .9); }
+  padding: 30px 32px 36px; box-shadow: 0 30px 70px -36px rgba(0, 0, 0, .9); }
 .fp-wa-panel { margin-top: 26px; }
 .fp-wa-panel .fp-week { margin-top: 0; }
 
@@ -1157,4 +1158,72 @@ body { background: var(--field); }
 }
 @media (max-width: 640px) {
   .fs-view:not(#view-whereami), .fp-panel { padding: 18px 14px 24px; border-radius: 16px; }
+}
+
+/* "Why is X ahead of you?": both scores, then one bar per mode (right helps them in red, left helps you in green) */
+.fp-why-card { width: min(600px, 100%); padding: 24px 24px 18px; border-radius: 18px; background: #15161b; border: 1px solid var(--glass-edge); }
+.fp-why-card h3 { font-size: 20px; margin-bottom: 14px; }
+.fp-why-score { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 14px; background: rgba(255, 255, 255, .04); margin-bottom: 14px; }
+.fp-why-score > div:not(.fp-why-gap) { display: grid; gap: 2px; min-width: 0; }
+.fp-why-score .you { text-align: right; }
+.fp-why-score span { font-size: 13px; font-weight: 700; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fp-why-score b { font-size: 34px; line-height: 1; font-weight: 800; font-stretch: var(--num); }
+.fp-why-score .you b { color: var(--you); }
+.fp-why-score small { font-size: 12px; color: var(--muted); }
+.fp-why-gap { padding: 5px 11px; border-radius: 999px; background: rgba(241, 68, 69, .14); color: #ff9a9a; font-size: 13px; font-weight: 800; white-space: nowrap; }
+.fp-why-rows { display: grid; gap: 4px; margin: 0 0 12px; }
+.fp-why-row { display: grid; grid-template-columns: 92px 1fr 46px; align-items: center; gap: 4px 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.fp-why-row:first-child { border-top: 0; }
+.fp-why-row > b { font-size: 14px; font-weight: 700; }
+.fp-why-row > strong { text-align: right; font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.fp-why-row > small { grid-column: 1 / -1; font-size: 13px; line-height: 1.45; color: var(--ink-2); }
+.fp-why-bar { position: relative; height: 10px; border-radius: 999px; background: rgba(255, 255, 255, .05); }
+.fp-why-bar::after { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: rgba(255, 255, 255, .3); }
+.fp-why-bar i { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: var(--muted); }
+.fp-why-row.them .fp-why-bar i { background: var(--red); } .fp-why-row.them > strong { color: #ff8a8a; }
+.fp-why-row.you .fp-why-bar i { background: var(--color-ok); } .fp-why-row.you > strong { color: var(--color-ok); }
+.fp-why-row.even > strong { color: var(--muted); }
+.fp-why-foot { margin: 0; font-size: 12.5px; }
+@media (max-width: 480px) {
+  .fp-why-card { padding: 20px 16px 14px; }
+  .fp-why-score b { font-size: 28px; }
+  .fp-why-row { grid-template-columns: 96px 1fr 40px; gap: 4px 8px; }
+}
+
+/* ===== Rankings refresh (Dec 2026): fewer boxes. Only the Overall OVR keeps a colored pill; the other columns are plain numbers
+   in their band's color, so the eye goes to one number per row. Controls are pills like the top menu. ===== */
+.fs .fs-seg:not(.big) { gap: 2px; padding: 4px; border: 1px solid var(--glass-edge); border-radius: 999px; background: rgba(255, 255, 255, .04); }
+.fs .fs-seg:not(.big) button { padding: 7px 15px; border-radius: 999px; color: var(--ink-2); font-weight: 600; }
+.fs .fs-seg:not(.big) button[aria-pressed="true"] { background: #fff; color: #0b0d11; box-shadow: none; }
+.fs label.fp-chip { border-radius: 999px; padding-left: 14px; padding-right: 10px; background: rgba(255, 255, 255, .04); border-color: var(--glass-edge); }
+.fs #fs-search { border-radius: 999px; padding-left: 38px; background: rgba(255, 255, 255, .04) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a8a8a8' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") 14px 50% / 16px no-repeat; border-color: var(--glass-edge); }
+.fp-legend .fp-heat { border-radius: 999px; padding: 1px 10px; }
+
+.fs-view [data-lb] .fs-scroll { border: 1px solid var(--glass-edge); border-radius: 16px; background: rgba(255, 255, 255, .015); }
+.fs-ranking-table th { background: rgba(17, 18, 22, .96); padding-top: 13px; padding-bottom: 13px; font-size: 12px; font-weight: 600; color: var(--muted); border-bottom: 1px solid var(--line); }
+.fs-ranking-table td { padding-top: 12px; padding-bottom: 12px; border-bottom-color: rgba(255, 255, 255, .045); }
+.fs-ranking-table tbody tr:last-child td { border-bottom: 0; }
+.fs-ranking-table tbody tr:hover td { background: rgba(255, 255, 255, .035); }
+.fs-ranking-table td:nth-child(2) { font-weight: 600; color: var(--ink); }
+.fs-ranking-table td.fp-medal { font-size: 15px; }
+.fs-ranking-table td:nth-child(3) .fp-heat { border-radius: 999px; padding: 2px 11px; font-size: 16px; }
+/* The other columns: the number alone, in its band's color */
+.fs-ranking-table td:nth-child(n+4) .fp-heat { min-width: 0; padding: 0; background: none; box-shadow: none; font-size: 16px; font-weight: 700; }
+.fs-ranking-table td:nth-child(n+4) .fp-heat.h1 { color: #8a8a8a; }
+.fs-ranking-table td:nth-child(n+4) .fp-heat.h6 { color: #ffaa5a; }
+@media (max-width: 640px) {
+  .fs-ranking-table td { padding-top: 10px; padding-bottom: 10px; }
+  .fs-ranking-table td:nth-child(3) .fp-heat { padding: 1px 7px; font-size: 14px; }
+  .fs-ranking-table td:nth-child(n+4) .fp-heat { font-size: 14px; }
+}
+
+/* The floating header gets a soft dark backdrop once the page scrolls, so content doesn't show between its pills */
+.fp-top::before { display: block; content: ""; position: absolute; z-index: -1; left: calc(50% - 50vw); right: calc(50% - 50vw); top: 0; bottom: -20px; height: auto;
+  background: linear-gradient(180deg, rgba(11, 13, 17, .92) 0%, rgba(11, 13, 17, .92) 72%, rgba(11, 13, 17, 0) 100%); border: 0; pointer-events: none; opacity: 0; transition: opacity .2s; }
+.fp-scrolled .fp-top::before { opacity: 1; }
+@media (max-width: 640px) {
+  .fs-tools .fp-filters { flex-wrap: nowrap; width: 100%; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .fs-tools .fp-filters::-webkit-scrollbar { display: none; }
+  .fs-tools .fp-filters label.fp-chip { flex: none; }
+  .fs #fs-search { width: 100%; max-width: none; }
 }

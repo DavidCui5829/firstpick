@@ -29,7 +29,10 @@ FS.setMe = (typed) => {
 /* Redraw a section now if it is on screen; one on a hidden page waits until that page opens (FS.show). Redrawing every
    board, table and tool at once froze slower phones for a second or more each time you picked your name. */
 FS.stale = new Set();
-FS.seen = (d) => [...document.querySelectorAll('[data-draw="' + d + '"]')].some((e) => { const v = e.closest('[data-view-panel]'); return !v || !v.hidden; });
+// A mode board behind another mode's tab counts as unseen too: it draws when its tab opens (FS.catchUp)
+FS.seen = (d) => [...document.querySelectorAll('[data-draw="' + d + '"]')].some((e) => { const v = e.closest('[data-view-panel]'); return (!v || !v.hidden) && !e.closest('[data-lb][hidden]'); });
+FS.catchUp = () => { for (const d of [...FS.stale]) if (FS.seen(d)) { FS.stale.delete(d); dash.draw(d); } };
+FS.LBS = ['lb-overall', 'lb-1v1', 'lb-2v2', 'lb-3v3'];
 FS.drawIfSeen = (d) => { if (FS.seen(d)) { FS.stale.delete(d); dash.draw(d); } else FS.stale.add(d); };
 /* First load: draw the page you opened now, and the hidden pages one section at a time while the browser is idle.
    Drawing all of them up front built 41,000 elements and kept a phone busy for about a second before it could respond. */
@@ -57,7 +60,7 @@ FS.show = (v) => {
   document.querySelectorAll('[data-view-panel]').forEach((s) => { s.hidden = s.getAttribute('data-view-panel') !== v; });
   FS.closeMenus();
   dash.setLink(v);
-  for (const d of [...FS.stale]) if (FS.seen(d)) { FS.stale.delete(d); dash.draw(d); }
+  FS.catchUp();
 };
 /* On a phone the menu is one row that slides sideways: keep the open section in view */
 FS.navEdge = () => {
@@ -66,6 +69,8 @@ FS.navEdge = () => {
   const a = on.getBoundingClientRect(), b = nav.getBoundingClientRect();
   if (a.left < b.left + 8 || a.right > b.right - 8) nav.scrollLeft += a.left - b.left - 24;
 };
+/* Once the page scrolls, the floating header gets its dark backdrop */
+{ let on = null; const tick = () => { const s = scrollY > 6; if (s !== on) { on = s; document.documentElement.classList.toggle('fp-scrolled', s); } }; addEventListener('scroll', tick, { passive: true }); tick(); }
 /* Dropdown menus in the top bar */
 FS.closeMenus = () => document.querySelectorAll('.fp-dd').forEach((d) => { d.classList.remove('open'); d.querySelectorAll('.fp-ddbtn').forEach((b) => b.setAttribute('aria-expanded', 'false')); });
 /* "view" or "view:sub" (rankings mode or tournaments section) */
@@ -909,7 +914,7 @@ FS.pick = (name) => {
   FS.sel = name;
   FS.linkTo(name);
   dash.draw('detail');
-  for (const id of ['lb-overall', 'lb-1v1', 'lb-2v2', 'lb-3v3']) dash.draw(id);
+  FS.LBS.forEach(FS.drawIfSeen);
   const s = document.getElementById('scout');
   if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
@@ -1221,7 +1226,7 @@ FS.openInRankings = (name, mode = 'overall') => {
   FS.sel = name;
   FS.linkTo(name);
   dash.draw('detail');
-  for (const id of ['lb-overall', 'lb-1v1', 'lb-2v2', 'lb-3v3']) dash.draw(id);
+  FS.LBS.forEach(FS.drawIfSeen);
   requestAnimationFrame(() => { const row = document.querySelector('#lb-' + mode + ' tr[data-key="' + encodeURIComponent(name) + '"]'); if (row) row.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
 };
 document.addEventListener('pointerdown', (e) => { FS.waTouch = e.pointerType === 'touch'; }, true);
@@ -1821,6 +1826,51 @@ FS.whyReasons = (a, b) => {
   reasons.sort((x, y) => y.impact - x.impact);
   return { reasons: reasons.slice(0, 3), youAhead };
 };
+/* The gap as one row per mode plus tournaments: how much each moves Overall (+ helps them, - helps you), in plain words */
+FS.WHY_PARTS = { pointsScore: 'scores more points', inactiveScore: 'stops more points on defense', resultAdjustment: 'beats tougher opponents more often',
+  winOvr: 'wins more often against similar opponents', ageAdjustment: 'has played more recently' };
+FS.whyRows = (a, b) => {
+  const OVR = window.FP_OVR; if (!FS.modern || !OVR || !OVR.modeCounts) return null;
+  const ca = OVR.modeCounts(a), cb = OVR.modeCounts(b); if (!ca || !cb) return null;
+  const total = ca.reduce((t, c) => t + c.weight, 0) || 1, r1 = (v) => Math.round(v * 10) / 10, show = (v) => v == null ? 'none' : String(r1(v));
+  const rows = ca.map((x, i) => {
+    const y = cb[i], k = x.k, m = x.mode, d = (x.counted - y.counted) * x.weight / total, ww = OVR.WIN_WEIGHT[m] || 0, gb = OVR.modeGames(b, k), ga = OVR.modeGames(a, k);
+    const vs = 'Them ' + show(a[k + 'skill'] ?? x.own) + ', you ' + show(b[k + 'skill'] ?? y.own);
+    let note;
+    if (y.own == null) note = 'You haven\'t played enough ' + m + ' yet, so it counts close to average.';
+    else if (x.own == null) note = a.player + ' hasn\'t played enough ' + m + ', so theirs counts close to average.';
+    else if (d >= 0.3) {
+      // The one or two parts of this mode where they gain the most on you
+      const sh = (p) => p[k + 'shares'] || {}, part = (f, w) => a[k + f] == null || b[k + f] == null ? -1 : w * (a[k + f] - b[k + f]);
+      const w = { pointsScore: (1 - ww) * ((sh(a).points || 0) + (sh(b).points || 0)) / 2, inactiveScore: (1 - ww) * ((sh(a).stops || 0) + (sh(a).feeds || 0) + (sh(b).stops || 0) + (sh(b).feeds || 0)) / 2,
+        resultAdjustment: 1, winOvr: ww, ageAdjustment: 1 };
+      const top = Object.keys(FS.WHY_PARTS).map((f) => [f, part(f, w[f])]).filter(([, v]) => v >= 0.5).sort((p, q) => q[1] - p[1]).slice(0, 2).map(([f]) => FS.WHY_PARTS[f]);
+      note = top.length ? a.player + ' ' + top.join(', and ') + '.' : 'Small edges add up here.';
+      if (gb < 30 && y.counted < y.own) note += ' You have only ' + gb + ' games here, so yours counts closer to average.';
+    } else if (d <= -0.3) note = 'You\'re stronger here.' + (ga < 30 && x.counted < x.own ? ' ' + a.player + ' has only ' + ga + ' games here.' : '');
+    else note = 'About even.';
+    return { label: m, d, vs, note };
+  });
+  const impact = (p) => OVR.overall(p.rankedOverall, p.tourneyScore, p.tourneyGames) - p.rankedOverall, td = impact(a) - impact(b);
+  if (a.tourneyScore != null || b.tourneyScore != null)
+    rows.push({ label: 'Tournaments', d: td, vs: 'Them ' + show(a.tourneyScore) + ', you ' + show(b.tourneyScore),
+      note: Math.abs(td) < 0.3 ? 'About even.' : td > 0 ? 'Tournaments help ' + a.player + ' more than you.' : 'Tournaments help you more than ' + a.player + '.' });
+  return rows;
+};
+FS.whyChart = (a, b, rows) => {
+  const wrap = document.createElement('div'); wrap.className = 'fp-why-rows';
+  const max = Math.max(1, ...rows.map((r) => Math.abs(r.d)));
+  for (const r of rows) {
+    const row = document.createElement('div'); row.className = 'fp-why-row ' + (r.d >= 0.3 ? 'them' : r.d <= -0.3 ? 'you' : 'even');
+    const lab = document.createElement('b'); lab.textContent = r.label;
+    const bar = document.createElement('span'); bar.className = 'fp-why-bar'; bar.setAttribute('aria-hidden', 'true');
+    const fill = document.createElement('i'); fill.style.width = (Math.min(1, Math.abs(r.d) / max) * 50) + '%'; fill.style[r.d >= 0 ? 'left' : 'right'] = '50%'; bar.append(fill);
+    const val = document.createElement('strong'); val.textContent = (r.d > 0.05 ? '+' : r.d < -0.05 ? '−' : '') + Math.abs(Math.round(r.d * 10) / 10).toFixed(1);
+    const note = document.createElement('small'); note.textContent = r.note + ' ' + r.vs + '.';
+    row.append(lab, bar, val, note); wrap.append(row);
+  }
+  return wrap;
+};
 FS.showWhy = (name) => {
   const a = FS.find(name), b = FS.find(FS.me); if (!a || !b) return;
   let box = document.getElementById('fp-why');
@@ -1828,15 +1878,25 @@ FS.showWhy = (name) => {
   const card = document.createElement('div'); card.className = 'fp-why-card';
   const close = document.createElement('button'); close.type = 'button'; close.className = 'fp-why-x'; close.textContent = '×'; close.setAttribute('aria-label', 'Close'); close.addEventListener('click', () => { box.hidden = true; });
   const h = document.createElement('h3'); h.textContent = 'Why is ' + a.player + ' ahead of you?';
-  const sum = document.createElement('p'); sum.className = 'fp-why-sum'; sum.textContent = a.player + ' is ' + a.overall + ' overall (' + FS.rankText(a) + '). You are ' + b.overall + ' (' + FS.rankText(b) + '). ' +
-    (FS.modern ? 'Overall is Ranked OVR. Tournaments don\'t count toward it.' : 'This season uses the archived ranking formula.');
+  const rows = FS.whyRows(a, b);
+  if (rows) {
+    // Both scores side by side, then one bar per mode: right of the line helps them, left helps you
+    const score = document.createElement('div'); score.className = 'fp-why-score';
+    const side = (who, p, cls) => { const d = document.createElement('div'); d.className = cls; const n = document.createElement('span'); n.textContent = who; const v = document.createElement('b'); v.textContent = p.overall; const r = document.createElement('small'); r.textContent = FS.rankText(p); d.append(n, v, r); return d; };
+    const gap = document.createElement('div'); gap.className = 'fp-why-gap'; gap.textContent = (Math.round((a.overall - b.overall) * 10) / 10).toFixed(1) + ' ahead';
+    score.append(side(a.player, a, 'them'), gap, side('You', b, 'you'));
+    const lead = document.createElement('p'); lead.className = 'fp-why-sum'; lead.textContent = 'Where the gap comes from. Bars to the right help ' + a.player + '. Bars to the left help you.';
+    const foot = document.createElement('p'); foot.className = 'fs-muted fp-why-foot'; foot.textContent = 'Each mode is a third of Ranked OVR. Tournaments count for up to 30% of Overall.';
+    card.append(close, h, score, lead, FS.whyChart(a, b, rows), foot);
+    box.replaceChildren(card); box.hidden = false; close.focus(); return;
+  }
+  const sum = document.createElement('p'); sum.className = 'fp-why-sum'; sum.textContent = a.player + ' is ' + a.overall + ' overall (' + FS.rankText(a) + '). You are ' + b.overall + ' (' + FS.rankText(b) + '). This season uses the archived ranking formula.';
   const { reasons, youAhead } = FS.whyReasons(a, b);
   const ul = document.createElement('ul');
   for (const r of reasons) { const li = document.createElement('li'); li.textContent = r.text; ul.append(li); }
   if (!reasons.length) { const li = document.createElement('li'); li.textContent = 'It\'s very close: you\'re within a point or two in every mode, so small differences in rating or wins decide it.'; ul.append(li); }
   card.append(close, h, sum, ul);
   if (youAhead.length) { const p = document.createElement('p'); p.className = 'fp-why-good'; p.textContent = 'Where you\'re ahead: ' + youAhead.join(', ') + '.'; card.append(p); }
-  const tip = document.createElement('p'); tip.className = 'fs-muted'; tip.textContent = 'Click any stat name to see what it means.'; card.append(tip);
   box.replaceChildren(card); box.hidden = false; close.focus();
 };
 FS.whyLink = (name, text) => { const a = document.createElement('button'); a.type = 'button'; a.className = 'fp-whylink'; a.textContent = text || 'why?'; a.title = 'Why is ' + name + ' ahead of you?'; a.addEventListener('click', (e) => { e.stopPropagation(); FS.showWhy(name); }); return a; };
@@ -2639,13 +2699,14 @@ document.querySelectorAll('#fs-tsub button').forEach((b) => b.addEventListener('
 for (const [id, key, num] of [['fs-region', 'region'], ['fs-tier', 'tier'], ['fs-ming', 'ming', true]]) {
   document.querySelectorAll('#' + id).forEach((sel) => sel.addEventListener('change', () => {
     FS[key] = num ? Number(sel.value) : sel.value;
-    for (const d of ['lb-overall', 'lb-1v1', 'lb-2v2', 'lb-3v3']) dash.draw(d);
+    FS.LBS.forEach(FS.drawIfSeen);
   }));
 }
 document.querySelectorAll('#fs-modes button').forEach((btn) => btn.addEventListener('click', () => {
   FS.mode = btn.getAttribute('data-mode');
   document.querySelectorAll('#fs-modes button').forEach((x) => x.setAttribute('aria-pressed', String(x === btn)));
   document.querySelectorAll('[data-lb]').forEach((s) => { s.hidden = s.getAttribute('data-lb') !== FS.mode; });
+  FS.catchUp();
 }));
 document.querySelectorAll('#fs-pmode button').forEach((btn) => btn.addEventListener('click', () => {
   FS.pmode = Number(btn.getAttribute('data-pmode'));
@@ -2658,7 +2719,7 @@ document.querySelectorAll('#fs-swap').forEach((btn) => btn.addEventListener('cli
   dash.draw('predict');
 }));
 document.querySelectorAll('#predictor input').forEach((inp) => inp.addEventListener('input', () => dash.draw('predict')));
-document.querySelectorAll('#fs-search').forEach((inp) => inp.addEventListener('input', () => { FS.q = inp.value; for (const id of ['lb-overall', 'lb-1v1', 'lb-2v2', 'lb-3v3']) dash.draw(id); }));
+document.querySelectorAll('#fs-search').forEach((inp) => inp.addEventListener('input', () => { FS.q = inp.value; FS.LBS.forEach(FS.drawIfSeen); }));
 document.querySelectorAll('#fs-tsearch').forEach((inp) => inp.addEventListener('input', () => { FS.tq = inp.value; dash.draw('t-body'); }));
 FS.setupRankingColumns();
 FS.setupTournamentColumns();
