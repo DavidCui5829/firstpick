@@ -67,7 +67,7 @@ predictions; `CLIP` alone left the result-driven drivers in place. Mode boards (
 20 games in that mode (`resultGames`, the games the mode OVR is built from) for a mode rank (`rankPositions`); display only,
 so no VERSION bump. Ranked OVR still counts every mode. The overall board (the owner's call) also needs `OVERALL_MIN_GAMES`
 75 scored games (`scoredGames`, the three modes' `resultGames` added): the 100-game rule counts every FRSim game, but OVR
-is built only from window games, so drivers like RyanD (219 games, 44 scored) were ranked on thin evidence. Display only. Model 28 (the owner: Mathew1899 has 266 games
+is built only from window games, so drivers like RyanD (219 games, 44 scored) were ranked on thin evidence. Display only. Since Dec 3 it is 60 (the owner's call): the feed has no games before Nov 17, so drivers who played early in Season 1 (dani: 145 games, 69 in hand) fell short. Model 28 (the owner: Mathew1899 has 266 games
 but 68 scored): the archive only had games seen on top drivers' profiles, about half the ranked games before Dec 1. The feed
 cache now keeps every complete unmarked match (`keepMatch`), and `likelyRanked` counts one unless the same lineup played again
 within `REMATCH_MINUTES` 8 (a private room); on Dec 1, where FRSim marks them, that kept 99% of ranked matches (with archive

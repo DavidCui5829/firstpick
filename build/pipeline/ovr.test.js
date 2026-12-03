@@ -901,8 +901,8 @@ test('mode boards rank only drivers with 20+ games in that mode', () => {
   assert.equal(players[0].m2_rank, 1);
 });
 
-test('the overall board counts scored games across the three modes, 75 needed', () => {
-  assert.equal(OVR.OVERALL_MIN_GAMES, 75);
+test('the overall board counts scored games across the three modes, 60 needed', () => {
+  assert.equal(OVR.OVERALL_MIN_GAMES, 60);
   assert.equal(OVR.scoredGames({ m1_resultGames: 18, m2_resultGames: 5, m3_resultGames: 21 }), 44);
   assert.equal(OVR.scoredGames({ m1_resultGames: 75, m2_games: 30 }), 105);
   assert.equal(OVR.scoredGames({}), 0);

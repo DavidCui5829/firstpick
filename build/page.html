@@ -825,7 +825,7 @@ FS.MODES = [['1v1', 'm1_'], ['2v2', 'm2_'], ['3v3', 'm3_']];
 // Only drivers with this many ranked games in total (every season, 1v1 + 2v2 + 3v3 added together) are ranked
 FS.MIN_GAMES = 100;
 FS.rankText = (p) => (p.overallRank ? '#' + p.overallRank : 'not ranked');
-// Why a driver has no overall rank: under 100 ranked games in total, or under 75 scored games (the games OVR is built from)
+// Why a driver has no overall rank: under 100 ranked games in total, or under 60 scored games (the games OVR is built from)
 FS.shortText = (p) => (p.careerGames || 0) < FS.MIN_GAMES ? FS.fmt(p.careerGames || 0) + ' of ' + FS.MIN_GAMES + ' ranked games'
   : p.scoredGames != null && p.scoredGames < window.FP_OVR.OVERALL_MIN_GAMES ? FS.fmt(p.scoredGames) + ' of ' + window.FP_OVR.OVERALL_MIN_GAMES + ' scored games' : '';
 FS.unrankedText = (p) => FS.shortText(p) ? 'Not ranked: ' + FS.shortText(p) : 'not ranked';

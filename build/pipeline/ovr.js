@@ -769,7 +769,8 @@
   const modeGames = (p, k) => p[k + 'resultGames'] ?? p[k + 'games'] ?? 0;
   // The overall board ranks only drivers with this many scored games across the three modes (the owner's call): the
   // 100-game rule counts every FRSim game, but OVR is built only from the games in each mode's window. Display only.
-  const OVERALL_MIN_GAMES = 75;
+  // 60 since Dec 3 (was 75): the feed has no games before Nov 17, so early Season 1 players like dani fell short.
+  const OVERALL_MIN_GAMES = 60;
   const scoredGames = (p) => MODES.reduce((s, [, k]) => s + modeGames(p, k), 0);
   function rankPositions(players) {
     for (const [, k] of MODES) {
