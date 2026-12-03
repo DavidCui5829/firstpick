@@ -1,0 +1,17 @@
+[
+{"id":"e2e0186768bff832","at":1796256051094,"m":"1v1","r":"win","s":[750,741],"a":["Z3R0"],"b":["Jest_controller"],"ra":[2481],"rb":[2481],"mvp":"Z3R0"},
+{"id":"fa165bfd15d0d2c8","at":1796256124573,"m":"1v1","r":"win","s":[794,655],"a":["evermore"],"b":["mininiinja"],"ra":[7558],"rb":[6329],"mvp":"evermore"},
+{"id":"30d738ab64957772","at":1796256128754,"m":"1v1","r":"loss","s":[711,806],"a":["7407mogsall"],"b":["Ducky610"],"ra":[7558],"rb":[7558],"mvp":null},
+{"id":"09866b1920bc7df3","at":1796256152984,"m":"2v2","r":"win","s":[1540,598],"a":["Acer","Kiet"],"b":["bargon","AnneClank"],"ra":[7769,2481],"rb":[1360,2481],"mvp":null},
+{"id":"f70aa69834cf316f","at":1796256153304,"m":"1v1","r":"loss","s":[719,749],"a":["birb"],"b":["9496LYNK"],"ra":[2056],"rb":[2056],"mvp":null},
+{"id":"cba632971d9efba4","at":1796256160428,"m":"3v3","r":"win","s":[1788,1615],"a":["EinSteiner3","Matt","Larpsense12"],"b":["Breb","Kaiju_Jones","Darre"],"ra":[1678,2910,254],"rb":[1678,2910,254],"mvp":null},
+{"id":"7d7910499525bde7","at":1796256212283,"m":"1v1","r":"win","s":[776,620],"a":["Catzufatzu"],"b":["HELLO"],"ra":[2056],"rb":[9496],"mvp":"Catzufatzu"},
+{"id":"d72375ff4a23e9c0","at":1796256282788,"m":"1v1","r":"loss","s":[767,855],"a":["rex_kb_no_goon"],"b":["Z3R0"],"ra":[1678],"rb":[1678],"mvp":null},
+{"id":"f2d0591c8acf4056","at":1796256381973,"m":"1v1","r":"win","s":[1023,606],"a":["birb"],"b":["BadOhmen"],"ra":[2481],"rb":[2481],"mvp":"birb"},
+{"id":"9368b4e800bfd5b4","at":1796256391899,"m":"1v1","r":"win","s":[792,488],"a":["9496LYNK"],"b":["misha"],"ra":[6329],"rb":[1323],"mvp":"9496LYNK"},
+{"id":"837dfb9f2542db1e","at":1796256445361,"m":"1v1","r":"win","s":[987,878],"a":["Catzufatzu"],"b":["Acer"],"ra":[254],"rb":[254],"mvp":"Catzufatzu"},
+{"id":"3cdb75cefbfa845d","at":1796256473097,"m":"1v1","r":"win","s":[727,711],"a":["valk"],"b":["Apollo360l"],"ra":[9785],"rb":[9785],"mvp":"valk"},
+{"id":"45874911e49b1388","at":1796256536974,"m":"2v2","r":"win","s":[1337,969],"a":["Jest_controller","Firebolt13"],"b":["AnneClank","evermore"],"ra":[1323,2910],"rb":[2910,5460],"mvp":null},
+{"id":"5992eb23ad447a37","at":1796256563395,"m":"3v3","r":"loss","s":[1643,1959],"a":["Kaiju_Jones","Breb","Darre"],"b":["EinSteiner3","Matt","Larpsense12"],"ra":[2056,7558,1678],"rb":[1678,2056,7558],"mvp":null},
+{"id":"66926de1da226fa3","at":1796256757476,"m":"1v1","r":"win","s":[627,616],"a":["Ladder"],"b":["Acer"],"ra":[2481],"rb":[2481],"mvp":"Ladder"}
+]
