@@ -330,6 +330,12 @@ FS.prep = () => {
   for (const p of P) {
     p.tot_wins = MK.reduce((s, k) => s + (p[k + 'wins'] || 0), 0); p.tot_losses = MK.reduce((s, k) => s + (p[k + 'losses'] || 0), 0);
     p.tot_draws = MK.reduce((s, k) => s + (p[k + 'draws'] || 0), 0); p.tot_games = MK.reduce((s, k) => s + (p[k + 'games'] || 0), 0);
+    // Players found under the boards have no earlier-season row, so their seasons add up to this season only; FRSim's
+    // lifetime record from their profile covers every season, so it's used when it holds more games
+    const life = (p.lifeWins || 0) + (p.lifeLosses || 0) + (p.lifeDraws || 0);
+    if (p.lifeWins != null && life > p.tot_wins + p.tot_losses + p.tot_draws) {
+      p.tot_wins = p.lifeWins; p.tot_losses = p.lifeLosses || 0; p.tot_draws = p.lifeDraws || 0; p.tot_games = Math.max(p.tot_games, life);
+    }
     const dec = p.tot_wins + p.tot_losses + p.tot_draws; p.tot_winPct = dec ? Math.round(1000 * (p.tot_wins + 0.5 * p.tot_draws) / dec) / 10 : null;
     const bm = MK.filter((k) => p[k + 'rating'] != null && p[k + 'games']).sort((a, b) => p[b + 'rating'] - p[a + 'rating'])[0];
     p.bestRating = bm ? p[bm + 'rating'] : null; p.bestRatingBoard = bm ? p[bm + 'board'] : null; p.bestRatingSeason = bm ? p[bm + 'ratingSeason'] : null;

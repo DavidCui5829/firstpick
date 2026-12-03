@@ -290,6 +290,10 @@ window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [
         const modes = (FP.profiles[p.player].rebuiltRanked || {}).modes || {};
         p.found = true; p.gamesInHand = foundCount.get(p.player) || 0; p.profileAt = asOf;
         p.lifetimeGames = Object.values(modes).reduce((t, x) => t + ((x && x.games) || 0), 0);
+        // FRSim's lifetime record over every mode and season: we keep no earlier-season row for these players, so their
+        // profile record would otherwise show this season only (radubanciu: 4-24 here, 28-86 in all)
+        const life = (f) => Object.values(modes).reduce((t, x) => t + ((x && x[f]) || 0), 0);
+        p.lifeWins = life('wins'); p.lifeLosses = life('losses'); p.lifeDraws = life('draws');
       }
       // Found players not read this run keep last run's row (still under the boards and with 100+ games in hand)
       const inOut = new Set([...out.players.map((p) => p.player), ...(out.excluded || []).map((x) => x.player)].map((n) => n.toLowerCase()));

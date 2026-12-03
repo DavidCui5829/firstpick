@@ -139,7 +139,9 @@ Nov 17-27, `build/feed` Nov 28-30; 994 requests), so rooms drop out and `likelyR
 counted 5,565 rooms as ranked and missed 4,428 ranked games of 69,826. Holdout (10 days, both arms tested on the marked
 ranked games; `TEST_FEED` in holdout.js): check-day error +0.0003 (CI -0.0012 to 0.0022), right 73.7% both, points-per-side
 error 105.66 -> 105.62; backtest 11 -> 9 of 13 (too few to read); list agreement 75.5% -> 75.8%. Median driver move 0.3,
-max 4.5; Ranked OVR: BossCamp 92.7, EinSteiner3 92.5.
+max 4.5; Ranked OVR: BossCamp 92.7, EinSteiner3 92.5. Found players' profiles also give FRSim's lifetime record over every mode and season
+(`lifeWins` / `lifeLosses` / `lifeDraws`, set when a profile is read); the page's all-seasons record uses it when it holds
+more games than the saved seasons (no earlier-season row exists for these players). Display only.
 
 ## Branches
 - `main` is the live site. A bot commits "Data update" about every 30 minutes. Only workflow and collector-infrastructure
