@@ -78,11 +78,28 @@ Without this, updates rebuild the site on your PC but you have to drag the folde
 
 ### How the pieces fit
 
-- `build/pipeline/collect.js` and `score.js` run in the FRSim tab and produce the data (also published at `/pipeline/` on the site so updates can load them).
+- `build/cloud/collect.mjs` runs the collector in Node, with no browser: the top-100 boards and the event list come from FRSim's official API (key in `FRSIM_API_KEY`), and profiles, People records, event details, block counts and replays from FRSim's public game data, paced to about 8 requests a second. It loads the scoring scripts from `build/pipeline/`; the site publishes the same scripts under `/pipeline/`.
 - `build/update.ps1` merges the result (`pipeline/merge.ps1`), rebuilds (`build.ps1`) and uploads (`deploy.ps1`).
 - `build/page.html` is the page source; edit it, then run `build.ps1`.
 
-Player profiles on FRSim only load while you're signed in, so pulling fresh data can't be fully automated without the FRSim developers' help. Before promoting the site widely, ask them for permission or an official data feed. It's their game and their data, and they may want to help.
+The cloud collector uses FRSim's public leaderboards, profiles and event data.
+
+### Driver OVR
+
+Overall is **70% ranked and 30% tournaments** when a driver has both. Ranked OVR blends the modes a driver has placed in, 40% 1v1, 30% 2v2 and 30% 3v3. A mode with nothing measured (no scored games, no results) gets no score; a rating alone isn't an OVR. Only drivers with **100+ ranked games** in total (all modes and seasons) are ranked; others keep a score but get no rank.
+
+Each mode's OVR is **active (scoring) and inactive (defense plus feeding) at 50/50 in 1v1 and 60/40 in 2v2 and 3v3**, plus an adjustment for results. Within inactive, defense counts more than feeding (35:20 in 1v1, 30:20 in team modes; about 32% and 18% of the total in 1v1, 24% and 16% in team modes). Each driver is rated on their **last 50 games in 1v1 and last 70 in 2v2 and 3v3**; older games still help rate the other drivers in them.
+
+- **Scoring and defense** come from one fit over every scored game this season (FRSim's official match feed, the game archive and profiles): a side's total is each driver's scoring, plus the robot each one used, minus the other side's defense. In 2v2 and 3v3 each driver's own points from the match feed split their alliance's score, so a carried teammate isn't credited with a partner's points. Scoring is what a driver adds with an average robot against average defense. Defense is points prevented (how far below their usual the opponents score). Blocks don't count.
+- **Feeding** is fuel passed per game ("fed" in FRSim's official match feed, recorded from Dec 1, 2026), with each robot's effect taken out like scoring. Until a driver has passing data, their FRSim rating stands in for it, and for anything else not measured.
+- **Results** move the score by how much a driver won beyond what both sides' scoring, defense and robots predicted, teammates and opponents outside the top 100 included.
+- Scores are placed among the rated drivers (75 = average, 10 points = one spread), and small samples are pulled toward average. Part scores can run past the 40-99 scale (shown as 99+); the final OVR can't.
+
+**Tournaments** use the same model on every scored qualification and playoff game, measured against drivers with a ranked rating so a big field doesn't inflate the top. Newer games count more: weight halves every **7 days** in ranked and every **30 days** in tournaments.
+
+**Seasons:** every season uses this formula. Season 1 was re-scored from its archived games (Nov 17-27) with `node build/pipeline/rescore.js --season 1 --events`. The site opens on the current season. All seasons uses each driver's last 50 / 70 games per mode across seasons (newest season first, older games counting less), so a mode not played this season keeps its last score.
+
+**Checks:** `node --test build/pipeline/ovr.test.js`, plus a backtest on games played after the data was collected (Dec 1, 214 ranked games where every driver had a score: the higher OVR won 69.2%, or 67.3% with seasons combined as the site shows them, vs 68.2% for the previous model and 61.7% for FRSim rating).
 
 ## Preview site
 

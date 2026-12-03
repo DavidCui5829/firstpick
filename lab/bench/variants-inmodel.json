@@ -1,0 +1,8 @@
+[
+  { "name": "base", "consts": {} },
+  { "name": "afk60", "env": { "AFK": "60" } },
+  { "name": "afk80", "env": { "AFK": "80" } },
+  { "name": "afk100", "env": { "AFK": "100" } },
+  { "name": "s2only", "env": { "MIN_AT": "S2" } },
+  { "name": "window50", "consts": { "RANKED_WINDOW": "{ '1v1': 50, '2v2': 50, '3v3': 50 }" } }
+]

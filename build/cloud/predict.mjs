@@ -15,18 +15,20 @@ const snapFile = join(dataDir, 'predict-snapshot.json');
 const predFile = join(dataDir, 'predictions.json');
 const out = JSON.parse(readFileSync(process.argv[2], 'utf8'));
 const now = Date.parse(out.generatedAt) || Date.now();
+const version = out.players?.[0]?.wv ?? null;
 const KEEP_DAYS = 14;
 const MK = { '1v1': 'm1_', '2v2': 'm2_', '3v3': 'm3_' };
 
 // 1. Score games played since the last snapshot
 const snap = existsSync(snapFile) ? JSON.parse(readFileSync(snapFile, 'utf8')) : null;
-const pred = existsSync(predFile) ? JSON.parse(readFileSync(predFile, 'utf8')) : { since: null, games: [] };
+const saved = existsSync(predFile) ? JSON.parse(readFileSync(predFile, 'utf8')) : null;
+const pred = saved?.version === version ? saved : { version, since: null, games: [] };
 const seen = new Set(pred.games.map((g) => g.id));
 let added = 0;
-if (snap) {
+if (snap?.version === version) {
   const mean = (names, k, i) => { const v = names.map((n) => snap.p[n] && snap.p[n][k] && snap.p[n][k][i]).filter((x) => x != null); return v.length === names.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
   for (const g of out.games || []) {
-    if (seen.has(g.id) || !(g.at > snap.at) || g.at > now) continue;
+    if (seen.has(g.id) || !(g.at > snap.at) || g.at > now || (g.y !== 0 && g.y !== 1)) continue;
     const k = MK[g.mode]; if (!k) continue;
     const oa = mean(g.A, k, 0), ob = mean(g.B, k, 0), ra = mean(g.A, k, 1), rb = mean(g.B, k, 1);
     if (oa == null || ob == null || oa === ob) continue;
@@ -46,7 +48,8 @@ console.log('prediction check: +' + added + ' games, ' + pred.games.length + ' t
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
 try {
   const page = await browser.newPage();
-  await page.goto(pathToFileURL(join(root, 'index.html')).href + '#rankings', { waitUntil: 'load' });
+  const season = JSON.parse(readFileSync(join(here, '..', 'season.json'), 'utf8'));
+  await page.goto(pathToFileURL(join(root, 'index.html')).href + '?season=' + encodeURIComponent(season.current) + '#rankings', { waitUntil: 'load' });
   await page.waitForFunction(() => window.FP_DATA && FP_DATA.players && FP_DATA.players.some((p) => p.overall != null), null, { timeout: 60000 });
   const p = await page.evaluate(() => {
     const o = {};
@@ -54,6 +57,6 @@ try {
     for (const [old, cur] of Object.entries(window.FP_ALIASES || {})) if (o[cur]) o[old] = o[cur];
     return o;
   });
-  writeFileSync(snapFile, JSON.stringify({ at: now, p }));
+  writeFileSync(snapFile, JSON.stringify({ at: now, version, p }));
   console.log('snapshot saved for', Object.keys(p).length, 'names');
 } finally { await browser.close(); }

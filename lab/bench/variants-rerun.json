@@ -1,0 +1,4 @@
+[
+  { "name": "base", "consts": {} },
+  { "name": "window50", "consts": { "RANKED_WINDOW": "{ '1v1': 50, '2v2': 50, '3v3': 50 }" } }
+]

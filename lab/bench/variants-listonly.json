@@ -1,0 +1,4 @@
+[
+  { "name": "modew_25_40_35", "consts": { "rankedModeWeights": "{ '1v1': 0.25, '2v2': 0.40, '3v3': 0.35 }" } },
+  { "name": "tourn30", "consts": { "rankedWeight": "0.70" } }
+]

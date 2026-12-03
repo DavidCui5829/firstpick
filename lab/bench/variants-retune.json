@@ -1,0 +1,15 @@
+[
+  {"name": "rt_rs20", "consts": {"RESULT_SCALE": "20"}},
+  {"name": "rt_rs50", "consts": {"RESULT_SCALE": "50"}},
+  {"name": "rt_ww25", "consts": {"WIN_WEIGHT": "{ '1v1': 0, '2v2': 0.25, '3v3': 0.25 }"}},
+  {"name": "rt_age03", "consts": {"AGE_PENALTY": "0.3"}},
+  {"name": "rt_age075", "consts": {"AGE_PENALTY": "0.75"}},
+  {"name": "rt_borrow_lo", "consts": {"BORROW": "{ '1v1': 0.2, '2v2': 0.4, '3v3': 0.4 }"}},
+  {"name": "rt_borrow_hi", "consts": {"BORROW": "{ '1v1': 0.6, '2v2': 0.8, '3v3': 0.8 }"}},
+  {"name": "rt_hl14", "consts": {"RANKED_HALF_LIFE": "14"}},
+  {"name": "rt_hl30", "consts": {"RANKED_HALF_LIFE": "30"}},
+  {"name": "rt_clip15", "consts": {"CLIP": "1.5"}},
+  {"name": "rt_clip3", "consts": {"CLIP": "3"}},
+  {"name": "rt_mp5", "consts": {"MODE_PULL": "5"}},
+  {"name": "rt_mp20", "consts": {"MODE_PULL": "20"}}
+]

@@ -1,0 +1,5 @@
+[{"name":"base","consts":{}},
+ {"name":"win15","consts":{"WIN_WEIGHT":"{ '1v1': 0, '2v2': 0.15, '3v3': 0.15 }"}},
+ {"name":"win20","consts":{"WIN_WEIGHT":"{ '1v1': 0, '2v2': 0.20, '3v3': 0.20 }"}},
+ {"name":"win25","consts":{"WIN_WEIGHT":"{ '1v1': 0, '2v2': 0.25, '3v3': 0.25 }"}},
+ {"name":"win35","consts":{"WIN_WEIGHT":"{ '1v1': 0, '2v2': 0.35, '3v3': 0.35 }"}}]

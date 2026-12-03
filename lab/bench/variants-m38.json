@@ -1,0 +1,4 @@
+[{"name":"base","consts":{}},
+ {"name":"day5","consts":{"DAY_PRIOR":"5"}},
+ {"name":"day50","consts":{"DAY_PRIOR":"50"}},
+ {"name":"day500","consts":{"DAY_PRIOR":"500"}}]

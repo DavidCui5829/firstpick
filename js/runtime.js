@@ -36,6 +36,10 @@
 
   window.FP_START = function () {
     listeners.forEach((fn) => { try { fn(); } catch (e) { console.error(e); } });
-    for (const name of drawers.keys()) runDraw(name);
+    // The page can hold back sections on hidden pages (FP_DEFER returns true) and draw them later, so the first paint
+    // only builds the page you opened
+    const defer = window.FP_DEFER;
+    for (const name of drawers.keys()) if (!(defer && defer(name))) runDraw(name);
+    if (window.FP_AFTER_START) window.FP_AFTER_START();
   };
 })();

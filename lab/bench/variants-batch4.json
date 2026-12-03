@@ -1,0 +1,4 @@
+[
+  { "name": "simple_ws", "consts": { "WIN_WEIGHT": "{ '1v1': 0, '2v2': 0, '3v3': 0 }", "EXPECT_SHARP": "1" } },
+  { "name": "simple_wsf", "consts": { "WIN_WEIGHT": "{ '1v1': 0, '2v2': 0, '3v3': 0 }", "EXPECT_SHARP": "1", "inactiveSplit": "(mode) => ({ stops: 1, feeds: 0 })" } }
+]

@@ -63,7 +63,8 @@ $now = $o.generatedAt
 $set = { param($n, $v) if ($meta.PSObject.Properties[$n]) { $meta.$n = $v } else { $meta | Add-Member -NotePropertyName $n -NotePropertyValue $v } }
 & $set 'lightAt' $now
 if ($o.mode -eq 'full') { & $set 'fullAt' $now }
-& $set 'lightEveryMinutes' 30
+# How often this data refreshes (the preview refresh sets FP_EVERY_MINUTES); shown on the site
+& $set 'lightEveryMinutes' $(if ($env:FP_EVERY_MINUTES) { [int]$env:FP_EVERY_MINUTES } else { 30 })
 & $set 'fullDailyAtHour' 4
 & $set 'lastEvents' $o.lastEvents
 & $set 'upcoming' $o.upcoming

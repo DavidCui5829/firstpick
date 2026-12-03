@@ -1,0 +1,84 @@
+[
+ {
+  "name": "base",
+  "consts": {}
+ },
+ {
+  "name": "afk60",
+  "env": {
+   "AFK": "60"
+  }
+ },
+ {
+  "name": "afk80",
+  "env": {
+   "AFK": "80"
+  }
+ },
+ {
+  "name": "afk100",
+  "env": {
+   "AFK": "100"
+  }
+ },
+ {
+  "name": "s2only",
+  "env": {
+   "MIN_AT": "S2"
+  }
+ },
+ {
+  "name": "window50",
+  "consts": {
+   "RANKED_WINDOW": "{ '1v1': 50, '2v2': 50, '3v3': 50 }"
+  }
+ },
+ {
+  "name": "nofeed",
+  "consts": {
+   "inactiveSplit": "(mode) => ({ stops: 1, feeds: 0 })"
+  }
+ },
+ {
+  "name": "onev1_5050",
+  "consts": {
+   "actionShares": "(mode) => mode === '1v1' ? { active: 0.50, inactive: 0.50 } : { active: 0.60, inactive: 0.40 }"
+  }
+ },
+ {
+  "name": "noborrow",
+  "consts": {
+   "BORROW": "{ '1v1': 0, '2v2': 0, '3v3': 0 }"
+  }
+ },
+ {
+  "name": "oppw1.5",
+  "patch": [
+   [
+    "    return scoringModel(rows.map((r, i) => ({ ...r, y: Math.min(p[i] + lim, Math.max(p[i] - lim, r.y)) })), prior, targets);",
+    "    const sOff = rows.map((r) => r.off.reduce((s, [d]) => s + (m.offense.get(d) ?? 0), 0) / r.off.length), mu0 = sOff.reduce((a, b) => a + b, 0) / sOff.length;\n    const sd0 = Math.sqrt(sOff.reduce((a, b) => a + (b - mu0) ** 2, 0) / sOff.length) || 1;\n    return scoringModel(rows.map((r, i) => ({ ...r, w: r.w * Math.min(4, Math.max(0.25, Math.pow(1.5, (sOff[i] - mu0) / sd0))), y: Math.min(p[i] + lim, Math.max(p[i] - lim, r.y)) })), prior, targets);"
+   ]
+  ]
+ },
+ {
+  "name": "oppw2",
+  "patch": [
+   [
+    "    return scoringModel(rows.map((r, i) => ({ ...r, y: Math.min(p[i] + lim, Math.max(p[i] - lim, r.y)) })), prior, targets);",
+    "    const sOff = rows.map((r) => r.off.reduce((s, [d]) => s + (m.offense.get(d) ?? 0), 0) / r.off.length), mu0 = sOff.reduce((a, b) => a + b, 0) / sOff.length;\n    const sd0 = Math.sqrt(sOff.reduce((a, b) => a + (b - mu0) ** 2, 0) / sOff.length) || 1;\n    return scoringModel(rows.map((r, i) => ({ ...r, w: r.w * Math.min(4, Math.max(0.25, Math.pow(2, (sOff[i] - mu0) / sd0))), y: Math.min(p[i] + lim, Math.max(p[i] - lim, r.y)) })), prior, targets);"
+   ]
+  ]
+ },
+ {
+  "name": "modew_25_40_35",
+  "consts": {
+   "rankedModeWeights": "{ '1v1': 0.25, '2v2': 0.40, '3v3': 0.35 }"
+  }
+ },
+ {
+  "name": "tourn30",
+  "consts": {
+   "rankedWeight": "0.70"
+  }
+ }
+]

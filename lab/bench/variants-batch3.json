@@ -1,0 +1,12 @@
+[
+  { "name": "nowin", "consts": { "WIN_WEIGHT": "{ '1v1': 0, '2v2': 0, '3v3': 0 }" } },
+  { "name": "noresadj", "consts": { "RESULT_SCALE": "0" } },
+  { "name": "noresults", "consts": { "WIN_WEIGHT": "{ '1v1': 0, '2v2': 0, '3v3': 0 }", "RESULT_SCALE": "0" } },
+  { "name": "nosharp", "consts": { "EXPECT_SHARP": "1" } },
+  { "name": "noclip", "consts": { "CLIP": "0" } },
+  { "name": "noclip_afk100", "consts": { "CLIP": "0" }, "env": { "AFK": "100" } },
+  { "name": "nopull", "consts": { "PART_PULL": "0", "LOW_TARGET": "{ offense: 0, defense: 0 }" } },
+  { "name": "noelite", "consts": { "ELITE_DEF": "{ '1v1': [95, 0], '2v2': [90, 0], '3v3': [90, 0] }" } },
+  { "name": "noxdef", "consts": { "XDEF_PULL": "0" } },
+  { "name": "noage", "consts": { "AGE_PENALTY": "0" } }
+]

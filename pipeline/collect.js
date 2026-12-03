@@ -11,8 +11,12 @@ window.FP_COPY_BUTTON = function () {
    Usage (as the last line of the pasted script):  FP_COLLECT('light')  or  FP_COLLECT('full')
    - light: reads the 1v1/2v2/3v3 top-100 boards and the public tournament data (about a minute).
    - full:  also opens every top-100 driver's profile and People tab and recomputes every score (5-10 minutes).
+   archive: this season's games from build/archive/ranked (the cloud collector passes them), so scoring sees the whole season.
+   src: where the boards, profiles and event list come from. Without it (pasted into a tab) they are read from the page.
+     The cloud collector (build/cloud/collect.mjs) runs this in Node and passes { boards, loadProfile, loadPeople, eventList }:
+     boards from FRSim's official API, profiles and People records read directly.
    Progress is in window.__FP.progress; the finished JSON string is in window.__FP.out. */
-window.FP_COLLECT = async function (MODE) {
+window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [], archive = [], src = {}) {
   const API = 'https://reefscape-ws.frsim.com';
   const ME_MODES = [['1v1', 'm1_', 1], ['2v2', 'm2_', 2], ['3v3', 'm3_', 3]];
   const RANKS = { 'Copper I': 650, 'Copper II': 750, 'Copper III': 850, 'Gold I': 1250, 'Gold II': 1350, 'Gold III': 1450, 'Champs I': 1550, 'Champs II': 1650, 'Champs III': 1750, 'Einstein': 1850, 'Wood I': 50, 'Wood II': 150, 'Wood III': 250, 'Polycarb I': 350, 'Polycarb II': 450, 'Polycarb III': 550, 'Aluminum I': 650, 'Aluminum II': 750, 'Aluminum III': 850, 'Titanium I': 950, 'Titanium II': 1050, 'Titanium III': 1150, 'Champion I': 1250, 'Champion II': 1350, 'Champion III': 1450, 'Einstein I': 1550, 'Einstein II': 1650, 'Einstein III': 1750 };
@@ -22,8 +26,8 @@ window.FP_COLLECT = async function (MODE) {
   FP.progress = { mode: MODE, step: 'starting', done: false, error: null };
   const step = (s) => { FP.progress.step = s; };
 
-  // Capture profile/people responses the site itself loads (it adds the sign-in header).
-  if (!FP.patched) {
+  // Capture profile/people responses the site itself loads (it adds the sign-in header). Not needed when they're passed in.
+  if (!FP.patched && !src.loadProfile) {
     FP.patched = true;
     const grab = (u, t) => {
       const m = (u || '').match(/account\/(profile|people)\?name=([^&]+)/); if (!m) return;
@@ -40,14 +44,14 @@ window.FP_COLLECT = async function (MODE) {
     // ---------- 1. Leaderboards ----------
     step('opening ranked boards');
     const boardBtns = () => [...document.querySelectorAll("button[title$=\"'s profile\"]")].filter((b) => !b.closest('[role=dialog]'));
-    if (!boardBtns().length) {
+    const tabBtn = (m) => [...document.querySelectorAll('[role=tab]')].find((t) => t.innerText.includes(m) && !t.closest('[role=dialog]'));
+    const boards = src.boards ? await src.boards() : {};
+    if (!src.boards && !boardBtns().length) {
       const r = [...document.querySelectorAll('button,a')].find((e) => /^Ranked/.test((e.innerText || '').trim()));
       if (r) r.click();
       if (!(await wait(() => boardBtns().length, 15000))) throw new Error('Could not open the Ranked page. Make sure this tab is rebuilt.frsim.com and you are signed in.');
     }
-    const tabBtn = (m) => [...document.querySelectorAll('[role=tab]')].find((t) => t.innerText.includes(m) && !t.closest('[role=dialog]'));
-    const boards = {};
-    for (const [m] of ME_MODES) {
+    if (!src.boards) for (const [m] of ME_MODES) {
       step('reading ' + m + ' board');
       const tb = tabBtn(m); if (tb) tb.click(); await sl(1800);
       boards[m] = boardBtns().map((b, i) => {
@@ -65,7 +69,60 @@ window.FP_COLLECT = async function (MODE) {
 
     // ---------- 2. Profiles (full only) ----------
     const names = [...new Set(Object.values(boards).flat().map((r) => r.player))];
-    if (MODE === 'full') {
+    // Model 40: players under the boards with 100+ ranked games in hand (archive and feed) are read too, profile only (no
+    // People tab): a few hundred targeted reads, not a sweep of everyone. Asking for an old name returns the current
+    // profile, so renames resolve here. Earlier seasons' saved drivers keep their saved rows (carriedDrivers).
+    const found = [], foundCount = new Map();
+    // Earlier seasons' drivers who aren't on a board now are read the same way, so their rows get this season's record,
+    // rating, hours and robots; they stay `carried` (their place in the OVR scale is unchanged)
+    const earlierNames = new Set();
+    if (MODE === 'full' && src.loadProfile && window.FP_OVR.discoveredDrivers) {
+      const inHand = window.FP_OVR.gamesInHand(archive, src.feed || [], window.FP_ALIASES || {});
+      const skip = [...names, ...(window.FP_EARLIER || []).map((r) => r.player)].map((n) => ({ player: n }));
+      for (const r of window.FP_OVR.discoveredDrivers(skip, inHand, 0, [])) foundCount.set(r.player, r.gamesInHand);
+      const onBoard = new Set(names.map((n) => n.toLowerCase())), count = new Map();
+      for (const g of inHand) for (const n of [...g.A, ...g.B]) count.set(String(n).toLowerCase(), (count.get(String(n).toLowerCase()) || 0) + 1);
+      for (const r of window.FP_EARLIER || []) {
+        const lc = r.player.toLowerCase(); if (onBoard.has(lc) || foundCount.has(r.player)) continue;
+        earlierNames.add(lc); foundCount.set(r.player, count.get(lc) || 0);
+      }
+    }
+    if (MODE === 'full' && src.loadProfile) {
+      // Read directly, a few drivers at a time
+      FP.profiles = {}; FP.people = {};
+      let next = 0, done = 0;
+      await Promise.all(Array.from({ length: 2 }, async () => {
+        while (next < names.length) {
+          const n = names[next++];
+          const [pr, pe] = await Promise.all([src.loadProfile(n).catch(() => null), src.loadPeople(n).catch(() => null)]);
+          if (pr) FP.profiles[n] = pr;
+          if (pe) FP.people[n] = pe;
+          step('profile ' + (++done) + ' of ' + names.length + ': ' + n);
+        }
+      }));
+      // Each profile is read again at most every FOUND_EVERY hours (up to FOUND_PER_RUN a run, oldest first); in between,
+      // the row saved last time (window.FP_PREV_FOUND, from last-full.json) is kept and scored again. About 1,800 reads a
+      // day on the live updates (every 30 minutes) instead of 22,000.
+      const FOUND_EVERY = 6, FOUND_PER_RUN = 200, nowMs = Date.now();
+      const prevAt = new Map((window.FP_PREV_FOUND || []).map((r) => [r.player.toLowerCase(), r.profileAt || 0]));
+      const want = [...foundCount.keys()].filter((n) => nowMs - (prevAt.get(n.toLowerCase()) || 0) >= FOUND_EVERY * 3600e3)
+        .sort((a, b) => (prevAt.get(a.toLowerCase()) || 0) - (prevAt.get(b.toLowerCase()) || 0)).slice(0, FOUND_PER_RUN);
+      const have = new Set(names.map((n) => n.toLowerCase())); let i = 0, read = 0;
+      await Promise.all(Array.from({ length: 2 }, async () => {
+        while (i < want.length) {
+          const asked = want[i++];
+          const pr = await src.loadProfile(asked).catch(() => null);
+          step('profile of a player under the boards ' + (++read) + ' of ' + want.length + ': ' + asked);
+          if (!pr || !pr.name || !pr.rebuiltRanked) continue;
+          // Renamed (asked under an old name): the games in hand under the old name belong to the current one
+          const n = pr.name, lc = n.toLowerCase(), extra = n === asked ? 0 : foundCount.get(asked) || 0;
+          if (have.has(lc)) { const f = found.find((x) => x.toLowerCase() === lc); if (f && extra) foundCount.set(f, (foundCount.get(f) || 0) + extra); continue; }
+          have.add(lc); found.push(n); FP.profiles[n] = pr;
+          if (earlierNames.has(asked.toLowerCase())) earlierNames.add(lc);
+          if (extra) foundCount.set(n, (foundCount.get(n) || 0) + extra);
+        }
+      }));
+    } else if (MODE === 'full') {
       FP.profiles = {}; FP.people = {};
       for (const [m] of ME_MODES) {
         const tb = tabBtn(m); if (tb) tb.click(); await sl(1500);
@@ -85,7 +142,7 @@ window.FP_COLLECT = async function (MODE) {
     step('reading tournaments');
     const EV = {};
     const getEv = async (id) => EV[id] || (EV[id] = (await (await fetch(API + '/events/' + id)).json()).event);
-    const list = (await (await fetch(API + '/events')).json()).events;
+    const list = src.eventList ? await src.eventList() : (await (await fetch(API + '/events')).json()).events;
     const official = [];
     for (const e of list.filter((e) => e.status === 'done' && e.official && !/test/i.test(e.name) && e.teams >= 4)) {
       const d = await getEv(e.id); official.push({ id: e.id, name: e.name, game: e.game, size: e.size, date: new Date(d.started || d.ended).toISOString().slice(0, 10), ended: d.ended || d.started });
@@ -166,7 +223,7 @@ window.FP_COLLECT = async function (MODE) {
           for (const n of aw ? A.names : B.names) { const r = role[n]; if (r === 'captain') pl(n).capW++; else if (r === 'first') pl(n).firstW++; else if (r === 'second') pl(n).secondW++; }
         }
         if (se.result && first && first !== se.result && (se.games || []).length > 1) (se.result === 'a' ? A : B).names.forEach((n) => pl(n).comebackSeries++);
-        if (se.result) poRows.push({ eventId: meta.id, event: label, date: meta.date, round: se.label || se.id, bracket: se.bracket === 'l' ? 'Lower' : se.bracket === 'w' ? 'Upper' : 'Finals',
+        if (se.result) poRows.push({ eventId: meta.id, seriesId: se.id, event: label, date: meta.date, round: se.label || se.id, bracket: se.bracket === 'l' ? 'Lower' : se.bracket === 'w' ? 'Upper' : 'Finals',
           sideA: (A.name || '') + ': ' + A.names.join(', '), sideB: (B.name || '') + ': ' + B.names.join(', '), strengthA: Math.round(sa), strengthB: Math.round(sb),
           score: scores.join(' / '), winner: se.result === 'a' ? (A.name || 'A') : (B.name || 'B'), upset: (se.result === 'a' ? sa : sb) < (se.result === 'a' ? sb : sa) - 50 });
       }
@@ -214,7 +271,7 @@ window.FP_COLLECT = async function (MODE) {
 
     const top = (o, best) => { const c = Object.entries(o).filter(([, r]) => r[0] + r[1] >= 2).map(([x, r]) => [x, r, (r[0] + 1) / (r[0] + r[1] + 2)]).sort((a, b) => best ? b[2] - a[2] || b[1][0] - a[1][0] : a[2] - b[2] || b[1][1] - a[1][1]); return c[0]; };
     const tournament = Object.values(S).filter((s) => s.events > 0).map((s) => {
-      const bw = top(s.with, true), bv = top(s.vs, true), wv = top(s.vs, false);
+      const bw = top(s.with, true), bv = top(s.vs, true), wv0 = top(s.vs, false), wv = wv0 && wv0[1][1] > 0 ? wv0 : null;
       return { player: s.player, events: s.events, titles: s.titles, finals: s.finals, top4: s.top4, points: Math.round(s.points), pointsPerEvent: Math.round(s.points / s.events),
         qualWins: s.qualW, qualLosses: s.qualL, qualSos: s.qualOppN ? Math.round(s.qualOpp / s.qualOppN) : null,
         playoffWins: s.playoffW, playoffLosses: s.playoffL, playoffSos: s.poOppN ? Math.round(s.poOpp / s.poOppN) : null,
@@ -226,11 +283,89 @@ window.FP_COLLECT = async function (MODE) {
         toughestEventMatchup: wv && wv[0] !== (bv && bv[0]) ? wv[0] : null, toughestEventMatchupRec: wv && wv[0] !== (bv && bv[0]) ? wv[1].join('-') : null };
     });
     const out = { mode: MODE, generatedAt: new Date().toISOString(), boards, upcoming, lastEvents: last3.map((e) => ({ name: e.name, date: e.date })), tournament, events: evRows, playerEvents: peRows, eventQuals: qualRows, eventPlayoffs: poRows };
+    const asOf = Date.parse(out.generatedAt);
+    const loadReplay = async (id) => {
+      const response = await fetch(API + '/rebuilt-replays/' + encodeURIComponent(id), { signal: AbortSignal.timeout(8000) });
+      return window.FP_REPLAY_STATS.readHeader(response);
+    };
 
     // ---------- 6. Ranked scoring (full only) ----------
-    if (MODE === 'full') { step('scoring ranked'); Object.assign(out, window.FP_SCORE_RANKED(names, FP.profiles, FP.people, boards)); }
+    if (MODE === 'full') {
+      step('scoring ranked');
+      Object.assign(out, window.FP_SCORE_RANKED([...names, ...found], FP.profiles, FP.people, boards, asOf, archive, src.feed || []));
+      // Players under the boards: marked (they don't set the OVR scale) and their game counts kept for the 100-game rule,
+      // the larger of the games in hand and FRSim's lifetime total over every mode
+      const isFound = new Set(found);
+      for (const p of out.players) {
+        const pr = FP.profiles[p.player]; if (!pr) continue;
+        const modes = (pr.rebuiltRanked || {}).modes || {};
+        // FRSim's lifetime totals over every mode and season, for every profile read: found players have no earlier-season
+        // row, so their record would otherwise show this season only (radubanciu: 4-24 here, 28-86 in all)
+        const life = (f) => Object.values(modes).reduce((t, x) => t + ((x && x[f]) || 0), 0);
+        p.lifetimeGames = life('games'); p.lifeWins = life('wins'); p.lifeLosses = life('losses'); p.lifeDraws = life('draws');
+        if (!isFound.has(p.player)) continue;
+        // Earlier seasons' drivers stay carried (they set the OVR scale as before); players found under the boards don't
+        if (earlierNames.has(p.player.toLowerCase())) p.carried = true; else p.found = true;
+        p.gamesInHand = foundCount.get(p.player) || 0; p.profileAt = asOf;
+      }
+      // Found players not read this run keep last run's row (still under the boards and with 100+ games in hand)
+      const inOut = new Set([...out.players.map((p) => p.player), ...(out.excluded || []).map((x) => x.player)].map((n) => n.toLowerCase()));
+      const stillFound = new Map([...foundCount.keys()].map((n) => [n.toLowerCase(), n]));
+      // Their robot lists come from the profile too, so last run's are kept with the row (they were dropped before, which
+      // left most found players with no robots)
+      const prevRobots = new Map();
+      for (const r of window.FP_PREV_ROBOTS || []) { const lc = r.player.toLowerCase(); if (!prevRobots.has(lc)) prevRobots.set(lc, []); prevRobots.get(lc).push(r); }
+      for (const r of window.FP_PREV_FOUND || []) {
+        const lc = r.player.toLowerCase(); if (inOut.has(lc) || !stillFound.has(lc)) continue;
+        inOut.add(lc);
+        out.players.push({ ...r, ...(r.carried ? {} : { found: true }), gamesInHand: foundCount.get(stillFound.get(lc)) || r.gamesInHand || 0 });
+        out.robots = [...(out.robots || []), ...(prevRobots.get(lc) || [])];
+      }
+      step('reading ranked match-history blocks');
+      // Block counts only matter for rated drivers, so only games with a top-board driver are looked up (newest first)
+      const top = new Set(names.map((n) => n.toLowerCase()));
+      await window.FP_RANKED_STATS.collect(out.games.filter((g) => [...g.A, ...g.B].some((n) => top.has(n.toLowerCase()))), async (id) => {
+        const response = await fetch(API + '/account/ranked-game?id=' + encodeURIComponent(id), { signal: AbortSignal.timeout(8000) });
+        return response.ok ? (await response.json()).game : null;
+      }, replayCache);
+      step('scoring drivers');
+      // Drivers from earlier seasons who are not on a top board now are scored from their archived games too
+      out.players.push(...window.FP_OVR.carriedDrivers(out.players, window.FP_EARLIER || []));
+      // Model 39: everyone else with 100+ ranked games in hand (archive and feed) too
+      out.players.push(...window.FP_OVR.discoveredDrivers(out.players, out.games, window.FP_SEASON_START ? Date.parse(window.FP_SEASON_START + 'T00:00:00Z') : 0, out.excluded || []));
+      window.FP_OVR.applyRanked(out.players, out.games, asOf);
+      window.FP_OVR.handRecords(out.players, out.games);
+      // Partners and matchups from the games for drivers without a People tab read (found, discovered, earlier seasons)
+      // (each list on its own: a driver with matchups from FRSim but no partners gets partners from the games)
+      { const hasT = new Set((out.teammates || []).map((r) => r.player)), hasR = new Set((out.rivals || []).map((r) => r.player));
+        const fg = window.FP_OVR.peopleFromGames(out.players.map((p) => p.player).filter((n) => !hasT.has(n) || !hasR.has(n)), out.games);
+        out.teammates = [...(out.teammates || []), ...fg.teammates.filter((r) => !hasT.has(r.player))];
+        out.rivals = [...(out.rivals || []), ...fg.rivals.filter((r) => !hasR.has(r.player))]; }
+      // The archive and the match feed keep every game; only the games read from profiles are saved with the output
+      out.games = out.games.filter((g) => !g.archived && !g.fromFeed);
+    }
 
-    // Tournament rows need ranked overall (full: fresh; light: merged later in PowerShell)
+    step('reading official playoff match details');
+    const entries = evRows.filter((e) => e.game === 'rebuilt').map((e) => ({ id: e.eventId, mode: e.mode, event: EV[e.eventId] }));
+    const indexes = new Map();
+    const loadIndex = (id, sid) => {
+      const key = id + '/' + sid;
+      if (!indexes.has(key)) indexes.set(key, (async () => {
+        const query = new URLSearchParams({ event: id, sid });
+        const response = await fetch(API + '/rebuilt-replays?' + query, { signal: AbortSignal.timeout(8000) });
+        return response.ok ? (await response.json()).replays : [];
+      })());
+      return indexes.get(key);
+    };
+    const data = await window.FP_EVENT_OVR.collect(entries, async (id, sid) => {
+      const response = await fetch(API + '/events/' + encodeURIComponent(id) + '/match/' + encodeURIComponent(sid), {
+        signal: AbortSignal.timeout(10000)
+      });
+      return response.ok ? (await response.json()).match : null;
+    }, asOf, { cache: eventReplayCache, load: (game) => window.FP_REPLAY_STATS.tournamentGame(game, loadIndex, loadReplay) },
+    (name, mode) => strength(name, Number(mode[0])));
+    out.eventScoreSamples = data.scoreSamples;
+    Object.assign(out, window.FP_EVENT_OVR.enrich(out, data));
     FP.out = JSON.stringify(out);
     step('done'); FP.progress.done = true; FP.progress.size = FP.out.length;
     return { ok: true, size: FP.out.length, drivers: names.length, events: evRows.length };

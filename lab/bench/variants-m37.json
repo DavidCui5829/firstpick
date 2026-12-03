@@ -1,0 +1,3 @@
+[{"name":"m36","file":"/tmp/claude-0/-home-user-firstpicks-github-io/34fd6ee7-2d4f-5d38-b495-a1b4b1aaf013/scratchpad/ovr36.js"},
+ {"name":"m37","consts":{}},
+ {"name":"m37_feed","consts":{"inactiveSplit":"(mode) => mode === '1v1' ? { stops: 35 / 55, feeds: 20 / 55 } : { stops: 30 / 50, feeds: 20 / 50 }"}}]
