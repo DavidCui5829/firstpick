@@ -917,9 +917,9 @@
   }
 
   // Partners and matchups from the games in hand, for drivers whose FRSim People tab isn't read (found and discovered
-  // players get a profile read only). Same rules as score.js (8+ games together or against there; 5 here, since fewer games are in hand than FRSim counts): partners by (wins + 3) /
+  // players get a profile read only). Same rules as score.js (8+ games together or against there; 3 here, since fewer games are in hand than FRSim counts): partners by (wins + 3) /
   // (games + 5), the best and toughest matchup by win and loss rate, and who they lose to most. Rows carry fromGames.
-  const PEOPLE_MIN = 5;
+  const PEOPLE_MIN = 3;
   function peopleFromGames(names, games) {
     const want = new Map(names.map((n) => [key(n), n])), P = new Map();
     const rec = (m, n) => { let r = m.get(n); if (!r) { r = { w: 0, l: 0, t: 0, games: 0 }; m.set(n, r); } return r; };

@@ -73,10 +73,19 @@ window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [
     // People tab): a few hundred targeted reads, not a sweep of everyone. Asking for an old name returns the current
     // profile, so renames resolve here. Earlier seasons' saved drivers keep their saved rows (carriedDrivers).
     const found = [], foundCount = new Map();
+    // Earlier seasons' drivers who aren't on a board now are read the same way, so their rows get this season's record,
+    // rating, hours and robots; they stay `carried` (their place in the OVR scale is unchanged)
+    const earlierNames = new Set();
     if (MODE === 'full' && src.loadProfile && window.FP_OVR.discoveredDrivers) {
       const inHand = window.FP_OVR.gamesInHand(archive, src.feed || [], window.FP_ALIASES || {});
       const skip = [...names, ...(window.FP_EARLIER || []).map((r) => r.player)].map((n) => ({ player: n }));
       for (const r of window.FP_OVR.discoveredDrivers(skip, inHand, 0, [])) foundCount.set(r.player, r.gamesInHand);
+      const onBoard = new Set(names.map((n) => n.toLowerCase())), count = new Map();
+      for (const g of inHand) for (const n of [...g.A, ...g.B]) count.set(String(n).toLowerCase(), (count.get(String(n).toLowerCase()) || 0) + 1);
+      for (const r of window.FP_EARLIER || []) {
+        const lc = r.player.toLowerCase(); if (onBoard.has(lc) || foundCount.has(r.player)) continue;
+        earlierNames.add(lc); foundCount.set(r.player, count.get(lc) || 0);
+      }
     }
     if (MODE === 'full' && src.loadProfile) {
       // Read directly, a few drivers at a time
@@ -109,6 +118,7 @@ window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [
           const n = pr.name, lc = n.toLowerCase(), extra = n === asked ? 0 : foundCount.get(asked) || 0;
           if (have.has(lc)) { const f = found.find((x) => x.toLowerCase() === lc); if (f && extra) foundCount.set(f, (foundCount.get(f) || 0) + extra); continue; }
           have.add(lc); found.push(n); FP.profiles[n] = pr;
+          if (earlierNames.has(asked.toLowerCase())) earlierNames.add(lc);
           if (extra) foundCount.set(n, (foundCount.get(n) || 0) + extra);
         }
       }));
@@ -286,21 +296,30 @@ window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [
       // Players under the boards: marked (they don't set the OVR scale) and their game counts kept for the 100-game rule,
       // the larger of the games in hand and FRSim's lifetime total over every mode
       const isFound = new Set(found);
-      for (const p of out.players) if (isFound.has(p.player)) {
-        const modes = (FP.profiles[p.player].rebuiltRanked || {}).modes || {};
-        p.found = true; p.gamesInHand = foundCount.get(p.player) || 0; p.profileAt = asOf;
-        p.lifetimeGames = Object.values(modes).reduce((t, x) => t + ((x && x.games) || 0), 0);
-        // FRSim's lifetime record over every mode and season: we keep no earlier-season row for these players, so their
-        // profile record would otherwise show this season only (radubanciu: 4-24 here, 28-86 in all)
+      for (const p of out.players) {
+        const pr = FP.profiles[p.player]; if (!pr) continue;
+        const modes = (pr.rebuiltRanked || {}).modes || {};
+        // FRSim's lifetime totals over every mode and season, for every profile read: found players have no earlier-season
+        // row, so their record would otherwise show this season only (radubanciu: 4-24 here, 28-86 in all)
         const life = (f) => Object.values(modes).reduce((t, x) => t + ((x && x[f]) || 0), 0);
-        p.lifeWins = life('wins'); p.lifeLosses = life('losses'); p.lifeDraws = life('draws');
+        p.lifetimeGames = life('games'); p.lifeWins = life('wins'); p.lifeLosses = life('losses'); p.lifeDraws = life('draws');
+        if (!isFound.has(p.player)) continue;
+        // Earlier seasons' drivers stay carried (they set the OVR scale as before); players found under the boards don't
+        if (earlierNames.has(p.player.toLowerCase())) p.carried = true; else p.found = true;
+        p.gamesInHand = foundCount.get(p.player) || 0; p.profileAt = asOf;
       }
       // Found players not read this run keep last run's row (still under the boards and with 100+ games in hand)
       const inOut = new Set([...out.players.map((p) => p.player), ...(out.excluded || []).map((x) => x.player)].map((n) => n.toLowerCase()));
       const stillFound = new Map([...foundCount.keys()].map((n) => [n.toLowerCase(), n]));
+      // Their robot lists come from the profile too, so last run's are kept with the row (they were dropped before, which
+      // left most found players with no robots)
+      const prevRobots = new Map();
+      for (const r of window.FP_PREV_ROBOTS || []) { const lc = r.player.toLowerCase(); if (!prevRobots.has(lc)) prevRobots.set(lc, []); prevRobots.get(lc).push(r); }
       for (const r of window.FP_PREV_FOUND || []) {
         const lc = r.player.toLowerCase(); if (inOut.has(lc) || !stillFound.has(lc)) continue;
-        inOut.add(lc); out.players.push({ ...r, found: true, gamesInHand: foundCount.get(stillFound.get(lc)) || r.gamesInHand || 0 });
+        inOut.add(lc);
+        out.players.push({ ...r, ...(r.carried ? {} : { found: true }), gamesInHand: foundCount.get(stillFound.get(lc)) || r.gamesInHand || 0 });
+        out.robots = [...(out.robots || []), ...(prevRobots.get(lc) || [])];
       }
       step('reading ranked match-history blocks');
       // Block counts only matter for rated drivers, so only games with a top-board driver are looked up (newest first)
@@ -316,9 +335,11 @@ window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [
       out.players.push(...window.FP_OVR.discoveredDrivers(out.players, out.games, window.FP_SEASON_START ? Date.parse(window.FP_SEASON_START + 'T00:00:00Z') : 0, out.excluded || []));
       window.FP_OVR.applyRanked(out.players, out.games, asOf);
       // Partners and matchups from the games for drivers without a People tab read (found, discovered, earlier seasons)
-      { const has = new Set([...(out.teammates || []), ...(out.rivals || [])].map((r) => r.player));
-        const fg = window.FP_OVR.peopleFromGames(out.players.map((p) => p.player).filter((n) => !has.has(n)), out.games);
-        out.teammates = [...(out.teammates || []), ...fg.teammates]; out.rivals = [...(out.rivals || []), ...fg.rivals]; }
+      // (each list on its own: a driver with matchups from FRSim but no partners gets partners from the games)
+      { const hasT = new Set((out.teammates || []).map((r) => r.player)), hasR = new Set((out.rivals || []).map((r) => r.player));
+        const fg = window.FP_OVR.peopleFromGames(out.players.map((p) => p.player).filter((n) => !hasT.has(n) || !hasR.has(n)), out.games);
+        out.teammates = [...(out.teammates || []), ...fg.teammates.filter((r) => !hasT.has(r.player))];
+        out.rivals = [...(out.rivals || []), ...fg.rivals.filter((r) => !hasR.has(r.player))]; }
       // The archive and the match feed keep every game; only the games read from profiles are saved with the output
       out.games = out.games.filter((g) => !g.archived && !g.fromFeed);
     }

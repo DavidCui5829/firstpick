@@ -160,7 +160,7 @@ if (at >= 0) {
   if (!Array.isArray(out.players)) throw new Error('last-full.json has no drivers to re-score');
   const { games: archived } = archiveGames(0, now, out.games || []);
   const { games: all } = withFeed(archived, 0, now);
-  const base = out.players.filter((p) => !p.carried && !p.discovered);
+  const base = out.players.filter((p) => !(p.carried && !p.profileAt) && !p.discovered);
   base.push(...OVR.carriedDrivers(base, EARLIER.players));
   const seasonFrom = cur?.start ? day(cur.start) : 0;
   const tfile = path.join(root, 'data', 'tournament.json');
@@ -192,7 +192,8 @@ if (at >= 0) {
   const { games: archived, added } = archiveGames(0, asOf + 1, out.games || []);
   const { games, joined, added: fromFeed } = withFeed(archived, 0, asOf + 1);
   // Earlier rows saved by an older re-score are replaced, then drivers from earlier seasons not on a top board are added
-  out.players = out.players.filter((p) => !p.carried && !p.discovered);
+  // Earlier seasons' drivers with a profile read (profileAt) keep their row; carriedDrivers fills in the rest
+  out.players = out.players.filter((p) => !(p.carried && !p.profileAt) && !p.discovered);
   out.players.push(...OVR.carriedDrivers(out.players, EARLIER.players));
   // Model 39: everyone else with 100+ games in hand too
   const cur = season.seasons.find((s) => String(s.id) === String(season.current));
@@ -200,9 +201,9 @@ if (at >= 0) {
   applyRanked(out.players, games, asOf);
   // Partners and matchups from the games for drivers without a People tab read (found, discovered, earlier seasons)
   out.teammates = (out.teammates || []).filter((r) => !r.fromGames); out.rivals = (out.rivals || []).filter((r) => !r.fromGames);
-  { const has = new Set([...out.teammates, ...out.rivals].map((r) => r.player));
-    const fg = OVR.peopleFromGames(out.players.map((p) => p.player).filter((n) => !has.has(n)), games);
-    out.teammates.push(...fg.teammates); out.rivals.push(...fg.rivals); }
+  { const hasT = new Set(out.teammates.map((r) => r.player)), hasR = new Set(out.rivals.map((r) => r.player));
+    const fg = OVR.peopleFromGames(out.players.map((p) => p.player).filter((n) => !hasT.has(n) || !hasR.has(n)), games);
+    out.teammates.push(...fg.teammates.filter((r) => !hasT.has(r.player))); out.rivals.push(...fg.rivals.filter((r) => !hasR.has(r.player))); }
   fs.writeFileSync(outFile, JSON.stringify(out));
   console.log(`Re-scored ${out.players.length} drivers (${out.players.filter((p) => p.carried).length} from earlier seasons, ${out.players.filter((p) => p.discovered).length} found in the games) as of ${out.generatedAt} with model ${OVR.VERSION}: ${games.length} games (${added} from the archive; feed stats on ${joined}, ${fromFeed} more from the feed).`);
 }

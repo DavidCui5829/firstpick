@@ -119,8 +119,11 @@ ctx.FP_EARLIER = earlier.players;
 // Model 40: players under the boards whose profiles were read on an earlier run (each is read again every 6 hours)
 try {
   const lf = JSON.parse(readFileSync(join(here, '..', 'pipeline', 'last-full.json'), 'utf8').replace(/^\uFEFF/, ''));
-  ctx.FP_PREV_FOUND = (lf.players || []).filter((p) => p.found);
-} catch (error) { ctx.FP_PREV_FOUND = []; }
+  // Found players, and earlier seasons' drivers whose profile was read (carried with profileAt), with their robot lists
+  ctx.FP_PREV_FOUND = (lf.players || []).filter((p) => p.found || (p.carried && p.profileAt));
+  const prevNames = new Set(ctx.FP_PREV_FOUND.map((p) => p.player.toLowerCase()));
+  ctx.FP_PREV_ROBOTS = (lf.robots || []).filter((r) => prevNames.has(String(r.player).toLowerCase()));
+} catch (error) { ctx.FP_PREV_FOUND = []; ctx.FP_PREV_ROBOTS = []; }
 try {
   log('collecting (' + mode + ')');
   let last = '';

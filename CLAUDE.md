@@ -133,7 +133,7 @@ is read again at most every `FOUND_EVERY` 6 hours (`FOUND_PER_RUN` 200 a run, ol
 `lifetimeGames` (FRSim's total over every mode) counts for the 100-game rule. Found rows don't set the scale either.
 `discovered` rows stay the fallback (profile not read, or `rescore.js` with no network). Same scores as model 39 on saved
 data until a collection reads the profiles. Partners and matchups for drivers whose People tab isn't read (found, discovered, earlier seasons) come from the games in
-hand (`peopleFromGames`, 5+ games together or against, rows marked `fromGames`), in the collector and `rescore.js`. Display only. Model 41 (the owner: "api data from nov 17-30 has been fixed"): FRSim's feed now marks
+hand (`peopleFromGames`, 3+ games together or against, rows marked `fromGames`; partners and matchups each filled on their own), in the collector and `rescore.js`. Display only. Model 41 (the owner: "api data from nov 17-30 has been fixed"): FRSim's feed now marks
 Nov 17-30 matches ranked or room (passing is still empty before Dec 1). The cached days were fetched again (`build/feed-earlier`
 Nov 17-27, `build/feed` Nov 28-30; 994 requests), so rooms drop out and `likelyRanked` no longer guesses for them: it had
 counted 5,565 rooms as ranked and missed 4,428 ranked games of 69,826. Holdout (10 days, both arms tested on the marked
@@ -141,7 +141,11 @@ ranked games; `TEST_FEED` in holdout.js): check-day error +0.0003 (CI -0.0012 to
 error 105.66 -> 105.62; backtest 11 -> 9 of 13 (too few to read); list agreement 75.5% -> 75.8%. Median driver move 0.3,
 max 4.5; Ranked OVR: BossCamp 92.7, EinSteiner3 92.5. Found players' profiles also give FRSim's lifetime record over every mode and season
 (`lifeWins` / `lifeLosses` / `lifeDraws`, set when a profile is read); the page's all-seasons record uses it when it holds
-more games than the saved seasons (no earlier-season row exists for these players). Display only.
+more games than the saved seasons (no earlier-season row exists for these players). Display only. Every profile read
+now saves the lifetime totals. Earlier seasons' drivers not on a board now are read in the same 6-hour rotation (profile
+only), so they get this season's record, rating, hours and robots; they stay `carried` and keep their place in the scale
+(`rescore.js` keeps carried rows with `profileAt`). Reused found rows keep last run's robot lists (`FP_PREV_ROBOTS`); they
+were dropped before, which left 268 of 466 found players with none.
 
 ## Branches
 - `main` is the live site. A bot commits "Data update" about every 30 minutes. Only workflow and collector-infrastructure
