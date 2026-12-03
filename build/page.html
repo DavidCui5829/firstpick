@@ -230,7 +230,6 @@ section[id], [data-lb] { scroll-margin-top: 110px; }
         <input id="fs-me" type="search" list="fs-names" placeholder="Your username" autocomplete="off" spellcheck="false">
       </div>
     </div>
-    <datalist id="fs-names" data-draw="names" data-source="players tournament"></datalist>
   </header>
   <div class="fp-sub">
     <p class="fs-update" id="fs-update" data-draw="update-timer" data-source="meta">—</p>
@@ -642,8 +641,7 @@ FS.seen = (d) => [...document.querySelectorAll('[data-draw="' + d + '"]')].some(
 FS.drawIfSeen = (d) => { if (FS.seen(d)) { FS.stale.delete(d); dash.draw(d); } else FS.stale.add(d); };
 /* First load: draw the page you opened now, and the hidden pages one section at a time while the browser is idle.
    Drawing all of them up front built 41,000 elements and kept a phone busy for about a second before it could respond. */
-// The name suggestions behind the search boxes only matter once you type, so they wait too
-window.FP_DEFER = (d) => { if (FS.seen(d) && d !== 'names') return false; FS.stale.add(d); return true; };
+window.FP_DEFER = (d) => { if (FS.seen(d)) return false; FS.stale.add(d); return true; };
 FS.idle = window.requestIdleCallback ? (fn) => requestIdleCallback(fn, { timeout: 2000 }) : (fn) => setTimeout(() => fn({ timeRemaining: () => 8 }), 50);
 window.FP_AFTER_START = () => {
   if (FS.linkedDriver) { FS.openLinked(FS.linkedDriver); FS.linkedDriver = null; }
@@ -1389,12 +1387,12 @@ FS.copy = (text, btn) => {
   if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(() => done(true), fallback); else fallback();
 };
 /* Driver card, drawn on a 1080x1350 canvas: the same picture on the page and in the download.
-   The look follows the OVR band: 95+ orange foil, 90-94 purple holo, then cyan, green, silver and steel. */
+   The look follows the OVR band: 95+ orange, 90-94 purple, then cyan, green, silver and steel. */
 (function () {
   const W = 1080, H = 1350;
   const BANDS = [
-    [95, { main: '#ff9a3c', hi: '#ffd08a', glow: 'rgba(255,154,60,.55)', foil: true, name: '95+' }],
-    [90, { main: '#b98cff', hi: '#e4d4ff', glow: 'rgba(185,140,255,.5)', holo: true, name: '90-94' }],
+    [95, { main: '#ff9a3c', hi: '#ffd08a', glow: 'rgba(255,154,60,.55)', name: '95+' }],
+    [90, { main: '#b98cff', hi: '#e4d4ff', glow: 'rgba(185,140,255,.5)', name: '90-94' }],
     [85, { main: '#3fc8e8', hi: '#b8f0ff', glow: 'rgba(63,200,232,.38)', name: '85-89' }],
     [80, { main: '#5fd37f', hi: '#c4f5d2', glow: 'rgba(95,211,127,.32)', name: '80-84' }],
     [75, { main: '#d6d4cf', hi: '#ffffff', glow: 'rgba(214,212,207,.22)', name: '75-79' }],
@@ -1417,30 +1415,20 @@ FS.copy = (text, btn) => {
       c.fillStyle = '#0d0e12'; c.fillRect(0, 0, W, H);
       let g = c.createRadialGradient(W * .85, H * .08, 20, W * .85, H * .08, W * 1.05); g.addColorStop(0, b.glow); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
       g = c.createRadialGradient(W * .05, H * 1, 10, W * .05, H, W * .9); g.addColorStop(0, b.glow.replace(/[\d.]+\)$/, (m) => (parseFloat(m) * .45) + ')')); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
-      if (b.foil || b.holo) {
-        // Foil: diagonal light bands across the card
-        c.globalCompositeOperation = 'screen';
-        const stops = b.foil ? ['rgba(255,190,110,0)', 'rgba(255,190,110,.20)', 'rgba(255,240,200,.34)', 'rgba(255,170,80,.14)', 'rgba(255,190,110,0)']
-          : ['rgba(150,120,255,0)', 'rgba(120,180,255,.16)', 'rgba(255,150,230,.22)', 'rgba(160,120,255,.12)', 'rgba(150,120,255,0)'];
-        for (const [x0, w] of [[-200, 520], [360, 300], [760, 420]]) {
-          g = c.createLinearGradient(x0, 0, x0 + w, w * .6); stops.forEach((s, i) => g.addColorStop(i / (stops.length - 1), s)); c.fillStyle = g; c.fillRect(0, 0, W, H);
-        }
-        c.globalCompositeOperation = 'source-over';
-      }
       // Fine lines, like a printed card
       c.strokeStyle = 'rgba(255,255,255,.035)'; c.lineWidth = 2;
       for (let x = -H; x < W; x += 34) { c.beginPath(); c.moveTo(x, H); c.lineTo(x + H, 0); c.stroke(); }
       c.restore();
       // Border in the band color
       c.save(); rr(c, 9, 9, W - 18, H - 18, 50); c.lineWidth = 14;
-      g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, b.hi); g.addColorStop(.45, b.main); g.addColorStop(1, b.foil || b.holo ? b.hi : b.main); c.strokeStyle = g; c.stroke(); c.restore();
+      c.strokeStyle = b.main; c.stroke(); c.restore();
       const L = 84, R = W - 84;
       // Mark, top right
       c.save(); c.translate(R - 132, 78); c.scale(132 / 64, 132 / 64); rr(c, 0, 0, 64, 64, 14); c.fillStyle = '#0f0f0f'; c.fill();
       c.fillStyle = '#fff'; c.fill(MARK); c.fill(P, 'evenodd'); c.fillStyle = '#e8262f'; c.fill(ARROW); c.restore();
       // Big OVR
       c.textBaseline = 'alphabetic'; c.textAlign = 'left';
-      font(c, 900, 330, 'condensed'); c.fillStyle = b.foil ? (() => { const t = c.createLinearGradient(0, 120, 0, 380); t.addColorStop(0, '#fff3dc'); t.addColorStop(.55, b.main); t.addColorStop(1, '#ff7a1a'); return t; })() : b.main;
+      font(c, 900, 330, 'condensed'); c.fillStyle = b.main;
       c.fillText(d.ovr == null ? '—' : String(Math.floor(d.ovr)), L - 8, 370);
       font(c, 800, 44, 'expanded'); c.fillStyle = '#eae8e3'; c.fillText('OVR', L, 436);
       font(c, 600, 40, 'normal'); c.fillStyle = 'rgba(234,232,227,.62)';
@@ -1487,7 +1475,7 @@ FS.cardData = (p) => {
 FS.cardFonts = () => FS._cardFonts || (FS._cardFonts = document.fonts ? Promise.all(['900 condensed', '900 expanded', '800 expanded', '800', '600', '500'].map((f) => document.fonts.load(f + ' 100px "Mona Sans"'))).catch(() => null) : Promise.resolve());
 FS.cardEl = (p) => {
   const wrap = document.createElement('div'); wrap.className = 'fp-card'; const b = FPCard.band(p.overall);
-  if (b.foil || b.holo) wrap.classList.add('shine'); wrap.style.setProperty('--card', b.main);
+  wrap.style.setProperty('--card', b.main);
   const cv = document.createElement('canvas'); cv.setAttribute('role', 'img');
   cv.setAttribute('aria-label', p.player + ' driver card: Overall ' + (p.overall ?? 'not rated') + (p.overallRank ? ', #' + p.overallRank + ' of ' + FS.count : ''));
   FPCard.draw(cv, FS.cardData(p)); FS.cardFonts().then(() => FPCard.draw(cv, FS.cardData(p)));
@@ -3183,10 +3171,6 @@ dash.draw('ev-body', (tb) => {
 });
 
 /* Predictor */
-dash.draw('names', (dl) => {
-  const names = new Set([...FS.rows('players').map((p) => p.player), ...FS.rows('tournament').map((t) => t.player)]);
-  dl.replaceChildren(...[...names].sort((a, b) => a.localeCompare(b)).map((n) => new Option(n)));
-});
 FS.lookup = (name, manual) => {
   const P = FS.rows('players'), T = FS.rows('tournament');
   const k = 'm' + FS.pmode + '_';
@@ -3319,6 +3303,96 @@ document.querySelectorAll('#wa-me').forEach((inp) => {
   inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') FS.setMe(inp.value); });
   inp.addEventListener('search', () => { if (!inp.value) FS.setMe(''); });
 });
+/* Name suggestions: our own list under every name box, in place of the browser's plain one. Matches sort as exact,
+   then starts with, then a word inside the name starts with, then contains; ranked drivers first. Each row shows the
+   overall rank and OVR in its band color. Old names find the renamed driver. Works with the keyboard, mouse and touch. */
+FS.sg = { box: null, input: null, items: [], active: -1 };
+FS.sgIndex = () => {
+  const players = FS.rows('players'), byLc = new Map();
+  for (const p of players) byLc.set(p.player.toLowerCase(), { name: p.player, p });
+  for (const t of FS.rows('tournament')) if (!byLc.has(t.player.toLowerCase())) byLc.set(t.player.toLowerCase(), { name: t.player, p: null, tour: true });
+  const list = [...byLc.values()];
+  for (const [old, now] of Object.entries(window.FP_ALIASES || {})) { const hit = byLc.get(String(now).toLowerCase()); if (hit && old.toLowerCase() !== hit.name.toLowerCase()) list.push({ ...hit, was: old }); }
+  return list;
+};
+FS.sgMatch = (q) => {
+  const lc = q.trim().toLowerCase(); if (!lc) return [];
+  if (!FS.sgList || FS.sgList.n !== FS.rows('players').length) { FS.sgList = FS.sgIndex(); FS.sgList.n = FS.rows('players').length; }
+  const score = (s) => { const x = s.toLowerCase(); if (x === lc) return 0; if (x.startsWith(lc)) return 1; if (x.split(/[\s_\-.]+|(?<=\D)(?=\d)/).some((w) => w.startsWith(lc))) return 2; return x.includes(lc) ? 3 : 9; };
+  const seen = new Set(), out = [];
+  const scored = FS.sgList.map((e) => [e, score(e.was || e.name)]).filter(([, sc]) => sc < 9)
+    .sort((a, b) => a[1] - b[1] || (a[0].p?.overallRank ?? 1e4) - (b[0].p?.overallRank ?? 1e4) || a[0].name.localeCompare(b[0].name));
+  for (const [e] of scored) { if (seen.has(e.name)) continue; seen.add(e.name); out.push(e); if (out.length === 8) break; }
+  return out;
+};
+FS.sgOpen = (input) => {
+  const g = FS.sg;
+  if (!g.box) {
+    g.box = document.createElement('ul'); g.box.className = 'fp-suggest'; g.box.id = 'fp-suggest'; g.box.setAttribute('role', 'listbox'); g.box.hidden = true;
+    // Choosing with a press, not a click, so the box keeps focus and the list does not close first
+    g.box.addEventListener('pointerdown', (e) => { const li = e.target.closest('li[data-i]'); if (!li) return; e.preventDefault(); FS.sgPick(+li.dataset.i); });
+    document.body.append(g.box);
+  }
+  g.input = input; g.items = FS.sgMatch(input.value); g.active = -1;
+  g.box.replaceChildren();
+  g.items.forEach((e, i) => {
+    const li = document.createElement('li'); li.setAttribute('role', 'option'); li.id = 'fp-sg-' + i; li.dataset.i = i;
+    const n = document.createElement('span'); n.className = 'nm';
+    // The typed part in bold, so it is clear why a name matched
+    const name = e.name, at = name.toLowerCase().indexOf(input.value.trim().toLowerCase());
+    if (at >= 0 && input.value.trim()) { const b = document.createElement('b'); b.textContent = name.slice(at, at + input.value.trim().length); n.append(name.slice(0, at), b, name.slice(at + input.value.trim().length)); } else n.textContent = name;
+    if (e.was) { const w = document.createElement('small'); w.textContent = 'was ' + e.was; n.append(' ', w); }
+    const m = document.createElement('span'); m.className = 'mt';
+    if (e.p && e.p.overallRank) { const r = document.createElement('span'); r.textContent = '#' + e.p.overallRank; const o = document.createElement('b'); o.textContent = e.p.overall; o.style.color = FS.tierColor(e.p.overall); m.append(r, o); }
+    else m.textContent = e.p ? 'not ranked' : 'tournaments';
+    li.append(n, m); g.box.append(li);
+  });
+  const open = g.items.length > 0;
+  g.box.hidden = !open; input.setAttribute('aria-expanded', String(open));
+  if (open) FS.sgPlace();
+};
+FS.sgPlace = () => {
+  const g = FS.sg; if (!g.box || g.box.hidden || !g.input) return;
+  const r = g.input.getBoundingClientRect(), w = Math.max(r.width, 260), left = Math.min(r.left, innerWidth - w - 8);
+  g.box.style.left = Math.max(8, left) + 'px'; g.box.style.width = Math.min(w, innerWidth - 16) + 'px';
+  // Above the box when there is no room below it
+  const below = innerHeight - r.bottom, h = Math.min(g.box.scrollHeight, 340);
+  if (below < h + 12 && r.top > below) { g.box.style.top = ''; g.box.style.bottom = (innerHeight - r.top + 6) + 'px'; } else { g.box.style.bottom = ''; g.box.style.top = (r.bottom + 6) + 'px'; }
+};
+FS.sgClose = () => { const g = FS.sg; if (g.box) g.box.hidden = true; if (g.input) { g.input.setAttribute('aria-expanded', 'false'); g.input.removeAttribute('aria-activedescendant'); } g.active = -1; };
+FS.sgMove = (d) => {
+  const g = FS.sg; if (!g.items.length) return;
+  // Steps through the suggestions and back to the typed text (-1), wrapping at both ends
+  const n = g.items.length + 1; g.active = ((g.active + 1 + d) % n + n) % n - 1;
+  g.box.querySelectorAll('li').forEach((li, i) => li.setAttribute('aria-selected', String(i === g.active)));
+  if (g.active >= 0) { g.input.setAttribute('aria-activedescendant', 'fp-sg-' + g.active); g.box.children[g.active].scrollIntoView({ block: 'nearest' }); } else g.input.removeAttribute('aria-activedescendant');
+};
+FS.sgPick = (i) => {
+  const g = FS.sg, e = g.items[i], inp = g.input; if (!e || !inp) return;
+  inp.value = e.name; FS.sgClose();
+  // The same events typing and leaving the box would send, so every tool reacts as before
+  inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true }));
+  FS.sgPicked = inp;
+};
+FS.sgFor = (t) => t && t.matches && t.matches('input[list="fs-names"], input[data-suggest]');
+document.addEventListener('focusin', (e) => {
+  const t = e.target; if (!FS.sgFor(t)) return;
+  // Our list replaces the browser's own
+  if (t.getAttribute('list') === 'fs-names') { t.removeAttribute('list'); t.dataset.suggest = '1'; t.setAttribute('role', 'combobox'); t.setAttribute('aria-autocomplete', 'list'); t.setAttribute('aria-controls', 'fp-suggest'); t.setAttribute('aria-expanded', 'false'); t.autocomplete = 'off'; }
+});
+document.addEventListener('input', (e) => { if (FS.sgFor(e.target) && e.isTrusted) FS.sgOpen(e.target); });
+document.addEventListener('focusout', (e) => { if (FS.sgFor(e.target)) setTimeout(() => { if (document.activeElement !== FS.sg.input) FS.sgClose(); }, 0); });
+// Keys run before the box's own handlers (capture), so Enter on a suggestion fills it in first and then works as usual
+document.addEventListener('keydown', (e) => {
+  const g = FS.sg; if (!FS.sgFor(e.target) || e.target !== g.input) return;
+  const open = g.box && !g.box.hidden;
+  if (e.key === 'ArrowDown') { e.preventDefault(); if (!open) FS.sgOpen(e.target); else FS.sgMove(1); }
+  else if (e.key === 'ArrowUp' && open) { e.preventDefault(); FS.sgMove(-1); }
+  else if (e.key === 'Escape' && open) { e.preventDefault(); e.stopPropagation(); FS.sgClose(); }
+  else if (e.key === 'Tab') FS.sgClose();
+  else if (e.key === 'Enter' && open) { if (g.active >= 0) { const e2 = g.items[g.active]; e.target.value = e2.name; e.target.dispatchEvent(new Event('input', { bubbles: true })); } FS.sgClose(); }
+}, true);
+addEventListener('resize', FS.sgPlace); addEventListener('scroll', FS.sgPlace, true);
 /* Press / to jump to the search box of the page you are on (as on most sites); Escape leaves it */
 FS.SEARCH_FOR = { whereami: '#wa-me', rankings: '#fs-search', records: '#rec-search', tournaments: '#fs-tsearch', alliance: '#al-board-q' };
 document.addEventListener('keydown', (e) => {
