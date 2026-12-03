@@ -25,9 +25,12 @@ jobs:
           wait=$(( START + 1800 - $(date +%s) ))
           if [ "$wait" -gt 0 ]; then echo "Waiting $wait s"; sleep "$wait"; fi
           api="https://api.github.com/repos/${{ github.repository }}/actions"
-          # Skip if an update already started after the previous one (e.g. the backup schedule or a manual update)
+          # Skip if an update started after the previous one and is still queued or running (e.g. the backup schedule or a
+          # manual update): it starts its own timer when it ends. A finished one doesn't count: a real update would have
+          # started a newer timer, which cancels this one, so a finished run seen here only published (mode build, as the
+          # preview refresh starts), and counting it stopped the 30-minute chain (Dec 2, 18:50).
           since=$(date -u -d "@$START" +%Y-%m-%dT%H:%M:%SZ)
-          newer=$(curl -s -H "Authorization: Bearer $GH_TOKEN" "$api/workflows/update.yml/runs?per_page=10" | jq --arg s "$since" '[.workflow_runs[] | select(.created_at > $s and (.event != "push" or (.display_title | test("\\[(full|light)\\]"))))] | length')
+          newer=$(curl -s -H "Authorization: Bearer $GH_TOKEN" "$api/workflows/update.yml/runs?per_page=10" | jq --arg s "$since" '[.workflow_runs[] | select(.created_at > $s and .status != "completed" and (.event != "push" or (.display_title | test("\\[(full|light)\\]"))))] | length')
           if [ "$newer" -gt 0 ]; then echo "An update already started since; not starting another."; exit 0; fi
           curl -s -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$api/workflows/update.yml/dispatches" -d '{"ref":"main","inputs":{"mode":"full"}}'
           echo "Started the next update."
