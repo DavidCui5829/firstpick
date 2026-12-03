@@ -97,6 +97,7 @@ $tags += @"
     window.FP_SEASON_SEL = { id: 'all', ids: C.withData, prev: null };
   })();
   </script>
+  <script src="js/config.js?v=$(Ver 'js\config.js')"></script>
 $seasonLoad
   <script src="js/aliases.js?v=$(Ver 'js\aliases.js')"></script>
   <script src="pipeline/ovr.js?v=$(Ver 'pipeline\ovr.js')"></script>
@@ -132,7 +133,6 @@ $html = @"
 <body>
 $markup
 $($tags -join "`n")
-  <script src="js/config.js?v=$(Ver 'js\config.js')"></script>
   <script src="js/runtime.js?v=$(Ver 'js\runtime.js')"></script>
   <script src="js/app.js?v=$(Ver 'js\app.js')"></script>
   <script>FP_START();</script>

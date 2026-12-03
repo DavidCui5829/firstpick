@@ -1,3 +1,27 @@
+/* Copies and framing: the site runs only at its own address (FP_SITE, from build/hosting.json), on this computer for
+   building and testing, or through Google Translate. A copy put up somewhere else, or a page that loads this script from
+   another site, shows a note with a link to the real site instead of the rankings. So does the site inside another
+   site's frame (browsers don't let a frame take over the tab on its own, so the note's link does it). */
+(() => {
+  let home = 'firstpicks.github.io';
+  try { home = new URL(window.FP_SITE).hostname || home; } catch (e) { /* keep the default */ }
+  const h = location.hostname;
+  const ok = !h || h === home || h === 'localhost' || h === '127.0.0.1' || /\.translate\.goog$/.test(h);
+  let framed = false;
+  try { framed = window.top !== window.self; } catch (e) { framed = true; }
+  if (ok && !framed) return;
+  window.FP_START = () => {};
+  const url = 'https://' + home + '/';
+  const box = document.createElement('div');
+  box.setAttribute('style', 'max-width:520px;margin:18vh auto;padding:0 20px;font:16px/1.5 system-ui,sans-serif;color:#eae8e3');
+  const t = document.createElement('h1'); t.textContent = ok ? 'Open First Pick in its own tab' : 'This is a copy of First Pick'; t.setAttribute('style', 'font-size:28px;margin:0 0 12px');
+  const p = document.createElement('p'); p.textContent = 'First Pick only runs on its own site. The rankings there are live and kept up to date.';
+  const a = document.createElement('a'); a.href = ok ? location.href : url; a.target = '_top'; a.rel = 'noopener'; a.textContent = 'Open ' + home; a.setAttribute('style', 'color:#f4ce23;font-weight:700');
+  box.append(t, p, a);
+  document.body.setAttribute('style', 'background:#0b0d11;margin:0');
+  document.body.replaceChildren(box);
+  throw new Error('First Pick runs only at ' + url);
+})();
 if (!window.FS) {
   let saved = '';
   try { saved = localStorage.getItem('frsim-me') || ''; } catch (e) { saved = ''; }
