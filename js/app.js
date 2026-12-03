@@ -1240,17 +1240,7 @@ dash.draw('wa-you', (el) => {
   el.replaceChildren();
   const all = FS.rows('players'); if (!all.length) return;
   const me = FS.me ? all.find((p) => p.player === FS.me) : null, label = FS.waLabel();
-  if (!FS.me) {
-    // No name yet: show what a card looks like with the top three, and the one thing to do next
-    const top = all.filter((p) => p.overallRank && p.overallRank <= 3).sort((a, b) => a.overallRank - b.overallRank);
-    const hint = document.createElement('p'); hint.className = 'fp-wa-hint'; hint.textContent = 'Type your FRSim username above to get your own card and see where you stand. The top three right now:';
-    const row = document.createElement('div'); row.className = 'fp-wa-top';
-    for (const p of top) {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'fp-wa-topcard'; b.setAttribute('aria-label', 'Open ' + p.player + ' in Rankings');
-      b.append(FS.cardEl(p)); b.addEventListener('click', () => FS.openInRankings(p.player)); row.append(b);
-    }
-    el.append(hint, row); return;
-  }
+  if (!FS.me) { const h = document.createElement('p'); h.className = 'fp-wa-hint'; h.textContent = 'Type your FRSim username above to get your driver card and see where you stand.'; el.append(h); return; }
   if (!me) { el.textContent = 'No ranked driver called "' + FS.me + '". Check the spelling, or look in Tournaments.'; return; }
   // Your card on the left; it flips in when the name changes
   const side = document.createElement('div'); side.className = 'fp-wa-cardcol';
