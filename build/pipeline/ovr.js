@@ -39,7 +39,7 @@
   // setting here (rankedWeight, WIN_WEIGHT, EXPECT_SHARP, inactiveSplit) and can come back by changing it.
   // 38 (the owner: David shouldn't be #1): win strength is back in 2v2 and 3v3 at 25% (WIN_WEIGHT). David's ranked lead
   // came from team-mode points and defense, while BossCamp and EinSteiner3 win more often against the same lineups.
-  const VERSION = 40;
+  const VERSION = 41;
   const MODES = [['1v1', 'm1_'], ['2v2', 'm2_'], ['3v3', 'm3_']];
   const rankedModeWeights = { '1v1': 1 / 3, '2v2': 1 / 3, '3v3': 1 / 3 };
   // Ranked share of Overall; tournaments get the rest. 0.70 until model 26, 1 (no tournaments) in models 26-36, 0.70 again

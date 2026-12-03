@@ -34,9 +34,16 @@ const O = load({});
 const archived = [];
 for (const f of fs.readdirSync(archDir).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f))) for (const r of rd(path.join(archDir, f))) {
   const g = O.archiveGame({ ...r, a: r.a.map(cn), b: r.b.map(cn) }); if (g) archived.push(g); }
-const feed = [];
-for (const fd of feedDir.split(',')) for (const f of fs.readdirSync(fd).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f))) for (const m of rd(path.join(fd, f))) feed.push({ ...m, d: (m.d || []).map((x) => [cn(x[0]), ...x.slice(1)]) });
+const loadFeed = (dirs) => { const out = [];
+  for (const fd of dirs.split(',')) for (const f of fs.readdirSync(fd).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f))) for (const m of rd(path.join(fd, f))) out.push({ ...m, d: (m.d || []).map((x) => [cn(x[0]), ...x.slice(1)]) });
+  return out; };
+const feed = loadFeed(feedDir);
 const LIKELY = O.likelyRanked(feed);
+// TEST_FEED=<dirs> takes the test games from another feed than the training games, so two feeds can be compared on the
+// same test set (Dec 2026: FRSim marked Nov 17-30 ranked or room; old guessed feed vs new marked feed, both tested on
+// the marked games)
+const testFeed = process.env.TEST_FEED ? loadFeed(process.env.TEST_FEED) : feed;
+const TEST_LIKELY = process.env.TEST_FEED ? O.likelyRanked(testFeed) : LIKELY;
 const S2START = Date.parse('2026-11-28T21:37:34.939Z');
 const sideMin = (g) => Array.isArray(g.score) && g.score.length === 2 && g.score.every(Number.isFinite) ? Math.min(...g.score) / Number(String(g.mode)[0]) : null;
 const trainKeep = (g) => { if (process.env.MIN_AT && !(g.at >= Number(process.env.MIN_AT === 'S2' ? S2START : process.env.MIN_AT))) return false;
@@ -52,7 +59,7 @@ function gamesBefore(OVR, T) {
   return [...by.values()].filter(trainKeep);
 }
 const testsIn = (T, U) => { const by = new Map();
-  for (const f of feed) if (f.at >= T && f.at < U && (f.k === 'ranked' || (process.env.TEST_INFER && LIKELY.has(f.id)))) { const g = O.feedGame(f); if (g) by.set(g.id, g); }
+  for (const f of testFeed) if (f.at >= T && f.at < U && (f.k === 'ranked' || (process.env.TEST_INFER && TEST_LIKELY.has(f.id)))) { const g = O.feedGame(f); if (g) by.set(g.id, g); }
   for (const g of archived) if (g.at >= T && g.at < U && !by.has(g.id)) by.set(g.id, g);
   return [...by.values()].filter((g) => g.y === 0 || g.y === 1); };
 const [part, parts] = (varName || '0/1').split('/').map(Number);
