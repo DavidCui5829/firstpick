@@ -1,57 +1,57 @@
-# Uploads First Pick's source to the GitHub repository so the scheduled GitHub workflow can run the updates.
-#   -All   : source + saved data (first setup, or to restore data from this PC). Replaces the repository's files.
-#   default: source/code only, on top of what's in the repository, so the data GitHub keeps updating is left alone.
-# Pushing source changes makes GitHub rebuild and republish the site (no collecting).
-param([switch]$All, [switch]$WithSite, [string]$Message)
+# Uploads source files changed in this folder to GitHub, without overwriting anything someone else changed there.
+#   powershell -ExecutionPolicy Bypass -File .\build\cloud\push-source.ps1 -Message "What changed and why"
+# Pull first (build\cloud\pull-source.ps1). This script refuses to push while GitHub has source changes this folder
+# hasn't pulled, and stops if a file changed on both sides. It only uploads files that actually changed here, never the
+# whole folder, so other people's work on GitHub is left alone.
+# The repo is shared now (see CLAUDE.md): `main` is the live site and only takes workflow and collector changes when the
+# user asks; site and scoring work goes on the `preview` branch. Saved data and the built site belong to the cloud
+# updater and are never pushed from here.
+#   -DryRun: only list what would be pushed (nothing is uploaded)
+param([Parameter(Mandatory = $true)][string]$Message, [string]$Branch = 'main', [switch]$DryRun)
 $ErrorActionPreference = 'Stop'
-$root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
-$b = "$root\build"
-$cfg = Get-Content -Raw "$b\hosting.json" | ConvertFrom-Json
-$token = $env:GITHUB_PAGES_TOKEN; if (-not $token) { $token = [Environment]::GetEnvironmentVariable('GITHUB_PAGES_TOKEN', 'User') }
-if (-not $token) { throw "GITHUB_PAGES_TOKEN isn't set." }
-[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-$api = "https://api.github.com/repos/$($cfg.owner)/$($cfg.repo)"
-$H = @{ Authorization = "Bearer $token"; Accept = 'application/vnd.github+json'; 'X-GitHub-Api-Version' = '2022-11-28'; 'User-Agent' = 'first-pick-source' }
-function Invoke-GitHub($method, $path, $body) {
-  $p = @{ Method = $method; Uri = $api + $path; Headers = $H }
-  if ($null -ne $body) { $p.Body = [Text.Encoding]::UTF8.GetBytes(($body | ConvertTo-Json -Depth 6 -Compress)); $p.ContentType = 'application/json; charset=utf-8' }
-  Invoke-RestMethod @p
+. (Join-Path $PSScriptRoot 'sync-common.ps1')
+if (-not $script:token) { throw "GITHUB_PAGES_TOKEN isn't set." }
+$base = Get-SyncPoint
+if (-not $base) { throw 'No sync point yet: run build\cloud\pull-source.ps1 first.' }
+
+# Source files in this folder (same rules as the pull), plus anything GitHub or the sync point already tracks
+function Get-LocalSourcePaths {
+  $list = New-Object 'System.Collections.Generic.HashSet[string]'
+  foreach ($f in 'README.md', '.gitignore', 'CLAUDE.md') { if (Test-Path (Get-LocalPath $f)) { [void]$list.Add($f) } }
+  foreach ($d in '.github', 'build') { foreach ($f in Get-ChildItem (Join-Path $script:root $d) -Recurse -File) {
+    $rel = $f.FullName.Substring($script:root.Length + 1).Replace('\', '/'); if ($rel -notmatch $script:notSource) { [void]$list.Add($rel) } } }
+  $list
 }
-# Data folders GitHub keeps updated (only uploaded with -All)
-$state = @('build\data\', 'build\seasons\', 'build\pipeline\last-full.json', 'build\pipeline\cloud-out.json', 'build\archive\')
-$files = @()
-foreach ($f in 'README.md', '.gitignore') { if (Test-Path "$root\$f") { $files += Get-Item "$root\$f" } }
-$files += Get-ChildItem "$root\.github" -Recurse -File
-$files += Get-ChildItem $b -Recurse -File | Where-Object {
-  $rel = $_.FullName.Substring($root.Length + 1)
-  $rel -notmatch '^build\\backup-' -and $rel -notmatch '\\node_modules\\' -and -not $rel.StartsWith('build\archive\') -and ($All -or -not ($state | Where-Object { $rel.StartsWith($_) }))
-}
-if ($WithSite) {
-  # The built site too (only needed while GitHub Pages still publishes straight from the repository files)
-  foreach ($f in 'index.html', 'favicon.svg', 'og.png') { if (Test-Path "$root\$f") { $files += Get-Item "$root\$f" } }
-  foreach ($d in 'css', 'js', 'data', 'pipeline', 'seasons') { if (Test-Path "$root\$d") { $files += Get-ChildItem "$root\$d" -Recurse -File } }
-}
-$files_tree = @()
-foreach ($f in $files) {
-  $rel = $f.FullName.Substring($root.Length + 1).Replace('\', '/')
-  $blob = Invoke-GitHub Post '/git/blobs' @{ content = [Convert]::ToBase64String([IO.File]::ReadAllBytes($f.FullName)); encoding = 'base64' }
-  $files_tree += @{ path = $rel; mode = '100644'; type = 'blob'; sha = $blob.sha }
-}
-$msg = if ($Message) { $Message } elseif ($All) { 'First Pick source and data' } else { 'First Pick source update' }
-# The cloud commits every 30 minutes, so if it saves between reading the latest commit and moving the branch, GitHub
-# refuses ("not a fast forward"): build the commit again on top of the new latest one and retry
+
 for ($try = 1; ; $try++) {
-  $head = Invoke-GitHub Get "/git/refs/heads/$($cfg.branch)" $null
-  $parent = Invoke-GitHub Get "/git/commits/$($head.object.sha)" $null
-  $tree = @($files_tree)
-  # The game and scoreboard archive only exists on GitHub (the cloud and the scoreboard reader add to it), so it is
-  # never uploaded from this PC, and -All keeps it as it is instead of deleting it
-  if ($All) { $pt = Invoke-GitHub Get "/git/trees/$($parent.tree.sha)?recursive=1" $null
-    foreach ($e in @($pt.tree | Where-Object { $_.type -eq 'blob' -and $_.path -like 'build/archive/*' })) { $tree += @{ path = $e.path; mode = $e.mode; type = 'blob'; sha = $e.sha } } }
-  $body = @{ tree = $tree }; if (-not $All) { $body.base_tree = $parent.tree.sha }
-  $t = Invoke-GitHub Post '/git/trees' $body
-  $c = Invoke-GitHub Post '/git/commits' @{ message = $msg; tree = $t.sha; parents = @($head.object.sha) }
-  try { Invoke-GitHub Patch "/git/refs/heads/$($cfg.branch)" @{ sha = $c.sha } | Out-Null; break }
-  catch { if ($try -ge 4 -or "$_" -notmatch 'fast forward') { throw }; "GitHub moved on while uploading; retrying on top of the latest commit ($try)..."; Start-Sleep -Seconds 3 }
+  $remote = Get-RemoteSource $Branch
+  $paths = New-Object 'System.Collections.Generic.HashSet[string]'
+  foreach ($p in (Get-LocalSourcePaths)) { [void]$paths.Add($p) }; foreach ($p in $remote.files.Keys) { [void]$paths.Add($p) }; foreach ($p in $base.files.Keys) { [void]$paths.Add($p) }
+  $upload = @(); $remove = @(); $behind = @(); $conflict = @()
+  foreach ($p in $paths) {
+    $l = Get-LocalSha $p; $r = $remote.files[$p]; $b = $base.files[$p]
+    if ($l -eq $r) { continue }
+    if ($r -eq $b) { if ($l) { $upload += $p } else { $remove += $p }; continue }   # changed (or deleted) here only
+    if ($l -eq $b) { $behind += $p; continue }                                        # changed on GitHub only
+    $conflict += $p                                                                     # changed on both sides
+  }
+  if ($behind.Count -or $conflict.Count) {
+    if ($behind.Count) { 'GitHub has changes this folder has not pulled yet:'; $behind | ForEach-Object { "  < $_" } }
+    if ($conflict.Count) { 'Changed both here and on GitHub:'; $conflict | ForEach-Object { "  ! $_" } }
+    throw 'Not pushed. Run build\cloud\pull-source.ps1 first (and merge any file changed on both sides).'
+  }
+  if (-not $upload.Count -and -not $remove.Count) { "Nothing to push: GitHub $Branch already matches this folder."; if (-not $DryRun) { Save-SyncPoint $remote }; return }
+  if ($DryRun) { "Dry run: would push to $Branch ($($upload.Count) changed, $($remove.Count) removed):"; $upload | ForEach-Object { "  ~ $_" }; $remove | ForEach-Object { "  - $_" }; return }
+  $tree = @()
+  foreach ($p in $upload) { $blob = Invoke-GitHub Post '/git/blobs' @{ content = [Convert]::ToBase64String([IO.File]::ReadAllBytes((Get-LocalPath $p))); encoding = 'base64' }; $tree += @{ path = $p; mode = '100644'; type = 'blob'; sha = $blob.sha } }
+  foreach ($p in $remove) { $tree += @{ path = $p; mode = '100644'; type = 'blob'; sha = $null } }
+  $t = Invoke-GitHub Post '/git/trees' @{ base_tree = $remote.tree; tree = $tree }
+  $c = Invoke-GitHub Post '/git/commits' @{ message = $Message; tree = $t.sha; parents = @($remote.commit) }
+  # The cloud commits data every 30 minutes; if it lands in between, GitHub refuses ("not a fast forward") and this
+  # tries again on top of the newest commit (the checks above run again too)
+  try { Invoke-GitHub Patch "/git/refs/heads/$Branch" @{ sha = $c.sha } | Out-Null; break }
+  catch { if ($try -ge 4 -or "$_" -notmatch 'fast forward') { throw }; "GitHub moved on while uploading; retrying ($try)..."; Start-Sleep -Seconds 3 }
 }
-"Pushed $($files.Count) files to $($cfg.owner)/$($cfg.repo) (commit $($c.sha.Substring(0, 7)))."
+Save-SyncPoint (Get-RemoteSource $Branch)
+"Pushed to $Branch (commit $($c.sha.Substring(0, 7))): $($upload.Count) changed, $($remove.Count) removed."
+$upload | ForEach-Object { "  ~ $_" }; $remove | ForEach-Object { "  - $_" }

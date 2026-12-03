@@ -124,8 +124,7 @@ scale (`reference` in `rateMode`, the win-strength scale and the age center use 
 everyone about 4 points and put David #1; anchored, existing drivers move at most 0.4. Holdout (10 days, model 38 as base)
 identical on the shared games (log loss +0.0001, right 69.9% vs 69.8%), and 7,291 more holdout games become predictable
 (76.4% right); backtest (after-cut of Dec 3, 50 games) 17/19 for both on shared games, 33/37 for model 39 overall. The help
-"?" tagging now scans only what a draw adds (a whole-page scan after every draw cost 0.4 s on a slow phone), and the weekly
-climb and drop tiles count only the top 100.
+"?" tagging now scans only what a draw adds (a whole-page scan after every draw cost 0.4 s on a slow phone).
 
 ## Branches
 - `main` is the live site. A bot commits "Data update" about every 30 minutes. Only workflow and collector-infrastructure
