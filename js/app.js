@@ -8,7 +8,7 @@ const FS = window.FS;
 { const ini = document.getElementById('fs-me-i'); if (ini && FS.me) { ini.textContent = FS.me[0].toUpperCase(); ini.classList.add('on'); } }
 // '1 title', '2 titles'
 FS.plural = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
-FS.ME_DRAWS = ['me-note', 'leaders', 'lede', 'lb-overall', 'lb-1v1', 'lb-2v2', 'lb-3v3', 'detail', 't-you', 't-awards', 't-body', 't-detail', 'predict', 'compare', 'alliance', 'rb-sum', 'rb-body', 'rec-body'];
+FS.ME_DRAWS = ['me-note', 'leaders', 'lede', 'ovrscale', 'hero-me', 'fun-stats', 'lb-overall', 'lb-1v1', 'lb-2v2', 'lb-3v3', 'detail', 't-you', 't-awards', 't-body', 't-detail', 'predict', 'compare', 'alliance', 'rb-sum', 'rb-body', 'rec-body'];
 FS.setMe = (typed) => {
   const lc = (typed || '').trim().toLowerCase();
   const all = [...FS.rows('players').map((p) => p.player), ...FS.rows('tournament').map((t) => t.player), ...FS.rows('excluded').map((s) => s.player)];
@@ -87,10 +87,13 @@ FS.tshow = (sub) => {
 /* Colored stat badge: one hue per band, so strong numbers stand out at a glance */
 /* Part scores (scoring, defense, rating) can run past the 40-99 OVR scale for the very best or weakest; they show as 99+ or <40 */
 FS.scoreText = (v) => (v == null ? '—' : v > 99 ? '99+' : v < 40 ? '<40' : String(v));
-/* OVR levels get a color in clean 5-point bands, like item rarity in a game: 95+ orange, 90-94 purple, 85-89 cyan,
-   80-84 green, 75-79 white, under 75 grey. Blue and red stay for alliances, yellow for you. */
-FS.TIER_COLORS = [[95, '#ff9a3c'], [90, '#b98cff'], [85, '#3fc8e8'], [80, '#5fd37f'], [75, '#d6d4cf'], [-1, '#7c7c7c']];
+/* OVR levels in clean 5-point bands, like item rarity, in FRSim's accent colors: under 75 grey, 75-79 off-white,
+   80-84 green ("go"), 85-89 teal ("algae"), and one bright red for the best (90+; 95+ glows harder). Yellow stays for
+   you. FS.TIER_TEXT is the same set for numbers written in the color (the red a touch lighter so it reads as text). */
+FS.TIER_COLORS = [[95, '#ec1a20'], [90, '#ec1a20'], [85, '#1bd4b7'], [80, '#5fd37f'], [75, '#eae8e3'], [-1, '#717171']];
+FS.TIER_TEXT = [[95, '#ff3d42'], [90, '#ff3d42'], [85, '#1bd4b7'], [80, '#5fd37f'], [75, '#eae8e3'], [-1, '#8f8f8f']];
 FS.tierColor = (v) => v == null ? 'var(--ink-3)' : FS.TIER_COLORS.find(([min]) => v >= min)[1];
+FS.tierText = (v) => v == null ? 'var(--ink-3)' : FS.TIER_TEXT.find(([min]) => v >= min)[1];
 FS.heat = (v, isOvr) => {
   const s = document.createElement('span'); s.className = 'fp-heat';
   if (v == null) { s.textContent = '—'; s.classList.add('none'); return s; }
@@ -384,7 +387,7 @@ FS.PART_W = {
 };
 FS.partW = (k, f) => (k === 'm1_' ? FS.PART_W.m1_ : FS.PART_W.team)[f] || 0;
 // Part bars use the recipe colors, the same as the How it works charts
-FS.PART_COLOR = { Active: '#7aa2ff', Inactive: '#3fbfa8', Defense: '#3fbfa8', Feeding: '#3fbfa8', 'Win strength': '#b59cff' };
+FS.PART_COLOR = { Active: '#7aa2ff', Inactive: '#1bd4b7', Defense: '#1bd4b7', Feeding: '#1bd4b7', 'Win strength': '#b59cff' };
 FS.parts = (p, k, color) => {
   const box = document.createElement('div'); box.className = 'fs-parts';
   if (p.wv === window.FP_OVR.VERSION) {
@@ -463,7 +466,7 @@ FS.modeCard = (p, m, k, color, cmp) => {
   const sk = document.createElement('div'); sk.className = 'sk';
   sk.append(FS.mark('span', p[k + 'skill'] == null ? '—' : String(p[k + 'skill']), k + 'skill', p.player));
   const fr = p[k + 'finalRank'];
-  const tr = fr ? [fr, ((FS.rankSet().bands.find(([n]) => fr.startsWith(n)) || [, '#fac800'])[1])] : FS.rank(p[k + 'rating'], p[k + 'board'], p[k + 'ratingSeason']);
+  const tr = fr ? [fr, ((FS.rankSet().bands.find(([n]) => fr.startsWith(n)) || [, '#f4ce23'])[1])] : FS.rank(p[k + 'rating'], p[k + 'board'], p[k + 'ratingSeason']);
   if (tr) { const chip = document.createElement('span'); chip.className = 'fs-tier'; chip.textContent = tr[0] + (p[k + 'ratingSeason'] && String(p[k + 'ratingSeason']) !== String(window.FP_SEASONS?.current) ? ' (S' + p[k + 'ratingSeason'] + ')' : ''); chip.style.setProperty('--tc', tr[1]); sk.append(chip); }
   // In view: the record, rating and how much evidence there is. The rest sits behind "Details" in three groups: the
   // model's own numbers, other stats, and people
@@ -523,7 +526,7 @@ FS.modeCard = (p, m, k, color, cmp) => {
   row('Best against', p[k + 'bestVs'] ? p[k + 'bestVs'] + ' (' + p[k + 'bestVsRec'] + ')' : '—');
   row('Worst against', p[k + 'worstVs'] ? p[k + 'worstVs'] + ' (' + p[k + 'worstVsRec'] + ')' : '—');
   const sw = document.createElement('p'); sw.className = 'fs-muted'; sw.textContent = FS.sw(p, k);
-  sk.firstChild.style.color = FS.tierColor(p[k + 'skill']);
+  sk.firstChild.style.color = FS.tierText(p[k + 'skill']);
   c.append(t, sk, FS.avgBar(p[k + 'skill'], p.player === FS.me ? color : FS.tierColor(p[k + 'skill'])));
   if (sw.textContent) c.append(sw);
   c.append(FS.parts(p, k, color), dl);
@@ -683,7 +686,7 @@ FS.big = (el, k, text, sub, field, player, src) => {
    Champs, and Einstein only for the top 5 in a mode at 1,800+. */
 FS.seasonInfo = () => { const C = window.FP_SEASONS || {}; const sel = (window.FP_SEASON_SEL || {}).id || C.current; const id = sel === 'all' ? C.current : sel; return (C.seasons || []).find((s) => s.id === id) || { ranks: 's1' }; };
 FS.RANK_SETS = {
-  s1: { bands: [['Wood', '#b07a48'], ['Polycarb', '#7cc6e8'], ['Aluminum', '#9aa3ad'], ['Titanium', '#5b8db8'], ['Champion', '#8b5cf6'], ['Einstein', '#fac800']], tiers: [['Einstein', 1500], ['Champion', 1200], ['Titanium', 900]], low: 'Aluminum or lower' },
+  s1: { bands: [['Wood', '#b07a48'], ['Polycarb', '#7cc6e8'], ['Aluminum', '#9aa3ad'], ['Titanium', '#5b8db8'], ['Champion', '#8b5cf6'], ['Einstein', '#f4ce23']], tiers: [['Einstein', 1500], ['Champion', 1200], ['Titanium', 900]], low: 'Aluminum or lower' },
   s2: { bands: [['Wood', '#b07a48'], ['Polycarb', '#7cc6e8'], ['Copper', '#c8794a'], ['Aluminum', '#9aa3ad'], ['Gold', '#eab308'], ['Champs', '#8b5cf6']], einstein: 1800, tiers: [['Champs', 1500], ['Gold', 1200], ['Aluminum', 900]], low: 'Copper or lower' },
 };
 FS.rankSet = () => FS.RANK_SETS[FS.seasonInfo().ranks] || FS.RANK_SETS.s1;
@@ -692,7 +695,7 @@ FS.rank = (rating, board, seasonId) => {
   if (rating == null) return null;
   const sz = seasonId && ((window.FP_SEASONS || {}).seasons || []).find((s) => s.id === String(seasonId));
   const set = (sz && FS.RANK_SETS[sz.ranks]) || FS.rankSet();
-  if (set.einstein && rating >= set.einstein && board && board <= 5) return ['Einstein', '#fac800'];
+  if (set.einstein && rating >= set.einstein && board && board <= 5) return ['Einstein', '#f4ce23'];
   const step = Math.max(0, Math.min(17, Math.floor(rating / 100)));
   const [name, color] = set.bands[Math.floor(step / 3)];
   return [name + ' ' + ['I', 'II', 'III'][step % 3], color];
@@ -748,7 +751,7 @@ FS.hero = (el, p, me) => {
   const sub = document.createElement('p'); sub.className = 'fp-hero-sub';
   sub.textContent = (mixed ? 'ranked ' + p.rankedOverall + ' · tournaments ' + p.tourneyScore : 'from ranked games') +
     (me && me.player !== p.player && p.overall != null && me.overall != null ? ' · ' + (p.overall >= me.overall ? '+' : '') + Math.round((p.overall - me.overall) * 10) / 10 + ' vs you' : '');
-  big.style.color = FS.tierColor(p.overall);
+  big.style.color = FS.tierText(p.overall);
   r.append(big, rk, sub, FS.avgBar(p.overall, FS.barColor(p, p.overall)));
   el.append(l, r);
 };
@@ -830,7 +833,7 @@ FS.copy = (text, btn) => {
       const L = 84, R = W - 84;
       // Mark, top right
       c.save(); c.translate(R - 132, 78); c.scale(132 / 64, 132 / 64); rr(c, 0, 0, 64, 64, 14); c.fillStyle = '#0f0f0f'; c.fill();
-      c.fillStyle = '#fff'; c.fill(MARK); c.fill(P, 'evenodd'); c.fillStyle = '#e8262f'; c.fill(ARROW); c.restore();
+      c.fillStyle = '#fff'; c.fill(MARK); c.fill(P, 'evenodd'); c.fillStyle = '#f91418'; c.fill(ARROW); c.restore();
       // Big OVR
       c.textBaseline = 'alphabetic'; c.textAlign = 'left';
       font(c, 900, 330, 'condensed'); c.fillStyle = b.main;
@@ -1101,6 +1104,178 @@ dash.draw('leaders', (el) => {
   card('Best duos', 'Best win rate together, 30+ games.', best.map((m, j) => [(j + 1) + '. ' + m.player + ' + ' + m.teammate, m.wins + '-' + m.losses + ' · ' + m.winPct + '%']), 'duos');
 });
 
+/* ===== Fun stats (Stats > Fun stats): just for fun, none of it feeds OVR. Cards come in sections, each in one of FRSim's
+   accent colors (fuel, algae, red, blue, go). Every card is a top 5 from everyone's numbers: an icon and title, the #1 on
+   a colored panel like FRSim's podium, then 2nd to 5th with bars against the #1 that grow in. A driver's name opens them
+   in Rankings; you show in yellow. ===== */
+FS.funSum = (p, f) => (p['m1_' + f] || 0) + (p['m2_' + f] || 0) + (p['m3_' + f] || 0);
+FS.funRec = (s) => { const m = /^(\d+)-(\d+)/.exec(s || ''); return m ? [+m[1], +m[2]] : null; };
+FS.REGION_NAMES = { NA: 'North America', EU: 'Europe', AS: 'Asia', SA: 'South America', OCE: 'Oceania', OC: 'Oceania', AF: 'Africa', ME: 'Middle East' };
+// Line icons (24 x 24, drawn with the text color)
+FS.FUN_ICONS = {
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.8c1.7.8 2.7 2.6 3 5.2"/>',
+  trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M9.5 17h5"/>',
+  equals: '<path d="M5 9h14M5 15h14"/>',
+  star: '<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z"/>',
+  shield: '<path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/>',
+  crown: '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>',
+  target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',
+  zap: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  snow: '<path d="M12 2v20M4.2 6.5l15.6 11M19.8 6.5l-15.6 11M9 4l3 2.5L15 4M9 20l3-2.5 3 2.5"/>',
+  cross: '<circle cx="12" cy="12" r="8"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>',
+  flame: '<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-3.8 2.5-5 .3 1.8 1 2.8 2.3 3.3C11.3 9 11 6 12 3z"/>',
+  swords: '<path d="M4 4l9 9M4 4v4M4 4h4M20 4l-9 9M20 4v4M20 4h-4M9.5 14.5l-4 4M14.5 14.5l4 4M5 17l2 2M19 17l-2 2"/>',
+  userplus: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M19 8v6M16 11h6"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+  robot: '<rect x="5" y="8" width="14" height="11" rx="2"/><path d="M12 4v4M9 16h6M9 12.5h.5M14.5 12.5h.5"/>',
+  gauge: '<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9S9.5 5.5 12 3z"/>'
+};
+FS.funIcon = (k) => { const s = document.createElement('span'); s.className = 'ic'; s.setAttribute('aria-hidden', 'true'); s.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + FS.FUN_ICONS[k] + '</svg>'; return s; };
+// Count a big number up from 0 the first time it shows (skipped when the system asks for less motion)
+FS.countUp = (b, n, fmt) => {
+  if (!(n > 0) || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) { b.textContent = fmt(n); return; }
+  const t0 = performance.now();
+  const step = (now) => { const k = Math.min(1, (now - t0) / 900); b.textContent = fmt(Math.round(n * (1 - (1 - k) ** 3))); if (k < 1) requestAnimationFrame(step); };
+  b.textContent = fmt(0); requestAnimationFrame(step);
+};
+// Everyone added up, as four big numbers across the top of the page
+dash.draw('fun-totals', (el) => {
+  el.replaceChildren();
+  const P = FS.rows('players'); if (!P.length) return;
+  const hours = P.reduce((t, p) => t + (p.hoursPlayed || 0), 0), games = P.reduce((t, p) => t + FS.funSum(p, 'games'), 0);
+  const robots = new Set(FS.rows('robots').map((r) => r.robot)).size, animate = FS.seen('fun-totals') && !FS.funCounted;
+  if (animate) FS.funCounted = true;
+  for (const [v, k, ic, acc] of [[P.length, 'drivers tracked', 'users', '#3d84fa'], [Math.round(hours), 'hours played, all added up', 'clock', '#ebab08'], [games, 'ranked games, all added up', 'target', '#1bd4b7'], [robots, 'different robots driven', 'robot', '#5fd37f']]) {
+    const t = document.createElement('div'); t.className = 'fp-fun-total'; t.style.setProperty('--acc', acc);
+    const b = document.createElement('b'); if (animate) FS.countUp(b, v, FS.fmt); else b.textContent = FS.fmt(v);
+    const s = document.createElement('span'); s.textContent = k;
+    t.append(FS.funIcon(ic), b, s); el.append(t);
+  }
+});
+dash.draw('fun-stats', (el) => {
+  el.replaceChildren();
+  const P = FS.rows('players');
+  if (!P.length) { el.classList.toggle('dash-skeleton', dash.data('players').status === 'loading'); return; }
+  el.classList.remove('dash-skeleton');
+  const known = new Set(P.map((p) => p.player)), fmt = (v) => FS.fmt(v);
+  // Names: a driver on the board is a button that opens them; a robot or region is plain text
+  const who = (names) => {
+    const w = document.createElement('span'); w.className = 'who';
+    names.forEach((n, i) => {
+      if (i) w.append(Object.assign(document.createElement('i'), { textContent: ' + ' }));
+      const a = document.createElement(known.has(n) ? 'button' : 'span'); a.textContent = n;
+      if (known.has(n)) { a.type = 'button'; a.addEventListener('click', () => FS.openInRankings(n)); }
+      if (n === FS.me) a.className = 'me';
+      w.append(a);
+    });
+    return w;
+  };
+  // Sections, each in one FRSim accent color
+  const SECTIONS = { grind: ['The grind', '#ebab08'], skill: ['Skill', '#1bd4b7'], rivals: ['Rivals', '#f14445'], team: ['Teammates', '#3d84fa'], robots: ['Robots', '#5fd37f'], world: ['Around the world', '#bebebe'] };
+  const grids = {};
+  for (const [k, [name, acc]] of Object.entries(SECTIONS)) {
+    const s = document.createElement('section'); s.className = 'fp-fun-sec'; s.style.setProperty('--acc', acc);
+    const h = document.createElement('h3'); h.className = 'fp-fun-sech'; h.textContent = name;
+    const g = document.createElement('div'); g.className = 'fp-fun-grid';
+    s.append(h, g); grids[k] = g; s.hidden = true; el.append(s);
+  }
+  // One card: icon, title and a plain line on what it counts; the #1 big on a colored panel; 2nd to 5th with bars
+  const card = (sec, icon, title, desc, items) => {
+    if (!items.length) return;
+    const c = document.createElement('article'); c.className = 'fp-fun';
+    const head = document.createElement('header'); head.className = 'fp-fun-h';
+    const tx = document.createElement('div'); const h = document.createElement('h4'); h.textContent = title; const d = document.createElement('p'); d.textContent = desc; tx.append(h, d);
+    head.append(FS.funIcon(icon), tx);
+    const [first, ...rest] = items, max = Math.abs(first.n) || 1;
+    const top = document.createElement('div'); top.className = 'fp-fun-top';
+    const pl = document.createElement('span'); pl.className = 'pl'; pl.append('1', Object.assign(document.createElement('sup'), { textContent: 'st' }));
+    const v = document.createElement('b'); v.className = 'v'; v.textContent = first.value;
+    if (first.unit) { const u = document.createElement('small'); u.textContent = first.unit; v.append(u); }
+    top.append(pl, who(first.names), v);
+    if (first.note) { const n = document.createElement('span'); n.className = 'note'; n.textContent = first.note; top.append(n); }
+    c.append(head, top);
+    if (rest.length) {
+      const ol = document.createElement('ol'); ol.className = 'fp-fun-list';
+      rest.forEach((it, i) => {
+        const li = document.createElement('li');
+        const r = document.createElement('span'); r.className = 'r'; r.textContent = i + 2;
+        const val = document.createElement('span'); val.className = 'v'; val.textContent = it.value + (it.unit ? ' ' + it.unit : '');
+        const bar = document.createElement('span'); bar.className = 'bar'; bar.setAttribute('aria-hidden', 'true');
+        const fill = document.createElement('i'); fill.style.width = Math.max(4, Math.round(100 * Math.abs(it.n) / max)) + '%'; fill.style.setProperty('--k', i); bar.append(fill);
+        li.append(r, who(it.names), val, bar); ol.append(li);
+      });
+      c.append(ol);
+    }
+    grids[sec].append(c); grids[sec].parentElement.hidden = false;
+  };
+  // The 5 biggest (or most negative) values of one number per driver; n is the raw number for the bars
+  const top5 = (get, keep = (x) => x > 0, low = false) => P.map((p) => [p, get(p)]).filter(([, x]) => x != null && Number.isFinite(x) && keep(x))
+    .sort((a, b) => (low ? a[1] - b[1] : b[1] - a[1])).slice(0, 5);
+  const each = (list, f) => list.map(([p, x]) => Object.assign({ names: [p.player], n: x }, f(x, p)));
+  // How often each name shows up in one field across drivers (best win, toughest opponent, best partner)
+  const tally = (fields) => {
+    const n = new Map();
+    for (const p of P) for (const name of new Set(fields.map((f) => p[f]).filter((x) => x && x !== p.player))) n.set(name, (n.get(name) || 0) + 1);
+    return [...n].sort((a, b) => b[1] - a[1]).slice(0, 5);
+  };
+  const pairs = (rows, a, b, score) => {
+    const best = new Map();
+    for (const r of rows) { const k = [r[a], r[b]].sort().join('|'), s = score(r); if (s != null && (!best.has(k) || s > score(best.get(k)))) best.set(k, r); }
+    return [...best.values()].sort((x, y) => score(y) - score(x)).slice(0, 5);
+  };
+
+  // The grind
+  card('grind', 'clock', 'The grinder', 'Most hours played.', each(top5((p) => p.hoursPlayed), (x) => ({ value: fmt(x), unit: 'hours' })));
+  card('grind', 'users', 'Social butterfly', 'Most different players met in games.', each(top5((p) => p.playersMet), (x) => ({ value: fmt(x), unit: 'players' })));
+  card('grind', 'trophy', 'Win collector', 'Most ranked wins, every mode added up.', each(top5((p) => FS.funSum(p, 'wins')), (x, p) => ({ value: fmt(x), unit: 'wins', note: fmt(FS.funSum(p, 'games')) + ' games played' })));
+  card('grind', 'equals', 'Draw magnet', 'Most games that ended in a draw.', each(top5((p) => FS.funSum(p, 'draws')), (x) => ({ value: x, unit: x === 1 ? 'draw' : 'draws' })));
+  // Skill
+  card('skill', 'star', 'High score', 'Best score in a single match.', each(top5((p) => p.highScore), (x) => ({ value: fmt(x), unit: 'points' })));
+  card('skill', 'shield', 'Hard to beat', 'Best win rate with 100+ ranked games.', each(top5((p) => { const g = FS.funSum(p, 'games'); return g >= 100 ? Math.round(1000 * FS.funSum(p, 'wins') / g) / 10 : null; }), (x, p) => ({ value: x + '%', note: FS.funSum(p, 'wins') + '-' + FS.funSum(p, 'losses') + ' record' })));
+  // The MVP rate comes from the games with full score details (marginGames), so it needs 20 of those to count
+  card('skill', 'crown', 'MVP magnet', 'MVP most often in 3v3, 20+ 3v3 games with full scores.', each(top5((p) => (p.m3_marginGames >= 20 ? p.m3_mvpRate : null)), (x, p) => ({ value: x + '%', unit: 'of games', note: 'in ' + p.m3_marginGames + ' 3v3 games with full scores' })));
+  card('skill', 'target', 'Point machine', 'Most points a game in 1v1, 20+ 1v1 games.', each(top5((p) => (p.m1_games >= 20 && p.m1_pointsAvg ? Math.round(p.m1_pointsAvg) : null)), (x) => ({ value: fmt(x), unit: 'a game' })));
+  card('skill', 'zap', 'The specialist', 'Biggest gap between their best and worst mode.', each(top5((p) => (p.m1_rank != null && p.m2_rank != null && p.m3_rank != null ? Math.round(10 * (Math.max(p.m1_skill, p.m2_skill, p.m3_skill) - Math.min(p.m1_skill, p.m2_skill, p.m3_skill))) / 10 : null)), (x, p) => {
+    const m = [['1v1', p.m1_skill], ['2v2', p.m2_skill], ['3v3', p.m3_skill]].sort((a, b) => b[1] - a[1]);
+    return { value: x, unit: 'OVR apart', note: 'best in ' + m[0][0] + ' (' + m[0][1] + '), weakest in ' + m[2][0] + ' (' + m[2][1] + ')' };
+  }));
+  card('skill', 'snow', 'Ice cold', 'Most 1v1 rating lost over their last 20 games.', each(top5((p) => p.m1_trend, (x) => x < 0, true), (x) => ({ value: '−' + Math.abs(x), unit: 'rating' })));
+  // Rivals
+  card('rivals', 'swords', 'Longest rivalry', 'Most games played against each other.', pairs(FS.rows('rivals'), 'player', 'opponent', (r) => (r.wins || 0) + (r.losses || 0)).map((r) => {
+    const lead = r.wins === r.losses ? 'dead even at ' + r.wins + '-' + r.losses : (r.wins > r.losses ? r.player + ' leads ' + r.wins + '-' + r.losses : r.opponent + ' leads ' + r.losses + '-' + r.wins);
+    return { names: [r.player, r.opponent], n: r.wins + r.losses, value: fmt(r.wins + r.losses), unit: 'games', note: lead };
+  }));
+  card('rivals', 'cross', 'Biggest scalp', 'Named most often as other drivers\' best win.', tally(['m1_bestWin', 'm2_bestWin', 'm3_bestWin']).map(([n, c]) => ({ names: [n], n: c, value: c, unit: 'drivers' })));
+  card('rivals', 'flame', 'Most feared', 'Named most often as other drivers\' toughest opponent.', tally(['toughest']).map(([n, c]) => ({ names: [n], n: c, value: c, unit: 'drivers' })));
+  // Teammates
+  card('team', 'userplus', 'Favorite teammate', 'Named most often as other drivers\' best partner.', tally(['bestPartner']).map(([n, c]) => ({ names: [n], n: c, value: c, unit: 'drivers' })));
+  card('team', 'link', 'Ride or die', 'Most games played together as teammates.', pairs(FS.rows('teammates'), 'player', 'teammate', (r) => r.games).map((r) => ({ names: [r.player, r.teammate], n: r.games, value: fmt(r.games), unit: 'games', note: r.wins + '-' + r.losses + ' together' })));
+  { // Unbeaten partners: a best-partner record with no losses, most wins first (one line per pair)
+    const rows = P.flatMap((p) => ['m1_', 'm2_', 'm3_'].map((k) => { const r = FS.funRec(p[k + 'bestWithRec']); return p[k + 'bestWith'] && r && !r[1] && r[0] >= 5 ? { player: p.player, mate: p[k + 'bestWith'], wins: r[0], mode: k[1] + 'v' + k[1] } : null; }).filter(Boolean));
+    card('team', 'heart', 'Perfect together', 'Most wins as teammates without a single loss.', pairs(rows, 'player', 'mate', (r) => r.wins).map((r) => ({ names: [r.player, r.mate], n: r.wins, value: r.wins + '-0', note: 'in ' + r.mode })));
+  }
+  { // Robots: each driver's most-driven robot, and every driver's games added up per robot
+    const R = FS.rows('robots'), main = new Map(), byRobot = new Map(), perDriver = new Map();
+    for (const r of R) {
+      byRobot.set(r.robot, (byRobot.get(r.robot) || 0) + (r.timesPlayed || 0));
+      const d = perDriver.get(r.player) || { total: 0, top: null }; d.total += r.timesPlayed || 0; if (!d.top || (r.timesPlayed || 0) > (d.top.timesPlayed || 0)) d.top = r; perDriver.set(r.player, d);
+    }
+    for (const d of perDriver.values()) if (d.top) main.set(d.top.robot, (main.get(d.top.robot) || 0) + 1);
+    card('robots', 'robot', 'Fan favorite robot', 'The robot most drivers play the most.', [...main].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([n, c]) => ({ names: [n], n: c, value: c, unit: 'drivers' })));
+    card('robots', 'gauge', 'Most driven robot', 'Games in each robot, every driver added up.', [...byRobot].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([n, c]) => ({ names: [n], n: c, value: fmt(c), unit: 'games' })));
+    card('robots', 'lock', 'One-robot wonder', 'Biggest share of games in one robot, 100+ games.', [...perDriver].filter(([n, d]) => d.total >= 100 && known.has(n)).map(([n, d]) => [n, d, Math.round(100 * d.top.timesPlayed / d.total)])
+      .sort((a, b) => b[2] - a[2] || b[1].total - a[1].total).slice(0, 5).map(([n, d, s]) => ({ names: [n], n: s, value: s + '%', unit: 'in one robot', note: d.top.robot })));
+  }
+  { // Where the drivers play from
+    const g = new Map(); for (const p of P) if (p.region) g.set(p.region, (g.get(p.region) || 0) + 1);
+    card('world', 'globe', 'Where everyone plays', 'Drivers on the board by region.', [...g].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([r, c]) => ({ names: [FS.REGION_NAMES[r] || r], n: c, value: c, unit: c === 1 ? 'driver' : 'drivers' })));
+  }
+});
+
 /* Accuracy check, recalculated on every update: ranked skill against the last 3 official tournaments (which it never sees). */
 FS.accuracy = () => {
   const P = {}; for (const p of FS.rows('players')) P[p.player] = p;
@@ -1137,8 +1312,8 @@ FS.openInRankings = (name, mode = 'overall') => {
 // Touch or mouse, for the card's share sheet
 document.addEventListener('pointerdown', (e) => { FS.touch = e.pointerType === 'touch'; }, true);
 
-/* ===== Home: one clean screen, after statbotics.io (a gradient headline, one line on the metric, two buttons) and
-   match13.com (a big search box and a mountain drawn in halftone dots) ===== */
+/* ===== Home: one clean screen, after statbotics.io (a big headline, one line on the metric, two buttons) and
+   match13.com (a big search box and a mountain of dots, here the real one: every ranked driver) ===== */
 // The search opens a driver in Rankings: press Enter, or pick a name from the list. Leaving the box opens nothing.
 document.querySelectorAll('#home-find').forEach((form) => {
   const q = form.querySelector('input');
@@ -1148,66 +1323,140 @@ document.querySelectorAll('#home-find').forEach((form) => {
   q.addEventListener('change', (e) => { if (!e.isTrusted) go(); });
 });
 document.querySelectorAll('#view-home [data-go]').forEach((b) => b.addEventListener('click', () => FS.go(b.getAttribute('data-go'))));
-/* The summit: a ridge of dots in FRSim's colors. White where the light hits, blue down the left flank, red down the
-   right, and one yellow dot on the top, the first pick. It rises in from the bottom the first time Home opens. */
-dash.draw('home-art', (cv) => {
-  const W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
-  cv._size = W + 'x' + H;
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
-  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const s = W < 640 ? 9 : 12;
-  // Smooth value noise, for the texture of the rock
-  const hash = (i, j) => { const h = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return h - Math.floor(h); };
-  const ease = (t) => t * t * (3 - 2 * t);
-  const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), fx = ease(x - i), fy = ease(y - j), a = hash(i, j), b = hash(i + 1, j), c = hash(i, j + 1), d = hash(i + 1, j + 1);
-    return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy; };
-  // The ridge (0 to 1 of the height): a main peak, a shoulder, a far peak and a low hill, a little jagged
-  const PEAKS = [[0.56, 0.8, 0.44], [0.8, 0.58, 0.3], [1.0, 0.5, 0.24], [0.24, 0.3, 0.22]];
-  const ridge = (u) => Math.max(0, ...PEAKS.map(([c, a, w]) => a * Math.max(0, 1 - Math.abs(u - c) / w) ** 1.15)) + 0.016 * Math.sin(u * 41) + 0.011 * Math.sin(u * 97 + 1.7);
-  const dots = []; let top = null;
-  for (let row = 0, y = s / 2; y < H + s; row++, y += s * 0.87) {
-    for (let x = (row % 2) * s / 2; x < W + s; x += s) {
-      const u = x / W, d = (y - H * (1 - ridge(u))) / H;
-      let b = d < 0 ? 0.16 * Math.exp(d * 45) : 0.08 + 0.92 * Math.exp(-d * 3.4);
-      // Lit from the upper left: faces that climb to the right are bright, faces that fall away are in shade
-      if (d >= 0) { const slope = (ridge(u + 0.004) - ridge(u - 0.004)) / 0.008; b *= 0.62 + 0.38 * Math.max(-1, Math.min(1, slope * 0.8)); }
-      b *= 0.55 + 0.55 * noise(x / 60, y / 60) + 0.25 * noise(x / 17, y / 17);
-      // Fades out under the words on the left and toward the bottom of the screen
-      b *= Math.min(1, u / 0.22) * Math.min(1, Math.max(0, (H - y) / (H * 0.3)));
-      const r = Math.min(s * 0.47, s * 0.5 * Math.sqrt(Math.max(0, b)));
-      if (r < 0.7) continue;
-      const side = Math.max(-1, Math.min(1, (u - 0.56) * 2.6)), t = (1 - Math.min(1, b)) * Math.abs(side) * 0.95;
-      const [cr, cg, cb] = side < 0 ? [61, 132, 250] : [241, 68, 69];
-      dots.push([x, y, r, 'rgb(' + Math.round(243 + (cr - 243) * t) + ',' + Math.round(241 + (cg - 241) * t) + ',' + Math.round(236 + (cb - 236) * t) + ')']);
-      if (d >= 0 && (!top || y < top[1])) top = [x, y];
-    }
+/* The map (kept from the old Where am I? page, David's favorite part): every ranked driver as a dot, stacked by OVR over
+   bands in the colors of the OVR badges, Overall or one mode. Hover or tap a dot to see who it is; click it, or tap it
+   twice, to open them in Rankings. Your dot is yellow. The dots drop into place the first time the map shows. */
+FS.waMode = 'overall';
+FS.WA_MODES = [['overall', 'Overall', null], ['1v1', '1v1', 'm1_'], ['2v2', '2v2', 'm2_'], ['3v3', '3v3', 'm3_']];
+FS.waKey = () => FS.WA_MODES.find(([m]) => m === FS.waMode)[2];
+FS.waVal = (p) => { const k = FS.waKey(); return k ? p[k + 'skill'] : p.overall; };
+FS.waRank = (p) => { const k = FS.waKey(); return k ? p[k + 'rank'] : p.overallRank; };
+FS.waLabel = () => (FS.waMode === 'overall' ? 'Overall' : FS.waMode);
+FS.waRows = () => FS.rows('players').filter((p) => FS.waRank(p) != null && FS.waVal(p) != null).sort((a, b) => FS.waRank(a) - FS.waRank(b));
+dash.draw('wa-modes', (el) => {
+  el.replaceChildren();
+  for (const [m, label] of FS.WA_MODES) {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.setAttribute('aria-pressed', String(m === FS.waMode));
+    b.addEventListener('click', () => { FS.waMode = m; for (const d of ['wa-modes', 'ovrscale']) dash.draw(d); });
+    el.append(b);
   }
-  const paint = (p) => {
-    g.clearRect(0, 0, W, H);
-    if (top) { const glow = g.createRadialGradient(top[0], top[1] + H * 0.3, 0, top[0], top[1] + H * 0.3, W * 0.55);
-      glow.addColorStop(0, 'rgba(255, 255, 255, ' + (0.07 * p) + ')'); glow.addColorStop(1, 'rgba(255, 255, 255, 0)'); g.fillStyle = glow; g.fillRect(0, 0, W, H); }
-    for (const [x, y, r, col] of dots) {
-      const k = Math.max(0, Math.min(1, (p - (1 - y / H) * 0.55) / 0.45)); if (!k) continue;
-      g.fillStyle = col; g.beginPath(); g.arc(x, y, r * k, 0, 6.2832); g.fill();
-    }
-    if (top && p > 0.9) {
-      g.save(); g.globalAlpha = (p - 0.9) * 10; g.shadowColor = 'rgba(250, 200, 0, .9)'; g.shadowBlur = 22; g.fillStyle = '#fac800';
-      g.beginPath(); g.arc(top[0], top[1], s * 0.6, 0, 6.2832); g.fill(); g.restore();
-    }
-  };
-  const run = FS.homeArtRun = {};
-  if (FS.homeArtShown || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) { paint(1); return; }
-  FS.homeArtShown = true;
-  const t0 = performance.now();
-  const step = (now) => { if (FS.homeArtRun !== run) return; const p = Math.min(1, (now - t0) / 1500); paint(1 - (1 - p) ** 3); if (p < 1) requestAnimationFrame(step); };
-  requestAnimationFrame(step);
 });
-// Redrawn when its size changes (a resize, or Home opening after another page); the same size keeps the drawing
-if (window.ResizeObserver) document.querySelectorAll('.fp-hero-art').forEach((cv) => {
-  let wait = 0;
-  new ResizeObserver(() => { clearTimeout(wait); wait = setTimeout(() => { if (cv.clientWidth && cv.clientWidth + 'x' + cv.clientHeight !== cv._size) dash.draw('home-art'); }, 80); }).observe(cv);
+dash.draw('ovrscale', (el) => {
+  el.replaceChildren();
+  const P = FS.waRows();
+  if (!P.length) { el.classList.toggle('dash-skeleton', dash.data('players').status === 'loading'); return; }
+  el.classList.remove('dash-skeleton');
+  const vals = P.map(FS.waVal), label = FS.waLabel();
+  // The axis starts at the 5 below the lowest driver (55 at most), so the dots get the room
+  const lo = Math.min(55, Math.floor(Math.min(...vals) / 5) * 5), hi = 99;
+  const x = (v) => (Math.max(lo, Math.min(hi, v)) - lo) * 100 / (hi - lo);
+  /* The map keeps about the same height however many drivers there are: it tries columns from a whole OVR point wide
+     down to a tenth, and takes the widest (so the biggest dots) that fits ~450px tall. Every width divides the 5-point
+     color bands evenly (5/n of a point), so no column straddles a color cutoff. */
+  const W = Math.max(280, (el.clientWidth || 640) - 20), MAX_H = 450, WIDTHS = [1, 5 / 6, 5 / 7, 5 / 8, 5 / 9, 0.5, 5 / 12, 5 / 15, 0.25, 0.2, 0.1];
+  const binsFor = (bw) => { const m = new Map(); for (const p of P) { const b = Math.floor(FS.waVal(p) / bw + 1e-9) * bw + bw / 2; m.set(b, [...(m.get(b) || []), p]); } return m; };
+  let bins, dot, step;
+  for (const bw of WIDTHS) {
+    bins = binsFor(bw);
+    const colW = W / ((hi - lo) / bw), tall = Math.max(...[...bins.values()].map((l) => l.length));
+    dot = Math.max(3, Math.min(16, colW - 1)); step = dot + 1.6;
+    if (tall * step <= MAX_H) break;
+    if (bw === WIDTHS[WIDTHS.length - 1]) { step = Math.max(3, MAX_H / tall); dot = Math.max(2.5, step - 1); }
+  }
+  const box = document.createElement('div'); box.className = 'fp-strip';
+  box.style.setProperty('--rows', Math.max(...[...bins.values()].map((l) => l.length)) + 1);
+  box.style.setProperty('--dot', dot.toFixed(1) + 'px'); box.style.setProperty('--step', step.toFixed(1) + 'px');
+  box.setAttribute('role', 'img');
+  box.setAttribute('aria-label', P.length + ' ranked drivers, ' + label + ' OVR from ' + Math.min(...vals) + ' to ' + Math.max(...vals) + '. 75 is average.');
+  const bands = document.createElement('div'); bands.className = 'fp-strip-bands';
+  for (const [a, b, h] of [[lo, 75, 'h1'], [75, 80, 'h2'], [80, 85, 'h3'], [85, 90, 'h4'], [90, 95, 'h5'], [95, hi, 'h6']]) {
+    const s = document.createElement('span'); s.className = 'fp-heat ' + h; s.style.left = x(a) + '%'; s.style.width = (x(b) - x(a)) + '%'; bands.append(s);
+  }
+  const avg = document.createElement('b'); avg.className = 'fp-strip-avg'; avg.style.left = x(75) + '%';
+  const avgTag = document.createElement('small'); avgTag.textContent = 'average'; avg.append(avgTag);
+  box.append(bands, avg);
+  // Built as one fragment: 180-odd dots go into the page in a single step
+  const dots = document.createDocumentFragment();
+  const firstCol = Math.min(...bins.keys());
+  if (!FS.waIntroDone && FS.seen('ovrscale')) { box.classList.add('intro'); FS.waIntroDone = true; }
+  for (const [b, list] of bins) {
+    list.sort((a, c) => (a.player === FS.me) - (c.player === FS.me) || FS.waVal(a) - FS.waVal(c)).forEach((p, i) => {
+      const d = document.createElement('i'); d.style.left = x(b) + '%'; d.style.setProperty('--i', i); d.style.setProperty('--c', b - firstCol); d.style.background = FS.tierColor(FS.waVal(p));
+      d.dataset.player = p.player;
+      if (p.player === FS.me) {
+        d.className = 'me';
+        const t = document.createElement('small'); t.className = 'fp-strip-me'; t.textContent = 'You'; t.style.left = x(b) + '%'; t.style.setProperty('--i', i + 1); dots.append(t);
+      }
+      dots.append(d);
+    });
+  }
+  box.append(dots);
+  const ticks = document.createElement('div'); ticks.className = 'fp-strip-ticks';
+  for (let v = lo; v <= 95; v += 5) { const t = document.createElement('small'); t.style.left = x(v) + '%'; t.textContent = v; ticks.append(t); }
+  { const t = document.createElement('small'); t.style.left = '100%'; t.textContent = hi; ticks.append(t); }
+  const tip = document.createElement('div'); tip.className = 'fp-wa-tip'; tip.hidden = true; tip.setAttribute('role', 'status');
+  box.append(ticks, tip);
+  el.append(box);
 });
+/* Hover a dot: name, rank and OVR in the chosen mode. Click: open that driver in Rankings. On touch, the first tap shows
+   who it is and a second tap on the same dot opens them. */
+FS.waTip = (dot) => {
+  const box = dot.closest('.fp-strip'), tip = box.querySelector('.fp-wa-tip'), p = FS.find(dot.dataset.player);
+  if (!p) return;
+  tip.replaceChildren();
+  const n = document.createElement('b'); n.textContent = p.player + (p.player === FS.me ? ' (you)' : '');
+  const r = document.createElement('span'); const em = FS.medal(document.createElement('em'), FS.waRank(p)); em.textContent = '#' + FS.waRank(p);
+  r.append(FS.waLabel() + ' ', em, ' of ' + FS.waRows().length + ' · ');
+  const o = document.createElement('strong'); o.textContent = FS.waVal(p) + ' OVR'; o.style.color = FS.tierText(FS.waVal(p)); r.append(o);
+  const h = document.createElement('small'); h.textContent = FS.touch ? 'Tap again to open in Rankings' : 'Click to open in Rankings';
+  tip.append(n, r, h); tip.hidden = false; tip.dataset.player = p.player;
+  const bw = box.clientWidth, dl = dot.offsetLeft, tw = tip.offsetWidth;
+  tip.style.left = Math.max(0, Math.min(bw - tw, dl - tw / 2)) + 'px';
+  tip.style.bottom = (box.clientHeight - dot.offsetTop + 10) + 'px';
+  box.querySelectorAll('i.on').forEach((d) => d.classList.remove('on')); dot.classList.add('on');
+};
+/* Under the headline, in place of a paragraph: a card about you. With no username it asks for one and takes you to the
+   box at the top right; with one it welcomes you back with your place, OVR and this week's change, and opens your card. */
+dash.draw('hero-me', (el) => {
+  el.replaceChildren();
+  const P = FS.rows('players'); if (!P.length) return;
+  const ranked = P.filter((p) => p.overallRank != null).length, me = FS.me ? FS.find(FS.me) : null;
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'fp-me-card';
+  const dot = document.createElement('i'); dot.className = 'dot'; dot.setAttribute('aria-hidden', 'true');
+  const txt = document.createElement('span'); txt.className = 'txt';
+  const t1 = document.createElement('b'), t2 = document.createElement('span');
+  const go = document.createElement('span'); go.className = 'go'; go.setAttribute('aria-hidden', 'true');
+  if (!FS.me) {
+    t1.textContent = 'Where do you rank?'; t2.textContent = 'Add your FRSim username at the top right to find out.'; go.textContent = '↗';
+    b.addEventListener('click', () => { const i = document.getElementById('fs-me'); if (!i) return; window.scrollTo({ top: 0, behavior: 'smooth' }); i.focus(); const box = i.closest('.fp-you'); if (box) { box.classList.add('fp-nudge'); setTimeout(() => box.classList.remove('fp-nudge'), 1600); } });
+  } else if (!me || me.overallRank == null) {
+    b.classList.add('off'); t1.textContent = 'Welcome back, ' + (me ? me.player : FS.me);
+    t2.textContent = me ? 'Not on the Overall board yet: ' + (FS.shortText(me) || 'not ranked') + '.' : 'No ranked driver called "' + FS.me + '". Check the spelling at the top right.'; go.textContent = '→';
+    b.addEventListener('click', () => FS.openLinked(FS.me));
+  } else {
+    b.classList.add('on'); t1.textContent = 'Welcome back, ' + me.player;
+    const rk = document.createElement('strong'); rk.textContent = '#' + me.overallRank;
+    const ov = document.createElement('strong'); ov.textContent = me.overall + ' OVR';
+    t2.append(rk, ' of ' + ranked + ' · ', ov);
+    if (me.ovrDelta7) { const d = document.createElement('em'); d.className = me.ovrDelta7 > 0 ? 'up' : 'down'; d.textContent = (me.ovrDelta7 > 0 ? '▲ ' : '▼ ') + Math.abs(me.ovrDelta7) + ' this week'; t2.append(' · ', d); }
+    go.textContent = '→';
+    b.addEventListener('click', () => FS.openInRankings(me.player));
+  }
+  txt.append(t1, t2); b.append(dot, txt, go); el.append(b);
+});
+FS.waHide = (box) => { const tip = box.querySelector('.fp-wa-tip'); if (tip) tip.hidden = true; box.querySelectorAll('i.on').forEach((d) => d.classList.remove('on')); };
+document.addEventListener('pointerover', (e) => { const d = e.target.closest && e.target.closest('.fp-wa-chart .fp-strip > i'); if (d && e.pointerType === 'mouse') FS.waTip(d); });
+document.addEventListener('pointerout', (e) => { const d = e.target.closest && e.target.closest('.fp-wa-chart .fp-strip > i'); if (d && e.pointerType === 'mouse') FS.waHide(d.closest('.fp-strip')); });
+document.addEventListener('click', (e) => {
+  const d = e.target.closest && e.target.closest('.fp-wa-chart .fp-strip > i');
+  const box = document.querySelector('.fp-wa-chart .fp-strip');
+  if (!d) { if (box && FS.touch && !e.target.closest('.fp-wa-tip')) FS.waHide(box); return; }
+  const tip = box.querySelector('.fp-wa-tip');
+  if (FS.touch && (tip.hidden || tip.dataset.player !== d.dataset.player)) { FS.waTip(d); return; }
+  FS.openInRankings(d.dataset.player, FS.waMode);
+});
+// The dot size follows the map's width, so a resized window redraws it (only when the width really changed)
+{ let t = 0, w = 0; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { const c = document.querySelector('.fp-wa-chart'); if (!c || !c.clientWidth || c.clientWidth === w) return; w = c.clientWidth; FS.drawIfSeen('ovrscale'); }, 150); }); }
 
 /* ===== How it works, drawn: each idea is a picture with a short title instead of a paragraph ===== */
 // What a mode OVR is made of: the shares, as recipe bars (60/40 is the owner's spec). Team modes mix in win strength (25%
@@ -2680,7 +2929,7 @@ FS.sgOpen = (input) => {
     if (at >= 0 && input.value.trim()) { const b = document.createElement('b'); b.textContent = name.slice(at, at + input.value.trim().length); n.append(name.slice(0, at), b, name.slice(at + input.value.trim().length)); } else n.textContent = name;
     if (e.was) { const w = document.createElement('small'); w.textContent = 'was ' + e.was; n.append(' ', w); }
     const m = document.createElement('span'); m.className = 'mt';
-    if (e.p && e.p.overallRank) { const r = document.createElement('span'); r.textContent = '#' + e.p.overallRank; const o = document.createElement('b'); o.textContent = e.p.overall; o.style.color = FS.tierColor(e.p.overall); m.append(r, o); }
+    if (e.p && e.p.overallRank) { const r = document.createElement('span'); r.textContent = '#' + e.p.overallRank; const o = document.createElement('b'); o.textContent = e.p.overall; o.style.color = FS.tierText(e.p.overall); m.append(r, o); }
     else m.textContent = e.p ? 'not ranked' : 'tournaments';
     li.append(n, m); g.box.append(li);
   });

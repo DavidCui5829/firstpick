@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=202612030513">
+  <link rel="stylesheet" href="css/style.css?v=202612030523">
 </head>
 <body>
 <div class="fs">
@@ -28,24 +28,25 @@
   <header class="fp-top" id="top">
     <div class="fp-bar">
       <a class="fp-brand" href="#home" aria-label="First Pick home">
-        <svg viewBox="0 0 64 64" width="28" height="28" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f0f0f"/><path d="M9 15H31V22.5H17.5V49H9Z" fill="#fff"/><path d="M17.5 28.5H24V24.5L31.5 32L24 39.5V35.5H17.5Z" fill="#e8262f"/><path fill="#fff" fill-rule="evenodd" d="M34.5 15H46A10 10 0 0 1 46 35H43V49H34.5ZM43 22.5V27.5H45.5A2.5 2.5 0 0 0 45.5 22.5Z"/></svg>
+        <svg viewBox="0 0 64 64" width="28" height="28" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f0f0f"/><path d="M9 15H31V22.5H17.5V49H9Z" fill="#fff"/><path d="M17.5 28.5H24V24.5L31.5 32L24 39.5V35.5H17.5Z" fill="#f91418"/><path fill="#fff" fill-rule="evenodd" d="M34.5 15H46A10 10 0 0 1 46 35H43V49H34.5ZM43 22.5V27.5H45.5A2.5 2.5 0 0 0 45.5 22.5Z"/></svg>
         <span>First Pick</span>
       </a>
       <nav class="fp-menu" id="fs-nav" aria-label="Sections">
-        <div class="fp-dd">
-          <button type="button" class="fp-ddbtn" data-view="rankings" data-views="rankings leaders records" aria-pressed="false" aria-haspopup="true" aria-expanded="false">Rankings<i aria-hidden="true"></i></button>
-          <div class="fp-ddmenu" role="menu">
-            <button type="button" role="menuitem" data-go="rankings"><b>Leaderboard</b><span>Every ranked driver by OVR</span></button>
-            <button type="button" role="menuitem" data-go="records"><b>Records</b><span>Wins, losses and win % for every mode</span></button>
-            <button type="button" role="menuitem" data-go="leaders"><b>Leaders</b><span>Streaks, peaks and records</span></button>
-          </div>
-        </div>
+        <button type="button" data-view="rankings" aria-pressed="false">Rankings</button>
         <div class="fp-dd">
           <button type="button" class="fp-ddbtn" data-view="tournaments" aria-pressed="false" aria-haspopup="true" aria-expanded="false">Tournaments<i aria-hidden="true"></i></button>
           <div class="fp-ddmenu" role="menu">
             <button type="button" role="menuitem" data-go="tournaments:standings"><b>Standings</b><span>Tournament OVR and roles</span></button>
             <button type="button" role="menuitem" data-go="tournaments:results"><b>Event results</b><span>Quals, playoffs and brackets</span></button>
             <button type="button" role="menuitem" data-go="tournaments:events"><b>Events</b><span>Every official event and division</span></button>
+          </div>
+        </div>
+        <div class="fp-dd">
+          <button type="button" class="fp-ddbtn" data-view="stats" data-views="stats records leaders" aria-pressed="false" aria-haspopup="true" aria-expanded="false">Stats<i aria-hidden="true"></i></button>
+          <div class="fp-ddmenu" role="menu">
+            <button type="button" role="menuitem" data-go="stats"><b>Fun stats</b><span>Grinders, high scores, rivalries and more</span></button>
+            <button type="button" role="menuitem" data-go="records"><b>Records</b><span>Wins, losses and win % for every mode</span></button>
+            <button type="button" role="menuitem" data-go="leaders"><b>Leaders</b><span>Streaks, peaks and records</span></button>
           </div>
         </div>
         <button type="button" data-view="robots" aria-pressed="false">Robots</button>
@@ -82,13 +83,15 @@
     <p class="fs-muted" id="fp-empty-text">Stats will appear here once the season begins.</p>
   </section>
 
-  <!-- Home: one clean screen (after statbotics.io and match13.com): headline, one line on OVR, search, two ways in -->
+  <!-- Home: one clean screen (after statbotics.io and match13.com): headline, one line on OVR, search, two ways in, and
+       the interactive map of every ranked driver from the old Where am I? page -->
+
   <div class="fs-view" id="view-home" data-view-panel="home" hidden>
     <section class="fp-hero" aria-labelledby="fp-hero-h">
       <div class="fp-hero-copy">
         <p class="fp-hero-tag"><i aria-hidden="true"></i>Scouting for FRSim Rebuilt</p>
         <h1 id="fp-hero-h">Find your <span>first pick</span></h1>
-        <p class="fp-hero-lede">OVR rates every ranked driver from 40 to 99. It counts scoring, defense and feeding, who you played, and tournaments. Newer games count more.</p>
+        <div class="fp-hero-me" data-draw="hero-me" data-source="players"></div>
         <form class="fp-hero-search" id="home-find" role="search" data-suggest-anchor>
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5L20 20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
           <label for="home-q" class="fp-sr">Search drivers</label>
@@ -100,7 +103,14 @@
           <button type="button" class="fp-btn fp-btn-ghost" data-go="about">How OVR works</button>
         </div>
       </div>
-      <canvas class="fp-hero-art" data-draw="home-art" aria-hidden="true"></canvas>
+      <div class="fp-hero-map">
+        <div class="fp-map-top">
+          <h2>Every ranked driver</h2>
+          <div class="fs-seg fp-wa-modes" role="group" aria-label="Mode" data-draw="wa-modes" data-source="players"></div>
+        </div>
+        <div class="fp-wa-chart" data-draw="ovrscale" data-source="players"></div>
+        <p class="fp-legend" aria-label="OVR colors"><span class="fp-heat h6">95+</span><span class="fp-heat h5">90-94</span><span class="fp-heat h4">85-89</span><span class="fp-heat h3">80-84</span><span class="fp-heat h2">75-79</span><span class="fp-heat h1">Under 75</span><small>Hover a dot to see who it is</small></p>
+      </div>
     </section>
   </div>
 
@@ -162,6 +172,15 @@
     </section>
 
     <section class="fs-card fs-detail" id="scout" data-draw="detail" data-source="players robots teammates rivals"></section>
+  </div>
+
+  <!-- Fun stats: just for fun, none of it changes OVR. Each card is a top 5 with the #1 up top, like FRSim's podium. -->
+  <div class="fs-view" id="view-stats" data-view-panel="stats" hidden>
+    <section class="fp-pagehead fp-fun-head">
+      <div><h2>Fun <span>stats</span></h2><p class="fs-muted">Just for fun. None of this changes anyone's OVR. Click a name to open them.</p></div>
+    </section>
+    <div class="fp-fun-totals" data-draw="fun-totals" data-source="players robots"></div>
+    <div class="fp-fun-wrap" data-draw="fun-stats" data-source="players teammates rivals robots"></div>
   </div>
 
   <div class="fs-view" id="view-leaders" data-view-panel="leaders" hidden>
@@ -454,16 +473,16 @@
     var C = window.FP_SEASONS = {"current":"2","withData":["1","2"],"seasons":[{"id":"1","name":"Season 1","status":"ended","ranks":"s1","start":null,"ends":null,"ended":"2026-11-28"},{"id":"2","name":"Season 2","status":"live","ranks":"s2","start":"2026-11-28","ends":"2026-12-12","ended":null}]};
     // Seasons are no longer shown apart: every season with data is loaded and js/seasons.js combines them into one ranking
     window.FP_SEASON_SEL = { id: 'all', ids: C.withData, prev: null };
-    C.withData.forEach(function (id) { ['players','robots','teammates','rivals','tournament','events','playerEvents','excluded','eventQuals','eventPlayoffs','meta','history'].forEach(function (s) { document.write('<script src="seasons/' + id + '/' + s + '.js?v=202612030513"><\/script>'); }); });
+    C.withData.forEach(function (id) { ['players','robots','teammates','rivals','tournament','events','playerEvents','excluded','eventQuals','eventPlayoffs','meta','history'].forEach(function (s) { document.write('<script src="seasons/' + id + '/' + s + '.js?v=202612030523"><\/script>'); }); });
   })();
   </script>
-  <script src="js/aliases.js?v=202612030513"></script>
-  <script src="pipeline/ovr.js?v=202612030513"></script>
-  <script src="js/seasons.js?v=202612030513"></script>
-  <script src="js/predictions.js?v=202612030513"></script>
-  <script src="js/config.js?v=202612030513"></script>
-  <script src="js/runtime.js?v=202612030513"></script>
-  <script src="js/app.js?v=202612030513"></script>
+  <script src="js/aliases.js?v=202612030523"></script>
+  <script src="pipeline/ovr.js?v=202612030523"></script>
+  <script src="js/seasons.js?v=202612030523"></script>
+  <script src="js/predictions.js?v=202612030523"></script>
+  <script src="js/config.js?v=202612030523"></script>
+  <script src="js/runtime.js?v=202612030523"></script>
+  <script src="js/app.js?v=202612030523"></script>
   <script>FP_START();</script>
 </body>
 </html>
