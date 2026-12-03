@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=202612031508">
+  <link rel="stylesheet" href="css/style.css?v=202612031544">
 </head>
 <body>
 <div class="fs">
@@ -114,8 +114,8 @@
   </div>
 
   <div class="fs-view" id="view-rankings" data-view-panel="rankings" hidden>
+    <section class="fp-pagehead"><div><h2>Rankings</h2></div></section>
     <section class="fs-head" id="rankings">
-      <h2>Rankings</h2>
       <div class="fs-tools">
         <div class="fs-seg" role="group" aria-label="Mode" id="fs-modes">
           <button type="button" data-mode="overall" aria-pressed="true">Overall</button>
@@ -183,8 +183,8 @@
   </div>
 
   <div class="fs-view" id="view-leaders" data-view-panel="leaders" hidden>
+    <section class="fp-pagehead"><div><h2>Leaders</h2><p class="fs-muted">The top three in each stat. Click a name to open them.</p></div></section>
     <section class="fs-head" id="leaders-sec">
-      <h2>Leaders</h2>
       <div class="fs-awards" data-draw="leaders" data-source="players teammates"></div>
     </section>
   </div>
@@ -262,11 +262,8 @@
   </div>
 
   <div class="fs-view" id="view-predictor" data-view-panel="predictor" hidden>
+    <section class="fp-pagehead"><div><h2>Who wins the next match?</h2><p class="fs-muted">Pick the drivers on each side. For someone not on the list, type their name and rating.</p></div></section>
     <section class="fs-card" id="predictor">
-      <div class="fs-head">
-        <h2>Who wins the next match?</h2>
-        <p class="fs-muted">Pick the drivers on each side. For someone not on the list, type their name and rating.</p>
-      </div>
       <div class="fs-tools">
         <div class="fs-seg" role="group" aria-label="Match mode" id="fs-pmode">
           <button type="button" data-pmode="1" aria-pressed="true">1v1</button>
@@ -405,9 +402,8 @@
   </div>
 
   <div class="fs-view" id="view-about" data-view-panel="about" hidden>
+    <section class="fp-pagehead"><div><h2>How it works</h2><p class="fs-muted fp-tip">Click any stat name on the site to see what it means.</p></div></section>
     <section class="fs-head" id="about-how">
-      <h2>How it works</h2>
-      <p class="fs-muted fp-tip">Click any stat name on the site to see what it means.</p>
       <div class="fs-key fp-how">
         <div class="fp-how-row"><h3>What a mode OVR is made of<small>The same in 1v1, 2v2 and 3v3.</small></h3><div data-draw="howmix" data-source="meta"></div></div>
         <div class="fp-how-row"><h3>Who you play<small>Each game is judged against what both sides were expected to do.</small></h3><div data-draw="howresults" data-source="meta"></div></div>
@@ -453,11 +449,8 @@
   </div>
 
   <div class="fs-view" id="view-suggestions" data-view-panel="suggestions" hidden>
+    <section class="fp-pagehead"><div><h2>Suggestions</h2><p class="fs-muted">Spot a wrong number, want a new stat, or have an idea? Send it here. Every suggestion gets read.</p></div></section>
     <section class="fs-card fs-suggest" id="suggest">
-      <div class="fs-head">
-        <h2>Suggestions</h2>
-        <p class="fs-muted">Spot a wrong number, want a new stat, or have an idea? Send it here. Every suggestion gets read.</p>
-      </div>
       <!-- Suggestions go to a Google Form (responses in the owner's Google Forms / Drive). -->
       <p><a class="fs-submit fp-formlink" href="https://docs.google.com/forms/d/e/1FAIpQLSe_BL8Vc-VeLCc8BhQ7NYGF2vKwJWucs5dJUIY9aJqMmoEzeA/viewform" target="_blank" rel="noopener">Open the suggestions form &#8599;</a></p>
       <iframe class="fp-gform" src="https://docs.google.com/forms/d/e/1FAIpQLSe_BL8Vc-VeLCc8BhQ7NYGF2vKwJWucs5dJUIY9aJqMmoEzeA/viewform?embedded=true" title="First Pick suggestions form" loading="lazy">Loading the form...</iframe>
@@ -471,16 +464,16 @@
     var C = window.FP_SEASONS = {"current":"2","withData":["1","2"],"seasons":[{"id":"1","name":"Season 1","status":"ended","ranks":"s1","start":null,"ends":null,"ended":"2026-11-28"},{"id":"2","name":"Season 2","status":"live","ranks":"s2","start":"2026-11-28","ends":"2026-12-12","ended":null}]};
     // Seasons are no longer shown apart: every season with data is loaded and js/seasons.js combines them into one ranking
     window.FP_SEASON_SEL = { id: 'all', ids: C.withData, prev: null };
-    C.withData.forEach(function (id) { ['players','robots','teammates','rivals','tournament','events','playerEvents','excluded','eventQuals','eventPlayoffs','meta','history'].forEach(function (s) { document.write('<script src="seasons/' + id + '/' + s + '.js?v=202612031508"><\/script>'); }); });
+    C.withData.forEach(function (id) { ['players','robots','teammates','rivals','tournament','events','playerEvents','excluded','eventQuals','eventPlayoffs','meta','history'].forEach(function (s) { document.write('<script src="seasons/' + id + '/' + s + '.js?v=202612031544"><\/script>'); }); });
   })();
   </script>
-  <script src="js/aliases.js?v=202612031508"></script>
-  <script src="pipeline/ovr.js?v=202612031508"></script>
-  <script src="js/seasons.js?v=202612031508"></script>
-  <script src="js/predictions.js?v=202612031508"></script>
-  <script src="js/config.js?v=202612031508"></script>
-  <script src="js/runtime.js?v=202612031508"></script>
-  <script src="js/app.js?v=202612031508"></script>
+  <script src="js/aliases.js?v=202612031544"></script>
+  <script src="pipeline/ovr.js?v=202612031544"></script>
+  <script src="js/seasons.js?v=202612031544"></script>
+  <script src="js/predictions.js?v=202612031544"></script>
+  <script src="js/config.js?v=202612031544"></script>
+  <script src="js/runtime.js?v=202612031544"></script>
+  <script src="js/app.js?v=202612031544"></script>
   <script>FP_START();</script>
 </body>
 </html>

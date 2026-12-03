@@ -1362,3 +1362,15 @@ body { background: var(--field); }
   #fs-nav > .fp-thumb { display: none; }
   #fs-nav.fp-has-thumb [aria-pressed="true"] { background: var(--ink) !important; }
 }
+
+/* ===== One look on every page (Dec 2026, the owner: styling consistent across pages). Every page opens with the same
+   header: a 64px title (46px on phones) and one muted line under it, then its controls. Section titles inside a page
+   stay at 34px. OVR badges are the same pill everywhere. ===== */
+.fs .fp-pagehead h2, .fs .fp-fun-head h2 { font-size: 64px; line-height: .92; }
+.fs .fp-pagehead p.fs-muted, .fs .fp-fun-head p { margin-top: 8px; font-size: 14px; line-height: 1.45; max-width: 68ch; }
+.fs .fp-heat { border-radius: 999px; }
+.fs td .fp-heat { padding: 2px 10px; }
+.fp-strip-bands .fp-heat { border-radius: 0; padding: 0; }
+@media (max-width: 700px) {
+  .fs .fp-pagehead h2, .fs .fp-fun-head h2 { font-size: 46px; }
+}
