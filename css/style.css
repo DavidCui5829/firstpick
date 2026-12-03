@@ -1314,30 +1314,30 @@ body { background: var(--field); }
 .fp-strip > i.ghost[hidden] { display: none; }
 
 /* ===== OVR colors (Dec 2026, the owner: colors back on the numbers, each level clearly apart, the top kept red). The
-   item-rarity order players know, one new hue per step: grey under 75, green 75-79, blue 80-84, orange 85-89, purple
+   item-rarity order players know, one new hue per step: grey under 75, green 75-79, blue 80-84, purple 85-89, orange
    90-94, FRSim red 95+ (glowing). Every badge is a solid fill. Yellow stays yours. The same colors run through the
    badges, the Rankings numbers, the map's dots and the driver card. ===== */
 .fp-heat.h1 { background: #464c56; color: #e3e6ea; box-shadow: none; }
 .fp-heat.h2 { background: #22b45a; color: #03140a; box-shadow: none; }
 .fp-heat.h3 { background: #2f7bff; color: #fff; box-shadow: none; }
-.fp-heat.h4 { background: #ff8a00; color: #1c0e00; box-shadow: none; }
-.fp-heat.h5 { background: #9b4dff; color: #fff; box-shadow: 0 0 12px -4px rgba(155, 77, 255, .85); }
+.fp-heat.h4 { background: #9b4dff; color: #fff; box-shadow: none; }
+.fp-heat.h5 { background: #ff8a00; color: #1c0e00; box-shadow: 0 0 12px -4px rgba(255, 138, 0, .8); }
 .fp-heat.h6 { background: #f91418; color: #fff; box-shadow: 0 0 22px -2px rgba(249, 20, 24, 1); }
 /* Rankings: the other columns are numbers in their band's color (no box) */
 .fs-ranking-table td:nth-child(n+4) .fp-heat { background: none; box-shadow: none; font-weight: 700; }
 .fs-ranking-table td:nth-child(n+4) .fp-heat.h1 { color: #8f96a0; }
 .fs-ranking-table td:nth-child(n+4) .fp-heat.h2 { color: #4ade80; }
 .fs-ranking-table td:nth-child(n+4) .fp-heat.h3 { color: #6aa8ff; }
-.fs-ranking-table td:nth-child(n+4) .fp-heat.h4 { color: #ffa33a; }
-.fs-ranking-table td:nth-child(n+4) .fp-heat.h5 { color: #c08bff; }
+.fs-ranking-table td:nth-child(n+4) .fp-heat.h4 { color: #c08bff; }
+.fs-ranking-table td:nth-child(n+4) .fp-heat.h5 { color: #ffa33a; }
 .fs-ranking-table td:nth-child(n+4) .fp-heat.h6 { color: #ff4a4e; font-weight: 800; }
 /* The color bar under the maps: solid band colors */
 .fp-strip-bands .fp-heat { box-shadow: none; }
 .fp-strip-bands .fp-heat.h1 { background: #4b515a; }
 .fp-strip-bands .fp-heat.h2 { background: #22b45a; }
 .fp-strip-bands .fp-heat.h3 { background: #2f7bff; }
-.fp-strip-bands .fp-heat.h4 { background: #ff8a00; }
-.fp-strip-bands .fp-heat.h5 { background: #9b4dff; }
+.fp-strip-bands .fp-heat.h4 { background: #9b4dff; }
+.fp-strip-bands .fp-heat.h5 { background: #ff8a00; }
 .fp-strip-bands .fp-heat.h6 { background: #f91418; }
 
 /* ===== Motion that answers a click (Dec 2026): pages and boards fade up into place, dropdowns pop open, and the
