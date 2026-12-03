@@ -1095,7 +1095,7 @@ label.fp-chip:hover { background: var(--field); }
 }
 
 /* ===== Aura (Dec 2026): the FRS look (black, white, red, yellow for you) with more air and depth: a soft stadium-light
-   glow at the top of every page, a floating glass menu, content on floating panels, dot-matrix titles and a glowing chart. ===== */
+   glow at the top of every page, a floating glass menu and content on floating panels. ===== */
 :root { --panel-glass: rgba(17, 18, 22, .78); --glass-edge: rgba(255, 255, 255, .09); }
 body { background: var(--field); }
 .fp-sky { position: fixed; inset: 0; z-index: -1; pointer-events: none;
@@ -1127,34 +1127,12 @@ body { background: var(--field); }
 .fp-wa-panel { margin-top: 26px; }
 .fp-wa-panel .fp-week { margin-top: 0; }
 
-/* Page titles in dot-matrix lettering */
-.fp-pagehead h2 { color: transparent; background: radial-gradient(circle, #fff 0 1.25px, transparent 1.55px) 0 0 / 4px 4px; -webkit-background-clip: text; background-clip: text; }
-#where-am-i .fp-pagehead h2 { font-size: 84px; filter: drop-shadow(0 0 22px rgba(255, 255, 255, .16)); }
-
-/* Where am I?: a big pill search, with "Show me" in white */
-.fp-wa-find { gap: 12px; margin: 14px 0 26px; }
-.fp-wa-find label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-.fs .fp-wa-find input[type="search"] { flex: 0 1 460px; height: 56px; padding: 0 22px 0 52px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .14); font-size: 17px; color: var(--ink);
-  background: rgba(20, 21, 26, .85) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a8a8a8' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") 20px 50% / 20px no-repeat;
-  box-shadow: 0 14px 34px -16px rgba(0, 0, 0, .9); }
-.fs .fp-wa-find input[type="search"]::placeholder { color: var(--muted); }
-.fs .fp-wa-find input[type="search"]:focus-visible { outline: 2px solid var(--you); outline-offset: 2px; border-color: transparent; }
-.fp-wa-find .fs-plain-btn { height: 56px; padding: 0 26px; border-radius: 999px; border: 0; background: #fff; color: #0b0d11; font-size: 16px; font-weight: 800; }
-.fp-wa-find .fs-plain-btn:hover { background: #e9e7e2; }
 .fp-wa-you .fp-wa-near { background: var(--panel-glass); border: 1px solid var(--glass-edge); border-radius: 14px; overflow: hidden; }
 .fp-wa-you .fp-wa-near li:last-child { border-bottom: 0; }
-
-/* The chart's dots glow softly, over a faint horizon */
-.fp-wa-chart { isolation: isolate; }
-.fp-wa-chart::before { content: ""; position: absolute; left: 4%; right: 4%; bottom: 30px; height: 70%; z-index: -1; background: radial-gradient(50% 60% at 55% 100%, rgba(255, 255, 255, .06), transparent 70%); pointer-events: none; }
-.fp-wa-chart .fp-strip { filter: drop-shadow(0 0 4px rgba(255, 255, 255, .16)); }
 
 @media (max-width: 860px) {
   .fp-menu { border-radius: 22px; flex-wrap: wrap; }
 }
 @media (max-width: 640px) {
   .fs-view:not(#view-whereami), .fp-panel { padding: 18px 14px 24px; border-radius: 16px; }
-  #where-am-i .fp-pagehead h2 { font-size: 56px; }
-  .fs .fp-wa-find input[type="search"] { flex: 1 1 100%; height: 50px; font-size: 16px; }
-  .fp-wa-find .fs-plain-btn { height: 48px; }
 }
