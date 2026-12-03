@@ -916,6 +916,20 @@
     return out.sort((a, b) => b.gamesInHand - a.gamesInHand);
   }
 
+  // Every season's record from the games in hand (archive and feed, every mode, current names): handWins / handLosses /
+  // handDraws. The page uses it for the all-seasons record when it holds more games than the saved seasons and FRSim's
+  // lifetime record (a player with no earlier-season row whose profile hasn't been read again yet). Display only.
+  function handRecords(players, games) {
+    const by = new Map(players.map((p) => [key(p.player), [0, 0, 0]]));
+    for (const g of games) {
+      if (!g || !Array.isArray(g.A) || !Array.isArray(g.B) || ![0, 0.5, 1].includes(g.y)) continue;
+      for (const [side, won] of [[g.A, g.y], [g.B, 1 - g.y]]) for (const n of side) {
+        const r = typeof n === 'string' && by.get(key(n)); if (r) r[won === 1 ? 0 : won === 0 ? 1 : 2]++;
+      }
+    }
+    for (const p of players) { const [w, l, d] = by.get(key(p.player)); p.handWins = w; p.handLosses = l; p.handDraws = d; }
+  }
+
   // Partners and matchups from the games in hand, for drivers whose FRSim People tab isn't read (found and discovered
   // players get a profile read only). Same rules as score.js (8+ games together or against there; 3 here, since fewer games are in hand than FRSim counts): partners by (wins + 3) /
   // (games + 5), the best and toughest matchup by win and loss rate, and who they lose to most. Rows carry fromGames.
@@ -963,7 +977,7 @@
   const api = { VERSION, MODES, rankedModeWeights, MISSING_KEEP, MODE_PULL, BORROW, LOW_TARGET, AGE_PENALTY, AGE_CAP, ageAdjustment, rankedWeight, TOURNAMENT_PRIOR, TOURNAMENT_PULL, tournamentShare, RANKED_HALF_LIFE, TOURNAMENT_HALF_LIFE, RANKED_WINDOW,
     PART_PULL, FEED_PULL, RESULT_PULL, CLIP, MODE_MIN_GAMES, modeGames, OVERALL_MIN_GAMES, scoredGames, recentWindows, scoringOverall,
     actionShares, inactiveSplit, actionWeights, observed, validScore, completeGame, archiveGame, feedGame, fillScore, attachFeedStats, likelyRanked, REMATCH_MINUTES, robotId, scoreRows, scoringModel,
-    feedingModel, rateMode, applyRanked, carriedDrivers, discoveredDrivers, DISCOVER_GAMES, gamesInHand, peopleFromGames, WIN_WEIGHT, EXPECT_SHARP, sharpen, XDEF_RHO, XDEF_PULL, ELITE_DEF, eliteInactive,
+    feedingModel, rateMode, applyRanked, carriedDrivers, discoveredDrivers, DISCOVER_GAMES, gamesInHand, peopleFromGames, handRecords, WIN_WEIGHT, EXPECT_SHARP, sharpen, XDEF_RHO, XDEF_PULL, ELITE_DEF, eliteInactive,
     rankPositions, rankedOverall, modeCounts, playedLevel, overall, tournamentBlend, archivedScale, weighted, round, recency };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else globalThis.FP_OVR = api;

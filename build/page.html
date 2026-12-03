@@ -951,11 +951,14 @@ FS.prep = () => {
   for (const p of P) {
     p.tot_wins = MK.reduce((s, k) => s + (p[k + 'wins'] || 0), 0); p.tot_losses = MK.reduce((s, k) => s + (p[k + 'losses'] || 0), 0);
     p.tot_draws = MK.reduce((s, k) => s + (p[k + 'draws'] || 0), 0); p.tot_games = MK.reduce((s, k) => s + (p[k + 'games'] || 0), 0);
-    // Players found under the boards have no earlier-season row, so their seasons add up to this season only; FRSim's
-    // lifetime record from their profile covers every season, so it's used when it holds more games
-    const life = (p.lifeWins || 0) + (p.lifeLosses || 0) + (p.lifeDraws || 0);
-    if (p.lifeWins != null && life > p.tot_wins + p.tot_losses + p.tot_draws) {
-      p.tot_wins = p.lifeWins; p.tot_losses = p.lifeLosses || 0; p.tot_draws = p.lifeDraws || 0; p.tot_games = Math.max(p.tot_games, life);
+    // Players found under the boards have no earlier-season row, so their seasons add up to this season only. FRSim's
+    // lifetime record from their profile covers every season, so it's used when it holds more games. Until the profile
+    // has been read with it, the record from the games in hand (archive and feed, every season) stands in
+    for (const [w, l, d] of [p.lifeWins != null ? ['lifeWins', 'lifeLosses', 'lifeDraws'] : ['handWins', 'handLosses', 'handDraws']]) {
+      const n = (p[w] || 0) + (p[l] || 0) + (p[d] || 0);
+      if (p[w] != null && n > p.tot_wins + p.tot_losses + p.tot_draws) {
+        p.tot_wins = p[w]; p.tot_losses = p[l] || 0; p.tot_draws = p[d] || 0; p.tot_games = Math.max(p.tot_games, n);
+      }
     }
     const dec = p.tot_wins + p.tot_losses + p.tot_draws; p.tot_winPct = dec ? Math.round(1000 * (p.tot_wins + 0.5 * p.tot_draws) / dec) / 10 : null;
     const bm = MK.filter((k) => p[k + 'rating'] != null && p[k + 'games']).sort((a, b) => p[b + 'rating'] - p[a + 'rating'])[0];

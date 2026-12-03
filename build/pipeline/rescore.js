@@ -199,6 +199,7 @@ if (at >= 0) {
   const cur = season.seasons.find((s) => String(s.id) === String(season.current));
   out.players.push(...OVR.discoveredDrivers(out.players, games, cur?.start ? day(cur.start) : 0, out.excluded || []));
   applyRanked(out.players, games, asOf);
+  OVR.handRecords(out.players, games);
   // Partners and matchups from the games for drivers without a People tab read (found, discovered, earlier seasons)
   out.teammates = (out.teammates || []).filter((r) => !r.fromGames); out.rivals = (out.rivals || []).filter((r) => !r.fromGames);
   { const hasT = new Set(out.teammates.map((r) => r.player)), hasR = new Set(out.rivals.map((r) => r.player));

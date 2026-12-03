@@ -145,7 +145,9 @@ more games than the saved seasons (no earlier-season row exists for these player
 now saves the lifetime totals. Earlier seasons' drivers not on a board now are read in the same 6-hour rotation (profile
 only), so they get this season's record, rating, hours and robots; they stay `carried` and keep their place in the scale
 (`rescore.js` keeps carried rows with `profileAt`). Reused found rows keep last run's robot lists (`FP_PREV_ROBOTS`); they
-were dropped before, which left 268 of 466 found players with none.
+were dropped before, which left 268 of 466 found players with none. Every driver also gets a record from the games in hand over every season and mode (`handRecords`:
+`handWins` / `handLosses` / `handDraws`); the page's all-seasons record uses it in place of FRSim's lifetime record until
+the profile has been read with one (it matched FRSim exactly or within a few games for 318 of 320 players with both).
 
 ## Branches
 - `main` is the live site. A bot commits "Data update" about every 30 minutes. Only workflow and collector-infrastructure
