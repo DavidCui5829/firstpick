@@ -95,7 +95,7 @@ label.fp-chip:hover { background: var(--field); }
 .fs-table th { background: var(--tile); border-bottom: 1px solid var(--line); font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--muted); }
 .fs-table td { border-bottom: 1px solid rgba(255, 255, 255, .045); padding: 9px 12px; }
 .fs-table tbody tr:hover td { background: rgba(255, 255, 255, .035); }
-.fs-table tr.me td { background: rgba(250, 200, 0, .1); }
+.fs-table tr.me td { background: rgba(244, 206, 35, .1); }
 .fs-table td:first-child { color: var(--muted); font-variant-numeric: tabular-nums; }
 .fs-table tbody tr:nth-child(-n+3) td:first-child { color: var(--ink); font-weight: 750; }
 .fs-table tr.me td:first-child { color: var(--you); font-weight: 750; }
@@ -106,7 +106,7 @@ label.fp-chip:hover { background: var(--field); }
 .fp-heat.h1 { background: rgba(143, 153, 172, .12); color: #a9b2c3; }
 .fp-heat.h2 { background: rgba(61, 132, 250, .12); color: #b3c9f7; }
 .fp-heat.h3 { background: rgba(61, 132, 250, .24); color: #d6e3ff; }
-.fp-heat.h4 { background: rgba(61, 132, 250, .46); color: #fff; }
+.fp-heat.h4 { background: rgba(61, 132, 250, .46); color: var(--ink); }
 .fp-heat.h5 { background: #eef3ff; color: #0c1018; box-shadow: 0 0 0 1px rgba(255, 255, 255, .5), 0 0 18px -4px rgba(140, 180, 255, .8); }
 .fp-heat.none { color: var(--muted); background: transparent; }
 .fs-sk { gap: 10px; }
@@ -124,12 +124,12 @@ label.fp-chip:hover { background: var(--field); }
 .fp-side.blue { border-left-color: var(--blue); }
 .fp-side.red { border-left-color: var(--red); }
 .fp-side.won { opacity: 1; background: rgba(255, 255, 255, .045); }
-.fp-side.me { box-shadow: inset 0 0 0 1px rgba(250, 200, 0, .55); }
+.fp-side.me { box-shadow: inset 0 0 0 1px rgba(244, 206, 35, .55); }
 .fp-who { min-width: 0; display: grid; }
 .fp-who b { font-size: 13px; font-weight: 700; }
 .fp-who span { font-size: 11px; color: var(--color-fg-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fp-score { font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: pre; }
-.fp-side.won .fp-score { color: #fff; }
+.fp-side.won .fp-score { color: var(--ink); }
 .fp-str { font-size: 11px; color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
 
 /* Long values in key/value rows wrap instead of widening the page */
@@ -164,7 +164,7 @@ label.fp-chip:hover { background: var(--field); }
 .fp-vs-card { display: grid; justify-items: center; gap: 6px; padding: 18px 12px; border-radius: 8px; text-align: center; background: rgba(255, 255, 255, .03); border: 1px solid var(--glass-line); }
 .fp-vs-card.blue { background: linear-gradient(160deg, rgba(59, 130, 246, .22), rgba(255, 255, 255, .02)); }
 .fp-vs-card.red { background: linear-gradient(200deg, rgba(239, 68, 68, .2), rgba(255, 255, 255, .02)); }
-.fp-vs-card.me { box-shadow: inset 0 0 0 1px rgba(250, 200, 0, .6); }
+.fp-vs-card.me { box-shadow: inset 0 0 0 1px rgba(244, 206, 35, .6); }
 .fp-vs-card b { font-size: 18px; overflow-wrap: anywhere; }
 .fp-vs-ovr .fp-heat { font-size: 30px; padding: 6px 14px; border-radius: 8px; }
 .fp-vs-mid { align-self: center; font-weight: 800; font-size: 15px; font-stretch: var(--num); color: var(--color-fg-muted); }
@@ -175,21 +175,21 @@ label.fp-chip:hover { background: var(--field); }
 .fp-tally { font-size: 13px; color: var(--color-fg-muted); margin: 0 0 8px; }
 .fs .fp-cmp { width: 100%; }
 .fp-cmp th.blue { color: #93c5fd; } .fp-cmp th.red { color: #fca5a5; }
-.fp-cmp td.win { color: #fff; font-weight: 800; background: rgba(52, 211, 153, .1); }
+.fp-cmp td.win { color: var(--ink); font-weight: 800; background: rgba(52, 211, 153, .1); }
 .fp-cmp tr.sec td { padding-top: 16px; font-size: 11px; font-weight: 700;  color: var(--color-fg-muted); border-bottom: 1px solid var(--glass-line); }
 
 /* Alliance builder */
 .fp-alliance { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 18px; }
 .fp-slot { display: grid; gap: 6px; justify-items: start; align-content: start; padding: 14px; border-radius: 8px; background: rgba(255, 255, 255, .03); border: 1px solid var(--glass-line); min-width: 0; }
 .fp-slot b { font-size: 16px; overflow-wrap: anywhere; }
-.fp-slot.me { box-shadow: inset 0 0 0 1px rgba(250, 200, 0, .6); }
+.fp-slot.me { box-shadow: inset 0 0 0 1px rgba(244, 206, 35, .6); }
 .fp-slot.total { background: linear-gradient(135deg, rgba(59, 130, 246, .2), rgba(239, 68, 68, .14)); }
 .fp-slot .big { font-size: 34px; font-weight: 850; line-height: 1; }
 .fp-picklists { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
 .fp-picks { display: grid; gap: 6px; align-content: start; }
 .fp-pick { font: inherit; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--glass-line); background: rgba(255, 255, 255, .03); color: var(--color-fg); cursor: pointer; }
 .fp-pick:hover { background: rgba(255, 255, 255, .07); }
-.fp-pick.on { border-color: rgba(250, 200, 0, .7); background: rgba(250, 200, 0, .08); }
+.fp-pick.on { border-color: rgba(244, 206, 35, .7); background: rgba(244, 206, 35, .08); }
 .fp-pick .who { display: grid; gap: 2px; min-width: 0; }
 .fp-pick .who span { font-size: 12px; }
 @media (max-width: 560px) { .fp-vs-ovr .fp-heat { font-size: 24px; } .fp-vs-card b { font-size: 15px; } }
@@ -198,7 +198,7 @@ label.fp-chip:hover { background: var(--field); }
 .fp-help { cursor: help; text-decoration: underline dotted rgba(143, 153, 172, .35); text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .fp-help:hover, .fp-help:focus-visible { color: var(--color-fg); text-decoration-color: var(--blue); outline: none; }
 .fp-q { all: unset; display: inline-grid; place-items: center; width: 14px; height: 14px; margin-left: 5px; border-radius: 50%; font-size: 9px; font-weight: 800; color: var(--color-fg-muted); border: 1px solid rgba(154, 166, 196, .45); cursor: help; vertical-align: 1px; text-transform: none; letter-spacing: 0; }
-.fp-q:hover, .fp-q:focus-visible { color: #fff; border-color: var(--blue); background: rgba(61, 132, 250, .25); }
+.fp-q:hover, .fp-q:focus-visible { color: var(--ink); border-color: var(--blue); background: rgba(61, 132, 250, .25); }
 .fp-pop { position: fixed; z-index: 100; padding: 14px 16px; border-radius: 8px; background: var(--tile); border: 1px solid rgba(61, 132, 250, .45); box-shadow: 0 20px 44px -16px rgba(0, 0, 0, .9); color: var(--color-fg); font-size: 13px; line-height: 1.5; }
 .fp-pop b { display: block; font-size: 14px; margin-bottom: 4px; }
 .fp-pop p { margin: 0 0 8px; color: var(--ink-2); }
@@ -209,7 +209,7 @@ label.fp-chip:hover { background: var(--field); }
 .fp-gloss dl { margin: 0; display: grid; gap: 4px 0; }
 .fp-gloss dt { font-weight: 750; font-size: 14px; margin-top: 8px; }
 .fp-gloss dd { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
-.fp-ddmenu button.on { background: rgba(250, 200, 0, .1); }
+.fp-ddmenu button.on { background: rgba(244, 206, 35, .1); }
 .fp-ddmenu button.on b::after { content: ' ✓'; color: var(--you); }
 .fs.fp-empty .fs-view { display: none !important; }
 .fp-empty-note { text-align: center; padding: 48px 24px; display: grid; gap: 10px; justify-items: center; }
@@ -239,7 +239,7 @@ label.fp-chip:hover { background: var(--field); }
 .fp-why-card ul { margin: 0 0 12px; padding-left: 20px; display: grid; gap: 8px; font-size: 14px; line-height: 1.5; }
 .fp-why-good { margin: 0 0 10px; padding: 10px 12px; border-radius: 6px; background: rgba(52, 211, 153, .1); color: #a7f3d0; font-size: 13px; }
 .fp-why-x { all: unset; position: absolute; top: 10px; right: 14px; font-size: 24px; line-height: 1; cursor: pointer; color: var(--color-fg-muted); }
-.fp-why-x:hover { color: #fff; }
+.fp-why-x:hover { color: var(--ink); }
 
 /* Season toggle under the top bar */
 .fp-sub { align-items: center; }
@@ -259,7 +259,7 @@ label.fp-chip:hover { background: var(--field); }
 .fp-dpick .who { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .fp-dpick .nm { font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fp-dpick .sm { font-size: 11px; }
-.fp-dpick.team { border-color: rgba(250, 200, 0, .6); }
+.fp-dpick.team { border-color: rgba(244, 206, 35, .6); }
 .fp-dpick.me .nm { color: #ffdf4d; }
 .fp-dpick.out { opacity: .42; }
 .fp-dpick.out .nm { text-decoration: line-through; }
@@ -275,7 +275,7 @@ label.fp-chip:hover { background: var(--field); }
 .fp-chip:hover { background: rgba(61, 132, 250, .25); }
 .fp-draft { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
 .fp-dcard { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 8px; border: 1px solid var(--glass-line); background: rgba(255, 255, 255, .03); min-width: 0; }
-.fp-dcard.me { border-color: rgba(250, 200, 0, .6); }
+.fp-dcard.me { border-color: rgba(244, 206, 35, .6); }
 .fp-dcard-h { display: flex; justify-content: space-between; align-items: center; min-height: 26px; }
 [data-draw="al-review"] > .fs-plain-btn { margin: 2px 0 4px; }
 @media (min-width: 900px) { .fp-draft { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
@@ -285,7 +285,7 @@ label.fp-chip:hover { background: var(--field); }
 @media (max-width: 1000px) { .fp-sel { grid-template-columns: minmax(0, 1fr); } }
 .fp-sel-title, .fp-dcard-h b, .fp-avail-h b { font-weight: 800; }
 .fp-dcard { gap: 5px; padding: 12px; background: var(--panel); }
-.fp-dcard.champ { border-color: rgba(250, 200, 0, .7); background: rgba(250, 200, 0, .06); }
+.fp-dcard.champ { border-color: rgba(244, 206, 35, .7); background: rgba(244, 206, 35, .06); }
 .fp-dcard-h { gap: 8px; margin-bottom: 2px; }
 .fp-dcard-h b { flex: 1; font-size: 14px; }
 .fp-dplace { font-size: 11px; font-weight: 650; color: #ffdf4d; white-space: nowrap; }
@@ -295,7 +295,7 @@ label.fp-chip:hover { background: var(--field); }
 .fp-arow input { flex: 1; min-width: 0; font: inherit; font-size: 13px; font-weight: 650; padding: 8px 0; border: 0; background: transparent; color: var(--color-fg); outline: none; }
 .fp-arow input::placeholder { color: rgba(255, 216, 102, .55); font-weight: 500; }
 .fp-arow:focus-within { border-color: rgba(61, 132, 250, .6); }
-.fp-arow.next { border-color: rgba(250, 200, 0, .75); background: rgba(250, 200, 0, .07); }
+.fp-arow.next { border-color: rgba(244, 206, 35, .75); background: rgba(244, 206, 35, .07); }
 .fp-arow.sub { opacity: .8; }
 .fp-arow .ov { flex: none; font-size: 12px; font-weight: 700; color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
 .fp-verdict.dot { padding: 0; width: 20px; height: 20px; line-height: 20px; text-align: center; flex: none; }
@@ -455,7 +455,7 @@ label.fp-chip:hover { background: var(--field); }
 .fp-mix.flow .fp-mix-key > span { flex: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; text-align: left; }
 .fp-mix.flow .fp-mix-key > span::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--c); }
 .fp-mix.flow .fp-mix-key b { font-size: 17px; }
-.fp-mix-a { --c: #7aa2ff; } .fp-mix-b { --c: #3fbfa8; } .fp-mix-c { --c: #b59cff; } .fp-mix-g { --c: #8f99ac; }
+.fp-mix-a { --c: #7aa2ff; } .fp-mix-b { --c: #1bd4b7; } .fp-mix-c { --c: #b59cff; } .fp-mix-g { --c: #8f99ac; }
 .fp-mix-m1 { --c: #a9c1ff; } .fp-mix-m2 { --c: #7aa2ff; } .fp-mix-m3 { --c: #4a7cf0; }
 .fp-mixrow { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 14px; align-items: start; }
 .fp-mixrow + .fp-mixrow { margin-top: 18px; }
@@ -616,7 +616,7 @@ label.fp-chip:hover { background: var(--field); }
 .fs-table th { background: var(--panel); color: var(--ink-2); font-weight: 600; }
 .fs-table td { border-bottom-color: var(--line); }
 .fs-table tbody tr:hover td { background: var(--tile); }
-.fs-table tr.me td { background: rgba(250, 200, 0, .08); }
+.fs-table tr.me td { background: rgba(244, 206, 35, .08); }
 .fs-table tr.me td:first-child { box-shadow: inset 3px 0 0 var(--you); }
 .fs-table tr.sel td { background: var(--tile); }
 .fs-table tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--ink-2); }
@@ -724,7 +724,7 @@ label.fp-chip:hover { background: var(--field); }
 .fp-heat.h1 { background: rgba(255, 255, 255, .04); color: var(--muted); }
 .fp-heat.h2 { background: rgba(255, 255, 255, .07); color: var(--ink-2); }
 .fp-heat.h3 { background: rgba(255, 255, 255, .12); color: var(--ink); }
-.fp-heat.h4 { background: rgba(255, 255, 255, .22); color: #fff; }
+.fp-heat.h4 { background: rgba(255, 255, 255, .22); color: var(--ink); }
 .fp-heat.h5 { background: var(--ink); color: var(--field); }
 .fs-table tbody tr:nth-child(-n+3) td:first-child:not(.fp-medal) { color: var(--muted); font-weight: 500; }
 .fs-table td.fp-medal { font-weight: 800; }
@@ -761,7 +761,7 @@ label.fp-chip:hover { background: var(--field); }
 .fp-move { display: inline-block; margin-right: 6px; padding: 0 4px; border-radius: 3px; font-size: 10.5px; font-weight: 800; line-height: 16px; vertical-align: 1px; font-variant-numeric: tabular-nums; }
 .fp-move.up { color: #5fd37f; background: rgba(95, 211, 127, .12); }
 .fp-move.down { color: #f47b7c; background: rgba(241, 68, 69, .12); }
-.fp-move.new { color: var(--you); background: rgba(250, 200, 0, .12); letter-spacing: .03em; }
+.fp-move.new { color: var(--you); background: rgba(244, 206, 35, .12); letter-spacing: .03em; }
 
 /* Name suggestions under the name boxes */
 .fp-suggest { font-family: var(--font-anthropic-sans, "Mona Sans", system-ui, sans-serif); position: fixed; z-index: 200; max-height: 340px; overflow-y: auto; margin: 0; padding: 6px; list-style: none; border: 1px solid var(--line-hi); border-radius: 8px; background: var(--panel); box-shadow: 0 18px 40px -12px rgba(0, 0, 0, .8); }
@@ -777,34 +777,33 @@ label.fp-chip:hover { background: var(--field); }
 
 /* ===== Aura (Dec 2026): the FRS look (black, white, red, yellow for you) with more air and depth: a soft stadium-light
    glow at the top of every page, a floating glass menu and content on floating panels. ===== */
-:root { --panel-glass: rgba(17, 18, 22, .9); --glass-edge: rgba(255, 255, 255, .09); }
+:root { --panel-glass: rgba(22, 22, 22, .9); --glass-edge: rgba(255, 255, 255, .09); }
 body { background: var(--field); }
 .fp-sky { position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background:
     radial-gradient(70% 55% at 50% -12%, rgba(255, 255, 255, .085), transparent 70%),
-    radial-gradient(40% 40% at 92% -6%, rgba(232, 38, 47, .13), transparent 72%),
-    radial-gradient(38% 36% at 4% 2%, rgba(255, 255, 255, .045), transparent 70%),
-    linear-gradient(180deg, #101217 0%, var(--field) 55%); }
+    radial-gradient(40% 40% at 92% -6%, rgba(249, 20, 24, .13), transparent 72%),
+    radial-gradient(38% 36% at 4% 2%, rgba(255, 255, 255, .045), transparent 70%), var(--field); }
 .fs { position: relative; isolation: isolate; }
 
 /* Floating header: the name, a glass pill menu (the open section in white, like the FRS mark), your name chip */
 .fp-top::before { display: none; }
 .fp-top { padding-top: 12px; }
 .fp-bar { padding: 0; min-height: 56px; gap: 18px; }
-.fp-menu { gap: 2px; padding: 5px; border-radius: 999px; background: rgba(20, 21, 26, .82); border: 1px solid var(--glass-edge);
+.fp-menu { gap: 2px; padding: 5px; border-radius: 999px; background: rgba(22, 22, 22, .82); border: 1px solid var(--glass-edge);
   box-shadow: 0 12px 34px -14px rgba(0, 0, 0, .8); backdrop-filter: blur(14px) saturate(130%); -webkit-backdrop-filter: blur(14px) saturate(130%); }
 .fp-menu > button, .fp-ddbtn { padding: 8px 14px !important; border-radius: 999px !important; font-weight: 600; }
 .fp-menu > button:hover, .fp-ddbtn:hover, .fp-dd.open .fp-ddbtn { background: rgba(255, 255, 255, .08) !important; }
-.fp-menu [aria-pressed="true"] { color: #0b0d11 !important; background: #fff !important; }
+.fp-menu [aria-pressed="true"] { color: var(--field) !important; background: var(--ink) !important; }
 .fp-menu [aria-pressed="true"]::after { display: none; }
-.fp-ddmenu { top: calc(100% + 10px); border-radius: 14px; background: #15161b; border-color: var(--glass-edge); box-shadow: 0 24px 48px -16px rgba(0, 0, 0, .85); }
-.fp-you { border-radius: 999px !important; background: rgba(20, 21, 26, .82) !important; border: 1px solid var(--glass-edge) !important; box-shadow: 0 12px 34px -14px rgba(0, 0, 0, .8);
+.fp-ddmenu { top: calc(100% + 10px); border-radius: 14px; background: #161616; border-color: var(--glass-edge); box-shadow: 0 24px 48px -16px rgba(0, 0, 0, .85); }
+.fp-you { border-radius: 999px !important; background: rgba(22, 22, 22, .82) !important; border: 1px solid var(--glass-edge) !important; box-shadow: 0 12px 34px -14px rgba(0, 0, 0, .8);
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
 .fp-you-i { border-radius: 999px !important; }
 
 /* Every page's content on a floating panel; inside it the boards read exactly as before. No blur behind it: the page behind is
    nearly plain, and blurring a page-tall panel made every long scroll slow to paint. */
-.fs-view:not(#view-home) { background: var(--panel-glass); border: 1px solid var(--glass-edge); border-radius: 22px;
+.fs-view:not(#view-home):not(#view-stats) { background: var(--panel-glass); border: 1px solid var(--glass-edge); border-radius: 22px;
   padding: 30px 32px 36px; box-shadow: 0 30px 70px -36px rgba(0, 0, 0, .9); }
 
 /* Below 1120px the name, menu and your chip don't fit on one line, so the menu takes its own row. */
@@ -822,22 +821,22 @@ body { background: var(--field); }
   .fp-menu { position: static; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
     backdrop-filter: none; -webkit-backdrop-filter: none;
     background:
-      linear-gradient(90deg, #14151a 40%, rgba(20, 21, 26, 0)) left / 36px 100% no-repeat local,
-      linear-gradient(270deg, #14151a 40%, rgba(20, 21, 26, 0)) right / 36px 100% no-repeat local,
+      linear-gradient(90deg, #161616 40%, rgba(22, 22, 22, 0)) left / 36px 100% no-repeat local,
+      linear-gradient(270deg, #161616 40%, rgba(22, 22, 22, 0)) right / 36px 100% no-repeat local,
       radial-gradient(farthest-side at 0 50%, rgba(255, 255, 255, .22), transparent) left / 16px 100% no-repeat scroll,
       radial-gradient(farthest-side at 100% 50%, rgba(255, 255, 255, .22), transparent) right / 16px 100% no-repeat scroll,
-      #14151a; }
+      #161616; }
   .fp-menu::-webkit-scrollbar { display: none; }
   .fp-menu > button, .fp-ddbtn { padding: 8px 12px !important; flex: none; }
   .fp-dd { position: static; }
-  .fp-ddmenu, .fp-ddmenu.right { left: 0; right: 0; top: calc(100% + 8px); min-width: 0; background: #15161b; }
+  .fp-ddmenu, .fp-ddmenu.right { left: 0; right: 0; top: calc(100% + 8px); min-width: 0; background: #161616; }
 }
 @media (max-width: 640px) {
-  .fs-view:not(#view-home) { padding: 18px 14px 24px; border-radius: 16px; }
+  .fs-view:not(#view-home):not(#view-stats) { padding: 18px 14px 24px; border-radius: 16px; }
 }
 
 /* "Why is X ahead of you?": both scores, then one bar per mode (right helps them in red, left helps you in green) */
-.fp-why-card { width: min(600px, 100%); padding: 24px 24px 18px; border-radius: 18px; background: #15161b; border: 1px solid var(--glass-edge); }
+.fp-why-card { width: min(600px, 100%); padding: 24px 24px 18px; border-radius: 18px; background: #161616; border: 1px solid var(--glass-edge); }
 .fp-why-card h3 { font-size: 20px; margin-bottom: 14px; }
 .fp-why-score { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 14px; background: rgba(255, 255, 255, .04); margin-bottom: 14px; }
 .fp-why-score > div:not(.fp-why-gap) { display: grid; gap: 2px; min-width: 0; }
@@ -870,13 +869,13 @@ body { background: var(--field); }
    in their band's color, so the eye goes to one number per row. Controls are pills like the top menu. ===== */
 .fs .fs-seg:not(.big) { gap: 2px; padding: 4px; border: 1px solid var(--glass-edge); border-radius: 999px; background: rgba(255, 255, 255, .04); }
 .fs .fs-seg:not(.big) button { padding: 7px 15px; border-radius: 999px; color: var(--ink-2); font-weight: 600; }
-.fs .fs-seg:not(.big) button[aria-pressed="true"] { background: #fff; color: #0b0d11; box-shadow: none; }
+.fs .fs-seg:not(.big) button[aria-pressed="true"] { background: var(--ink); color: var(--field); box-shadow: none; }
 .fs label.fp-chip { border-radius: 999px; padding-left: 14px; padding-right: 10px; background: rgba(255, 255, 255, .04); border-color: var(--glass-edge); }
 .fs #fs-search { border-radius: 999px; padding-left: 38px; background: rgba(255, 255, 255, .04) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a8a8a8' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") 14px 50% / 16px no-repeat; border-color: var(--glass-edge); }
 .fp-legend .fp-heat { border-radius: 999px; padding: 1px 10px; }
 
 .fs-view [data-lb] .fs-scroll { border: 1px solid var(--glass-edge); border-radius: 16px; background: rgba(255, 255, 255, .015); }
-.fs-ranking-table th { background: rgba(17, 18, 22, .96); padding-top: 13px; padding-bottom: 13px; font-size: 12px; font-weight: 600; color: var(--muted); border-bottom: 1px solid var(--line); }
+.fs-ranking-table th { background: rgba(22, 22, 22, .96); padding-top: 13px; padding-bottom: 13px; font-size: 12px; font-weight: 600; color: var(--muted); border-bottom: 1px solid var(--line); }
 .fs-ranking-table td { padding-top: 12px; padding-bottom: 12px; border-bottom-color: rgba(255, 255, 255, .045); }
 .fs-ranking-table tbody tr:last-child td { border-bottom: 0; }
 .fs-ranking-table tbody tr:hover td { background: rgba(255, 255, 255, .035); }
@@ -904,40 +903,97 @@ body { background: var(--field); }
   .fs #fs-search { width: 100%; max-width: none; }
 }
 
-/* ===== Home (Dec 2026): one clean screen, after statbotics.io and match13.com. A big headline with the alliance colors
-   running through "first pick", one plain line on OVR, a light search pill, two buttons, and a summit of dots. ===== */
-.fp-hero { position: relative; display: flex; align-items: center; min-height: clamp(520px, calc(100svh - 170px), 820px); }
-.fp-hero-copy { position: relative; z-index: 1; width: min(100%, 590px); padding: 8px 0 56px; }
+/* ===== Home (Dec 2026): one clean screen, after statbotics.io and match13.com, in FRSim's own colors (black, white, its
+   red, yellow for you). Left: a big headline with "first pick" in red, one plain line on OVR, a light search pill and two
+   buttons. Right: the interactive map of every ranked driver, kept from the old Where am I? page. ===== */
+.fp-hero { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); align-items: center; gap: 40px 44px; min-height: clamp(520px, calc(100svh - 170px), 820px); padding: 8px 0 40px; }
+.fp-hero-copy { min-width: 0; }
 .fs .fp-hero-tag { display: inline-flex; align-items: center; gap: 9px; max-width: none; margin: 0 0 22px; padding: 6px 14px 6px 11px; border-radius: 999px; border: 1px solid var(--glass-edge);
-  background: rgba(20, 21, 26, .7); font-size: 13px; font-weight: 600; color: var(--ink-2); }
+  background: rgba(22, 22, 22, .7); font-size: 13px; font-weight: 600; color: var(--ink-2); }
 .fp-hero-tag i { width: 7px; height: 7px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 3px rgba(241, 68, 69, .22), 0 0 12px rgba(241, 68, 69, .8); }
-.fs .fp-hero h1 { margin: 0; font-size: clamp(54px, 8.2vw, 112px); line-height: .88; font-weight: 900; font-stretch: 75%; text-transform: uppercase; letter-spacing: 0; color: var(--ink); }
-.fp-hero h1 span { display: inline-block; padding-right: .04em; background: linear-gradient(90deg, #f14445 0%, #c04fc0 50%, #3d84fa 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.fs .fp-hero h1 { margin: 0; font-size: clamp(54px, 7.4vw, 104px); line-height: .88; font-weight: 900; font-stretch: 75%; text-transform: uppercase; letter-spacing: 0; color: var(--ink); }
+.fp-hero h1 span { display: inline-block; padding-right: .04em; color: var(--logo-red); }
 .fs .fp-hero-lede { max-width: 470px; margin: 24px 0 30px; font-size: 17px; line-height: 1.55; color: var(--ink-2); }
-.fp-hero-search { display: flex; align-items: center; gap: 12px; width: min(100%, 470px); height: 56px; margin: 0; padding: 0 12px 0 20px; border-radius: 999px; background: #eceae4; color: #4a4c54;
+.fp-hero-search { display: flex; align-items: center; gap: 12px; width: min(100%, 470px); height: 56px; margin: 0; padding: 0 12px 0 20px; border-radius: 999px; background: var(--ink); color: #505050;
   box-shadow: 0 22px 44px -20px rgba(0, 0, 0, .95), 0 0 0 1px rgba(255, 255, 255, .3); transition: box-shadow .15s; }
 .fp-hero-search:focus-within { box-shadow: 0 22px 44px -20px rgba(0, 0, 0, .95), 0 0 0 3px var(--you); }
-.fs .fp-hero-search input { flex: 1; width: auto; min-width: 0; max-width: none; height: 100%; padding: 0; border: 0; border-radius: 0; background: transparent; color: #121318; font: inherit; font-size: 16px; font-weight: 550; outline: none; box-shadow: none; }
-.fp-hero-search input::placeholder { color: #6a6c74; font-weight: 500; }
+.fs .fp-hero-search input { flex: 1; width: auto; min-width: 0; max-width: none; height: 100%; padding: 0; border: 0; border-radius: 0; background: transparent; color: #191816; font: inherit; font-size: 16px; font-weight: 550; outline: none; box-shadow: none; }
+.fp-hero-search input::placeholder { color: #7a7a7a; font-weight: 500; }
 .fp-hero-search input::-webkit-search-cancel-button { display: none; }
-.fp-hero-search kbd { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 7px; border: 1px solid rgba(0, 0, 0, .14); font: inherit; font-size: 13px; font-weight: 700; color: #6a6c74; }
+.fp-hero-search kbd { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 7px; border: 1px solid rgba(0, 0, 0, .14); font: inherit; font-size: 13px; font-weight: 700; color: #7a7a7a; }
 .fp-hero-acts { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
 .fp-btn { display: inline-flex; align-items: center; justify-content: center; height: 46px; padding: 0 22px; border-radius: 999px; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
   transition: background .15s, border-color .15s, transform .15s; }
 .fp-btn:active { transform: translateY(1px); }
-.fp-btn-red { border: 0; background: var(--red); color: #fff; box-shadow: 0 14px 30px -14px rgba(241, 68, 69, .85); }
-.fp-btn-red:hover { background: #ff5758; }
-.fp-btn-ghost { border: 1px solid var(--glass-edge); background: rgba(20, 21, 26, .7); color: var(--ink); }
+.fp-btn-red { border: 0; background: var(--red); color: var(--ink); box-shadow: 0 14px 30px -14px rgba(241, 68, 69, .85); }
+.fp-btn-red:hover { filter: brightness(1.08); }
+.fp-btn-ghost { border: 1px solid var(--glass-edge); background: rgba(22, 22, 22, .7); color: var(--ink); }
 .fp-btn-ghost:hover { border-color: var(--line-hi); background: rgba(255, 255, 255, .08); }
 .fp-btn:focus-visible { outline: 2px solid var(--you); outline-offset: 3px; }
-/* The summit runs off the right edge of the screen, behind the words */
-.fp-hero-art { position: absolute; z-index: 0; top: -60px; right: calc(50% - 50vw); width: min(70vw, 1060px); height: calc(100% + 60px); pointer-events: none;
-  filter: drop-shadow(0 0 10px rgba(255, 255, 255, .18)); }
-/* Phones and narrow windows: the words on top, the summit underneath */
-@media (max-width: 860px) {
-  .fp-hero { flex-direction: column; align-items: stretch; min-height: 0; padding-bottom: min(64vw, 340px); }
-  .fp-hero-copy { width: 100%; padding: 8px 0 0; }
-  .fp-hero-art { top: auto; bottom: 0; width: 100vw; height: min(76vw, 400px); }
+
+/* The map: a title and the mode tabs, the dots, the color key, one line on how to use it. No box around it. */
+.fp-hero-map { position: relative; min-width: 0; }
+.fp-map-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.fs .fp-map-top h2 { margin: 0; font-size: 24px; line-height: 1; font-weight: 900; font-stretch: 75%; text-transform: uppercase; letter-spacing: .01em; }
+.fp-hero-map .fp-legend { margin-top: 4px; }
+/* Under the headline: a card about you. Asks for your username, or welcomes you back with your place in yellow. */
+.fp-hero-me { margin: 24px 0 26px; }
+.fp-me-card { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 14px; width: min(100%, 440px); padding: 14px 18px 14px 16px; border-radius: 16px; cursor: pointer;
+  background: var(--panel); border: 1px solid var(--line-hi); transition: border-color .15s, background .15s, transform .15s; }
+.fp-me-card:hover { border-color: var(--ink-3); background: var(--tile); transform: translateY(-1px); }
+.fp-me-card:focus-visible { outline: 2px solid var(--you); outline-offset: 3px; }
+.fp-me-card .dot { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--you); box-shadow: 0 0 0 4px rgba(244, 206, 35, .15), 0 0 14px rgba(244, 206, 35, .7); }
+.fp-me-card .txt { display: grid; gap: 3px; flex: 1; min-width: 0; }
+.fp-me-card .txt b { font-size: 17px; font-weight: 750; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fp-me-card .txt > span { font-size: 14px; line-height: 1.4; color: var(--ink-2); }
+.fp-me-card .txt strong { color: var(--you); font-weight: 800; }
+.fp-me-card .txt em { font-style: normal; font-weight: 700; }
+.fp-me-card .txt em.up { color: var(--color-ok); } .fp-me-card .txt em.down { color: var(--red); }
+.fp-me-card .go { flex: none; font-size: 20px; color: var(--ink-2); transition: transform .15s, color .15s; }
+.fp-me-card:hover .go { color: var(--you); transform: translateX(2px); }
+.fp-me-card.on { border-color: rgba(244, 206, 35, .4); background: linear-gradient(135deg, rgba(244, 206, 35, .1), transparent 70%), var(--panel); }
+.fp-me-card.off .dot { background: var(--ink-3); box-shadow: none; }/* The username box at the top right glows yellow for a moment when the map sends you there */
+.fp-you.fp-nudge { border-color: var(--you) !important; box-shadow: 0 0 0 3px rgba(244, 206, 35, .35), 0 12px 34px -14px rgba(0, 0, 0, .8) !important; }
+/* The dots: one column per whole OVR point, stacked; colored bands under them, 75 marked as average */
+.fp-strip { --step: 7px; --dot: 6px; --base: 34px; position: relative; height: calc(var(--base) + var(--rows) * var(--step) + 14px); margin: 20px 12px 0; }
+.fp-strip > i { position: absolute; bottom: calc(var(--base) + 4px + var(--i) * var(--step)); width: var(--dot); height: var(--dot); margin-left: calc(var(--dot) / -2); border-radius: 50%; opacity: .75; }
+.fp-strip > i.me { z-index: 2; width: 10px; height: 10px; margin-left: -5px; background: var(--you) !important; opacity: 1; box-shadow: 0 0 0 2px var(--field), 0 0 14px rgba(244, 206, 35, .7); }
+.fp-strip-me { position: absolute; bottom: calc(var(--base) + 10px + var(--i) * var(--step)); transform: translateX(-50%); font-size: 11px; font-weight: 700; color: var(--you); }
+.fp-strip-bands { position: absolute; left: 0; right: 0; bottom: calc(var(--base) - 8px); height: 8px; }
+.fp-strip-bands .fp-heat { position: absolute; top: 0; height: 8px; min-width: 0; padding: 0; border-radius: 0; box-shadow: none; }
+.fp-strip-bands .fp-heat:first-child { border-radius: 4px 0 0 4px; }
+.fp-strip-bands .fp-heat:last-child { border-radius: 0 4px 4px 0; }
+.fp-strip-avg { position: absolute; top: -4px; bottom: calc(var(--base) - 8px); width: 0; border-left: 1px dashed var(--ink-2); opacity: .7; }
+.fp-strip-avg small { position: absolute; top: -18px; left: 0; transform: translateX(-50%); font-size: 11px; font-weight: 500; color: var(--ink-2); }
+.fp-strip-ticks { position: absolute; left: 0; right: 0; bottom: 6px; height: 14px; }
+.fp-strip-ticks small { position: absolute; transform: translateX(-50%); font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.fp-wa-chart { position: relative; padding: 30px 0 0; }
+.fp-wa-chart .fp-strip { --dot: 15px; --step: 17px; --base: 44px; margin: 0 10px; }
+.fp-wa-chart .fp-strip > i { cursor: pointer; opacity: .9; transition: transform .12s ease; }
+.fp-wa-chart .fp-strip > i.me { width: calc(var(--dot) + 7px); height: calc(var(--dot) + 7px); margin-left: calc(var(--dot) / -2 - 3.5px); }
+.fp-wa-chart .fp-strip > i:hover, .fp-wa-chart .fp-strip > i.on { z-index: 3; opacity: 1; transform: scale(1.45); box-shadow: 0 0 0 2px var(--field), 0 0 0 3px var(--ink); }
+.fp-wa-chart .fp-strip-me { bottom: calc(var(--base) + 16px + var(--i) * var(--step)); font-size: 13px; }
+.fp-wa-chart .fp-strip-bands { height: 8px; bottom: calc(var(--base) - 8px); }
+.fp-wa-chart .fp-strip-bands .fp-heat { height: 8px; }
+.fp-wa-chart .fp-strip-ticks small { font-size: 12px; }
+/* Who a dot is, on hover or tap */
+.fp-wa-tip { position: absolute; z-index: 5; display: flex; flex-direction: column; gap: 3px; width: max-content; max-width: 240px; padding: 9px 12px; border: 1px solid var(--line-hi); border-radius: 8px; background: var(--panel);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .5); pointer-events: none; font-size: 13px; color: var(--ink-2); }
+.fp-wa-tip b { font-size: 15px; font-weight: 800; color: var(--ink); }
+.fp-wa-tip em { font-style: normal; font-weight: 800; color: var(--ink); }
+.fp-wa-tip small { font-size: 11px; color: var(--muted); }
+/* The first time the map shows, the dots drop into place column by column */
+.fp-strip.intro > i { animation: fp-drop .6s cubic-bezier(.2, .9, .3, 1.15) backwards; animation-delay: calc(var(--c, 0) * 13ms + var(--i) * 16ms); }
+@keyframes fp-drop { from { opacity: 0; transform: translateY(-46px); } }
+@media (prefers-reduced-motion: reduce) { .fp-strip.intro > i { animation: none; } }
+/* Narrow windows and phones: the words on top, the map underneath */
+@media (max-width: 1000px) {
+  .fp-hero { grid-template-columns: minmax(0, 1fr); min-height: 0; gap: 36px; padding-top: 0; }
+  .fs .fp-hero-lede { max-width: 560px; }
+}
+@media (max-width: 640px) {
+  .fp-wa-chart .fp-strip { --dot: 7px; --step: 8px; --base: 36px; margin: 0 6px; }
+  .fp-wa-chart .fp-strip > i.me { width: calc(var(--dot) + 5px); height: calc(var(--dot) + 5px); margin-left: calc(var(--dot) / -2 - 2.5px); }
 }
 @media (max-width: 480px) {
   .fs .fp-hero-lede { margin: 18px 0 22px; font-size: 15.5px; }
@@ -945,3 +1001,92 @@ body { background: var(--field); }
   .fp-hero-search kbd { display: none; }
   .fp-btn { flex: 1 1 auto; }
 }
+
+/* ===== Fun stats (Dec 2026): on the page itself (no panel), like Home. A big title like Home's headline, four totals
+   that count up, then sections in FRSim's accent colors. Each card: an icon in its color, the #1 on a panel lit in that
+   color with a colored top edge like FRSim's 1st place card, then 2nd to 5th with bars against the #1 that grow in. ===== */
+.fp-fun-head h2 { font-size: clamp(48px, 6vw, 76px); line-height: .9; font-weight: 900; font-stretch: 75%; text-transform: uppercase; }
+.fp-fun-head h2 span { color: var(--logo-red); }
+.fp-fun-head p { margin-top: 10px; font-size: 15px; }
+.fp-fun-totals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 28px 0 8px; }
+.fp-fun-total { position: relative; display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 14px; padding: 18px 20px; border-radius: 16px; overflow: hidden;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--acc) 16%, transparent), transparent 70%), var(--panel); border: 1px solid color-mix(in srgb, var(--acc) 28%, var(--line)); }
+.fp-fun-total .ic { grid-row: span 2; }
+.fp-fun-total b { font-size: 38px; line-height: 1; font-weight: 900; font-stretch: 75%; font-variant-numeric: tabular-nums; color: var(--ink); }
+.fp-fun-total span:last-child { font-size: 13px; color: var(--ink-2); }
+/* Icons sit in a small rounded square tinted with the card's color */
+.fp-fun .ic, .fp-fun-total .ic { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; flex: none;
+  background: color-mix(in srgb, var(--acc) 16%, transparent); color: var(--acc); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--acc) 30%, transparent); }
+.fp-fun .ic svg, .fp-fun-total .ic svg { width: 22px; height: 22px; }
+/* Sections */
+.fp-fun-sec { margin-top: 34px; }
+.fs .fp-fun-sech { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font-size: 28px; line-height: 1; font-weight: 900; font-stretch: 75%; text-transform: uppercase; letter-spacing: .01em; color: var(--ink); }
+.fp-fun-sech::before { content: ""; width: 6px; height: 24px; border-radius: 3px; background: var(--acc); box-shadow: 0 0 14px color-mix(in srgb, var(--acc) 70%, transparent); }
+.fp-fun-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+/* Cards */
+.fp-fun { display: flex; flex-direction: column; min-width: 0; padding: 18px; border-radius: 18px; background: var(--panel); border: 1px solid var(--line);
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+.fp-fun:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--acc) 45%, var(--line)); box-shadow: 0 18px 40px -22px color-mix(in srgb, var(--acc) 60%, transparent); }
+.fp-fun-h { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.fp-fun-h > div { min-width: 0; }
+.fs .fp-fun h4 { margin: 0; font-size: 21px; line-height: 1.05; font-weight: 900; font-stretch: 75%; text-transform: uppercase; letter-spacing: .01em; color: var(--ink); }
+.fs .fp-fun-h p { margin: 3px 0 0; max-width: none; font-size: 12.5px; line-height: 1.35; color: var(--ink-2); }
+.fp-fun-top { position: relative; display: grid; gap: 2px; padding: 14px 16px 14px; border-radius: 12px; overflow: hidden;
+  background: radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--acc) 24%, transparent), transparent 60%), var(--tile); border-top: 3px solid var(--acc); }
+.fp-fun-top .pl { font-size: 24px; line-height: 1; font-weight: 900; font-stretch: 75%; color: var(--acc); }
+.fp-fun-top .pl sup { font-size: .5em; margin-left: 1px; }
+.fp-fun-top .who { font-size: 17px; font-weight: 750; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fp-fun-top .v { font-size: 44px; line-height: 1; margin-top: 4px; font-weight: 900; font-stretch: 75%; font-variant-numeric: tabular-nums; color: var(--ink); text-shadow: 0 0 24px color-mix(in srgb, var(--acc) 45%, transparent); }
+.fp-fun-top .v small { margin-left: 7px; font-size: 14px; font-weight: 600; font-stretch: 100%; color: var(--ink-2); text-shadow: none; }
+.fp-fun-top .note { margin-top: 2px; font-size: 12.5px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fp-fun-list { margin: 10px 0 0; padding: 0; list-style: none; }
+.fp-fun-list li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; grid-template-rows: auto 5px; align-items: center; column-gap: 8px; row-gap: 5px; padding: 8px 2px; }
+.fp-fun-list .r { grid-row: span 2; align-self: start; padding-top: 1px; color: var(--ink-3); font-weight: 800; font-variant-numeric: tabular-nums; }
+.fp-fun-list .who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); font-size: 14px; font-weight: 600; }
+.fp-fun-list .v { color: var(--ink-2); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fp-fun-list .bar { grid-column: 2 / -1; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, .05); overflow: hidden; }
+.fp-fun-list .bar i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, color-mix(in srgb, var(--acc) 55%, transparent), var(--acc));
+  animation: fp-bar-grow .9s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--k, 0) * 70ms + 120ms); }
+@keyframes fp-bar-grow { from { width: 0; } }
+.fp-fun .who i { font-style: normal; color: var(--ink-3); }
+.fp-fun .who button { all: unset; cursor: pointer; }
+.fp-fun .who button:hover, .fp-fun .who button:focus-visible { color: var(--acc); }
+.fp-fun .who button:focus-visible { outline: 2px solid var(--you); outline-offset: 2px; border-radius: 3px; }
+.fp-fun .who .me { color: var(--you) !important; }
+@media (prefers-reduced-motion: reduce) { .fp-fun-list .bar i { animation: none; } .fp-fun, .fp-fun:hover { transform: none; transition: none; } }
+@media (max-width: 900px) { .fp-fun-totals { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) {
+  .fp-fun-totals { gap: 10px; }
+  .fp-fun-total { grid-template-columns: 1fr; padding: 14px; row-gap: 6px; }
+  .fp-fun-total .ic { grid-row: auto; width: 34px; height: 34px; }
+  .fp-fun-total b { font-size: 30px; }
+  .fp-fun-grid { grid-template-columns: minmax(0, 1fr); }
+}
+/* ===== FRSim theme pass (Dec 2026): the last word on colors. Numbers are FRSim's off-white and greys, FRSim's podium
+   gold marks the best (95+ and the top 3), yellow marks you. No rainbow, no colored chips. ===== */
+/* OVR badges, like item rarity in FRSim's accent colors: grey, off-white, green, teal, then one solid bright red for the
+   best (90-94 with a soft glow, 95+ glowing harder) */
+.fp-heat.h1 { background: rgba(113, 113, 113, .16); color: var(--ink-2); }
+.fp-heat.h2 { background: rgba(234, 232, 227, .1); color: var(--ink); }
+.fp-heat.h3 { background: rgba(95, 211, 127, .16); color: #5fd37f; }
+.fp-heat.h4 { background: rgba(27, 212, 183, .16); color: #1bd4b7; }
+.fp-heat.h5 { background: #ec1a20; color: #fff; box-shadow: 0 0 14px -4px rgba(236, 26, 32, .8); }
+.fp-heat.h6 { background: #ec1a20; color: #fff; box-shadow: 0 0 22px -2px rgba(236, 26, 32, 1); }
+/* Rankings: only Overall OVR keeps its badge; every other column is a plain off-white number (bright red at 95+, grey under 75) */
+.fs-ranking-table td:nth-child(n+4) .fp-heat, .fs-ranking-table td:nth-child(n+4) .fp-heat.h2, .fs-ranking-table td:nth-child(n+4) .fp-heat.h3,
+.fs-ranking-table td:nth-child(n+4) .fp-heat.h4, .fs-ranking-table td:nth-child(n+4) .fp-heat.h5 { background: none; color: var(--ink); font-weight: 650; }
+.fs-ranking-table td:nth-child(n+4) .fp-heat.h1 { background: none; color: var(--ink-3); }
+.fs-ranking-table td:nth-child(n+4) .fp-heat.h6 { background: none; color: #ff3d42; font-weight: 800; }
+.fs-ranking-table .fs-sk .fs-bar { display: none; }
+/* Place changes: a small arrow and number, no colored box */
+.fp-move, .fp-move.up, .fp-move.down, .fp-move.new { background: none; padding: 0; font-size: 11px; }
+.fp-move.up { color: var(--color-ok); }
+.fp-move.down { color: var(--red); }
+/* The selected row: a light panel and an off-white edge. Your row: FRSim yellow, even when it's also selected. */
+.fs-table tr.sel td { background: var(--tile); }
+.fs-table tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--ink); }
+.fs-table tr.me td, .fs-table tr.me.sel td { background: rgba(244, 206, 35, .07); }
+.fs-table tr.me td:first-child, .fs-table tr.me.sel td:first-child { box-shadow: inset 3px 0 0 var(--you); }
+.fs-table tr.me td:nth-child(2) { color: var(--you); }/* Small text links (why?, how is this worked out?): FRSim grey with a dotted line, off-white on hover. Blue stays for alliances. */
+.fp-whylink { color: var(--ink-2); text-decoration-color: var(--ink-3); }
+.fp-whylink:hover, .fp-whylink:focus-visible { color: var(--ink); text-decoration-color: var(--ink-2); }
