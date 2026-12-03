@@ -6,4 +6,4 @@ window.FP_CONFIG = {
 };
 
 window.FP_SITE = 'https://firstpicks.github.io/';
-window.FP_GOATCOUNTER = '';
+window.FP_GOATCOUNTER = 'daviid';
