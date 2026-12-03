@@ -287,6 +287,8 @@
     const newestOn = (snap) => Math.max(newestEarlier, ...Object.values(snap).map((row) => row[13]).filter(Number.isFinite));
     D.history = Object.fromEntries(Object.entries(last.history || {}).map(([day, snap]) => {
       const scores = {};
+      // The newest tournament on this day is the same for every driver: work it out once, not once per driver
+      const newest = newestOn(snap);
       const date = Math.min(Date.parse(day + 'T23:59:59Z'), asOf);
       for (const [name, row] of Object.entries(snap)) {
         if (row[7] !== OVR.VERSION || row[0] == null) continue;
@@ -302,7 +304,7 @@
         }));
         // Earlier seasons' tournament OVRs and that day's, joined the same way as the current board
         const earlierTournaments = (archivedTournaments.get(driver.toLowerCase()) || []).filter((r) => Number.isFinite(r.ovr));
-        const joined = OVR.tournamentBlend([...earlierTournaments, ...(Number.isFinite(row[8]) ? [{ ovr: row[8], ovrWeight: row[12], ovrAt: row[13] }] : [])], newestOn(snap));
+        const joined = OVR.tournamentBlend([...earlierTournaments, ...(Number.isFinite(row[8]) ? [{ ovr: row[8], ovrWeight: row[12], ovrAt: row[13] }] : [])], newest);
         // Model 11+ rows already hold the pipeline's Ranked OVR (row[0]), which counts each mode's scored games
         // (MODE_PULL); history rows don't carry those, so recomputing from the mode skills would drift from the board
         scores[driver] = [row[7] >= ALL_GAMES ? OVR.round(row[0]) : OVR.rankedOverall(modeScores), ...row.slice(1, 8), OVR.round(joined?.ovr ?? null), joined?.ovrWeight ?? null];

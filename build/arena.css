@@ -787,7 +787,19 @@ label.fp-chip:hover { background: var(--field); }
 .fp-wa-find input { flex: 0 1 300px; min-width: 0; height: 38px; padding: 0 12px; border: 1px solid var(--line-hi, #3a3a3a); border-radius: 6px; background: var(--tile); color: var(--ink); font: inherit; font-size: 15px; }
 .fp-wa-find input:focus-visible { outline: 2px solid var(--you); outline-offset: 1px; }
 .fp-wa-find .fs-plain-btn { height: 38px; padding: 0 16px; }
-.fp-wa-you { display: flex; align-items: center; gap: 18px; min-height: 56px; margin-bottom: 8px; font-size: 15px; color: var(--ink-2); }
+.fp-wa-you { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 18px 40px; min-height: 56px; margin-bottom: 18px; font-size: 15px; color: var(--ink-2); }
+.fp-wa-head { display: flex; align-items: center; gap: 18px; min-width: 0; }
+.fp-wa-week { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-2); }
+.fp-wa-near { flex: 0 1 440px; min-width: 0; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.fp-wa-near li { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px 112px; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border-bottom: 1px solid var(--line); font-size: 13px; font-variant-numeric: tabular-nums; }
+.fp-wa-near li.me { background: rgba(250, 200, 0, .08); box-shadow: inset 3px 0 0 var(--you); }
+.fp-wa-near .r { color: var(--muted); }
+.fp-wa-near .n { all: unset; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; color: var(--ink); font-weight: 600; }
+.fp-wa-near .n:hover, .fp-wa-near .n:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+.fp-wa-near li.me .n { color: var(--you); }
+.fp-wa-near .o { font-weight: 800; text-align: right; }
+.fp-wa-near .g { text-align: right; color: var(--muted); font-size: 12px; }
+.fp-wa-modes { margin: 0 0 4px; }
 .fp-wa-big { font-size: 64px; line-height: .9; font-weight: 900; font-stretch: 75%; font-variant-numeric: tabular-nums; }
 .fp-wa-line { display: flex; flex-direction: column; gap: 4px; font-size: 17px; color: var(--ink); }
 .fp-wa-line > b.fp-medal, .fp-wa-line > b { font-weight: 900; }
@@ -812,4 +824,6 @@ label.fp-chip:hover { background: var(--field); }
   .fp-wa-find input { flex: 1 1 100%; }
   .fp-wa-big { font-size: 48px; }
   .fp-wa-line { font-size: 15px; }
+  .fp-wa-near { flex-basis: 100%; }
+  .fp-wa-near li { grid-template-columns: 40px minmax(0, 1fr) 40px 96px; padding: 0 4px; }
 }

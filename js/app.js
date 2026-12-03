@@ -31,6 +31,23 @@ FS.setMe = (typed) => {
 FS.stale = new Set();
 FS.seen = (d) => [...document.querySelectorAll('[data-draw="' + d + '"]')].some((e) => { const v = e.closest('[data-view-panel]'); return !v || !v.hidden; });
 FS.drawIfSeen = (d) => { if (FS.seen(d)) { FS.stale.delete(d); dash.draw(d); } else FS.stale.add(d); };
+/* First load: draw the page you opened now, and the hidden pages one section at a time while the browser is idle.
+   Drawing all of them up front built 41,000 elements and kept a phone busy for about a second before it could respond. */
+// The name suggestions behind the search boxes only matter once you type, so they wait too
+window.FP_DEFER = (d) => { if (FS.seen(d) && d !== 'names') return false; FS.stale.add(d); return true; };
+FS.idle = window.requestIdleCallback ? (fn) => requestIdleCallback(fn, { timeout: 2000 }) : (fn) => setTimeout(() => fn({ timeRemaining: () => 8 }), 50);
+window.FP_AFTER_START = () => {
+  const step = (deadline) => {
+    // One section per idle slot at least, more while there is idle time left
+    do { const d = FS.stale.values().next().value; if (d === undefined) return; FS.stale.delete(d); dash.draw(d); } while (deadline.timeRemaining() > 12);
+    FS.idle(step);
+  };
+  FS.idle(step);
+};
+{ // A section drawn any other way (a filter, a mode button) is up to date, so it leaves the waiting list
+  const draw = dash.draw.bind(dash);
+  dash.draw = (n, fn) => { if (typeof fn !== 'function') FS.stale.delete(n); return draw(n, fn); };
+}
 FS.show = (v) => {
   document.querySelectorAll('#fs-nav [data-view]').forEach((x) => {
     const views = (x.getAttribute('data-views') || x.getAttribute('data-view')).split(' ');
@@ -961,24 +978,43 @@ FS.accuracy = () => {
 dash.draw('datadate', (el) => { const m = FS.meta(); el.textContent = m && m.fullAt ? ', updated ' + new Date(m.fullAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : ''; });
 /* ===== How it works, drawn: each idea is a picture with a short title instead of a paragraph ===== */
 // The scale: every ranked driver as a dot, stacked by OVR, over bands in the colors of the OVR badges
+/* Where am I? works per mode: Overall, or one mode's own OVR and board. The mode tabs sit above the chart. */
+FS.waMode = 'overall';
+FS.WA_MODES = [['overall', 'Overall', null], ['1v1', '1v1', 'm1_'], ['2v2', '2v2', 'm2_'], ['3v3', '3v3', 'm3_']];
+FS.waKey = () => FS.WA_MODES.find(([m]) => m === FS.waMode)[2];
+FS.waVal = (p) => { const k = FS.waKey(); return k ? p[k + 'skill'] : p.overall; };
+FS.waRank = (p) => { const k = FS.waKey(); return k ? p[k + 'rank'] : p.overallRank; };
+FS.waLabel = () => (FS.waMode === 'overall' ? 'Overall' : FS.waMode);
+FS.waRows = () => FS.rows('players').filter((p) => FS.waRank(p) != null && FS.waVal(p) != null).sort((a, b) => FS.waRank(a) - FS.waRank(b));
+dash.draw('wa-modes', (el) => {
+  el.replaceChildren();
+  for (const [m, label] of FS.WA_MODES) {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.setAttribute('aria-pressed', String(m === FS.waMode));
+    b.addEventListener('click', () => { FS.waMode = m; for (const d of ['wa-modes', 'wa-you', 'ovrscale']) dash.draw(d); });
+    el.append(b);
+  }
+});
 dash.draw('ovrscale', (el) => {
   el.replaceChildren();
-  const P = FS.rows('players').filter((p) => p.overallRank != null && p.overall != null);
+  const P = FS.waRows();
   if (!P.length) { el.classList.toggle('dash-skeleton', dash.data('players').status === 'loading'); return; }
   el.classList.remove('dash-skeleton');
-  const vals = P.map((p) => p.overall);
+  const vals = P.map(FS.waVal), label = FS.waLabel();
   // The axis starts at the 5 below the lowest driver (55 at most), so the dots get the room
   const lo = Math.min(55, Math.floor(Math.min(...vals) / 5) * 5), hi = 99;
   const x = (v) => (Math.max(lo, Math.min(hi, v)) - lo) * 100 / (hi - lo);
   const bins = new Map();
   // One column per whole number (75.0-75.9 sits just right of the 75 tick), so no column straddles a color cutoff
-  for (const p of P) { const b = Math.floor(p.overall) + 0.5; bins.set(b, [...(bins.get(b) || []), p]); }
+  for (const p of P) { const b = Math.floor(FS.waVal(p)) + 0.5; bins.set(b, [...(bins.get(b) || []), p]); }
   const box = document.createElement('div'); box.className = 'fp-strip';
   box.style.setProperty('--rows', Math.max(...[...bins.values()].map((l) => l.length)) + 1);
   // The caption says how many dots there are, so the total is plain at a glance
-  const cap = document.getElementById('ovrscale-cap'); if (cap) cap.textContent = 'Each dot is one of the ' + P.length + ' drivers with an overall rank, placed by Overall OVR. Drivers without one (under 100 ranked games, or under 75 scored) aren\'t shown.';
+  const cap = document.getElementById('ovrscale-cap');
+  if (cap) cap.textContent = FS.waMode === 'overall'
+    ? 'Each dot is one of the ' + P.length + ' drivers with an overall rank, placed by Overall OVR. Drivers without one (under 100 ranked games, or under 75 scored) aren\'t shown.'
+    : 'Each dot is one of the ' + P.length + ' drivers with a ' + label + ' rank, placed by ' + label + ' OVR. A ' + label + ' rank needs ' + window.FP_OVR.MODE_MIN_GAMES + ' ' + label + ' games.';
   box.setAttribute('role', 'img');
-  box.setAttribute('aria-label', P.length + ' ranked drivers, Overall OVR from ' + Math.min(...vals) + ' to ' + Math.max(...vals) + '. 75 is average.');
+  box.setAttribute('aria-label', P.length + ' ranked drivers, ' + label + ' OVR from ' + Math.min(...vals) + ' to ' + Math.max(...vals) + '. 75 is average.');
   const bands = document.createElement('div'); bands.className = 'fp-strip-bands';
   for (const [a, b, h] of [[lo, 75, 'h1'], [75, 80, 'h2'], [80, 85, 'h3'], [85, 90, 'h4'], [90, 95, 'h5'], [95, hi, 'h6']]) {
     const s = document.createElement('span'); s.className = 'fp-heat ' + h; s.style.left = x(a) + '%'; s.style.width = (x(b) - x(a)) + '%'; bands.append(s);
@@ -986,17 +1022,20 @@ dash.draw('ovrscale', (el) => {
   const avg = document.createElement('b'); avg.className = 'fp-strip-avg'; avg.style.left = x(75) + '%';
   const avgTag = document.createElement('small'); avgTag.textContent = 'average'; avg.append(avgTag);
   box.append(bands, avg);
+  // Built as one fragment: 180-odd dots go into the page in a single step
+  const dots = document.createDocumentFragment();
   for (const [b, list] of bins) {
-    list.sort((a, c) => (a.player === FS.me) - (c.player === FS.me) || a.overall - c.overall).forEach((p, i) => {
-      const d = document.createElement('i'); d.style.left = x(b) + '%'; d.style.setProperty('--i', i); d.style.background = FS.tierColor(p.overall);
+    list.sort((a, c) => (a.player === FS.me) - (c.player === FS.me) || FS.waVal(a) - FS.waVal(c)).forEach((p, i) => {
+      const d = document.createElement('i'); d.style.left = x(b) + '%'; d.style.setProperty('--i', i); d.style.background = FS.tierColor(FS.waVal(p));
       d.dataset.player = p.player;
       if (p.player === FS.me) {
         d.className = 'me';
-        const t = document.createElement('small'); t.className = 'fp-strip-me'; t.textContent = 'You'; t.style.left = x(b) + '%'; t.style.setProperty('--i', i + 1); box.append(t);
+        const t = document.createElement('small'); t.className = 'fp-strip-me'; t.textContent = 'You'; t.style.left = x(b) + '%'; t.style.setProperty('--i', i + 1); dots.append(t);
       }
-      box.append(d);
+      dots.append(d);
     });
   }
+  box.append(dots);
   const ticks = document.createElement('div'); ticks.className = 'fp-strip-ticks';
   for (let v = lo; v <= 95; v += 5) { const t = document.createElement('small'); t.style.left = x(v) + '%'; t.textContent = v; ticks.append(t); }
   { const t = document.createElement('small'); t.style.left = '100%'; t.textContent = hi; ticks.append(t); }
@@ -1004,16 +1043,16 @@ dash.draw('ovrscale', (el) => {
   box.append(ticks, tip);
   el.append(box);
 });
-/* Hover a dot: name, overall rank and OVR. Click: open that driver in Rankings. On touch, the first tap shows who it is
-   and a second tap on the same dot opens them. */
+/* Hover a dot: name, rank and OVR in the chosen mode. Click: open that driver in Rankings. On touch, the first tap shows
+   who it is and a second tap on the same dot opens them. */
 FS.waTip = (dot) => {
   const box = dot.closest('.fp-strip'), tip = box.querySelector('.fp-wa-tip'), p = FS.find(dot.dataset.player);
   if (!p) return;
   tip.replaceChildren();
   const n = document.createElement('b'); n.textContent = p.player + (p.player === FS.me ? ' (you)' : '');
-  const r = document.createElement('span'); r.append('Overall ', FS.medal(document.createElement('em'), p.overallRank), ' of ' + FS.count + ' · ');
-  r.querySelector('em').textContent = '#' + p.overallRank;
-  const o = document.createElement('strong'); o.textContent = p.overall + ' OVR'; o.style.color = FS.tierColor(p.overall); r.append(o);
+  const r = document.createElement('span'); const em = FS.medal(document.createElement('em'), FS.waRank(p)); em.textContent = '#' + FS.waRank(p);
+  r.append(FS.waLabel() + ' ', em, ' of ' + FS.waRows().length + ' · ');
+  const o = document.createElement('strong'); o.textContent = FS.waVal(p) + ' OVR'; o.style.color = FS.tierColor(FS.waVal(p)); r.append(o);
   const h = document.createElement('small'); h.textContent = FS.waTouch ? 'Tap again to open in Rankings' : 'Click to open in Rankings';
   tip.append(n, r, h); tip.hidden = false; tip.dataset.player = p.player;
   const bw = box.clientWidth, dl = dot.offsetLeft, tw = tip.offsetWidth;
@@ -1022,14 +1061,14 @@ FS.waTip = (dot) => {
   box.querySelectorAll('i.on').forEach((d) => d.classList.remove('on')); dot.classList.add('on');
 };
 FS.waHide = (box) => { const tip = box.querySelector('.fp-wa-tip'); if (tip) tip.hidden = true; box.querySelectorAll('i.on').forEach((d) => d.classList.remove('on')); };
-FS.openInRankings = (name) => {
+/* Open a driver in Rankings, on the board of the given mode (Overall by default), with their row in the middle */
+FS.openInRankings = (name, mode = 'overall') => {
   FS.show('rankings');
-  document.querySelectorAll('#fs-modes button[data-mode="overall"]').forEach((b) => { if (b.getAttribute('aria-pressed') !== 'true') b.click(); });
+  document.querySelectorAll('#fs-modes button[data-mode="' + mode + '"]').forEach((b) => { if (b.getAttribute('aria-pressed') !== 'true') b.click(); });
   FS.sel = name;
   dash.draw('detail');
   for (const id of ['lb-overall', 'lb-1v1', 'lb-2v2', 'lb-3v3']) dash.draw(id);
-  // Bring their row to the middle of the board; their card is under it
-  requestAnimationFrame(() => { const row = document.querySelector('#lb-overall tr[data-key="' + encodeURIComponent(name) + '"]'); if (row) row.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
+  requestAnimationFrame(() => { const row = document.querySelector('#lb-' + mode + ' tr[data-key="' + encodeURIComponent(name) + '"]'); if (row) row.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
 };
 document.addEventListener('pointerdown', (e) => { FS.waTouch = e.pointerType === 'touch'; }, true);
 document.addEventListener('pointerover', (e) => { const d = e.target.closest && e.target.closest('.fp-wa-chart .fp-strip > i'); if (d && e.pointerType === 'mouse') FS.waTip(d); });
@@ -1040,28 +1079,48 @@ document.addEventListener('click', (e) => {
   if (!d) { if (box && FS.waTouch && !e.target.closest('.fp-wa-tip')) FS.waHide(box); return; }
   const tip = box.querySelector('.fp-wa-tip');
   if (FS.waTouch && (tip.hidden || tip.dataset.player !== d.dataset.player)) { FS.waTip(d); return; }
-  FS.openInRankings(d.dataset.player);
+  FS.openInRankings(d.dataset.player, FS.waMode);
 });
-/* Where am I?: your place in one line, or how to find it */
+/* Where am I?: your place in one line, this week's change, and the drivers just above and below you */
 dash.draw('wa-you', (el) => {
   el.replaceChildren();
-  const P = FS.rows('players'), me = FS.me ? P.find((p) => p.player === FS.me) : null;
-  if (!P.length) return;
+  const all = FS.rows('players'); if (!all.length) return;
+  const me = FS.me ? all.find((p) => p.player === FS.me) : null, label = FS.waLabel();
   if (!FS.me) { el.textContent = 'Type your FRSim username above, and your dot lights up in yellow.'; return; }
   if (!me) { el.textContent = 'No ranked driver called "' + FS.me + '". Check the spelling, or look in Tournaments.'; return; }
-  if (!me.overallRank) { el.append(me.player + ' isn\'t on the overall board yet: ' + (FS.shortText(me) || 'not ranked') + '. '); el.append(FS.waOpen(me.player, 'See your card in Rankings')); return; }
-  const ranked = P.filter((p) => p.overallRank != null && p.overall != null), below = ranked.filter((p) => p.overall < me.overall).length;
-  const pct = Math.round(100 * below / Math.max(1, ranked.length - 1));
-  const big = document.createElement('b'); big.className = 'fp-wa-big'; big.textContent = me.overall; big.style.color = FS.tierColor(me.overall);
+  const P = FS.waRows(), at = P.findIndex((p) => p.player === me.player);
+  if (at < 0) {
+    const why = FS.waMode === 'overall' ? (FS.shortText(me) || 'not ranked') : 'a ' + label + ' rank needs ' + window.FP_OVR.MODE_MIN_GAMES + ' ' + label + ' games';
+    el.append(me.player + ' isn\'t on the ' + label + ' board yet: ' + why + '. ', FS.waOpen(me.player, 'See your card in Rankings'));
+    return;
+  }
+  const v = FS.waVal(me), below = P.filter((p) => FS.waVal(p) < v).length;
+  const pct = Math.round(100 * below / Math.max(1, P.length - 1));
+  const head = document.createElement('div'); head.className = 'fp-wa-head';
+  const big = document.createElement('b'); big.className = 'fp-wa-big'; big.textContent = v; big.style.color = FS.tierColor(v);
   const t = document.createElement('div'); t.className = 'fp-wa-line';
-  const rk = FS.medal(document.createElement('b'), me.overallRank); rk.textContent = '#' + me.overallRank;
-  const line = document.createElement('span'); line.append(me.player + ' is ', rk, ' of ' + ranked.length + ', ahead of ' + pct + '% of ranked drivers.');
+  const line = document.createElement('span'); const rk = FS.medal(document.createElement('b'), at + 1); rk.textContent = '#' + (at + 1);
+  line.append(me.player + ' is ', rk, ' of ' + P.length + (FS.waMode === 'overall' ? '' : ' in ' + label) + ', ahead of ' + pct + '% of ranked drivers.');
   t.append(line);
-  const sub = document.createElement('small'); sub.append(FS.waOpen(me.player, 'See your full card in Rankings'));
-  t.append(sub);
-  el.append(big, t);
+  // This week's change is tracked for Overall only
+  if (FS.waMode === 'overall' && me.ovrDelta7 != null) { const w = document.createElement('span'); w.className = 'fp-wa-week'; w.append(FS.delta(me.ovrDelta7), ' this week', FS.spark(me.ovrHist)); t.append(w); }
+  const sub = document.createElement('small'); sub.append(FS.waOpen(me.player, 'See your full card in Rankings')); t.append(sub);
+  head.append(big, t);
+  // Who you can catch, and who is catching you: the gap is the OVR between you
+  const near = document.createElement('ol'); near.className = 'fp-wa-near'; near.setAttribute('aria-label', 'Drivers around you');
+  for (const p of P.slice(Math.max(0, at - 3), at + 4)) {
+    const li = document.createElement('li'); if (p.player === me.player) li.className = 'me';
+    const r = document.createElement('span'); r.className = 'r'; r.textContent = '#' + FS.waRank(p);
+    const n = document.createElement('button'); n.type = 'button'; n.className = 'n'; n.textContent = p.player; n.addEventListener('click', () => FS.openInRankings(p.player, FS.waMode));
+    const o = document.createElement('span'); o.className = 'o'; o.textContent = FS.waVal(p); o.style.color = FS.tierColor(FS.waVal(p));
+    const g = document.createElement('span'); g.className = 'g';
+    const gap = Math.round((FS.waVal(p) - v) * 10) / 10;
+    g.textContent = p.player === me.player ? 'you' : gap > 0 ? '+' + gap + ' to pass' : gap < 0 ? Math.abs(gap) + ' behind you' : 'level';
+    li.append(r, n, o, g); near.append(li);
+  }
+  el.append(head, near);
 });
-FS.waOpen = (name, text) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'fp-whylink'; b.textContent = text; b.addEventListener('click', () => FS.openInRankings(name)); return b; };
+FS.waOpen = (name, text) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'fp-whylink'; b.textContent = text; b.addEventListener('click', () => FS.openInRankings(name, FS.waMode)); return b; };
 // What a mode OVR is made of: the shares, as recipe bars (60/40 is the owner's spec). Team modes mix in win strength (25%
 // since model 38); with it off every mode has the same recipe, so one row shows it.
 dash.draw('howmix', (el) => {
@@ -1584,16 +1643,29 @@ FS.whyLink = (name, text) => { const a = document.createElement('button'); a.typ
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const w = document.getElementById('fp-why'); if (w) w.hidden = true; } });
 
 /* Shared lookups for Compare and Alliance builder */
+/* Lookups by name are built once per data set and kept: the dots, boards and tools ask for drivers hundreds of times */
+FS.ix = new Map();
+FS.index = (id, build) => {
+  const rows = FS.rows(id), hit = FS.ix.get(id);
+  if (hit && hit.rows === rows && rows.length) return hit.map;
+  const map = build(rows); FS.ix.set(id, { rows, map }); return map;
+};
 FS.find = (name) => {
   let lc = (name || '').trim().toLowerCase(); if (!lc) return null;
   // Old names (renamed drivers) find the current one
-  const AL = window.FP_ALIASES || {}; const old = Object.keys(AL).find((k) => k.toLowerCase() === lc); if (old) lc = AL[old].toLowerCase();
-  return FS.rows('players').find((p) => p.player.toLowerCase() === lc) || null;
+  if (!FS.aliasLc) { FS.aliasLc = new Map(); for (const [k, v] of Object.entries(window.FP_ALIASES || {})) FS.aliasLc.set(k.toLowerCase(), v.toLowerCase()); }
+  lc = FS.aliasLc.get(lc) || lc;
+  return FS.index('players', (rows) => new Map(rows.map((p) => [p.player.toLowerCase(), p]))).get(lc) || null;
 };
-FS.together = (a, b) => FS.rows('teammates').find((x) => (x.player === a && x.teammate === b) || (x.player === b && x.teammate === a)) || null;
+FS.pairKey = (a, b) => a + '\u0000' + b;
+FS.together = (a, b) => {
+  const m = FS.index('teammates', (rows) => { const x = new Map(); for (const r of rows) if (!x.has(FS.pairKey(r.player, r.teammate))) x.set(FS.pairKey(r.player, r.teammate), r); return x; });
+  return m.get(FS.pairKey(a, b)) || m.get(FS.pairKey(b, a)) || null;
+};
 FS.versus = (a, b) => {
-  const r = FS.rows('rivals').find((x) => x.player === a && x.opponent === b); if (r) return [r.wins, r.losses];
-  const s = FS.rows('rivals').find((x) => x.player === b && x.opponent === a); return s ? [s.losses, s.wins] : null;
+  const m = FS.index('rivals', (rows) => { const x = new Map(); for (const r of rows) if (!x.has(FS.pairKey(r.player, r.opponent))) x.set(FS.pairKey(r.player, r.opponent), r); return x; });
+  const r = m.get(FS.pairKey(a, b)); if (r) return [r.wins, r.losses];
+  const t = m.get(FS.pairKey(b, a)); return t ? [t.losses, t.wins] : null;
 };
 /* The match predictor's blend: Mode OVR gap 90%, FRSim rating gap 10% (Elo: 400 points is 10 to 1). An OVR gap of
    5.25 in 1v1 or 3.5 in 2v2 and 3v3 is one unit of log-odds, fitted on the 10-day holdout (model 32). On 90 archive games
