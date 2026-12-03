@@ -19,11 +19,11 @@ New-Item -ItemType Directory -Force "$root\pipeline" | Out-Null
 foreach ($f in 'ovr.js','replay-stats.js','ranked-stats.js','event-ovr.js','score.js','collect.js') { Copy-Item "$b\pipeline\$f" "$root\pipeline\$f" -Force }
 [System.IO.File]::WriteAllText("$root\js\app.js", $app.Trim() + "`n", $enc)
 # Link preview image (made from build/og.html), the phone icon (build/icon.html; it goes in css/ because the site
-# publishes only index.html, favicon.svg, og.png and its folders) and the tab icon. Dec 3 2026: the FP mark on FRSim red.
+# publishes only index.html, favicon.svg, og.png and its folders) and the tab icon: the FP mark (white, red arrow, black).
 if (Test-Path "$b\og.png") { Copy-Item "$b\og.png" "$root\og.png" -Force }
 New-Item -ItemType Directory -Force "$root\css" | Out-Null
 if (Test-Path "$b\icon-512.png") { Copy-Item "$b\icon-512.png" "$root\css\icon-512.png" -Force }
-[System.IO.File]::WriteAllText("$root\favicon.svg", '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff3a3e"/><stop offset="1" stop-color="#d80c11"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#g)"/><path d="M9 15H31V22.5H17.5V49H9Z" fill="#fff"/><path d="M17.5 28.5H24V24.5L31.5 32L24 39.5V35.5H17.5Z" fill="#0b0b0c"/><path fill="#fff" fill-rule="evenodd" d="M34.5 15H46A10 10 0 0 1 46 35H43V49H34.5ZM43 22.5V27.5H45.5A2.5 2.5 0 0 0 45.5 22.5Z"/></svg>', $enc)
+[System.IO.File]::WriteAllText("$root\favicon.svg", '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0f0f0f"/><path d="M9 15H31V22.5H17.5V49H9Z" fill="#fff"/><path d="M17.5 28.5H24V24.5L31.5 32L24 39.5V35.5H17.5Z" fill="#f91418"/><path fill="#fff" fill-rule="evenodd" d="M34.5 15H46A10 10 0 0 1 46 35H43V49H34.5ZM43 22.5V27.5H45.5A2.5 2.5 0 0 0 45.5 22.5Z"/></svg>', $enc)
 
 $sets = 'players','robots','teammates','rivals','tournament','events','playerEvents','excluded','eventQuals','eventPlayoffs','meta','history'
 foreach ($s in $sets) { if (-not (Test-Path "$b\data\$s.json")) { [System.IO.File]::WriteAllText("$b\data\$s.json", $(if ($s -in 'meta','history') { '{}' } else { '[]' }), $enc) } }
