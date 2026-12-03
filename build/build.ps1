@@ -124,7 +124,7 @@ $html = @"
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="First Pick">
   <meta property="og:title" content="First Pick &middot; FRSim scouting">
-  <meta property="og:description" content="OVR ratings, tournament brackets and match predictions for the top FRSim Rebuilt drivers.">
+  <meta property="og:description" content="OVR ratings, rankings, tournaments and match predictions for every ranked FRSim Rebuilt driver.">
   <meta property="og:url" content="$siteUrl">
   <meta property="og:image" content="$($siteUrl)og.png">
   <meta property="og:image:width" content="1200">
