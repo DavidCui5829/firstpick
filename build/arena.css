@@ -585,7 +585,8 @@ label.fp-chip:hover { background: var(--field); }
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .fp-bar { padding: 12px 0; min-height: 64px; border: 0; border-radius: 0; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; gap: 22px; }
 .fp-bar::after { display: none; }
-.fp-brand { font-size: 21px; font-weight: 900; font-stretch: 75%; text-transform: uppercase; letter-spacing: 0; gap: 10px; }
+/* The name in wide heavy lettering, next to the FP mark (Dec 2026 logo) */
+.fp-brand { font-size: 19px; font-weight: 900; font-stretch: 125%; text-transform: uppercase; letter-spacing: -.01em; gap: 10px; }
 .fp-brand svg { width: 28px; height: 28px; }
 .fp-menu { gap: 18px; }
 .fp-menu > button, .fp-ddbtn { padding: 8px 0; border-radius: 0; font-size: 15px; font-weight: 500; color: var(--ink-2); background: none !important; box-shadow: none !important; position: relative; }
@@ -608,7 +609,8 @@ label.fp-chip:hover { background: var(--field); }
   .fp-bar { padding: 10px 0 0; gap: 8px 12px; background: none; }
   .fp-menu { gap: 2px 16px; margin: 0; padding-bottom: 2px; }
   .fp-menu > button, .fp-ddbtn { padding: 9px 0; font-size: 14px; }
-  .fp-brand { font-size: 19px; }
+  .fp-brand { font-size: 16px; gap: 8px; }
+  .fp-brand svg { width: 24px; height: 24px; }
   .fs .fp-you input { width: 104px; }
 }
 
@@ -814,3 +816,5 @@ label.fp-chip:hover { background: var(--field); }
 .fp-copylink { all: unset; cursor: pointer; padding: 3px 10px; border: 1px solid var(--line-hi); border-radius: 6px; font-size: 12px; font-weight: 700; color: var(--ink-2); }
 .fp-copylink:hover { color: var(--ink); border-color: var(--ink-3); }
 .fp-copylink:focus-visible { outline: 2px solid var(--you); outline-offset: 2px; }
+/* The wide name needs a little less room on the narrowest phones, so the name box stays on the same line */
+@media (max-width: 360px) { .fp-brand { font-size: 13px; gap: 7px; } .fp-brand svg { width: 22px; height: 22px; } }
