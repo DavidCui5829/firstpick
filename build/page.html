@@ -646,6 +646,17 @@ section[id], [data-lb] { scroll-margin-top: 110px; }
   document.body.replaceChildren(box);
   throw new Error('First Pick runs only at ' + url);
 })();
+/* Visit counts: GoatCounter (no cookies, no personal data), only on the real site and only when build/hosting.json has
+   a site code. Each page load counts once (path / or /preview/); switching pages counts as an event, not a visit. */
+(() => {
+  const code = window.FP_GOATCOUNTER;
+  let home = 'firstpicks.github.io';
+  try { home = new URL(window.FP_SITE).hostname || home; } catch (e) { /* keep the default */ }
+  if (!code || location.hostname !== home) return;
+  const s = document.createElement('script');
+  s.async = true; s.src = 'https://gc.zgo.at/count.js'; s.dataset.goatcounter = 'https://' + code + '.goatcounter.com/count';
+  document.head.append(s);
+})();
 if (!window.FS) {
   let saved = '';
   try { saved = localStorage.getItem('frsim-me') || ''; } catch (e) { saved = ''; }
@@ -708,6 +719,11 @@ FS.show = (v) => {
   FS.closeMenus();
   dash.setLink(v);
   FS.catchUp();
+  // Which pages get used (an event in GoatCounter, so it doesn't add to visits)
+  if (FS.shownView !== v && window.goatcounter && window.goatcounter.count) {
+    try { window.goatcounter.count({ path: 'page-' + v, title: v, event: true }); } catch (e) { /* counting never breaks the page */ }
+  }
+  FS.shownView = v;
 };
 /* Motion that answers a click: the page, section or board that opens fades up into place, and the highlight in the menu
    and the mode pills slides to the new choice. Off when the system asks for less motion. */

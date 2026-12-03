@@ -27,7 +27,9 @@ foreach ($s in $sets) { if (-not (Test-Path "$b\data\$s.json")) { [System.IO.Fil
 # The site's public address, from build/hosting.json (GitHub Pages) - used for the link preview and the suggestions link
 $hostCfg = Get-Content -Raw "$b\hosting.json" | ConvertFrom-Json
 $siteUrl = if ($hostCfg.provider -eq 'github' -and $hostCfg.owner) { if ($hostCfg.repo -ieq "$($hostCfg.owner).github.io") { "https://$($hostCfg.repo.ToLower())/" } else { "https://$($hostCfg.owner.ToLower()).github.io/$($hostCfg.repo)/" } } else { 'https://firstpicks.netlify.app/' }
-[System.IO.File]::WriteAllText("$root\js\config.js", [System.IO.File]::ReadAllText("$b\config.js") + "`nwindow.FP_SITE = '$siteUrl';`n", $enc)
+# Visit counting (GoatCounter, no cookies): the site code from build/hosting.json; empty turns it off
+$gc = if ("$($hostCfg.goatcounter)" -match '^[a-z0-9-]{2,50}$') { "$($hostCfg.goatcounter)" } else { '' }
+[System.IO.File]::WriteAllText("$root\js\config.js", [System.IO.File]::ReadAllText("$b\config.js") + "`nwindow.FP_SITE = '$siteUrl';`nwindow.FP_GOATCOUNTER = '$gc';`n", $enc)
 $v = Get-Date -Format 'yyyyMMddHHmm'   # cache-buster for the per-season files (the fallback loader)
 # Each file's version is a hash of its content, so a visitor downloads a file again only when it changed. A data update
 # (every 30 minutes on the live site) used to give every file a new address, even the page script and the styles.
