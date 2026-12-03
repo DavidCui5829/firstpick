@@ -16,21 +16,8 @@
 .fs-muted { color: var(--color-fg-muted); font-size: 13px; }
 .fs-head { display: grid; gap: 8px; }
 .fs-view { display: grid; gap: 32px; }
-
-/* Header */
-.fs-hero { display: grid; gap: 6px; padding: 26px 22px 22px; border: 1px solid var(--color-border-line); border-radius: 10px; position: relative; overflow: hidden;
-  background-color: var(--color-panel);
-  background-image: linear-gradient(color-mix(in srgb, var(--color-fg) 5%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--color-fg) 5%, transparent) 1px, transparent 1px);
-  background-size: 28px 28px; background-position: -1px -1px; }
-.fs-hero::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: linear-gradient(90deg, var(--ei-blue) 0 50%, var(--ei-red) 50% 100%); }
-.fs-eyebrow { font-size: 12px; color: var(--color-fg-muted); display: flex; align-items: center; gap: 8px; }
-.fs-eyebrow i { width: 8px; height: 8px; border-radius: 2px; background: var(--ac); display: inline-block; }
 .fs h1 { font-size: 30px; line-height: 1.15; font-weight: 700; letter-spacing: -.02em; }
 .fs h1 span { color: inherit; }
-.fs-who { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 12px; }
-.fs-who label { font-size: 13px; color: var(--color-fg-muted); }
-.fs .fs-who input { width: 260px; max-width: 100%; font-size: 14px; padding: 7px 10px; border: 1px solid var(--color-border-line); border-radius: 6px; background: var(--color-bg); color: var(--color-fg); }
-.fs-hero #fs-me-note { font-size: 13px; color: var(--color-fg-muted); }
 
 /* How it works: closed by default, opens to a quiet two-column note */
 .fs details.fs-how { border: 0; padding: 0; margin-top: -12px; }
@@ -44,8 +31,6 @@
 .fs-key { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 8px 28px; font-size: 13px; color: var(--color-fg-muted); }
 .fs-key p b { font-size: 15px; }
 .fs-key p b { color: var(--color-fg); }
-.fs-tiers { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
-.fs-key .fs-tiers { grid-column: 1 / -1; padding-top: 8px; border-top: 1px solid var(--color-border-line); }
 
 /* Tabs: underline style */
 .fs-seg { display: inline-flex; flex-wrap: wrap; gap: 20px; border-bottom: 1px solid var(--color-border-line); }
@@ -90,8 +75,6 @@
 .fs-part { display: grid; grid-template-columns: 96px 1fr 24px; gap: 10px; align-items: center; font-size: 12px; color: var(--color-fg-muted); }
 .fs-part .pv { text-align: right; color: var(--color-fg); font-variant-numeric: tabular-nums; }
 .fs-part.sub > span:first-child { padding-left: 12px; font-size: 11px; }
-.fs-people { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; }
-.fs-people > div { min-width: 0; }
 .fs-list { display: grid; gap: 0; font-size: 13px; margin-top: 6px; min-height: 40px; }
 .fs-list .it { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--color-border-line); padding: 6px 0; }
 .fs-list .it span:last-child { color: var(--color-fg-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -171,9 +154,6 @@ section[id], [data-lb] { scroll-margin-top: 110px; }
 
 /* About tab */
 #view-about .fs-key { padding: 20px 22px; border: 1px solid var(--color-border-line); border-radius: 8px; background: var(--color-panel); font-size: 14px; gap: 14px 32px; }
-.fs-prose { padding: 4px 22px 4px 4px; }
-.fs-prose ul { margin: 0; padding-left: 20px; display: grid; gap: 10px; max-width: 80ch; font-size: 14px; color: var(--color-fg-muted); }
-.fs-prose li b { color: var(--color-fg); }
 #about-smurfs > p { font-size: 13px; color: var(--color-fg-muted); }
 #view-predictor details { border-top: 1px solid var(--color-border-line); padding-top: 14px; }
 
@@ -196,17 +176,9 @@ section[id], [data-lb] { scroll-margin-top: 110px; }
 
 /* Suggestions form */
 .fs-suggest { max-width: 760px; }
-.fs-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px 20px; }
-.fs-form-row { display: grid; gap: 6px; min-width: 0; }
-.fs-form-row.wide { grid-column: 1 / -1; }
-.fs-form label { font-size: 13px; font-weight: 600; }
-.fs .fs-form input[type="text"], .fs .fs-form select, .fs .fs-form textarea { font: inherit; font-size: 14px; padding: 9px 12px; border: 1px solid var(--color-border-line); border-radius: 6px; background: var(--color-bg); color: var(--color-fg); width: 100%; box-sizing: border-box; }
-.fs .fs-form textarea { resize: vertical; min-height: 120px; line-height: 1.5; }
-.fs-form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
 .fs-submit { font: inherit; font-size: 14px; font-weight: 600; padding: 9px 18px; border: 0; border-radius: 6px; background: var(--color-fg); color: var(--color-bg); cursor: pointer; }
 .fs-submit:disabled { opacity: .5; cursor: default; }
 .fs-submit:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
-.fs-trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 
 </style>
 
@@ -1281,13 +1253,6 @@ FS.big = (el, k, text, sub, field, player, src) => {
   const a = document.createElement('span'); a.className = 'k'; a.textContent = k;
   const v = FS.mark('span', text, field, player, 'v', src);
   const s = document.createElement('span'); s.className = 's'; s.textContent = sub;
-  d.append(a, v, s); el.append(d);
-};
-FS.trendBox = (el, p) => {
-  const d = document.createElement('div'); d.className = 'fs-big fp-trend';
-  const a = document.createElement('span'); a.className = 'k'; a.textContent = 'This week';
-  const v = document.createElement('span'); v.className = 'v'; v.append(FS.delta(p.ovrDelta7), FS.spark(p.ovrHist));
-  const s = document.createElement('span'); s.className = 's'; s.textContent = FS.trendText(p);
   d.append(a, v, s); el.append(d);
 };
 /* The driver's in-game FRSim rank, from current rating, using the game's bands (each 100 wide, Einstein III at 1,700+). */

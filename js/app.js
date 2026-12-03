@@ -647,13 +647,6 @@ FS.big = (el, k, text, sub, field, player, src) => {
   const s = document.createElement('span'); s.className = 's'; s.textContent = sub;
   d.append(a, v, s); el.append(d);
 };
-FS.trendBox = (el, p) => {
-  const d = document.createElement('div'); d.className = 'fs-big fp-trend';
-  const a = document.createElement('span'); a.className = 'k'; a.textContent = 'This week';
-  const v = document.createElement('span'); v.className = 'v'; v.append(FS.delta(p.ovrDelta7), FS.spark(p.ovrHist));
-  const s = document.createElement('span'); s.className = 's'; s.textContent = FS.trendText(p);
-  d.append(a, v, s); el.append(d);
-};
 /* The driver's in-game FRSim rank, from current rating, using the game's bands (each 100 wide, Einstein III at 1,700+). */
 /* Season 1: Wood, Polycarb, Aluminum, Titanium, Champion, Einstein. Season 2: Wood, Polycarb, Copper, Aluminum, Gold,
    Champs, and Einstein only for the top 5 in a mode at 1,800+. */

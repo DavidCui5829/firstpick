@@ -209,17 +209,11 @@ label.fp-chip:hover { background: var(--field); }
 .fp-gloss dl { margin: 0; display: grid; gap: 4px 0; }
 .fp-gloss dt { font-weight: 750; font-size: 14px; margin-top: 8px; }
 .fp-gloss dd { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
-
-/* Season menu and empty season */
-.fp-season .fp-seasonbtn { background: rgba(250, 200, 0, .12); color: var(--you); border: 1px solid rgba(250, 200, 0, .35); padding: 7px 13px; }
-.fp-season .fp-seasonbtn:hover, .fp-season.open .fp-seasonbtn { background: rgba(250, 200, 0, .2); color: #ffdf4d; }
 .fp-ddmenu button.on { background: rgba(250, 200, 0, .1); }
 .fp-ddmenu button.on b::after { content: ' ✓'; color: var(--you); }
 .fs.fp-empty .fs-view { display: none !important; }
 .fp-empty-note { text-align: center; padding: 48px 24px; display: grid; gap: 10px; justify-items: center; }
 .fp-empty-note h2 { font-size: 26px; }
-.fp-empty-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 8px; }
-@media (max-width: 860px) { .fp-season { order: 2; } .fp-season .fp-seasonbtn { padding: 6px 10px; font-size: 13px; } }
 
 /* Suggestions: embedded Google Form */
 .fp-formlink { display: inline-block; text-decoration: none; }
@@ -249,9 +243,6 @@ label.fp-chip:hover { background: var(--field); }
 
 /* Season toggle under the top bar */
 .fp-sub { align-items: center; }
-.fs .fp-season-seg { padding: 3px; background: rgba(11, 13, 17, .7); }
-.fs .fp-season-seg button { padding: 5px 13px; font-size: 12px; }
-.fs .fp-season-seg button[aria-pressed="true"] { background: rgba(250, 200, 0, .2); color: #ffdf4d; }
 
 /* Footer */
 .fs-foot { text-align: center; border-top: 1px solid var(--glass-line); }
@@ -272,9 +263,6 @@ label.fp-chip:hover { background: var(--field); }
 .fp-dpick.me .nm { color: #ffdf4d; }
 .fp-dpick.out { opacity: .42; }
 .fp-dpick.out .nm { text-decoration: line-through; }
-.fp-alrow { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; margin: 10px 0 14px; }
-.fp-alcard { display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--glass-line); background: rgba(255, 255, 255, .03); font-size: 13px; }
-.fp-alcard.champ { border-color: rgba(250, 200, 0, .7); background: rgba(250, 200, 0, .08); }
 .fp-verdict { display: inline-block; padding: 2px 9px; border-radius: 6px; font-size: 12px; font-weight: 650; background: rgba(255, 255, 255, .06); white-space: nowrap; }
 .fp-verdict.good { background: rgba(63, 185, 120, .18); color: #7ee2a8; }
 .fp-verdict.ok { background: rgba(61, 132, 250, .18); color: #a9c1ff; }
@@ -289,9 +277,6 @@ label.fp-chip:hover { background: var(--field); }
 .fp-dcard { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 8px; border: 1px solid var(--glass-line); background: rgba(255, 255, 255, .03); min-width: 0; }
 .fp-dcard.me { border-color: rgba(250, 200, 0, .6); }
 .fp-dcard-h { display: flex; justify-content: space-between; align-items: center; min-height: 26px; }
-.fp-dslot { display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: var(--color-fg-muted); }
-.fp-dslot input { font: inherit; font-size: 13px; padding: 6px 9px; border-radius: 6px; border: 1px solid var(--glass-line); background: var(--field); color: var(--color-fg); min-width: 0; width: 100%; box-sizing: border-box; }
-.fp-dslot.next input { border-color: rgba(250, 200, 0, .8); box-shadow: 0 0 0 2px rgba(250, 200, 0, .18); }
 [data-draw="al-review"] > .fs-plain-btn { margin: 2px 0 4px; }
 @media (min-width: 900px) { .fp-draft { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
@@ -354,7 +339,6 @@ label.fp-chip:hover { background: var(--field); }
 .fp-quick > div { background: var(--field); border-radius: 6px; }
 .fp-quick dt, .fp-facts span, .fp-avail-sub, .fp-cmp tr.sec td { font-size: 12px; }
 .fp-quick dd { font-size: 15px; }
-.fs-people h3 { margin-bottom: 2px; }
 .fs-ranking-weight { font-size: 11px; color: var(--muted); }
 @media (max-width: 600px) {
   .fs-you-top { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 14px; align-items: start; }
@@ -620,7 +604,6 @@ label.fp-chip:hover { background: var(--field); }
 .fp-you-i.on { background: var(--you); }
 .fs .fp-you input { font-weight: 600; width: 140px; }
 .fp-sub { margin: 0 0 -12px; padding: 0; }
-.fp-season .fp-seasonbtn { border-radius: 6px; }
 @media (max-width: 860px) {
   .fp-bar { padding: 10px 0 0; gap: 8px 12px; background: none; }
   .fp-menu { gap: 2px 16px; margin: 0; padding-bottom: 2px; }
@@ -661,7 +644,7 @@ label.fp-chip:hover { background: var(--field); }
 .fs-bar i { border-radius: 2px; }
 .fp-avgbar::after { top: -3px; bottom: -3px; width: 1px; margin-left: 0; background: var(--ink); opacity: .55; }
 .fs-foot { border-top-color: var(--line); color: var(--ink-3); }
-.fp-quick > div, .fp-facts > div, .fp-slot, .fp-pick, .fp-dpick, .fp-alcard, .fp-dcard, .fp-vs-card, .fp-nots > span, .fp-gate, .fp-chip-n { border-radius: 6px; }
+.fp-quick > div, .fp-facts > div, .fp-slot, .fp-pick, .fp-dpick, .fp-dcard, .fp-vs-card, .fp-nots > span, .fp-gate, .fp-chip-n { border-radius: 6px; }
 .fp-vs-card.blue { background: linear-gradient(var(--panel), var(--panel)); box-shadow: inset 0 3px 0 var(--blue); }
 .fp-vs-card.red { background: linear-gradient(var(--panel), var(--panel)); box-shadow: inset 0 3px 0 var(--red); }
 .fp-slot.total { background: var(--tile); }
@@ -685,7 +668,6 @@ label.fp-chip:hover { background: var(--field); }
 .fp-me { display: grid; gap: 28px; }
 .fp-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px 48px; align-items: end; padding: 28px 0 4px; }
 .fp-hero.dash-skeleton { min-height: 220px; }
-.fp-hero-empty { grid-column: 1 / -1; font-size: 15px; color: var(--ink-2); max-width: 62ch; }
 .fp-hero-l, .fp-hero-r { display: grid; gap: 14px; min-width: 0; }
 .fp-kicker { font-size: 14px; color: var(--ink-2); }
 .fs .fp-hero-name { font-size: clamp(48px, 9vw, 112px); font-weight: 900; font-stretch: 75%; text-transform: uppercase; line-height: .86; letter-spacing: -.01em; overflow-wrap: anywhere; margin: -4px 0 4px; }
@@ -701,7 +683,7 @@ label.fp-chip:hover { background: var(--field); }
 .fp-hero-sub { font-size: 13.5px; color: var(--ink-2); }
 .fp-hero-r .fs-bar { width: 100%; margin-top: 10px; }
 .fp-hero .fp-whyline { margin: 0; font-size: 13.5px; color: var(--ink-2); }
-.fs-hero-l .fp-whylink, .fp-hero .fp-whylink { color: var(--ink); text-decoration-color: var(--you); }
+.fp-hero .fp-whylink { color: var(--ink); text-decoration-color: var(--you); }
 
 /* Three modes as score columns in one panel, split by hairlines */
 #you .fs-modes, #scout .fs-modes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
