@@ -886,5 +886,12 @@
 {"id":"6f42058e2b2f7476","at":1796292084228,"m":"2v2","r":"win","s":[1529,1148],"a":["Luger","AnneClank"],"b":["Roncha","Deadheat3267"],"ra":[1678,254],"rb":[254,1678],"mvp":"Luger"},
 {"id":"af3fbb20be9791ef","at":1796292330910,"m":"2v2","r":"win","s":[1509,866],"a":["Luger","Deadheat3267"],"b":["dguywhoknows","Roncha"],"ra":[1678,2910],"rb":[1678,2056],"mvp":"Luger"},
 {"id":"4ec0f259a334f823","at":1796292586603,"m":"2v2","r":"win","s":[1213,992],"a":["Luger","AnneClank"],"b":["dguywhoknows","Deadheat3267"],"ra":[1706,9785],"rb":[1706,9785],"mvp":"Luger"},
-{"id":"bae4c81f0f7fead5","at":1796292843327,"m":"2v2","r":"win","s":[1429,1186],"a":["Luger","dguywhoknows"],"b":["Deadheat3267","AnneClank"],"ra":[2481,6329],"rb":[6329,2481],"mvp":"Luger"}
+{"id":"bae4c81f0f7fead5","at":1796292843327,"m":"2v2","r":"win","s":[1429,1186],"a":["Luger","dguywhoknows"],"b":["Deadheat3267","AnneClank"],"ra":[2481,6329],"rb":[6329,2481],"mvp":"Luger"},
+{"id":"9f7cc0318a0c641a","at":1796293111999,"m":"2v2","r":"win","s":[1400,1126],"a":["Luger","Deadheat3267"],"b":["dguywhoknows","AnneClank"],"ra":[1678,1690],"rb":[6329,1678],"mvp":"Luger"},
+{"id":"b36e875a486060c5","at":1796293364603,"m":"2v2","r":"loss","s":[1207,1456],"a":["AntPoison","dguywhoknows"],"b":["dragonfire","Luger"],"ra":[7558,4946],"rb":[1323,7558],"mvp":null},
+{"id":"e52426bb247a2c50","at":1796293607572,"m":"2v2","r":"win","s":[1373,1121],"a":["dragonfire","Luger"],"b":["DonBongo","AnneClank"],"ra":[2056,5460],"rb":[5460,9785],"mvp":null},
+{"id":"2751927313d01422","at":1796293736499,"m":"1v1","r":"win","s":[803,628],"a":["AnthonyBPS"],"b":["chocolatte"],"ra":[1114],"rb":[1114],"mvp":"AnthonyBPS"},
+{"id":"fc894c5f2824e342","at":1796293850345,"m":"2v2","r":"win","s":[1474,1375],"a":["AntPoison","dragonfire"],"b":["Luger","AnneClank"],"ra":[254,1678],"rb":[1678,254],"mvp":"AntPoison"},
+{"id":"727f828fa730a740","at":1796294104633,"m":"2v2","r":"loss","s":[1420,1507],"a":["AntPoison","Luger"],"b":["DonBongo","dragonfire"],"ra":[7558,254],"rb":[254,7558],"mvp":null},
+{"id":"7e6a4457dc2e72b9","at":1796294346606,"m":"2v2","r":"win","s":[1554,1068],"a":["Luger","dguywhoknows"],"b":["AnneClank","dragonfire"],"ra":[254,1678],"rb":[254,1678],"mvp":"Luger"}
 ]
