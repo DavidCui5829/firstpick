@@ -186,12 +186,11 @@ section[id], [data-lb] { scroll-margin-top: 110px; }
   <div class="fp-sky" aria-hidden="true"></div>
   <header class="fp-top" id="top">
     <div class="fp-bar">
-      <a class="fp-brand" href="#whereami" aria-label="First Pick home">
+      <a class="fp-brand" href="#home" aria-label="First Pick home">
         <svg viewBox="0 0 64 64" width="28" height="28" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f0f0f"/><path d="M9 15H31V22.5H17.5V49H9Z" fill="#fff"/><path d="M17.5 28.5H24V24.5L31.5 32L24 39.5V35.5H17.5Z" fill="#e8262f"/><path fill="#fff" fill-rule="evenodd" d="M34.5 15H46A10 10 0 0 1 46 35H43V49H34.5ZM43 22.5V27.5H45.5A2.5 2.5 0 0 0 45.5 22.5Z"/></svg>
         <span>First Pick</span>
       </a>
       <nav class="fp-menu" id="fs-nav" aria-label="Sections">
-        <button type="button" data-view="whereami" aria-pressed="false">Where am I?</button>
         <div class="fp-dd">
           <button type="button" class="fp-ddbtn" data-view="rankings" data-views="rankings leaders records" aria-pressed="false" aria-haspopup="true" aria-expanded="false">Rankings<i aria-hidden="true"></i></button>
           <div class="fp-ddmenu" role="menu">
@@ -242,22 +241,25 @@ section[id], [data-lb] { scroll-margin-top: 110px; }
     <p class="fs-muted" id="fp-empty-text">Stats will appear here once the season begins.</p>
   </section>
 
-  <div class="fs-view" id="view-whereami" data-view-panel="whereami" hidden>
-    <section class="fp-where" id="where-am-i">
-      <div class="fp-pagehead"><h2>Where am I?</h2></div>
-      <div class="fp-wa-find">
-        <label for="wa-me">Find yourself</label>
-        <input id="wa-me" type="search" list="fs-names" placeholder="Your FRSim username" autocomplete="off" spellcheck="false">
-        <button type="button" class="fs-plain-btn" id="wa-go">Show me</button>
+  <!-- Home: one clean screen (after statbotics.io and match13.com): headline, one line on OVR, search, two ways in -->
+  <div class="fs-view" id="view-home" data-view-panel="home" hidden>
+    <section class="fp-hero" aria-labelledby="fp-hero-h">
+      <div class="fp-hero-copy">
+        <p class="fp-hero-tag"><i aria-hidden="true"></i>Scouting for FRSim Rebuilt</p>
+        <h1 id="fp-hero-h">Find your <span>first pick</span></h1>
+        <p class="fp-hero-lede">OVR rates every ranked driver from 40 to 99. It counts scoring, defense and feeding, who you played, and tournaments. Newer games count more.</p>
+        <form class="fp-hero-search" id="home-find" role="search" data-suggest-anchor>
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5L20 20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          <label for="home-q" class="fp-sr">Search drivers</label>
+          <input id="home-q" type="search" list="fs-names" placeholder="Search drivers..." autocomplete="off" spellcheck="false">
+          <kbd aria-hidden="true">/</kbd>
+        </form>
+        <div class="fp-hero-acts">
+          <button type="button" class="fp-btn fp-btn-red" data-go="rankings">Explore rankings</button>
+          <button type="button" class="fp-btn fp-btn-ghost" data-go="about">How OVR works</button>
+        </div>
       </div>
-      <div class="fp-wa-you" data-draw="wa-you" data-source="players"></div>
-      <div class="fp-panel fp-wa-panel">
-      <section class="fp-week" data-draw="wa-week" data-source="players" aria-label="This week on the board"></section>
-      <div class="fs-seg fp-wa-modes" role="group" aria-label="Mode" data-draw="wa-modes" data-source="players"></div>
-      <div class="fp-wa-chart" data-draw="ovrscale" data-source="players"></div>
-      <p class="fp-wa-cap" id="ovrscale-cap"></p>
-      <p class="fp-legend" aria-label="OVR colors"><span class="fp-heat h6">95+</span><span class="fp-heat h5">90-94</span><span class="fp-heat h4">85-89</span><span class="fp-heat h3">80-84</span><span class="fp-heat h2">75-79</span><span class="fp-heat h1">Under 75</span><small>Hover or tap a dot to see who it is. Click it, or tap it twice, to open them in Rankings.</small></p>
-      </div>
+      <canvas class="fp-hero-art" data-draw="home-art" aria-hidden="true"></canvas>
     </section>
   </div>
 
@@ -549,7 +551,6 @@ section[id], [data-lb] { scroll-margin-top: 110px; }
       <h2>How it works</h2>
       <p class="fs-muted fp-tip">Click any stat name on the site to see what it means.</p>
       <div class="fs-key fp-how">
-        <div class="fp-how-row"><h3>The scale<small>Every ranked driver as a dot.</small></h3><p class="fs-muted">It has its own page now: <a href="#whereami" class="fp-whylink">Where am I?</a></p></div>
         <div class="fp-how-row"><h3>What a mode OVR is made of<small>The same in 1v1, 2v2 and 3v3.</small></h3><div data-draw="howmix" data-source="meta"></div></div>
         <div class="fp-how-row"><h3>Who you play<small>Each game is judged against what both sides were expected to do.</small></h3><div data-draw="howresults" data-source="meta"></div></div>
         <div class="fp-how-row"><h3>Step by step</h3><div data-draw="howexample" data-source="players"></div></div>
@@ -619,7 +620,7 @@ const FS = window.FS;
 { const ini = document.getElementById('fs-me-i'); if (ini && FS.me) { ini.textContent = FS.me[0].toUpperCase(); ini.classList.add('on'); } }
 // '1 title', '2 titles'
 FS.plural = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
-FS.ME_DRAWS = ['me-note', 'leaders', 'lede', 'wa-you', 'ovrscale', 'lb-overall', 'lb-1v1', 'lb-2v2', 'lb-3v3', 'detail', 't-you', 't-awards', 't-body', 't-detail', 'predict', 'compare', 'alliance', 'rb-sum', 'rb-body', 'rec-body'];
+FS.ME_DRAWS = ['me-note', 'leaders', 'lede', 'lb-overall', 'lb-1v1', 'lb-2v2', 'lb-3v3', 'detail', 't-you', 't-awards', 't-body', 't-detail', 'predict', 'compare', 'alliance', 'rb-sum', 'rb-body', 'rec-body'];
 FS.setMe = (typed) => {
   const lc = (typed || '').trim().toLowerCase();
   const all = [...FS.rows('players').map((p) => p.player), ...FS.rows('tournament').map((t) => t.player), ...FS.rows('excluded').map((s) => s.player)];
@@ -628,14 +629,13 @@ FS.setMe = (typed) => {
   FS.sel = FS.me; FS.tsel = FS.me;
   try { if (FS.me) localStorage.setItem('frsim-me', FS.me); else localStorage.removeItem('frsim-me'); } catch (e) { /* storage blocked */ }
   { const ini = document.getElementById('fs-me-i'); if (ini) { ini.textContent = FS.me ? FS.me[0].toUpperCase() : ''; ini.classList.toggle('on', !!FS.me); } }
-  document.querySelectorAll('#fs-me, #wa-me').forEach((i) => { if (i.value !== FS.me) i.value = FS.me; });
+  document.querySelectorAll('#fs-me').forEach((i) => { if (i.value !== FS.me) i.value = FS.me; });
   document.querySelectorAll('#pa1').forEach((i) => { i.value = FS.me; });
   document.querySelectorAll('#sg-name').forEach((i) => { if (!i.value) i.value = FS.me; });
   // Typing a name and then clicking "Show me" calls this twice (change, then click): the second time has nothing new to draw
   const same = FS.meDrawn === FS.me && FS.rows('players').length > 0;
   FS.meDrawn = FS.me;
   if (!same) for (const d of FS.ME_DRAWS) FS.drawIfSeen(d);
-  if (hit && FS.rows('players').some((p) => p.player === hit) && document.querySelector('[data-view-panel="rankings"]')?.hidden !== false) FS.show('whereami');
 };
 /* Redraw a section now if it is on screen; one on a hidden page waits until that page opens (FS.show). Redrawing every
    board, table and tool at once froze slower phones for a second or more each time you picked your name. */
@@ -1489,14 +1489,6 @@ FS.cardData = (p) => {
 };
 // The card's lettering needs Mona Sans at full weight, narrow and wide, before it is drawn
 FS.cardFonts = () => FS._cardFonts || (FS._cardFonts = document.fonts ? Promise.all(['900 condensed', '900 expanded', '800 expanded', '800', '600', '500'].map((f) => document.fonts.load(f + ' 100px "Mona Sans"'))).catch(() => null) : Promise.resolve());
-FS.cardEl = (p) => {
-  const wrap = document.createElement('div'); wrap.className = 'fp-card'; const b = FPCard.band(p.overall);
-  wrap.style.setProperty('--card', b.main);
-  const cv = document.createElement('canvas'); cv.setAttribute('role', 'img');
-  cv.setAttribute('aria-label', p.player + ' driver card: Overall ' + (p.overall ?? 'not rated') + (p.overallRank ? ', #' + p.overallRank + ' of ' + FS.count : ''));
-  FPCard.draw(cv, FS.cardData(p)); FS.cardFonts().then(() => FPCard.draw(cv, FS.cardData(p)));
-  wrap.append(cv); return wrap;
-};
 /* Save the card as a picture. On a phone that can share files, the share sheet opens instead (straight to Discord). */
 FS.saveCard = async (p, btn) => {
   await FS.cardFonts();
@@ -1504,7 +1496,7 @@ FS.saveCard = async (p, btn) => {
   const blob = await new Promise((r) => cv.toBlob(r, 'image/png')); if (!blob) return;
   const fname = 'first-pick-' + p.player.replace(/[^\w-]+/g, '_') + '.png';
   const file = typeof File === 'function' ? new File([blob], fname, { type: 'image/png' }) : null;
-  if (file && FS.waTouch && navigator.canShare && navigator.canShare({ files: [file] })) {
+  if (file && FS.touch && navigator.canShare && navigator.canShare({ files: [file] })) {
     try { await navigator.share({ files: [file], title: p.player + ' on First Pick', url: FS.driverLink(p.player) }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
   }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname; document.body.append(a); a.click(); a.remove();
@@ -1741,93 +1733,6 @@ FS.accuracy = () => {
 /* Prediction check: after every update, the games played since the previous update are checked against the OVRs the
    site showed at that update. Results come from build/cloud/predict.mjs (window.FP_PRED). */
 dash.draw('datadate', (el) => { const m = FS.meta(); el.textContent = m && m.fullAt ? ', updated ' + new Date(m.fullAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : ''; });
-/* ===== How it works, drawn: each idea is a picture with a short title instead of a paragraph ===== */
-// The scale: every ranked driver as a dot, stacked by OVR, over bands in the colors of the OVR badges
-/* Where am I? works per mode: Overall, or one mode's own OVR and board. The mode tabs sit above the chart. */
-FS.waMode = 'overall';
-FS.WA_MODES = [['overall', 'Overall', null], ['1v1', '1v1', 'm1_'], ['2v2', '2v2', 'm2_'], ['3v3', '3v3', 'm3_']];
-FS.waKey = () => FS.WA_MODES.find(([m]) => m === FS.waMode)[2];
-FS.waVal = (p) => { const k = FS.waKey(); return k ? p[k + 'skill'] : p.overall; };
-FS.waRank = (p) => { const k = FS.waKey(); return k ? p[k + 'rank'] : p.overallRank; };
-FS.waLabel = () => (FS.waMode === 'overall' ? 'Overall' : FS.waMode);
-FS.waRows = () => FS.rows('players').filter((p) => FS.waRank(p) != null && FS.waVal(p) != null).sort((a, b) => FS.waRank(a) - FS.waRank(b));
-dash.draw('wa-modes', (el) => {
-  el.replaceChildren();
-  for (const [m, label] of FS.WA_MODES) {
-    const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.setAttribute('aria-pressed', String(m === FS.waMode));
-    b.addEventListener('click', () => { FS.waMode = m; for (const d of ['wa-modes', 'wa-you', 'ovrscale']) dash.draw(d); });
-    el.append(b);
-  }
-});
-dash.draw('ovrscale', (el) => {
-  el.replaceChildren();
-  const P = FS.waRows();
-  if (!P.length) { el.classList.toggle('dash-skeleton', dash.data('players').status === 'loading'); return; }
-  el.classList.remove('dash-skeleton');
-  const vals = P.map(FS.waVal), label = FS.waLabel();
-  // The axis starts at the 5 below the lowest driver (55 at most), so the dots get the room
-  const lo = Math.min(55, Math.floor(Math.min(...vals) / 5) * 5), hi = 99;
-  const x = (v) => (Math.max(lo, Math.min(hi, v)) - lo) * 100 / (hi - lo);
-  const bins = new Map();
-  // One column per whole number (75.0-75.9 sits just right of the 75 tick), so no column straddles a color cutoff
-  for (const p of P) { const b = Math.floor(FS.waVal(p)) + 0.5; bins.set(b, [...(bins.get(b) || []), p]); }
-  const box = document.createElement('div'); box.className = 'fp-strip';
-  box.style.setProperty('--rows', Math.max(...[...bins.values()].map((l) => l.length)) + 1);
-  // The caption says how many dots there are, so the total is plain at a glance
-  const cap = document.getElementById('ovrscale-cap');
-  if (cap) cap.textContent = FS.waMode === 'overall'
-    ? 'Each dot is one of the ' + P.length + ' drivers with an overall rank, placed by Overall OVR. Drivers without one (under 100 ranked games, or under 75 scored) aren\'t shown.'
-    : 'Each dot is one of the ' + P.length + ' drivers with a ' + label + ' rank, placed by ' + label + ' OVR. A ' + label + ' rank needs ' + window.FP_OVR.MODE_MIN_GAMES + ' ' + label + ' games.';
-  box.setAttribute('role', 'img');
-  box.setAttribute('aria-label', P.length + ' ranked drivers, ' + label + ' OVR from ' + Math.min(...vals) + ' to ' + Math.max(...vals) + '. 75 is average.');
-  const bands = document.createElement('div'); bands.className = 'fp-strip-bands';
-  for (const [a, b, h] of [[lo, 75, 'h1'], [75, 80, 'h2'], [80, 85, 'h3'], [85, 90, 'h4'], [90, 95, 'h5'], [95, hi, 'h6']]) {
-    const s = document.createElement('span'); s.className = 'fp-heat ' + h; s.style.left = x(a) + '%'; s.style.width = (x(b) - x(a)) + '%'; bands.append(s);
-  }
-  const avg = document.createElement('b'); avg.className = 'fp-strip-avg'; avg.style.left = x(75) + '%';
-  const avgTag = document.createElement('small'); avgTag.textContent = 'average'; avg.append(avgTag);
-  box.append(bands, avg);
-  // Built as one fragment: 180-odd dots go into the page in a single step
-  const dots = document.createDocumentFragment();
-  const firstCol = Math.min(...bins.keys());
-  if (!FS.waIntroDone && FS.seen('ovrscale')) { box.classList.add('intro'); FS.waIntroDone = true; }
-  for (const [b, list] of bins) {
-    list.sort((a, c) => (a.player === FS.me) - (c.player === FS.me) || FS.waVal(a) - FS.waVal(c)).forEach((p, i) => {
-      const d = document.createElement('i'); d.style.left = x(b) + '%'; d.style.setProperty('--i', i); d.style.setProperty('--c', b - firstCol); d.style.background = FS.tierColor(FS.waVal(p));
-      d.dataset.player = p.player;
-      if (p.player === FS.me) {
-        d.className = 'me';
-        const t = document.createElement('small'); t.className = 'fp-strip-me'; t.textContent = 'You'; t.style.left = x(b) + '%'; t.style.setProperty('--i', i + 1); dots.append(t);
-      }
-      dots.append(d);
-    });
-  }
-  box.append(dots);
-  const ticks = document.createElement('div'); ticks.className = 'fp-strip-ticks';
-  for (let v = lo; v <= 95; v += 5) { const t = document.createElement('small'); t.style.left = x(v) + '%'; t.textContent = v; ticks.append(t); }
-  { const t = document.createElement('small'); t.style.left = '100%'; t.textContent = hi; ticks.append(t); }
-  const tip = document.createElement('div'); tip.className = 'fp-wa-tip'; tip.hidden = true; tip.setAttribute('role', 'status');
-  box.append(ticks, tip);
-  el.append(box);
-});
-/* Hover a dot: name, rank and OVR in the chosen mode. Click: open that driver in Rankings. On touch, the first tap shows
-   who it is and a second tap on the same dot opens them. */
-FS.waTip = (dot) => {
-  const box = dot.closest('.fp-strip'), tip = box.querySelector('.fp-wa-tip'), p = FS.find(dot.dataset.player);
-  if (!p) return;
-  tip.replaceChildren();
-  const n = document.createElement('b'); n.textContent = p.player + (p.player === FS.me ? ' (you)' : '');
-  const r = document.createElement('span'); const em = FS.medal(document.createElement('em'), FS.waRank(p)); em.textContent = '#' + FS.waRank(p);
-  r.append(FS.waLabel() + ' ', em, ' of ' + FS.waRows().length + ' · ');
-  const o = document.createElement('strong'); o.textContent = FS.waVal(p) + ' OVR'; o.style.color = FS.tierColor(FS.waVal(p)); r.append(o);
-  const h = document.createElement('small'); h.textContent = FS.waTouch ? 'Tap again to open in Rankings' : 'Click to open in Rankings';
-  tip.append(n, r, h); tip.hidden = false; tip.dataset.player = p.player;
-  const bw = box.clientWidth, dl = dot.offsetLeft, tw = tip.offsetWidth;
-  tip.style.left = Math.max(0, Math.min(bw - tw, dl - tw / 2)) + 'px';
-  tip.style.bottom = (box.clientHeight - dot.offsetTop + 10) + 'px';
-  box.querySelectorAll('i.on').forEach((d) => d.classList.remove('on')); dot.classList.add('on');
-};
-FS.waHide = (box) => { const tip = box.querySelector('.fp-wa-tip'); if (tip) tip.hidden = true; box.querySelectorAll('i.on').forEach((d) => d.classList.remove('on')); };
 /* Open a driver in Rankings, on the board of the given mode (Overall by default), with their row in the middle */
 FS.openInRankings = (name, mode = 'overall') => {
   FS.show('rankings');
@@ -1840,103 +1745,82 @@ FS.openInRankings = (name, mode = 'overall') => {
   FS.LBS.forEach(FS.drawIfSeen);
   requestAnimationFrame(() => { const row = document.querySelector('#lb-' + mode + ' tr[data-key="' + encodeURIComponent(name) + '"]'); if (row) row.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
 };
-document.addEventListener('pointerdown', (e) => { FS.waTouch = e.pointerType === 'touch'; }, true);
-/* Cards tilt a little toward the mouse */
-document.addEventListener('pointermove', (e) => {
-  if (e.pointerType !== 'mouse') return;
-  const c = e.target.closest && e.target.closest('.fp-card'); if (!c) return;
-  const r = c.getBoundingClientRect(), px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5;
-  c.style.setProperty('--ry', (px * 14).toFixed(2) + 'deg'); c.style.setProperty('--rx', (-py * 12).toFixed(2) + 'deg');
+// Touch or mouse, for the card's share sheet
+document.addEventListener('pointerdown', (e) => { FS.touch = e.pointerType === 'touch'; }, true);
+
+/* ===== Home: one clean screen, after statbotics.io (a gradient headline, one line on the metric, two buttons) and
+   match13.com (a big search box and a mountain drawn in halftone dots) ===== */
+// The search opens a driver in Rankings: press Enter, or pick a name from the list. Leaving the box opens nothing.
+document.querySelectorAll('#home-find').forEach((form) => {
+  const q = form.querySelector('input');
+  const go = () => { const v = q.value.trim(); if (!v) return; q.value = ''; FS.openLinked(v); };
+  form.addEventListener('submit', (e) => { e.preventDefault(); go(); });
+  // A picked suggestion sends a scripted change event; a real one only means the box lost focus
+  q.addEventListener('change', (e) => { if (!e.isTrusted) go(); });
 });
-document.addEventListener('pointerout', (e) => { const c = e.target.closest && e.target.closest('.fp-card'); if (c && !c.contains(e.relatedTarget)) { c.style.removeProperty('--rx'); c.style.removeProperty('--ry'); } });
-document.addEventListener('pointerover', (e) => { const d = e.target.closest && e.target.closest('.fp-wa-chart .fp-strip > i'); if (d && e.pointerType === 'mouse') FS.waTip(d); });
-document.addEventListener('pointerout', (e) => { const d = e.target.closest && e.target.closest('.fp-wa-chart .fp-strip > i'); if (d && e.pointerType === 'mouse') FS.waHide(d.closest('.fp-strip')); });
-document.addEventListener('click', (e) => {
-  const d = e.target.closest && e.target.closest('.fp-wa-chart .fp-strip > i');
-  const box = document.querySelector('.fp-wa-chart .fp-strip');
-  if (!d) { if (box && FS.waTouch && !e.target.closest('.fp-wa-tip')) FS.waHide(box); return; }
-  const tip = box.querySelector('.fp-wa-tip');
-  if (FS.waTouch && (tip.hidden || tip.dataset.player !== d.dataset.player)) { FS.waTip(d); return; }
-  FS.openInRankings(d.dataset.player, FS.waMode);
-});
-/* Where am I?: your place in one line, this week's change, and the drivers just above and below you */
-dash.draw('wa-you', (el) => {
-  el.replaceChildren();
-  const all = FS.rows('players'); if (!all.length) return;
-  const me = FS.me ? all.find((p) => p.player === FS.me) : null, label = FS.waLabel();
-  if (!FS.me) { const h = document.createElement('p'); h.className = 'fp-wa-hint'; h.textContent = 'Type your FRSim username above to get your driver card and see where you stand.'; el.append(h); return; }
-  if (!me) { el.textContent = 'No ranked driver called "' + FS.me + '". Check the spelling, or look in Tournaments.'; return; }
-  // Your card on the left; it flips in when the name changes
-  const side = document.createElement('div'); side.className = 'fp-wa-cardcol';
-  const card = FS.cardEl(me); if (FS.waCardFor !== me.player) { card.classList.add('flip'); FS.waCardFor = me.player; }
-  side.append(card);
-  const info = document.createElement('div'); info.className = 'fp-wa-info';
-  const acts = document.createElement('div'); acts.className = 'fp-wa-acts';
-  const cp = document.createElement('button'); cp.type = 'button'; cp.className = 'fp-copylink'; cp.textContent = 'Copy link'; cp.addEventListener('click', () => FS.copy(FS.driverLink(me.player), cp));
-  acts.append(FS.cardBtn(me), cp, FS.waOpen(me.player, 'See your full card in Rankings'));
-  const P = FS.waRows(), at = P.findIndex((p) => p.player === me.player);
-  if (at < 0) {
-    const why = FS.waMode === 'overall' ? (FS.shortText(me) || 'not ranked') : 'a ' + label + ' rank needs ' + window.FP_OVR.MODE_MIN_GAMES + ' ' + label + ' games';
-    const t = document.createElement('p'); t.className = 'fp-wa-line'; t.textContent = me.player + ' isn\'t on the ' + label + ' board yet: ' + why + '.';
-    info.append(t, acts); el.append(side, info); return;
+document.querySelectorAll('#view-home [data-go]').forEach((b) => b.addEventListener('click', () => FS.go(b.getAttribute('data-go'))));
+/* The summit: a ridge of dots in FRSim's colors. White where the light hits, blue down the left flank, red down the
+   right, and one yellow dot on the top, the first pick. It rises in from the bottom the first time Home opens. */
+dash.draw('home-art', (cv) => {
+  const W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
+  cv._size = W + 'x' + H;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const s = W < 640 ? 9 : 12;
+  // Smooth value noise, for the texture of the rock
+  const hash = (i, j) => { const h = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return h - Math.floor(h); };
+  const ease = (t) => t * t * (3 - 2 * t);
+  const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), fx = ease(x - i), fy = ease(y - j), a = hash(i, j), b = hash(i + 1, j), c = hash(i, j + 1), d = hash(i + 1, j + 1);
+    return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy; };
+  // The ridge (0 to 1 of the height): a main peak, a shoulder, a far peak and a low hill, a little jagged
+  const PEAKS = [[0.56, 0.8, 0.44], [0.8, 0.58, 0.3], [1.0, 0.5, 0.24], [0.24, 0.3, 0.22]];
+  const ridge = (u) => Math.max(0, ...PEAKS.map(([c, a, w]) => a * Math.max(0, 1 - Math.abs(u - c) / w) ** 1.15)) + 0.016 * Math.sin(u * 41) + 0.011 * Math.sin(u * 97 + 1.7);
+  const dots = []; let top = null;
+  for (let row = 0, y = s / 2; y < H + s; row++, y += s * 0.87) {
+    for (let x = (row % 2) * s / 2; x < W + s; x += s) {
+      const u = x / W, d = (y - H * (1 - ridge(u))) / H;
+      let b = d < 0 ? 0.16 * Math.exp(d * 45) : 0.08 + 0.92 * Math.exp(-d * 3.4);
+      // Lit from the upper left: faces that climb to the right are bright, faces that fall away are in shade
+      if (d >= 0) { const slope = (ridge(u + 0.004) - ridge(u - 0.004)) / 0.008; b *= 0.62 + 0.38 * Math.max(-1, Math.min(1, slope * 0.8)); }
+      b *= 0.55 + 0.55 * noise(x / 60, y / 60) + 0.25 * noise(x / 17, y / 17);
+      // Fades out under the words on the left and toward the bottom of the screen
+      b *= Math.min(1, u / 0.22) * Math.min(1, Math.max(0, (H - y) / (H * 0.3)));
+      const r = Math.min(s * 0.47, s * 0.5 * Math.sqrt(Math.max(0, b)));
+      if (r < 0.7) continue;
+      const side = Math.max(-1, Math.min(1, (u - 0.56) * 2.6)), t = (1 - Math.min(1, b)) * Math.abs(side) * 0.95;
+      const [cr, cg, cb] = side < 0 ? [61, 132, 250] : [241, 68, 69];
+      dots.push([x, y, r, 'rgb(' + Math.round(243 + (cr - 243) * t) + ',' + Math.round(241 + (cg - 241) * t) + ',' + Math.round(236 + (cb - 236) * t) + ')']);
+      if (d >= 0 && (!top || y < top[1])) top = [x, y];
+    }
   }
-  const v = FS.waVal(me), below = P.filter((p) => FS.waVal(p) < v).length;
-  const pct = Math.round(100 * below / Math.max(1, P.length - 1));
-  const t = document.createElement('div'); t.className = 'fp-wa-line';
-  const line = document.createElement('span'); const rk = FS.medal(document.createElement('b'), at + 1); rk.textContent = '#' + (at + 1);
-  const o = document.createElement('b'); o.textContent = v; o.style.color = FS.tierColor(v);
-  line.append(me.player + ' is ', rk, ' of ' + P.length + (FS.waMode === 'overall' ? '' : ' in ' + label) + ' at ', o, ' OVR, ahead of ' + pct + '% of ranked drivers.');
-  t.append(line);
-  // This week's change is tracked for Overall only
-  if (FS.waMode === 'overall' && me.ovrDelta7 != null) { const w = document.createElement('span'); w.className = 'fp-wa-week'; w.append(FS.delta(me.ovrDelta7), ' this week', FS.spark(me.ovrHist)); t.append(w); }
-  // Who you can catch, and who is catching you: the gap is the OVR between you
-  const near = document.createElement('ol'); near.className = 'fp-wa-near'; near.setAttribute('aria-label', 'Drivers around you');
-  for (const p of P.slice(Math.max(0, at - 3), at + 4)) {
-    const li = document.createElement('li'); if (p.player === me.player) li.className = 'me';
-    const r = document.createElement('span'); r.className = 'r'; r.textContent = '#' + FS.waRank(p);
-    const n = document.createElement('button'); n.type = 'button'; n.className = 'n'; n.textContent = p.player; n.addEventListener('click', () => FS.openInRankings(p.player, FS.waMode));
-    if (FS.waMode === 'overall') { const mv = FS.moveBadge(p); if (mv) n.append(' ', mv); }
-    const ov = document.createElement('span'); ov.className = 'o'; ov.textContent = FS.waVal(p); ov.style.color = FS.tierColor(FS.waVal(p));
-    const g = document.createElement('span'); g.className = 'g';
-    const gap = Math.round((FS.waVal(p) - v) * 10) / 10;
-    g.textContent = p.player === me.player ? 'you' : gap > 0 ? '+' + gap + ' to pass' : gap < 0 ? Math.abs(gap) + ' behind you' : 'level';
-    li.append(r, n, ov, g); near.append(li);
-  }
-  info.append(t, near, acts);
-  el.append(side, info);
-});
-/* This week on the board: who is #1, the biggest climb, the biggest OVR gain and who is new. A reason to come back. */
-dash.draw('wa-week', (el) => {
-  el.replaceChildren();
-  const P = FS.rows('players').filter((p) => p.overallRank != null);
-  if (!P.length || !FS.weekBase || !P.some((p) => p.rankDelta7 != null)) { el.hidden = true; return; }
-  el.hidden = false;
-  const since = d3.utcFormat('%b %-d')(new Date(FS.weekBase + 'T00:00:00Z'));
-  const head = document.createElement('h3'); head.textContent = 'This week on the board'; const sm = document.createElement('small'); sm.textContent = 'since ' + since; head.append(' ', sm);
-  const grid = document.createElement('div'); grid.className = 'fp-week-grid';
-  const tile = (label, p, big, sub, cls) => {
-    if (!p) return;
-    const t = document.createElement('button'); t.type = 'button'; t.className = 'fp-week-tile' + (cls ? ' ' + cls : '');
-    const k = document.createElement('span'); k.className = 'k'; k.textContent = label;
-    const n = document.createElement('b'); n.className = 'n'; n.textContent = p.player;
-    const v = document.createElement('span'); v.className = 'v'; v.append(big);
-    const s2 = document.createElement('span'); s2.className = 's'; s2.textContent = sub;
-    t.append(k, n, v, s2); t.addEventListener('click', () => FS.openInRankings(p.player)); grid.append(t);
+  const paint = (p) => {
+    g.clearRect(0, 0, W, H);
+    if (top) { const glow = g.createRadialGradient(top[0], top[1] + H * 0.3, 0, top[0], top[1] + H * 0.3, W * 0.55);
+      glow.addColorStop(0, 'rgba(255, 255, 255, ' + (0.07 * p) + ')'); glow.addColorStop(1, 'rgba(255, 255, 255, 0)'); g.fillStyle = glow; g.fillRect(0, 0, W, H); }
+    for (const [x, y, r, col] of dots) {
+      const k = Math.max(0, Math.min(1, (p - (1 - y / H) * 0.55) / 0.45)); if (!k) continue;
+      g.fillStyle = col; g.beginPath(); g.arc(x, y, r * k, 0, 6.2832); g.fill();
+    }
+    if (top && p > 0.9) {
+      g.save(); g.globalAlpha = (p - 0.9) * 10; g.shadowColor = 'rgba(250, 200, 0, .9)'; g.shadowBlur = 22; g.fillStyle = '#fac800';
+      g.beginPath(); g.arc(top[0], top[1], s * 0.6, 0, 6.2832); g.fill(); g.restore();
+    }
   };
-  const first = P.find((p) => p.overallRank === 1);
-  const took = typeof first.rankDelta7 === 'number' && first.rankDelta7 > 0;
-  tile(took ? 'New #1' : 'Still #1', first, String(first.overall), took ? 'up from #' + (1 + first.rankDelta7) : 'top of the board since ' + since, 'gold');
-  const climbs = P.filter((p) => typeof p.rankDelta7 === 'number' && p.rankDelta7 > 0).sort((a, b) => b.rankDelta7 - a.rankDelta7 || a.overallRank - b.overallRank);
-  if (climbs[0]) tile('Biggest climb', climbs[0], '▲' + climbs[0].rankDelta7, 'now #' + climbs[0].overallRank, 'up');
-  const gains = P.filter((p) => p.ovrDelta7 > 0).sort((a, b) => b.ovrDelta7 - a.ovrDelta7);
-  if (gains[0]) tile('Biggest OVR gain', gains[0], '+' + gains[0].ovrDelta7, 'now ' + gains[0].overall + ' OVR', 'up');
-  const drops = P.filter((p) => typeof p.rankDelta7 === 'number' && p.rankDelta7 < 0).sort((a, b) => a.rankDelta7 - b.rankDelta7 || a.overallRank - b.overallRank);
-  if (drops[0]) tile('Biggest drop', drops[0], '▼' + Math.abs(drops[0].rankDelta7), 'now #' + drops[0].overallRank, 'down');
-  const fresh = P.filter((p) => p.rankDelta7 === 'new').sort((a, b) => a.overallRank - b.overallRank);
-  if (fresh[0]) tile(fresh.length === 1 ? 'New on the board' : fresh.length + ' new on the board', fresh[0], '#' + fresh[0].overallRank, fresh.length === 1 ? 'highest new entry' : 'highest of them', 'new');
-  el.append(head, grid);
+  const run = FS.homeArtRun = {};
+  if (FS.homeArtShown || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) { paint(1); return; }
+  FS.homeArtShown = true;
+  const t0 = performance.now();
+  const step = (now) => { if (FS.homeArtRun !== run) return; const p = Math.min(1, (now - t0) / 1500); paint(1 - (1 - p) ** 3); if (p < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
 });
-FS.waOpen = (name, text) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'fp-whylink'; b.textContent = text; b.addEventListener('click', () => FS.openInRankings(name, FS.waMode)); return b; };
+// Redrawn when its size changes (a resize, or Home opening after another page); the same size keeps the drawing
+if (window.ResizeObserver) document.querySelectorAll('.fp-hero-art').forEach((cv) => {
+  let wait = 0;
+  new ResizeObserver(() => { clearTimeout(wait); wait = setTimeout(() => { if (cv.clientWidth && cv.clientWidth + 'x' + cv.clientHeight !== cv._size) dash.draw('home-art'); }, 80); }).observe(cv);
+});
+
+/* ===== How it works, drawn: each idea is a picture with a short title instead of a paragraph ===== */
 // What a mode OVR is made of: the shares, as recipe bars (60/40 is the owner's spec). Team modes mix in win strength (25%
 // since model 38); with it off every mode has the same recipe, so one row shows it.
 dash.draw('howmix', (el) => {
@@ -3359,12 +3243,6 @@ document.querySelectorAll('.fs-allbtn').forEach((btn) => btn.addEventListener('c
   document.querySelectorAll('.fs').forEach((r) => r.classList.toggle('fs-all', FS.all));
   document.querySelectorAll('.fs-allbtn').forEach((b) => { b.setAttribute('aria-pressed', String(FS.all)); b.textContent = FS.all ? 'Show fewer stats' : 'Show all stats'; });
 }));
-document.querySelectorAll('#wa-me').forEach((inp) => {
-  inp.value = FS.me || '';
-  inp.addEventListener('change', () => FS.setMe(inp.value));
-  inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') FS.setMe(inp.value); });
-  inp.addEventListener('search', () => { if (!inp.value) FS.setMe(''); });
-});
 /* Name suggestions: our own list under every name box, in place of the browser's plain one. Matches sort as exact,
    then starts with, then a word inside the name starts with, then contains; ranked drivers first. Each row shows the
    overall rank and OVR in its band color. Old names find the renamed driver. Works with the keyboard, mouse and touch. */
@@ -3415,7 +3293,8 @@ FS.sgOpen = (input) => {
 };
 FS.sgPlace = () => {
   const g = FS.sg; if (!g.box || g.box.hidden || !g.input) return;
-  const r = g.input.getBoundingClientRect(), w = Math.max(r.width, 260), left = Math.min(r.left, innerWidth - w - 8);
+  // A box inside a styled frame (the Home search pill) lines the list up with the frame
+  const r = (g.input.closest('[data-suggest-anchor]') || g.input).getBoundingClientRect(), w = Math.max(r.width, 260), left = Math.min(r.left, innerWidth - w - 8);
   g.box.style.left = Math.max(8, left) + 'px'; g.box.style.width = Math.min(w, innerWidth - 16) + 'px';
   // Above the box when there is no room below it
   const below = innerHeight - r.bottom, h = Math.min(g.box.scrollHeight, 340);
@@ -3456,7 +3335,7 @@ document.addEventListener('keydown', (e) => {
 }, true);
 addEventListener('resize', FS.sgPlace); addEventListener('scroll', FS.sgPlace, true);
 /* Press / to jump to the search box of the page you are on (as on most sites); Escape leaves it */
-FS.SEARCH_FOR = { whereami: '#wa-me', rankings: '#fs-search', records: '#rec-search', tournaments: '#fs-tsearch', alliance: '#al-board-q' };
+FS.SEARCH_FOR = { home: '#home-q', rankings: '#fs-search', records: '#rec-search', tournaments: '#fs-tsearch', alliance: '#al-board-q' };
 document.addEventListener('keydown', (e) => {
   const typing = e.target.closest && e.target.closest('input, textarea, select, [contenteditable="true"]');
   if (e.key === 'Escape' && typing && typing.type === 'search') { typing.blur(); return; }
@@ -3465,7 +3344,6 @@ document.addEventListener('keydown', (e) => {
   const box = [...document.querySelectorAll(FS.SEARCH_FOR[view] || '#fs-me')].find((x) => x.offsetParent) || document.getElementById('fs-me');
   if (box) { e.preventDefault(); box.focus(); box.select(); }
 });
-document.querySelectorAll('#wa-go').forEach((b) => b.addEventListener('click', () => { const i = document.getElementById('wa-me'); if (i) FS.setMe(i.value); }));
 document.querySelectorAll('#fs-me').forEach((inp) => {
   inp.value = FS.me || '';
   inp.addEventListener('change', () => FS.setMe(inp.value));
@@ -3555,9 +3433,10 @@ if (window.FP_SEASON_EMPTY) {
 {
   const views = [...document.querySelectorAll('[data-view-panel]')].map((s) => s.getAttribute('data-view-panel'));
   const fromLink = (location.hash || '').slice(1);
-  const route = (v) => (v === 'profile' ? 'whereami' : v.startsWith('driver/') ? 'rankings' : v);
+  // Old links to the earlier first pages (profile, Where am I?) land on Home
+  const route = (v) => (v === 'profile' || v === 'whereami' ? 'home' : v.startsWith('driver/') ? 'rankings' : v);
   const linked = (v) => { if (!v.startsWith('driver/')) return null; try { return decodeURIComponent(v.slice(7)); } catch (e) { return null; } };
-  FS.show(views.includes(route(fromLink)) ? route(fromLink) : 'whereami');
+  FS.show(views.includes(route(fromLink)) ? route(fromLink) : 'home');
   // A shared driver link: open their card once the first draw is done
   if (linked(fromLink)) { const p = FS.find(linked(fromLink)); if (p) FS.sel = p.player; FS.linkedDriver = linked(fromLink); }
   window.addEventListener('hashchange', () => {
