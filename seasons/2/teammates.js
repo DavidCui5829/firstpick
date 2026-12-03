@@ -105,7 +105,7 @@
 {"player":"jamie","pick":3,"teammate":"7407mogsall","wins":21,"losses":7,"draws":0,"games":28,"winPct":75},
 {"player":"dragonfire","pick":1,"teammate":"Luger","wins":13,"losses":2,"draws":0,"games":15,"winPct":86.7},
 {"player":"dragonfire","pick":2,"teammate":"nvx","wins":12,"losses":2,"draws":0,"games":14,"winPct":85.7},
-{"player":"dragonfire","pick":3,"teammate":"rex_kb_no_goon","wins":7,"losses":1,"draws":0,"games":8,"winPct":87.5},
+{"player":"dragonfire","pick":3,"teammate":"jake","wins":32,"losses":13,"draws":0,"games":45,"winPct":71.1},
 {"player":"ethanolc","pick":1,"teammate":"Jest_controller","wins":12,"losses":5,"draws":0,"games":17,"winPct":70.6},
 {"player":"ethanolc","pick":2,"teammate":"mason4419","wins":6,"losses":3,"draws":0,"games":9,"winPct":66.7},
 {"player":"ethanolc","pick":3,"teammate":"TheMustang1000","wins":6,"losses":3,"draws":0,"games":9,"winPct":66.7},
