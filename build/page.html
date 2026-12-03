@@ -186,7 +186,7 @@ section[id], [data-lb] { scroll-margin-top: 110px; }
   <header class="fp-top" id="top">
     <div class="fp-bar">
       <a class="fp-brand" href="#home" aria-label="First Pick home">
-        <svg viewBox="0 0 64 64" width="28" height="28" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f0f0f"/><path d="M9 15H31V22.5H17.5V49H9Z" fill="#fff"/><path d="M17.5 28.5H24V24.5L31.5 32L24 39.5V35.5H17.5Z" fill="#f91418"/><path fill="#fff" fill-rule="evenodd" d="M34.5 15H46A10 10 0 0 1 46 35H43V49H34.5ZM43 22.5V27.5H45.5A2.5 2.5 0 0 0 45.5 22.5Z"/></svg>
+        <svg viewBox="0 0 64 64" width="28" height="28" aria-hidden="true"><defs><linearGradient id="fp-mark-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff3a3e"/><stop offset="1" stop-color="#d80c11"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#fp-mark-red)"/><path d="M9 15H31V22.5H17.5V49H9Z" fill="#fff"/><path d="M17.5 28.5H24V24.5L31.5 32L24 39.5V35.5H17.5Z" fill="#0b0b0c"/><path fill="#fff" fill-rule="evenodd" d="M34.5 15H46A10 10 0 0 1 46 35H43V49H34.5ZM43 22.5V27.5H45.5A2.5 2.5 0 0 0 45.5 22.5Z"/></svg>
         <span>First Pick</span>
       </a>
       <nav class="fp-menu" id="fs-nav" aria-label="Sections">
@@ -1587,8 +1587,10 @@ FS.copy = (text, btn) => {
       c.strokeStyle = b.main; c.stroke(); c.restore();
       const L = 84, R = W - 84;
       // Mark, top right
-      c.save(); c.translate(R - 132, 78); c.scale(132 / 64, 132 / 64); rr(c, 0, 0, 64, 64, 14); c.fillStyle = '#0f0f0f'; c.fill();
-      c.fillStyle = '#fff'; c.fill(MARK); c.fill(P, 'evenodd'); c.fillStyle = '#f91418'; c.fill(ARROW); c.restore();
+      // The FP mark on FRSim red, as in the header and the tab icon (Dec 3 2026)
+      c.save(); c.translate(R - 132, 78); c.scale(132 / 64, 132 / 64); rr(c, 0, 0, 64, 64, 14);
+      const red = c.createLinearGradient(0, 0, 0, 64); red.addColorStop(0, '#ff3a3e'); red.addColorStop(1, '#d80c11'); c.fillStyle = red; c.fill();
+      c.fillStyle = '#fff'; c.fill(MARK); c.fill(P, 'evenodd'); c.fillStyle = '#0b0b0c'; c.fill(ARROW); c.restore();
       // Big OVR
       c.textBaseline = 'alphabetic'; c.textAlign = 'left';
       font(c, 900, 330, 'condensed'); c.fillStyle = b.main;
