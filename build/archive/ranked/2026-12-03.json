@@ -893,5 +893,12 @@
 {"id":"2751927313d01422","at":1796293736499,"m":"1v1","r":"win","s":[803,628],"a":["AnthonyBPS"],"b":["chocolatte"],"ra":[1114],"rb":[1114],"mvp":"AnthonyBPS"},
 {"id":"fc894c5f2824e342","at":1796293850345,"m":"2v2","r":"win","s":[1474,1375],"a":["AntPoison","dragonfire"],"b":["Luger","AnneClank"],"ra":[254,1678],"rb":[1678,254],"mvp":"AntPoison"},
 {"id":"727f828fa730a740","at":1796294104633,"m":"2v2","r":"loss","s":[1420,1507],"a":["AntPoison","Luger"],"b":["DonBongo","dragonfire"],"ra":[7558,254],"rb":[254,7558],"mvp":null},
-{"id":"7e6a4457dc2e72b9","at":1796294346606,"m":"2v2","r":"win","s":[1554,1068],"a":["Luger","dguywhoknows"],"b":["AnneClank","dragonfire"],"ra":[254,1678],"rb":[254,1678],"mvp":"Luger"}
+{"id":"7e6a4457dc2e72b9","at":1796294346606,"m":"2v2","r":"win","s":[1554,1068],"a":["Luger","dguywhoknows"],"b":["AnneClank","dragonfire"],"ra":[254,1678],"rb":[254,1678],"mvp":"Luger"},
+{"id":"a2eac00168f8444f","at":1796294613961,"m":"2v2","r":"win","s":[1415,1326],"a":["AntPoison","Luger"],"b":["DonBongo","dguywhoknows"],"ra":[2910,1678],"rb":[2910,1678],"mvp":null},
+{"id":"35ef3728340b5ef3","at":1796294869922,"m":"2v2","r":"loss","s":[1291,1319],"a":["AntPoison","AnneClank"],"b":["dguywhoknows","Luger"],"ra":[2910,2481],"rb":[2481,2910],"mvp":null},
+{"id":"27f9ff3097f7cb5e","at":1796295135544,"m":"2v2","r":"loss","s":[1260,1367],"a":["AntPoison","dragonfire"],"b":["DonBongo","Luger"],"ra":[1690,7558],"rb":[7769,7558],"mvp":null},
+{"id":"5873ed84662aa0b2","at":1796295378175,"m":"2v2","r":"win","s":[1704,1182],"a":["dragonfire","Luger"],"b":["AnneClank","Gl1tch"],"ra":[1678,4414],"rb":[7558,1678],"mvp":null},
+{"id":"5d8c742ae26130c0","at":1796295636850,"m":"2v2","r":"win","s":[1435,1423],"a":["AntPoison","DonBongo"],"b":["dragonfire","Luger"],"ra":[254,1678],"rb":[1678,254],"mvp":null},
+{"id":"2ee9667b8303bcbf","at":1796295880707,"m":"2v2","r":"win","s":[1547,1432],"a":["AntPoison","Luger"],"b":["dragonfire","DonBongo"],"ra":[1678,254],"rb":[1678,254],"mvp":null},
+{"id":"a4f66575d85f307f","at":1796296152042,"m":"2v2","r":"win","s":[1169,1132],"a":["AntPoison","Gl1tch"],"b":["AnneClank","dragonfire"],"ra":[1678,6329],"rb":[1678,6329],"mvp":"AntPoison"}
 ]
