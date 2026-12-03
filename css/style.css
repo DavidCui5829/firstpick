@@ -1206,65 +1206,65 @@ body { background: var(--field); }
   .fp-btn { flex: 1 1 auto; }
 }
 
-/* ===== Fun stats (Dec 2026): on the page itself (no panel), like Home. A big title like Home's headline, four totals
-   that count up, then sections in FRSim's accent colors. Each card: an icon in its color, the #1 on a panel lit in that
-   color with a colored top edge like FRSim's 1st place card, then 2nd to 5th with bars against the #1 that grow in. ===== */
+/* ===== Fun stats, Leaders and Tournament standouts (Dec 2026, made plain on the owner's ask: "more readable, less
+   flare"). One stat card everywhere (FS.statCard): a small grey icon, the title and a plain line, then a ranked list
+   with the #1 a little bigger and its place in FRSim red. Section titles are FRSim's heavy uppercase. No section
+   colors, glows or bars. ===== */
 .fp-fun-head h2 { font-size: clamp(48px, 6vw, 76px); line-height: .9; font-weight: 900; font-stretch: 75%; text-transform: uppercase; }
 .fp-fun-head h2 span { color: var(--logo-red); }
 .fp-fun-head p { margin-top: 10px; font-size: 15px; }
-.fp-fun-totals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 28px 0 8px; }
-.fp-fun-total { position: relative; display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 14px; padding: 18px 20px; border-radius: 16px; overflow: hidden;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--acc) 16%, transparent), transparent 70%), var(--panel); border: 1px solid color-mix(in srgb, var(--acc) 28%, var(--line)); }
+.fp-fun-totals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 26px 0 36px; }
+.fp-fun-total { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 14px; padding: 16px 18px; border-radius: 14px; background: rgba(255, 255, 255, .03); border: 1px solid var(--glass-edge); }
 .fp-fun-total .ic { grid-row: span 2; }
-.fp-fun-total b { font-size: 38px; line-height: 1; font-weight: 900; font-stretch: 75%; font-variant-numeric: tabular-nums; color: var(--ink); }
-.fp-fun-total span:last-child { font-size: 13px; color: var(--ink-2); }
-/* Icons sit in a small rounded square tinted with the card's color */
-.fp-fun .ic, .fp-fun-total .ic { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; flex: none;
-  background: color-mix(in srgb, var(--acc) 16%, transparent); color: var(--acc); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--acc) 30%, transparent); }
-.fp-fun .ic svg, .fp-fun-total .ic svg { width: 22px; height: 22px; }
+.fp-fun-total b { font-size: 32px; line-height: 1; font-weight: 900; font-stretch: 75%; font-variant-numeric: tabular-nums; color: var(--ink); }
+.fp-fun-total span:last-child { font-size: 13px; line-height: 1.35; color: var(--ink-3); }
+/* Icons: grey line icons in a small rounded square */
+.fp-stat .ic, .fp-fun-total .ic { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 10px; background: rgba(255, 255, 255, .06); color: var(--ink-2); }
+.fp-stat .ic svg, .fp-fun-total .ic svg { width: 18px; height: 18px; }
 /* Sections */
-.fp-fun-sec { margin-top: 34px; }
-.fs .fp-fun-sech { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font-size: 28px; line-height: 1; font-weight: 900; font-stretch: 75%; text-transform: uppercase; letter-spacing: .01em; color: var(--ink); }
-.fp-fun-sech::before { content: ""; width: 6px; height: 24px; border-radius: 3px; background: var(--acc); box-shadow: 0 0 14px color-mix(in srgb, var(--acc) 70%, transparent); }
-.fp-fun-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.fp-fun-wrap, .fp-stat-wrap { display: grid; gap: 36px; }
+.fp-stat-sec { display: grid; gap: 14px; min-width: 0; }
+.fp-stat-sec[hidden] { display: none; }
+.fs .fp-sech { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0; font-size: 26px; line-height: 1; font-weight: 900; font-stretch: 75%; text-transform: uppercase; letter-spacing: .01em; color: var(--ink); }
+.fs .fp-sech small { font-size: 13px; font-weight: 500; font-stretch: 100%; text-transform: none; letter-spacing: 0; color: var(--ink-3); }
+.fp-stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; align-items: start; }
+.fp-stat-wrap > .fp-allawards { justify-self: center; }
 /* Cards */
-.fp-fun { display: flex; flex-direction: column; min-width: 0; padding: 18px; border-radius: 18px; background: var(--panel); border: 1px solid var(--line);
-  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
-.fp-fun:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--acc) 45%, var(--line)); box-shadow: 0 18px 40px -22px color-mix(in srgb, var(--acc) 60%, transparent); }
-.fp-fun-h { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
-.fp-fun-h > div { min-width: 0; }
-.fs .fp-fun h4 { margin: 0; font-size: 21px; line-height: 1.05; font-weight: 900; font-stretch: 75%; text-transform: uppercase; letter-spacing: .01em; color: var(--ink); }
-.fs .fp-fun-h p { margin: 3px 0 0; max-width: none; font-size: 12.5px; line-height: 1.35; color: var(--ink-2); }
-.fp-fun-top { position: relative; display: grid; gap: 2px; padding: 14px 16px 14px; border-radius: 12px; overflow: hidden;
-  background: radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--acc) 24%, transparent), transparent 60%), var(--tile); border-top: 3px solid var(--acc); }
-.fp-fun-top .pl { font-size: 24px; line-height: 1; font-weight: 900; font-stretch: 75%; color: var(--acc); }
-.fp-fun-top .pl sup { font-size: .5em; margin-left: 1px; }
-.fp-fun-top .who { font-size: 17px; font-weight: 750; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.fp-fun-top .v { font-size: 44px; line-height: 1; margin-top: 4px; font-weight: 900; font-stretch: 75%; font-variant-numeric: tabular-nums; color: var(--ink); text-shadow: 0 0 24px color-mix(in srgb, var(--acc) 45%, transparent); }
-.fp-fun-top .v small { margin-left: 7px; font-size: 14px; font-weight: 600; font-stretch: 100%; color: var(--ink-2); text-shadow: none; }
-.fp-fun-top .note { margin-top: 2px; font-size: 12.5px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.fp-fun-list { margin: 10px 0 0; padding: 0; list-style: none; }
-.fp-fun-list li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; grid-template-rows: auto 5px; align-items: center; column-gap: 8px; row-gap: 5px; padding: 8px 2px; }
-.fp-fun-list .r { grid-row: span 2; align-self: start; padding-top: 1px; color: var(--ink-3); font-weight: 800; font-variant-numeric: tabular-nums; }
-.fp-fun-list .who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); font-size: 14px; font-weight: 600; }
-.fp-fun-list .v { color: var(--ink-2); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.fp-fun-list .bar { grid-column: 2 / -1; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, .05); overflow: hidden; }
-.fp-fun-list .bar i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, color-mix(in srgb, var(--acc) 55%, transparent), var(--acc));
-  animation: fp-bar-grow .9s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--k, 0) * 70ms + 120ms); }
-@keyframes fp-bar-grow { from { width: 0; } }
-.fp-fun .who i { font-style: normal; color: var(--ink-3); }
-.fp-fun .who button { all: unset; cursor: pointer; }
-.fp-fun .who button:hover, .fp-fun .who button:focus-visible { color: var(--acc); }
-.fp-fun .who button:focus-visible { outline: 2px solid var(--you); outline-offset: 2px; border-radius: 3px; }
-.fp-fun .who .me { color: var(--you) !important; }
-@media (prefers-reduced-motion: reduce) { .fp-fun-list .bar i { animation: none; } .fp-fun, .fp-fun:hover { transform: none; transition: none; } }
+.fp-stat { display: flex; flex-direction: column; min-width: 0; padding: 16px 18px 8px; border-radius: 14px; background: rgba(255, 255, 255, .03); border: 1px solid var(--glass-edge); transition: border-color .15s; }
+.fp-stat:hover { border-color: rgba(255, 255, 255, .16); }
+.fp-stat > header { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid rgba(255, 255, 255, .07); }
+.fp-stat > header > div { min-width: 0; }
+.fs .fp-stat h4 { margin: 0; font-size: 15px; line-height: 1.2; font-weight: 750; letter-spacing: 0; text-transform: none; color: var(--ink); }
+.fs .fp-stat header p { margin: 2px 0 0; max-width: none; font-size: 12.5px; line-height: 1.35; color: var(--ink-3); }
+.fp-stat-none { margin: 12px 0 8px; font-size: 13px; color: var(--ink-3); }
+.fp-stat-list { margin: 0; padding: 0; list-style: none; }
+.fp-stat-list li { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; column-gap: 10px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid rgba(255, 255, 255, .05); }
+.fp-stat-list li:last-child { border-bottom: 0; }
+.fp-stat-list li[hidden] { display: none; }
+.fp-stat-list .r { font-size: 13px; font-weight: 700; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.fp-stat-list .who { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 600; color: var(--ink); }
+.fp-stat-list .v { font-size: 14px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+.fp-stat-list .v small { margin-left: 5px; font-size: 12px; font-weight: 500; color: var(--ink-3); }
+.fp-stat-list .note { grid-column: 2 / -1; margin-top: 3px; font-size: 12px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The #1: a little bigger, its place in FRSim red */
+.fp-stat-list li.first { align-items: center; padding: 13px 0 12px; }
+.fp-stat-list li.first .r { font-size: 17px; font-weight: 900; font-stretch: 75%; color: var(--logo-red); }
+.fp-stat-list li.first .who { font-size: 16px; font-weight: 750; }
+.fp-stat-list li.first .v { font-size: 26px; line-height: 1; font-weight: 900; font-stretch: 75%; }
+.fp-stat-list li.first .v { display: grid; justify-items: end; gap: 3px; }
+.fp-stat .who i { font-style: normal; color: var(--ink-3); }
+.fp-stat .who button { all: unset; cursor: pointer; }
+.fp-stat .who button:hover { text-decoration: underline; text-decoration-color: rgba(255, 255, 255, .35); text-underline-offset: 3px; }
+.fp-stat .who button:focus-visible { outline: 2px solid var(--you); outline-offset: 2px; border-radius: 3px; }
+.fp-stat .who .me { color: var(--you) !important; }
+.fp-stat > .fp-morebtn { align-self: flex-start; margin: 0 0 4px; padding: 8px 0; }
 @media (max-width: 900px) { .fp-fun-totals { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 520px) {
   .fp-fun-totals { gap: 10px; }
   .fp-fun-total { grid-template-columns: 1fr; padding: 14px; row-gap: 6px; }
-  .fp-fun-total .ic { grid-row: auto; width: 34px; height: 34px; }
-  .fp-fun-total b { font-size: 30px; }
-  .fp-fun-grid { grid-template-columns: minmax(0, 1fr); }
+  .fp-fun-total .ic { grid-row: auto; }
+  .fp-fun-total b { font-size: 28px; }
+  .fp-stat-grid { grid-template-columns: minmax(0, 1fr); }
 }
 /* ===== FRSim theme pass (Dec 2026): the last word on colors. Numbers are FRSim's off-white and greys, FRSim's podium
    gold marks the best (95+ and the top 3), yellow marks you. No rainbow, no colored chips. ===== */
@@ -1431,9 +1431,9 @@ body { background: var(--field); }
 /* Fun stats sections fed by the match feed say so under their heading */
 .fs .fp-fun-sech small { margin-left: 4px; font-size: 13px; font-weight: 600; font-stretch: 100%; text-transform: none; letter-spacing: 0; color: var(--ink-3); }
 
-/* ===== A driver's own fun stats on their card (Dec 2026): tiles in the Fun stats colors with an icon, the number, a short
-   line under it and where the driver ranks (gold, silver, bronze for the top 3). The last 20 games show as a strip of
-   wins and losses. A hot streak of 5+ glows. ===== */
+/* ===== A driver's own fun stats on their card (Dec 2026): plain tiles like the Fun stats cards, each with a grey icon,
+   the number, a short line under it and where the driver ranks. The last 20 games show as a strip of wins and
+   losses. ===== */
 .fp-funp { display: grid; gap: 10px; margin-top: 8px; }
 .fp-funp-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .fp-funp-all { font-size: 13px; font-weight: 700; color: var(--ink-2); text-decoration: none; }
@@ -1441,10 +1441,9 @@ body { background: var(--field); }
 .fs .fp-funp > .fs-muted { margin: -4px 0 4px; max-width: none; font-size: 13px; }
 .fp-funp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); gap: 10px; }
 .fp-funp-tile { position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 13px 14px 12px; border-radius: 12px; overflow: hidden;
-  background: radial-gradient(120% 120% at 100% 0%, color-mix(in srgb, var(--acc) 13%, transparent), transparent 60%), rgba(255, 255, 255, .03);
-  border: 1px solid color-mix(in srgb, var(--acc) 22%, var(--line)); }
+  background: rgba(255, 255, 255, .03); border: 1px solid var(--glass-edge); }
 .fp-funp-tile .top { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.fp-funp-tile .ic { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 8px; background: color-mix(in srgb, var(--acc) 18%, transparent); color: var(--acc); }
+.fp-funp-tile .ic { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 8px; background: rgba(255, 255, 255, .06); color: var(--ink-2); }
 .fp-funp-tile .ic svg { width: 15px; height: 15px; }
 .fp-funp-tile .lbl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
 .fp-funp-tile .rk { flex: none; font-size: 12px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
@@ -1452,10 +1451,60 @@ body { background: var(--field); }
 .fp-funp-tile .val { font-size: 30px; line-height: 1; font-weight: 900; font-stretch: 75%; font-variant-numeric: tabular-nums; color: var(--ink); }
 .fp-funp-tile .val small { margin-left: 6px; font-size: 13px; font-weight: 600; font-stretch: 100%; color: var(--ink-2); }
 .fp-funp-tile .sub { font-size: 12px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.fp-funp-tile.blaze { border-color: color-mix(in srgb, var(--acc) 60%, transparent); box-shadow: 0 0 22px -8px var(--acc), inset 0 0 0 1px color-mix(in srgb, var(--acc) 25%, transparent); }
-.fp-funp-tile.blaze .val { color: #ffb37a; text-shadow: 0 0 18px color-mix(in srgb, var(--acc) 70%, transparent); }
+/* A hot streak of 5+ gets a red edge, no glow (plain like Fun stats) */
+.fp-funp-tile.blaze { border-color: color-mix(in srgb, var(--logo-red) 50%, transparent); }
 .fp-form { display: flex; gap: 3px; }
 .fp-form i { flex: 1; max-width: 9px; height: 14px; border-radius: 2px; background: var(--ink-3); }
 .fp-form i.w { background: var(--color-ok); }
 .fp-form i.l { background: var(--red); }
 @media (max-width: 520px) { .fp-funp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .fp-funp-tile .val { font-size: 24px; } }
+
+/* ===== Themed dropdowns (FS.pickUp in page.html, Dec 2026): a pill like the search box with the filter's name, its
+   value and an arrow; the menu looks like the site's own menus. A filter that's on (not "All" or "Any") gets a red
+   edge, so it's clear the list is filtered. ===== */
+.fp-choose { position: relative; display: inline-flex; flex: none; min-width: 0; }
+.fs .fp-choose-native { position: absolute !important; left: 0; top: 0; width: 1px !important; height: 1px !important; padding: 0 !important; border: 0 !important; opacity: 0; pointer-events: none; }
+.fs .fp-choosebtn { display: inline-flex; align-items: center; gap: 7px; height: 38px; max-width: 100%; padding: 0 14px 0 16px; border-radius: 999px; border: 1px solid var(--glass-edge); background: rgba(255, 255, 255, .04); color: var(--ink); font: inherit; font-size: 13.5px; line-height: 1; white-space: nowrap; cursor: pointer; transition: background-color .15s, border-color .15s; }
+.fs .fp-choosebtn:hover, .fs .fp-choose.open .fp-choosebtn { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .18); }
+.fs .fp-choosebtn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.fp-choosebtn .k { font-weight: 550; color: var(--ink-3); }
+.fp-choosebtn b { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
+.fp-choosebtn i { flex: none; width: 6px; height: 6px; margin-left: 4px; border-right: 1.7px solid var(--ink-3); border-bottom: 1.7px solid var(--ink-3); transform: translateY(-2px) rotate(45deg); transition: transform .2s; }
+.fp-choose.open .fp-choosebtn i { transform: translateY(1px) rotate(225deg); }
+.fs .fp-choose.set .fp-choosebtn { border-color: color-mix(in srgb, var(--logo-red) 60%, transparent); background: color-mix(in srgb, var(--logo-red) 12%, transparent); }
+.fp-choose.set .fp-choosebtn .k { color: var(--ink-2); }
+.fp-choose.solo .fp-choosebtn { min-width: 240px; justify-content: space-between; }
+#fp-choosemenu { position: fixed; z-index: 1000; display: flex; flex-direction: column; gap: 1px; max-width: min(560px, calc(100vw - 16px)); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding: 6px; border-radius: 14px; background: #161616; border: 1px solid var(--glass-edge); box-shadow: 0 24px 48px -16px rgba(0, 0, 0, .85); scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .2) transparent; }
+#fp-choosemenu[hidden] { display: none; }
+#fp-choosemenu button { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 18px; min-width: 0; overflow: hidden; text-overflow: ellipsis; padding: 9px 12px; border: 0; border-radius: 8px; background: transparent; color: var(--ink-2); font: inherit; font-size: 14px; font-weight: 550; text-align: left; white-space: nowrap; cursor: pointer; }
+#fp-choosemenu button:hover, #fp-choosemenu button:focus-visible { background: rgba(255, 255, 255, .07); color: var(--ink); outline: none; }
+#fp-choosemenu button.on { color: var(--ink); font-weight: 700; }
+#fp-choosemenu button.on::after { content: ""; flex: none; width: 10px; height: 5px; margin-bottom: 3px; border-left: 2px solid var(--logo-red); border-bottom: 2px solid var(--logo-red); transform: rotate(-45deg); }
+@media (prefers-reduced-motion: no-preference) {
+  #fp-choosemenu:not([hidden]) { animation: fp-pop .16s cubic-bezier(.2, .8, .2, 1) both; transform-origin: top left; }
+  #fp-choosemenu.up:not([hidden]) { transform-origin: bottom left; }
+}
+
+/* ===== Records (Dec 2026): grouped by mode like the tournament board, a line between modes, win % brighter than the
+   record, the All modes group lightly shaded, a place number, and names that open the driver ===== */
+.fs .fp-rectable tr:last-child th:first-child { width: 52px; }
+.fs .fp-rectable .fp-groups th { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); }
+.fp-rectable td.r { color: var(--ink-3); }
+.fp-rectable td.rec { color: var(--ink-2); }
+.fp-rectable td.pct { font-weight: 700; color: var(--ink); }
+.fs .fp-rectable .gs { border-left: 1px solid rgba(255, 255, 255, .08); }
+.fp-rectable td.tot { background: rgba(255, 255, 255, .025); }
+.fp-rec-name { all: unset; cursor: pointer; font-weight: 600; color: var(--ink); }
+.fp-rec-name:hover { text-decoration: underline; text-decoration-color: rgba(255, 255, 255, .35); text-underline-offset: 3px; }
+.fp-rec-name:focus-visible { outline: 2px solid var(--you); outline-offset: 2px; border-radius: 3px; }
+.fp-rectable tr.me .fp-rec-name { color: var(--you); }
+
+/* ===== Tournaments and Records (Dec 2026): the "you" card as a clean glass card like Home's, and the search boxes as
+   pills like Rankings' ===== */
+#view-tournaments #t-you { border-radius: 14px; background: rgba(255, 255, 255, .03); border: 1px solid var(--glass-edge); }
+#view-tournaments #t-you::after { inset: 18px auto 18px -1px; border-radius: 0 3px 3px 0; }
+.fs #fs-tsearch, .fs #rec-search { height: 38px; border-radius: 999px; padding-left: 38px; background: rgba(255, 255, 255, .04) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a8a8a8' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") 14px 50% / 16px no-repeat; border-color: var(--glass-edge); }
+/* Tournament standouts sit under their own big heading: groups get small labels, and the short cards go four to a row */
+.fs .fp-stat-tight .fp-sech { font-size: 12.5px; font-weight: 700; font-stretch: 100%; letter-spacing: .08em; color: var(--ink-2); }
+.fp-stat-tight { gap: 26px; margin-top: 6px; }
+.fp-stat-tight .fp-stat-grid { grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); }

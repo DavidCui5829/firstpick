@@ -9,7 +9,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="First Pick">
   <meta property="og:title" content="First Pick &middot; FRSim scouting">
-  <meta property="og:description" content="OVR ratings, tournament brackets and match predictions for the top FRSim Rebuilt drivers.">
+  <meta property="og:description" content="OVR ratings, rankings, tournaments and match predictions for every ranked FRSim Rebuilt driver.">
   <meta property="og:url" content="https://firstpicks.github.io/">
   <meta property="og:image" content="https://firstpicks.github.io/og.png">
   <meta property="og:image:width" content="1200">
@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=172866aecf">
+  <link rel="stylesheet" href="css/style.css?v=bf2d013d53">
 </head>
 <body>
 <div class="fs">
@@ -185,7 +185,7 @@
   <div class="fs-view" id="view-leaders" data-view-panel="leaders" hidden>
     <section class="fp-pagehead"><div><h2>Leaders</h2><p class="fs-muted">The top three in each stat. Click a name to open them.</p></div></section>
     <section class="fs-head" id="leaders-sec">
-      <div class="fs-awards" data-draw="leaders" data-source="players teammates"></div>
+      <div class="fp-stat-wrap" data-draw="leaders" data-source="players teammates"></div>
     </section>
   </div>
 
@@ -205,7 +205,7 @@
     <section class="fs-head" id="t-awards-sec" data-tsub-panel="standings">
       <h2>Tournament standouts</h2>
       <p class="fs-muted">From the last 3 official tournaments.</p>
-      <div class="fs-awards" data-draw="t-awards" data-source="tournament"></div>
+      <div class="fp-stat-wrap fp-stat-tight" data-draw="t-awards" data-source="tournament"></div>
     </section>
 
     <section class="fs-head" id="t-board" data-tsub-panel="standings">
@@ -305,14 +305,18 @@
     </section>
     <section class="fs-head">
       <div class="fs-scroll">
-        <table class="fs-table" data-source="players" data-row-key="player" data-sort-draw="rec-body">
-          <thead><tr>
-            <th data-field="player">Driver</th>
-            <th class="n" data-field="m1_games">1v1 record</th><th class="n" data-field="m1_winPct">1v1 win %</th>
-            <th class="n" data-field="m2_games">2v2 record</th><th class="n" data-field="m2_winPct">2v2 win %</th>
-            <th class="n" data-field="m3_games">3v3 record</th><th class="n" data-field="m3_winPct">3v3 win %</th>
-            <th class="n" data-field="tot_wins">Total record</th><th class="n" data-field="tot_games">Total games</th><th class="n" data-field="tot_winPct">Total win %</th>
-          </tr></thead>
+        <!-- Grouped by mode like the tournament board: the short column names keep their help through data-help -->
+        <table class="fs-table fp-grouped fp-rectable" data-source="players" data-row-key="player" data-sort-draw="rec-body">
+          <thead>
+            <tr class="fp-groups"><th data-help-done="1" colspan="2"></th><th class="gs" colspan="2" data-help-done="1">1v1</th><th class="gs" colspan="2" data-help-done="1">2v2</th><th class="gs" colspan="2" data-help-done="1">3v3</th><th class="gs tot" colspan="3" data-help-done="1">All modes</th></tr>
+            <tr>
+              <th class="n" data-help-done="1">#</th><th data-field="player">Driver</th>
+              <th class="n gs" data-field="m1_games" data-help-done="1">Record<button type="button" class="fp-q" aria-label="What is 1v1 record?" data-help="1v1 record">?</button></th><th class="n" data-field="m1_winPct" data-help-done="1">Win %<button type="button" class="fp-q" aria-label="What is 1v1 win %?" data-help="1v1 win %">?</button></th>
+              <th class="n gs" data-field="m2_games" data-help-done="1">Record<button type="button" class="fp-q" aria-label="What is 2v2 record?" data-help="2v2 record">?</button></th><th class="n" data-field="m2_winPct" data-help-done="1">Win %<button type="button" class="fp-q" aria-label="What is 2v2 win %?" data-help="2v2 win %">?</button></th>
+              <th class="n gs" data-field="m3_games" data-help-done="1">Record<button type="button" class="fp-q" aria-label="What is 3v3 record?" data-help="3v3 record">?</button></th><th class="n" data-field="m3_winPct" data-help-done="1">Win %<button type="button" class="fp-q" aria-label="What is 3v3 win %?" data-help="3v3 win %">?</button></th>
+              <th class="n gs tot" data-field="tot_wins" data-help-done="1">Record<button type="button" class="fp-q" aria-label="What is Total record?" data-help="Total record">?</button></th><th class="n tot" data-field="tot_games" data-help-done="1">Games<button type="button" class="fp-q" aria-label="What is Total games?" data-help="Total games">?</button></th><th class="n tot" data-field="tot_winPct" data-help-done="1">Win %<button type="button" class="fp-q" aria-label="What is Total win %?" data-help="Total win %">?</button></th>
+            </tr>
+          </thead>
           <tbody data-draw="rec-body" data-source="players"></tbody>
         </table>
       </div>
@@ -470,14 +474,14 @@
   })();
   </script>
   <script src="js/config.js?v=50f825c047"></script>
-  <script src="js/data.js?v=ab4e7424fe"></script>
-  <script src="js/aliases.js?v=cb9350360e"></script>
+  <script src="js/data.js?v=2adf98d68b"></script>
+  <script src="js/aliases.js?v=a26f39c6fc"></script>
   <script src="pipeline/ovr.js?v=6680d29c1a"></script>
   <script src="js/seasons.js?v=05e4796430"></script>
-  <script src="js/predictions.js?v=cbb84bd6e1"></script>
-  <script src="js/feed-stats.js?v=49be1b736e"></script>
+  <script src="js/predictions.js?v=ff4a4d1cd8"></script>
+  <script src="js/feed-stats.js?v=7e341b1384"></script>
   <script src="js/runtime.js?v=7766702bf3"></script>
-  <script src="js/app.js?v=ecf42fb5c6"></script>
+  <script src="js/app.js?v=83bbc5bea0"></script>
   <script>FP_START();</script>
 </body>
 </html>
