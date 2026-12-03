@@ -22,6 +22,16 @@ foreach ($f in 'ovr.js','replay-stats.js','ranked-stats.js','event-ovr.js','scor
 # publishes only index.html, favicon.svg, og.png and its folders) and the tab icon: the FP mark (white, red arrow, black).
 if (Test-Path "$b\og.png") { Copy-Item "$b\og.png" "$root\og.png" -Force }
 New-Item -ItemType Directory -Force "$root\css" | Out-Null
+# The card also goes out under a name with its hash in it (css/card-<hash>.png), and that is the one the page points
+# to: Discord kept showing an old card for og.png even with ?v= on it (Dec 3), and a name that never existed can't be
+# cached anywhere.
+Get-ChildItem "$root\css" -Filter 'card-*.png' -ErrorAction SilentlyContinue | Remove-Item -Force
+$cardName = ''
+if (Test-Path "$b\og.png") {
+  $sha1 = [System.Security.Cryptography.SHA1]::Create()
+  try { $cardName = 'card-' + (-join ($sha1.ComputeHash([System.IO.File]::ReadAllBytes("$b\og.png")) | Select-Object -First 5 | ForEach-Object { $_.ToString('x2') })) + '.png' } finally { $sha1.Dispose() }
+  Copy-Item "$b\og.png" "$root\css\$cardName" -Force
+}
 if (Test-Path "$b\icon-512.png") { Copy-Item "$b\icon-512.png" "$root\css\icon-512.png" -Force }
 [System.IO.File]::WriteAllText("$root\favicon.svg", '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0f0f0f"/><path d="M9 15H31V22.5H17.5V49H9Z" fill="#fff"/><path d="M17.5 28.5H24V24.5L31.5 32L24 39.5V35.5H17.5Z" fill="#f91418"/><path fill="#fff" fill-rule="evenodd" d="M34.5 15H46A10 10 0 0 1 46 35H43V49H34.5ZM43 22.5V27.5H45.5A2.5 2.5 0 0 0 45.5 22.5Z"/></svg>', $enc)
 
@@ -129,11 +139,11 @@ $html = @"
   <meta property="og:title" content="First Pick &middot; FRSim scouting">
   <meta property="og:description" content="OVR ratings, rankings, tournaments and match predictions for every ranked FRSim Rebuilt driver.">
   <meta property="og:url" content="$siteUrl">
-  <meta property="og:image" content="$($siteUrl)og.png?v=$(Ver 'og.png')">
+  <meta property="og:image" content="$($siteUrl)css/$cardName">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="$($siteUrl)og.png?v=$(Ver 'og.png')">
+  <meta name="twitter:image" content="$($siteUrl)css/$cardName">
   <link rel="icon" href="favicon.svg?v=$(Ver 'favicon.svg')" type="image/svg+xml">
   <link rel="icon" href="css/icon-512.png?v=$(Ver 'css\icon-512.png')" type="image/png" sizes="512x512">
   <link rel="apple-touch-icon" href="css/icon-512.png?v=$(Ver 'css\icon-512.png')">
