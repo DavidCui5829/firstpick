@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=202612030523">
+  <link rel="stylesheet" href="css/style.css?v=202612030650">
 </head>
 <body>
 <div class="fs">
@@ -87,9 +87,8 @@
        the interactive map of every ranked driver from the old Where am I? page -->
 
   <div class="fs-view" id="view-home" data-view-panel="home" hidden>
-    <section class="fp-hero" aria-labelledby="fp-hero-h">
+    <section class="fp-home-hero" aria-labelledby="fp-hero-h">
       <div class="fp-hero-copy">
-        <p class="fp-hero-tag"><i aria-hidden="true"></i>Scouting for FRSim Rebuilt</p>
         <h1 id="fp-hero-h">Find your <span>first pick</span></h1>
         <div class="fp-hero-me" data-draw="hero-me" data-source="players"></div>
         <form class="fp-hero-search" id="home-find" role="search" data-suggest-anchor>
@@ -213,7 +212,6 @@
       <h2>Tournament rankings</h2>
       <div class="fs-tools">
         <input id="fs-tsearch" type="search" placeholder="Find a driver" aria-label="Find a tournament driver">
-        <button type="button" class="fs-plain-btn fs-allbtn" aria-pressed="false">Show all stats</button>
       </div>
       <div class="fs-scroll">
         <table class="fs-table fp-grouped" data-source="tournament" data-row-key="player" data-sort-draw="t-body">
@@ -473,16 +471,16 @@
     var C = window.FP_SEASONS = {"current":"2","withData":["1","2"],"seasons":[{"id":"1","name":"Season 1","status":"ended","ranks":"s1","start":null,"ends":null,"ended":"2026-11-28"},{"id":"2","name":"Season 2","status":"live","ranks":"s2","start":"2026-11-28","ends":"2026-12-12","ended":null}]};
     // Seasons are no longer shown apart: every season with data is loaded and js/seasons.js combines them into one ranking
     window.FP_SEASON_SEL = { id: 'all', ids: C.withData, prev: null };
-    C.withData.forEach(function (id) { ['players','robots','teammates','rivals','tournament','events','playerEvents','excluded','eventQuals','eventPlayoffs','meta','history'].forEach(function (s) { document.write('<script src="seasons/' + id + '/' + s + '.js?v=202612030523"><\/script>'); }); });
+    C.withData.forEach(function (id) { ['players','robots','teammates','rivals','tournament','events','playerEvents','excluded','eventQuals','eventPlayoffs','meta','history'].forEach(function (s) { document.write('<script src="seasons/' + id + '/' + s + '.js?v=202612030650"><\/script>'); }); });
   })();
   </script>
-  <script src="js/aliases.js?v=202612030523"></script>
-  <script src="pipeline/ovr.js?v=202612030523"></script>
-  <script src="js/seasons.js?v=202612030523"></script>
-  <script src="js/predictions.js?v=202612030523"></script>
-  <script src="js/config.js?v=202612030523"></script>
-  <script src="js/runtime.js?v=202612030523"></script>
-  <script src="js/app.js?v=202612030523"></script>
+  <script src="js/aliases.js?v=202612030650"></script>
+  <script src="pipeline/ovr.js?v=202612030650"></script>
+  <script src="js/seasons.js?v=202612030650"></script>
+  <script src="js/predictions.js?v=202612030650"></script>
+  <script src="js/config.js?v=202612030650"></script>
+  <script src="js/runtime.js?v=202612030650"></script>
+  <script src="js/app.js?v=202612030650"></script>
   <script>FP_START();</script>
 </body>
 </html>

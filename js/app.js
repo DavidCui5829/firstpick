@@ -752,8 +752,9 @@ FS.hero = (el, p, me) => {
   sub.textContent = (mixed ? 'ranked ' + p.rankedOverall + ' · tournaments ' + p.tourneyScore : 'from ranked games') +
     (me && me.player !== p.player && p.overall != null && me.overall != null ? ' · ' + (p.overall >= me.overall ? '+' : '') + Math.round((p.overall - me.overall) * 10) / 10 + ' vs you' : '');
   big.style.color = FS.tierText(p.overall);
-  r.append(big, rk, sub, FS.avgBar(p.overall, FS.barColor(p, p.overall)));
-  el.append(l, r);
+  // A driver on the Overall board gets the mini map under the head (where they sit among everyone); others keep the bar
+  if (p.overallRank != null) { r.append(big, rk, sub); el.append(l, r, FS.miniMap(p)); }
+  else { r.append(big, rk, sub, FS.avgBar(p.overall, FS.barColor(p, p.overall))); el.append(l, r); }
 };
 /* Partners (blue edge, they're on your alliance), matchups (red edge, the other alliance) and robots, side by side */
 FS.people3 = (p) => {
@@ -1325,14 +1326,20 @@ document.querySelectorAll('#home-find').forEach((form) => {
 document.querySelectorAll('#view-home [data-go]').forEach((b) => b.addEventListener('click', () => FS.go(b.getAttribute('data-go'))));
 /* The map (kept from the old Where am I? page, David's favorite part): every ranked driver as a dot, stacked by OVR over
    bands in the colors of the OVR badges, Overall or one mode. Hover or tap a dot to see who it is; click it, or tap it
-   twice, to open them in Rankings. Your dot is yellow. The dots drop into place the first time the map shows. */
+   twice, to open them in Rankings. Your dot is yellow. FS.strip draws it at any size: the full map on Home, and a mini
+   one under a driver's name in Rankings with that driver's dot ringed and named. */
 FS.waMode = 'overall';
 FS.WA_MODES = [['overall', 'Overall', null], ['1v1', '1v1', 'm1_'], ['2v2', '2v2', 'm2_'], ['3v3', '3v3', 'm3_']];
-FS.waKey = () => FS.WA_MODES.find(([m]) => m === FS.waMode)[2];
-FS.waVal = (p) => { const k = FS.waKey(); return k ? p[k + 'skill'] : p.overall; };
-FS.waRank = (p) => { const k = FS.waKey(); return k ? p[k + 'rank'] : p.overallRank; };
-FS.waLabel = () => (FS.waMode === 'overall' ? 'Overall' : FS.waMode);
-FS.waRows = () => FS.rows('players').filter((p) => FS.waRank(p) != null && FS.waVal(p) != null).sort((a, b) => FS.waRank(a) - FS.waRank(b));
+FS.mKey = (m) => (FS.WA_MODES.find(([x]) => x === m) || FS.WA_MODES[0])[2];
+FS.mVal = (p, m) => { const k = FS.mKey(m); return k ? p[k + 'skill'] : p.overall; };
+FS.mRank = (p, m) => { const k = FS.mKey(m); return k ? p[k + 'rank'] : p.overallRank; };
+FS.mLabel = (m) => (m === 'overall' ? 'Overall' : m);
+FS.mRows = (m) => FS.rows('players').filter((p) => FS.mRank(p, m) != null && FS.mVal(p, m) != null).sort((a, b) => FS.mRank(a, m) - FS.mRank(b, m));
+// The Home map's chosen mode
+FS.waVal = (p) => FS.mVal(p, FS.waMode);
+FS.waRank = (p) => FS.mRank(p, FS.waMode);
+FS.waLabel = () => FS.mLabel(FS.waMode);
+FS.waRows = () => FS.mRows(FS.waMode);
 dash.draw('wa-modes', (el) => {
   el.replaceChildren();
   for (const [m, label] of FS.WA_MODES) {
@@ -1341,20 +1348,20 @@ dash.draw('wa-modes', (el) => {
     el.append(b);
   }
 });
-dash.draw('ovrscale', (el) => {
-  el.replaceChildren();
-  const P = FS.waRows();
-  if (!P.length) { el.classList.toggle('dash-skeleton', dash.data('players').status === 'loading'); return; }
-  el.classList.remove('dash-skeleton');
-  const vals = P.map(FS.waVal), label = FS.waLabel();
+/* One map, W pixels wide. o.mode: which OVR. o.maxH: the tallest it may get. o.focus: a driver to ring and name.
+   o.mini: the small version (smaller ticks, no "average" tag). o.intro: the dots drop into place.
+   It keeps about the same height however many drivers there are: it tries columns from a whole OVR point wide down to a
+   tenth and takes the widest (so the biggest dots) that fits o.maxH. Every width divides the 5-point color bands evenly
+   (5/n of a point), so no column straddles a color cutoff. */
+FS.strip = (width, o = {}) => {
+  const mode = o.mode || 'overall', P = FS.mRows(mode), val = (p) => FS.mVal(p, mode), label = FS.mLabel(mode);
+  if (!P.length) return null;
+  const vals = P.map(val);
   // The axis starts at the 5 below the lowest driver (55 at most), so the dots get the room
   const lo = Math.min(55, Math.floor(Math.min(...vals) / 5) * 5), hi = 99;
   const x = (v) => (Math.max(lo, Math.min(hi, v)) - lo) * 100 / (hi - lo);
-  /* The map keeps about the same height however many drivers there are: it tries columns from a whole OVR point wide
-     down to a tenth, and takes the widest (so the biggest dots) that fits ~450px tall. Every width divides the 5-point
-     color bands evenly (5/n of a point), so no column straddles a color cutoff. */
-  const W = Math.max(280, (el.clientWidth || 640) - 20), MAX_H = 450, WIDTHS = [1, 5 / 6, 5 / 7, 5 / 8, 5 / 9, 0.5, 5 / 12, 5 / 15, 0.25, 0.2, 0.1];
-  const binsFor = (bw) => { const m = new Map(); for (const p of P) { const b = Math.floor(FS.waVal(p) / bw + 1e-9) * bw + bw / 2; m.set(b, [...(m.get(b) || []), p]); } return m; };
+  const W = Math.max(200, (width || 640) - 20), MAX_H = o.maxH || 450, WIDTHS = [1, 5 / 6, 5 / 7, 5 / 8, 5 / 9, 0.5, 5 / 12, 5 / 15, 0.25, 0.2, 0.1];
+  const binsFor = (bw) => { const m = new Map(); for (const p of P) { const b = Math.floor(val(p) / bw + 1e-9) * bw + bw / 2; m.set(b, [...(m.get(b) || []), p]); } return m; };
   let bins, dot, step;
   for (const bw of WIDTHS) {
     bins = binsFor(bw);
@@ -1363,29 +1370,32 @@ dash.draw('ovrscale', (el) => {
     if (tall * step <= MAX_H) break;
     if (bw === WIDTHS[WIDTHS.length - 1]) { step = Math.max(3, MAX_H / tall); dot = Math.max(2.5, step - 1); }
   }
-  const box = document.createElement('div'); box.className = 'fp-strip';
+  const box = document.createElement('div'); box.className = 'fp-strip' + (o.mini ? ' mini' : '') + (o.intro ? ' intro' : '');
+  box.dataset.mode = mode;
   box.style.setProperty('--rows', Math.max(...[...bins.values()].map((l) => l.length)) + 1);
   box.style.setProperty('--dot', dot.toFixed(1) + 'px'); box.style.setProperty('--step', step.toFixed(1) + 'px');
   box.setAttribute('role', 'img');
-  box.setAttribute('aria-label', P.length + ' ranked drivers, ' + label + ' OVR from ' + Math.min(...vals) + ' to ' + Math.max(...vals) + '. 75 is average.');
+  box.setAttribute('aria-label', P.length + ' ranked drivers, ' + label + ' OVR from ' + Math.min(...vals) + ' to ' + Math.max(...vals) + '. 75 is average.' + (o.focus ? ' ' + o.focus + ' is marked.' : ''));
   const bands = document.createElement('div'); bands.className = 'fp-strip-bands';
   for (const [a, b, h] of [[lo, 75, 'h1'], [75, 80, 'h2'], [80, 85, 'h3'], [85, 90, 'h4'], [90, 95, 'h5'], [95, hi, 'h6']]) {
     const s = document.createElement('span'); s.className = 'fp-heat ' + h; s.style.left = x(a) + '%'; s.style.width = (x(b) - x(a)) + '%'; bands.append(s);
   }
   const avg = document.createElement('b'); avg.className = 'fp-strip-avg'; avg.style.left = x(75) + '%';
-  const avgTag = document.createElement('small'); avgTag.textContent = 'average'; avg.append(avgTag);
+  if (!o.mini) { const avgTag = document.createElement('small'); avgTag.textContent = 'average'; avg.append(avgTag); }
   box.append(bands, avg);
-  // Built as one fragment: 180-odd dots go into the page in a single step
-  const dots = document.createDocumentFragment();
-  const firstCol = Math.min(...bins.keys());
-  if (!FS.waIntroDone && FS.seen('ovrscale')) { box.classList.add('intro'); FS.waIntroDone = true; }
+  // Built as one fragment: hundreds of dots go into the page in a single step. You and the marked driver sit on top of
+  // their column, with a label over the dot.
+  const dots = document.createDocumentFragment(), firstCol = Math.min(...bins.keys());
+  const lift = (p) => (p.player === FS.me ? 2 : p.player === o.focus ? 1 : 0);
   for (const [b, list] of bins) {
-    list.sort((a, c) => (a.player === FS.me) - (c.player === FS.me) || FS.waVal(a) - FS.waVal(c)).forEach((p, i) => {
-      const d = document.createElement('i'); d.style.left = x(b) + '%'; d.style.setProperty('--i', i); d.style.setProperty('--c', b - firstCol); d.style.background = FS.tierColor(FS.waVal(p));
+    list.sort((a, c) => lift(a) - lift(c) || val(a) - val(c)).forEach((p, i) => {
+      const d = document.createElement('i'); d.style.left = x(b) + '%'; d.style.setProperty('--i', i); d.style.setProperty('--c', b - firstCol); d.style.background = FS.tierColor(val(p));
       d.dataset.player = p.player;
-      if (p.player === FS.me) {
-        d.className = 'me';
-        const t = document.createElement('small'); t.className = 'fp-strip-me'; t.textContent = 'You'; t.style.left = x(b) + '%'; t.style.setProperty('--i', i + 1); dots.append(t);
+      const isMe = p.player === FS.me, isFocus = p.player === o.focus;
+      if (isMe || isFocus) {
+        d.className = (isMe ? 'me' : '') + (isFocus ? ' focus' : '');
+        const t = document.createElement('small'); t.className = 'fp-strip-me' + (isMe ? '' : ' focus'); t.textContent = isMe ? 'You' : p.player;
+        t.style.left = x(b) + '%'; t.style.setProperty('--i', i + 1); dots.append(t);
       }
       dots.append(d);
     });
@@ -1396,18 +1406,43 @@ dash.draw('ovrscale', (el) => {
   { const t = document.createElement('small'); t.style.left = '100%'; t.textContent = hi; ticks.append(t); }
   const tip = document.createElement('div'); tip.className = 'fp-wa-tip'; tip.hidden = true; tip.setAttribute('role', 'status');
   box.append(ticks, tip);
-  el.append(box);
+  return box;
+};
+dash.draw('ovrscale', (el) => {
+  el.replaceChildren();
+  if (!FS.waRows().length) { el.classList.toggle('dash-skeleton', dash.data('players').status === 'loading'); return; }
+  el.classList.remove('dash-skeleton');
+  const intro = !FS.waIntroDone && FS.seen('ovrscale'); if (intro) FS.waIntroDone = true;
+  el.append(FS.strip(el.clientWidth || 640, { mode: FS.waMode, maxH: 450, intro }));
 });
-/* Hover a dot: name, rank and OVR in the chosen mode. Click: open that driver in Rankings. On touch, the first tap shows
+/* The mini map on a driver's card in Rankings, in place of the old OVR bar: Overall OVR, that driver ringed and named.
+   It needs its width, so it watches its own size: it draws as soon as it has one (also when its page was hidden at
+   first) and again whenever the width changes. */
+FS.miniMap = (p) => {
+  const c = document.createElement('div'); c.className = 'fp-wa-chart fp-mini';
+  c._draw = () => {
+    if (!c.isConnected || !c.clientWidth) return;
+    const s = FS.strip(c.clientWidth, { mode: 'overall', maxH: 170, focus: p.player, mini: true });
+    c.replaceChildren(...(s ? [s] : [])); c._w = c.clientWidth;
+  };
+  if (window.ResizeObserver) {
+    const ro = new ResizeObserver(() => { if (!c.isConnected && c._w) { ro.disconnect(); return; } if (c.clientWidth && c.clientWidth !== c._w) c._draw(); });
+    ro.observe(c);
+  }
+  // Size watching waits for the page to be painted; a plain timer also tries once (it still runs in a background tab)
+  setTimeout(() => { if (!c._w) c._draw(); }, 0);
+  return c;
+};
+/* Hover a dot: name, rank and OVR in that map's mode. Click: open that driver in Rankings. On touch, the first tap shows
    who it is and a second tap on the same dot opens them. */
 FS.waTip = (dot) => {
-  const box = dot.closest('.fp-strip'), tip = box.querySelector('.fp-wa-tip'), p = FS.find(dot.dataset.player);
+  const box = dot.closest('.fp-strip'), mode = box.dataset.mode || 'overall', tip = box.querySelector('.fp-wa-tip'), p = FS.find(dot.dataset.player);
   if (!p) return;
   tip.replaceChildren();
   const n = document.createElement('b'); n.textContent = p.player + (p.player === FS.me ? ' (you)' : '');
-  const r = document.createElement('span'); const em = FS.medal(document.createElement('em'), FS.waRank(p)); em.textContent = '#' + FS.waRank(p);
-  r.append(FS.waLabel() + ' ', em, ' of ' + FS.waRows().length + ' · ');
-  const o = document.createElement('strong'); o.textContent = FS.waVal(p) + ' OVR'; o.style.color = FS.tierText(FS.waVal(p)); r.append(o);
+  const r = document.createElement('span'); const em = FS.medal(document.createElement('em'), FS.mRank(p, mode)); em.textContent = '#' + FS.mRank(p, mode);
+  r.append(FS.mLabel(mode) + ' ', em, ' of ' + FS.mRows(mode).length + ' · ');
+  const o = document.createElement('strong'); o.textContent = FS.mVal(p, mode) + ' OVR'; o.style.color = FS.tierText(FS.mVal(p, mode)); r.append(o);
   const h = document.createElement('small'); h.textContent = FS.touch ? 'Tap again to open in Rankings' : 'Click to open in Rankings';
   tip.append(n, r, h); tip.hidden = false; tip.dataset.player = p.player;
   const bw = box.clientWidth, dl = dot.offsetLeft, tw = tip.offsetWidth;
@@ -1449,14 +1484,17 @@ document.addEventListener('pointerover', (e) => { const d = e.target.closest && 
 document.addEventListener('pointerout', (e) => { const d = e.target.closest && e.target.closest('.fp-wa-chart .fp-strip > i'); if (d && e.pointerType === 'mouse') FS.waHide(d.closest('.fp-strip')); });
 document.addEventListener('click', (e) => {
   const d = e.target.closest && e.target.closest('.fp-wa-chart .fp-strip > i');
-  const box = document.querySelector('.fp-wa-chart .fp-strip');
-  if (!d) { if (box && FS.touch && !e.target.closest('.fp-wa-tip')) FS.waHide(box); return; }
-  const tip = box.querySelector('.fp-wa-tip');
+  // A tap anywhere else closes any open tip (there can be two maps: Home's and a driver card's)
+  if (!d) { if (FS.touch && !e.target.closest('.fp-wa-tip')) document.querySelectorAll('.fp-wa-chart .fp-strip').forEach(FS.waHide); return; }
+  const box = d.closest('.fp-strip'), tip = box.querySelector('.fp-wa-tip');
   if (FS.touch && (tip.hidden || tip.dataset.player !== d.dataset.player)) { FS.waTip(d); return; }
-  FS.openInRankings(d.dataset.player, FS.waMode);
+  FS.openInRankings(d.dataset.player, box.dataset.mode || 'overall');
 });
-// The dot size follows the map's width, so a resized window redraws it (only when the width really changed)
-{ let t = 0, w = 0; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { const c = document.querySelector('.fp-wa-chart'); if (!c || !c.clientWidth || c.clientWidth === w) return; w = c.clientWidth; FS.drawIfSeen('ovrscale'); }, 150); }); }
+// The dot size follows the map's width, so a resized window redraws the Home map when its width really changed (the
+// mini maps watch their own size)
+{ let t = 0, w = 0; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => {
+  const c = document.querySelector('#view-home .fp-wa-chart'); if (c && c.clientWidth && c.clientWidth !== w) { w = c.clientWidth; FS.drawIfSeen('ovrscale'); }
+}, 150); }); }
 
 /* ===== How it works, drawn: each idea is a picture with a short title instead of a paragraph ===== */
 // What a mode OVR is made of: the shares, as recipe bars (60/40 is the owner's spec). Team modes mix in win strength (25%
@@ -2546,8 +2584,8 @@ dash.draw('t-awards', (el) => {
   }
 });
 
-/* Tournament board columns. Only the Tournament OVR shows at first (the rest don't count toward it); "Show all stats"
-   opens the others in labeled groups. [field, label, kind]: kind 'text' is shown as is, 'fmt' with thousands. */
+/* Tournament board columns, all shown, in labeled groups (Tournament OVR first; the rest don't count toward it).
+   [field, label, kind]: kind 'text' is shown as is, 'fmt' with thousands. */
 FS.TCOLS = () => [
   [null, [['tournamentRank', '#'], ['player', 'Driver', 'text'], ['tournamentPower', 'Tournament OVR', 'skill']]],
   ['Events', [...(FS.modern ? [] : [['eventScore', 'Event score']]), ['events', 'Events'], ['titles', 'Titles'], ['finals', 'Finals'], ['top4', 'Top 4'], ['points', 'Points']]],
@@ -2884,11 +2922,6 @@ document.querySelectorAll('table th[data-field]').forEach((th) => {
   const src = th.closest('table').getAttribute('data-source');
   if (FS.HIDE.has(f) && !(f === 'overall' && src === 'players')) th.classList.add('x');
 });
-document.querySelectorAll('.fs-allbtn').forEach((btn) => btn.addEventListener('click', () => {
-  FS.all = !FS.all;
-  document.querySelectorAll('.fs').forEach((r) => r.classList.toggle('fs-all', FS.all));
-  document.querySelectorAll('.fs-allbtn').forEach((b) => { b.setAttribute('aria-pressed', String(FS.all)); b.textContent = FS.all ? 'Show fewer stats' : 'Show all stats'; });
-}));
 /* Name suggestions: our own list under every name box, in place of the browser's plain one. Matches sort as exact,
    then starts with, then a word inside the name starts with, then contains; ranked drivers first. Each row shows the
    overall rank and OVR in its band color. Old names find the renamed driver. Works with the keyboard, mouse and touch. */
