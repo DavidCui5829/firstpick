@@ -909,5 +909,13 @@
 {"id":"d6a3892dfd4fcd31","at":1796297352795,"m":"1v1","r":"win","s":[835,515],"a":["ispanda"],"b":["vibeAfc"],"ra":[1690],"rb":[9496],"mvp":"ispanda"},
 {"id":"12d93aaa1c8265f1","at":1796297555529,"m":"2v2","r":"win","s":[1400,1253],"a":["Jorgeous","AntPoison"],"b":["dragonfire","DonBongo"],"ra":[7558,1690],"rb":[7558,1690],"mvp":"Jorgeous"},
 {"id":"f25c14801baf4ec1","at":1796297805891,"m":"2v2","r":"win","s":[1434,1357],"a":["Jorgeous","dragonfire"],"b":["AntPoison","DonBongo"],"ra":[254,5460],"rb":[254,5460],"mvp":"Jorgeous"},
-{"id":"665d88d4d5b7c5d9","at":1796297859521,"m":"1v1","r":"win","s":[682,562],"a":["ispanda"],"b":["BadOhmen"],"ra":[1706],"rb":[971],"mvp":"ispanda"}
+{"id":"665d88d4d5b7c5d9","at":1796297859521,"m":"1v1","r":"win","s":[682,562],"a":["ispanda"],"b":["BadOhmen"],"ra":[1706],"rb":[971],"mvp":"ispanda"},
+{"id":"ab4526553f01bc0f","at":1796298026084,"m":"2v2","r":"loss","s":[1411,1436],"a":["Jorgeous","AntPoison"],"b":["DonBongo","dragonfire"],"ra":[254,2910],"rb":[2910,254],"mvp":null},
+{"id":"3689f0af5395ea57","at":1796298136298,"m":"1v1","r":"win","s":[921,640],"a":["ispanda"],"b":["BadOhmen"],"ra":[1690],"rb":[1114],"mvp":"ispanda"},
+{"id":"4905e19992e88de7","at":1796298301018,"m":"2v2","r":"win","s":[1320,1245],"a":["Jorgeous","DonBongo"],"b":["dragonfire","AntPoison"],"ra":[1678,7558],"rb":[1678,7558],"mvp":null},
+{"id":"2018031a9128aaad","at":1796298571327,"m":"2v2","r":"loss","s":[1296,1367],"a":["Jorgeous","AntPoison"],"b":["DonBongo","dragonfire"],"ra":[254,2910],"rb":[2910,254],"mvp":null},
+{"id":"f9483b35fca47afa","at":1796298835906,"m":"2v2","r":"win","s":[1520,1424],"a":["Jorgeous","dragonfire"],"b":["AntPoison","DonBongo"],"ra":[254,6329],"rb":[254,7769],"mvp":"Jorgeous"},
+{"id":"d33c4c70a1d62aef","at":1796299063502,"m":"2v2","r":"win","s":[1411,1386],"a":["Jorgeous","AntPoison"],"b":["dragonfire","DonBongo"],"ra":[1678,2910],"rb":[1678,2910],"mvp":"Jorgeous"},
+{"id":"992581cd0aa05452","at":1796299322980,"m":"2v2","r":"win","s":[1388,1289],"a":["Jorgeous","DonBongo"],"b":["AntPoison","dragonfire"],"ra":[1323,7558],"rb":[1323,7558],"mvp":"Jorgeous"},
+{"id":"6f650a75ff346872","at":1796299627441,"m":"2v2","r":"loss","s":[1187,1222],"a":["AntPoison","AnneClank"],"b":["Giraffe","dragonfire"],"ra":[2056,254],"rb":[2056,254],"mvp":null}
 ]
