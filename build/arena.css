@@ -366,14 +366,13 @@ label.fp-chip:hover { background: var(--field); }
 .fp-morebtn { justify-self: start; margin-top: 6px; padding: 4px 0; border: 0; background: none; font: inherit; font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer; }
 .fp-morebtn:hover { color: var(--ink); }
 .fs-awards > .fp-allawards { grid-column: 1 / -1; justify-self: center; }
-.fp-grouped tr.fp-groups { display: none; }
-.fs-all .fp-grouped tr.fp-groups { display: table-row; }
+/* The tournament board always shows every stat, with the column groups over them (no "Show all stats" button) */
+.fp-grouped tr.fp-groups { display: table-row; }
 .fp-grouped tr.fp-groups th { position: static; cursor: default; padding-bottom: 4px; border-bottom: 0; color: var(--ink); font-weight: 650; }
-.fs-all .fp-grouped .gs { border-left: 1px solid var(--line); }
-/* Rank column stays narrow so names start near the left; the tournament board is compact until "Show all stats" */
+.fp-grouped .gs { border-left: 1px solid var(--line); }
+#t-board .fs-table .x { display: table-cell; }
+/* Rank column stays narrow so names start near the left */
 .fs-ranking-table th:first-child, .fp-grouped tr:last-child th:first-child { width: 64px; }
-.fs:not(.fs-all) #t-board .fs-scroll { width: fit-content; max-width: 100%; }
-.fs:not(.fs-all) #t-board .fp-grouped { width: auto; min-width: min(560px, 100%); }
 .fs .fs-plain-btn[aria-pressed="true"] { background: var(--tile); color: var(--ink); border-color: var(--line-hi); }
 /* Opening one card's Details doesn't stretch the cards beside it */
 .fs-modes { align-items: start; }
@@ -903,16 +902,13 @@ body { background: var(--field); }
   .fs #fs-search { width: 100%; max-width: none; }
 }
 
-/* ===== Home (Dec 2026): one clean screen, after statbotics.io and match13.com, in FRSim's own colors (black, white, its
+/* ===== Home (Dec 2026, class fp-home-hero; the driver card head in Rankings is fp-hero): one clean screen, after statbotics.io and match13.com, in FRSim's own colors (black, white, its
    red, yellow for you). Left: a big headline with "first pick" in red, one plain line on OVR, a light search pill and two
    buttons. Right: the interactive map of every ranked driver, kept from the old Where am I? page. ===== */
-.fp-hero { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); align-items: center; gap: 40px 44px; min-height: clamp(520px, calc(100svh - 170px), 820px); padding: 8px 0 40px; }
+.fp-home-hero { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); align-items: center; gap: 40px 44px; min-height: clamp(520px, calc(100svh - 170px), 820px); padding: 8px 0 40px; }
 .fp-hero-copy { min-width: 0; }
-.fs .fp-hero-tag { display: inline-flex; align-items: center; gap: 9px; max-width: none; margin: 0 0 22px; padding: 6px 14px 6px 11px; border-radius: 999px; border: 1px solid var(--glass-edge);
-  background: rgba(22, 22, 22, .7); font-size: 13px; font-weight: 600; color: var(--ink-2); }
-.fp-hero-tag i { width: 7px; height: 7px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 3px rgba(241, 68, 69, .22), 0 0 12px rgba(241, 68, 69, .8); }
-.fs .fp-hero h1 { margin: 0; font-size: clamp(54px, 7.4vw, 104px); line-height: .88; font-weight: 900; font-stretch: 75%; text-transform: uppercase; letter-spacing: 0; color: var(--ink); }
-.fp-hero h1 span { display: inline-block; padding-right: .04em; color: var(--logo-red); }
+.fs .fp-home-hero h1 { margin: 0; font-size: clamp(54px, 7.4vw, 104px); line-height: .88; font-weight: 900; font-stretch: 75%; text-transform: uppercase; letter-spacing: 0; color: var(--ink); }
+.fp-home-hero h1 span { display: inline-block; padding-right: .04em; color: var(--logo-red); }
 .fs .fp-hero-lede { max-width: 470px; margin: 24px 0 30px; font-size: 17px; line-height: 1.55; color: var(--ink-2); }
 .fp-hero-search { display: flex; align-items: center; gap: 12px; width: min(100%, 470px); height: 56px; margin: 0; padding: 0 12px 0 20px; border-radius: 999px; background: var(--ink); color: #505050;
   box-shadow: 0 22px 44px -20px rgba(0, 0, 0, .95), 0 0 0 1px rgba(255, 255, 255, .3); transition: box-shadow .15s; }
@@ -988,7 +984,7 @@ body { background: var(--field); }
 @media (prefers-reduced-motion: reduce) { .fp-strip.intro > i { animation: none; } }
 /* Narrow windows and phones: the words on top, the map underneath */
 @media (max-width: 1000px) {
-  .fp-hero { grid-template-columns: minmax(0, 1fr); min-height: 0; gap: 36px; padding-top: 0; }
+  .fp-home-hero { grid-template-columns: minmax(0, 1fr); min-height: 0; gap: 36px; padding-top: 0; }
   .fs .fp-hero-lede { max-width: 560px; }
 }
 @media (max-width: 640px) {
@@ -1090,3 +1086,18 @@ body { background: var(--field); }
 .fs-table tr.me td:nth-child(2) { color: var(--you); }/* Small text links (why?, how is this worked out?): FRSim grey with a dotted line, off-white on hover. Blue stays for alliances. */
 .fp-whylink { color: var(--ink-2); text-decoration-color: var(--ink-3); }
 .fp-whylink:hover, .fp-whylink:focus-visible { color: var(--ink); text-decoration-color: var(--ink-2); }
+
+/* The mini map under a driver's name in Rankings (in place of the old OVR bar): the Home map, small and full width,
+   with that driver ringed in off-white and named over their dot (you stay yellow) */
+.fp-hero > .fp-mini { grid-column: 1 / -1; min-width: 0; margin-top: 4px; padding-top: 26px; }
+.fp-mini .fp-strip { --base: 30px; margin: 0 8px; }
+.fp-mini .fp-strip-ticks { bottom: 4px; }
+.fp-mini .fp-strip-ticks small { font-size: 10.5px; }
+.fp-mini .fp-strip-bands { height: 5px; bottom: calc(var(--base) - 7px); }
+.fp-mini .fp-strip-bands .fp-heat { height: 5px; }
+.fp-mini .fp-strip-avg { bottom: calc(var(--base) - 7px); }
+.fp-wa-chart .fp-strip > i.focus { z-index: 2; opacity: 1; width: calc(var(--dot) + 6px); height: calc(var(--dot) + 6px); margin-left: calc(var(--dot) / -2 - 3px);
+  box-shadow: 0 0 0 2px var(--field), 0 0 0 3.5px var(--ink), 0 0 14px rgba(234, 232, 227, .5); }
+.fp-wa-chart .fp-strip > i.me.focus { box-shadow: 0 0 0 2px var(--field), 0 0 0 3.5px var(--you), 0 0 14px rgba(244, 206, 35, .7); }
+.fp-wa-chart .fp-strip-me.focus { color: var(--ink); font-weight: 800; white-space: nowrap; }
+.fp-mini .fp-strip-me { bottom: calc(var(--base) + 12px + var(--i) * var(--step)); font-size: 12px; }
