@@ -927,5 +927,13 @@
 {"id":"fe99589b59bb2b8f","at":1796301245618,"m":"2v2","r":"win","s":[1284,1232],"a":["Jorgeous","dragonfire"],"b":["AntPoison","DonBongo"],"ra":[1323,4946],"rb":[4946,1323],"mvp":"Jorgeous"},
 {"id":"556575377cbdce56","at":1796301362063,"m":"1v1","r":"win","s":[880,664],"a":["Queiroz_9484"],"b":["dan_usatowers"],"ra":[7558],"rb":[7558],"mvp":"Queiroz_9484"},
 {"id":"6aecd4ac9c488b9e","at":1796301523807,"m":"2v2","r":"loss","s":[1361,1403],"a":["Jorgeous","AntPoison"],"b":["DonBongo","dragonfire"],"ra":[1678,7558],"rb":[1678,7558],"mvp":null},
-{"id":"77bacb79512850cd","at":1796301583685,"m":"1v1","r":"win","s":[994,841],"a":["Queiroz_9484"],"b":["CLHNB666"],"ra":[254],"rb":[254],"mvp":"Queiroz_9484"}
+{"id":"77bacb79512850cd","at":1796301583685,"m":"1v1","r":"win","s":[994,841],"a":["Queiroz_9484"],"b":["CLHNB666"],"ra":[254],"rb":[254],"mvp":"Queiroz_9484"},
+{"id":"ddb7c534ae62461f","at":1796301806791,"m":"2v2","r":"win","s":[1326,1274],"a":["Jorgeous","DonBongo"],"b":["AntPoison","dragonfire"],"ra":[1678,7769],"rb":[2056,1678],"mvp":"Jorgeous"},
+{"id":"286d3d054efd6502","at":1796302050593,"m":"2v2","r":"win","s":[1453,1269],"a":["Jorgeous","AntPoison"],"b":["dragonfire","DonBongo"],"ra":[1678,2910],"rb":[1678,2910],"mvp":"Jorgeous"},
+{"id":"381fb24eff9dfe0f","at":1796302301324,"m":"2v2","r":"loss","s":[1380,1456],"a":["Jorgeous","dragonfire"],"b":["AntPoison","DonBongo"],"ra":[2910,2056],"rb":[2056,2910],"mvp":null},
+{"id":"e79bde35458ac7bd","at":1796302539475,"m":"2v2","r":"win","s":[1556,1320],"a":["Jorgeous","AntPoison"],"b":["dragonfire","DonBongo"],"ra":[254,7558],"rb":[254,5460],"mvp":"Jorgeous"},
+{"id":"2390435ad6c87e1c","at":1796302805297,"m":"2v2","r":"win","s":[1366,1221],"a":["Jorgeous","DonBongo"],"b":["dragonfire","AntPoison"],"ra":[1323,2910],"rb":[1323,2910],"mvp":"Jorgeous"},
+{"id":"4408774e4b39facf","at":1796303091227,"m":"2v2","r":"win","s":[1421,1318],"a":["Jorgeous","AntPoison"],"b":["dragonfire","DonBongo"],"ra":[254,7769],"rb":[254,7769],"mvp":"Jorgeous"},
+{"id":"2a360385823f38ee","at":1796303262961,"m":"1v1","r":"win","s":[765,650],"a":["SubTomic_1833"],"b":["Giraffe"],"ra":[5460],"rb":[9785],"mvp":"SubTomic_1833"},
+{"id":"45e6e11ac7eda3f5","at":1796303388939,"m":"2v2","r":"win","s":[1442,1427],"a":["AntPoison","DonBongo"],"b":["dragonfire","Jorgeous"],"ra":[7558,5460],"rb":[7558,5460],"mvp":"AntPoison"}
 ]
