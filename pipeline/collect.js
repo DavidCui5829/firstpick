@@ -263,6 +263,8 @@ window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [
       step('scoring drivers');
       // Drivers from earlier seasons who are not on a top board now are scored from their archived games too
       out.players.push(...window.FP_OVR.carriedDrivers(out.players, window.FP_EARLIER || []));
+      // Model 39: everyone else with 100+ ranked games in hand (archive and feed) too
+      out.players.push(...window.FP_OVR.discoveredDrivers(out.players, out.games, window.FP_SEASON_START ? Date.parse(window.FP_SEASON_START + 'T00:00:00Z') : 0, out.excluded || []));
       window.FP_OVR.applyRanked(out.players, out.games, asOf);
       // The archive and the match feed keep every game; only the games read from profiles are saved with the output
       out.games = out.games.filter((g) => !g.archived && !g.fromFeed);

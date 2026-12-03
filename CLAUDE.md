@@ -115,7 +115,17 @@ and EinSteiner3 win more often against the same lineups. Holdout (10 days) error
 right for both, loss 0.3557 -> 0.3650; ranked-board list agreement 75.6% for both, places off 9.7 -> 8.9 (top 27 22). Overall:
 BossCamp 92.0, EinSteiner3 91.4, David 91.1. Tried on model 37 and not shipped (David stayed #1 overall in each): sharpening 2,
 feeding on, `AGE_PENALTY` 0.75, team active/inactive 70/30, `RESULT_SCALE` 55, a per-day level prior. Mode cards show each
-part's share of the mode OVR (45 / 30 / 25 in team modes), as the How page does.
+part's share of the mode OVR (45 / 30 / 25 in team modes), as the How page does. Model 39 (the owner: "score everyone with 100+ games"; xav, 146 games, mostly 1v1, had no row): only
+top-board drivers and earlier seasons' saved drivers were scored, everyone else was only a teammate or opponent. Now every
+player with `DISCOVER_GAMES` 100 ranked games in hand (archive and feed, every season and mode, current names) gets a row
+(`discoveredDrivers`, `discovered: true`, `gamesInHand` for the 100-game rule; records are this season's games in hand; no
+FRSim rating, rank or region; a name on the excluded list stays out). 458 found, 639 ranked (was 181). They don't set the
+scale (`reference` in `rateMode`, the win-strength scale and the age center use the other drivers): counting them lifted
+everyone about 4 points and put David #1; anchored, existing drivers move at most 0.4. Holdout (10 days, model 38 as base)
+identical on the shared games (log loss +0.0001, right 69.9% vs 69.8%), and 7,291 more holdout games become predictable
+(76.4% right); backtest (after-cut of Dec 3, 50 games) 17/19 for both on shared games, 33/37 for model 39 overall. The help
+"?" tagging now scans only what a draw adds (a whole-page scan after every draw cost 0.4 s on a slow phone), and the weekly
+climb and drop tiles count only the top 100.
 
 ## Branches
 - `main` is the live site. A bot commits "Data update" about every 30 minutes. Only workflow and collector-infrastructure

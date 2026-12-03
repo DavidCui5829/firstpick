@@ -984,3 +984,19 @@ test('a game saved without a score takes it from the archive or the feed, lined 
     d: [['c', 'r', 254, 200, 1, null], ['d', 'r', 254, 200, 1, null], ['a', 'b', 254, 500, 1, null], ['b', 'b', 254, 300, 1, null]] }), true);
   assert.deepEqual(f.score, [800, 400]);
 });
+
+test('players with 100+ games in hand get a row (model 39)', () => {
+  const games = [];
+  const at0 = Date.parse('2026-11-20T12:00:00Z'), season = Date.parse('2026-11-28T00:00:00Z');
+  // xav: 60 games before the season and 50 in it (30 won, 20 lost); Few: 99 games; Top is already a driver; Smurf is excluded
+  for (let i = 0; i < 110; i++) games.push({ mode: '1v1', A: ['xav'], B: [i % 2 ? 'Top' : 'Smurf'], y: i >= 60 && i < 90 ? 1 : 0, at: i < 60 ? at0 + i : season + i });
+  for (let i = 0; i < 99; i++) games.push({ mode: '2v2', A: ['Few', 'Top'], B: ['Smurf', 'xav2'], y: 0.5, at: season + i });
+  const rows = OVR.discoveredDrivers([{ player: 'TOP' }], games, season, [{ player: 'smurf' }]);
+  assert.deepEqual(rows.map((r) => r.player), ['xav']);
+  const x = rows[0];
+  assert.equal(x.discovered, true);
+  assert.equal(x.gamesInHand, 110);
+  assert.equal(x.m1_games, 50); assert.equal(x.m1_wins, 30); assert.equal(x.m1_losses, 20);
+  assert.equal(x.m2_games, 0); assert.equal(x.m1_rating, null); assert.equal(x.region, null);
+  assert.equal(x.lastPlayed, '2026-11-28');
+});

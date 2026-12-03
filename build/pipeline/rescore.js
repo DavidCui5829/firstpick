@@ -160,14 +160,16 @@ if (at >= 0) {
   if (!Array.isArray(out.players)) throw new Error('last-full.json has no drivers to re-score');
   const { games: archived } = archiveGames(0, now, out.games || []);
   const { games: all } = withFeed(archived, 0, now);
-  const base = out.players.filter((p) => !p.carried);
+  const base = out.players.filter((p) => !p.carried && !p.discovered);
   base.push(...OVR.carriedDrivers(base, EARLIER.players));
+  const seasonFrom = cur?.start ? day(cur.start) : 0;
   const tfile = path.join(root, 'data', 'tournament.json');
   const tournaments = new Map((fs.existsSync(tfile) ? JSON.parse(fs.readFileSync(tfile, 'utf8').replace(/^﻿/, '') || '[]') : []).map((t) => [t.player, t]));
   for (const d of stale) {
     const asOf = Math.min(day(d) + 864e5, now);
-    const players = JSON.parse(JSON.stringify(base));
-    applyRanked(players, all.filter((g) => g.at < asOf), asOf);
+    const players = JSON.parse(JSON.stringify(base)), before = all.filter((g) => g.at < asOf);
+    players.push(...OVR.discoveredDrivers(players, before, seasonFrom, out.excluded || []));
+    applyRanked(players, before, asOf);
     const snap = {};
     for (const p of players) {
       // Same row as history.ps1; a tournament counts only once it had been played by then
@@ -190,9 +192,12 @@ if (at >= 0) {
   const { games: archived, added } = archiveGames(0, asOf + 1, out.games || []);
   const { games, joined, added: fromFeed } = withFeed(archived, 0, asOf + 1);
   // Earlier rows saved by an older re-score are replaced, then drivers from earlier seasons not on a top board are added
-  out.players = out.players.filter((p) => !p.carried);
+  out.players = out.players.filter((p) => !p.carried && !p.discovered);
   out.players.push(...OVR.carriedDrivers(out.players, EARLIER.players));
+  // Model 39: everyone else with 100+ games in hand too
+  const cur = season.seasons.find((s) => String(s.id) === String(season.current));
+  out.players.push(...OVR.discoveredDrivers(out.players, games, cur?.start ? day(cur.start) : 0, out.excluded || []));
   applyRanked(out.players, games, asOf);
   fs.writeFileSync(outFile, JSON.stringify(out));
-  console.log(`Re-scored ${out.players.length} drivers (${out.players.filter((p) => p.carried).length} from earlier seasons) as of ${out.generatedAt} with model ${OVR.VERSION}: ${games.length} games (${added} from the archive; feed stats on ${joined}, ${fromFeed} more from the feed).`);
+  console.log(`Re-scored ${out.players.length} drivers (${out.players.filter((p) => p.carried).length} from earlier seasons, ${out.players.filter((p) => p.discovered).length} found in the games) as of ${out.generatedAt} with model ${OVR.VERSION}: ${games.length} games (${added} from the archive; feed stats on ${joined}, ${fromFeed} more from the feed).`);
 }

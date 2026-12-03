@@ -129,8 +129,8 @@ dash.draw('me-note', (el) => {
   el.textContent = !FS.me ? ''
     : FS.rows('excluded').some((s) => s.player.toLowerCase() === lc) ? 'Left out as a likely smurf.'
     : inP ? ''
-    : inT ? 'Not in a ranked top 100. See Tournaments.'
-    : 'No top-100 or tournament driver called "' + FS.me + '".';
+    : inT ? 'Fewer than 100 ranked games so far. See Tournaments.'
+    : 'No driver called "' + FS.me + '" with 100+ ranked games.';
 });
 FS.fmt = d3.format(',');
 FS.MODES = [['1v1', 'm1_'], ['2v2', 'm2_'], ['3v3', 'm3_']];
@@ -159,7 +159,8 @@ FS.prep = () => {
   /* Who gets a rank: 100+ ranked games in total, every season and mode added together (names merged after renames) */
   const CAREER = window.FP_CAREER || {};
   for (const p of P) {
-    p.careerGames = Math.max(CAREER[p.player] || 0, MK.reduce((s, k) => s + (p[k + 'games'] || 0), 0));
+    // Players found in the games (model 39) carry their count of games in hand, every season and mode
+    p.careerGames = Math.max(CAREER[p.player] || 0, p.gamesInHand || 0, MK.reduce((s, k) => s + (p[k + 'games'] || 0), 0));
     p.rankable = p.careerGames >= FS.MIN_GAMES;
   }
   const rankableName = (n) => (byName[n] ? byName[n].rankable : (CAREER[n] || 0) >= FS.MIN_GAMES);
@@ -1315,12 +1316,15 @@ dash.draw('wa-week', (el) => {
   const first = P.find((p) => p.overallRank === 1);
   const took = typeof first.rankDelta7 === 'number' && first.rankDelta7 > 0;
   tile(took ? 'New #1' : 'Still #1', first, String(first.overall), took ? 'up from #' + (1 + first.rankDelta7) : 'top of the board since ' + since, 'gold');
-  const climbs = P.filter((p) => typeof p.rankDelta7 === 'number' && p.rankDelta7 > 0).sort((a, b) => b.rankDelta7 - a.rankDelta7 || a.overallRank - b.overallRank);
-  if (climbs[0]) tile('Biggest climb', climbs[0], '▲' + climbs[0].rankDelta7, 'now #' + climbs[0].overallRank, 'up');
+  // Climbs and drops count only in the top 100 (now or a week ago): further down, hundreds of drivers sit within a few
+  // points, so a small OVR change moves someone 200 places and would fill these tiles every week
+  const top100 = (p) => Math.min(p.overallRank, p.overallRank + p.rankDelta7) <= 100;
+  const climbs = P.filter((p) => typeof p.rankDelta7 === 'number' && p.rankDelta7 > 0 && top100(p)).sort((a, b) => b.rankDelta7 - a.rankDelta7 || a.overallRank - b.overallRank);
+  if (climbs[0]) tile('Biggest climb in the top 100', climbs[0], '▲' + climbs[0].rankDelta7, 'now #' + climbs[0].overallRank, 'up');
   const gains = P.filter((p) => p.ovrDelta7 > 0).sort((a, b) => b.ovrDelta7 - a.ovrDelta7);
   if (gains[0]) tile('Biggest OVR gain', gains[0], '+' + gains[0].ovrDelta7, 'now ' + gains[0].overall + ' OVR', 'up');
-  const drops = P.filter((p) => typeof p.rankDelta7 === 'number' && p.rankDelta7 < 0).sort((a, b) => a.rankDelta7 - b.rankDelta7 || a.overallRank - b.overallRank);
-  if (drops[0]) tile('Biggest drop', drops[0], '▼' + Math.abs(drops[0].rankDelta7), 'now #' + drops[0].overallRank, 'down');
+  const drops = P.filter((p) => typeof p.rankDelta7 === 'number' && p.rankDelta7 < 0 && top100(p)).sort((a, b) => a.rankDelta7 - b.rankDelta7 || a.overallRank - b.overallRank);
+  if (drops[0]) tile('Biggest drop in the top 100', drops[0], '▼' + Math.abs(drops[0].rankDelta7), 'now #' + drops[0].overallRank, 'down');
   const fresh = P.filter((p) => p.rankDelta7 === 'new').sort((a, b) => a.overallRank - b.overallRank);
   if (fresh[0]) tile(fresh.length === 1 ? 'New on the board' : fresh.length + ' new on the board', fresh[0], '#' + fresh[0].overallRank, fresh.length === 1 ? 'highest new entry' : 'highest of them', 'new');
   el.append(head, grid);
@@ -1464,7 +1468,7 @@ FS.HELP_LIST = [
   ['Mode stats', 'Inactive', 'Defense: the points you stop. 40% of the mode OVR. Blocks don\'t count. In 1v1, the part above 95 counts double.', ['Inactive contribution']],
   ['Mode stats', 'Defense', 'Points you stop: how far below their usual your opponents score against you. Blocks don\'t count. All of Inactive.', ['Defense OVR']],
   ['Mode stats', 'Feeding', 'Fuel you pass per game, with your robot\'s help taken out. Shown, but it doesn\'t count yet: FRSim has only tracked passing since Dec 1.', []],
-  ['Mode stats', 'Average driver', 'Every mode OVR starts at 75, the average driver. Each step moves it up or down.', []],
+  ['Mode stats', 'Average driver', 'Every mode OVR starts at 75, the average top-100 driver. Each step moves it up or down.', []],
   ['Mode stats', 'Capped', 'OVR stays between 40 and 99, so a little was cut off here.', []],
   ['Mode stats', 'Results', 'OVR gained or lost for winning more or less than expected. Beating a stronger side earns more. A few games count little.', ['Result adjustment']],
   ['Mode stats', 'Win strength', '2v2 and 3v3 only. Who wins, adjusted for teammates and opponents. 75 is average. Winning with a strong teammate counts less. 25% of the mode OVR.', []],
@@ -1538,8 +1542,12 @@ FS.helpFor = (label) => FS.HELP[(label || '').replace(/\s+/g, ' ').trim().replac
 
 /* Tag every stat label on the page so it can be clicked (table headers get a small ? so sorting still works) */
 FS.HELP_SEL = '.fs-big .k, .fs-part > span:first-child, .fs-kv dt, .fp-facts span, .fp-slot > .fs-muted:first-child, .fp-quick dt, th, .fp-wf-l';
-FS.tagHelp = () => {
-  document.querySelectorAll(FS.HELP_SEL).forEach((el) => {
+// Tags help on everything under root (the whole page at start, then only what a draw just added: re-scanning the whole
+// page after every draw cost about 0.4 s on a slow phone once the boards held 600+ drivers)
+FS.tagHelp = (root = document) => {
+  const els = root.querySelectorAll ? [...root.querySelectorAll(FS.HELP_SEL)] : [];
+  if (root.matches && root.matches(FS.HELP_SEL)) els.push(root);
+  els.forEach((el) => {
     if (el.dataset.helpDone) return; el.dataset.helpDone = '1';
     const label = el.tagName === 'TH' ? el.textContent : el.textContent;
     const h = FS.helpFor(label); if (!h) return;
@@ -1576,7 +1584,11 @@ document.addEventListener('keydown', (e) => {
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.fp-help')) { e.preventDefault(); FS.popHelp(e.target); }
 });
 window.addEventListener('scroll', () => FS.closeHelp(), { passive: true });
-new MutationObserver(() => { clearTimeout(FS.helpT); FS.helpT = setTimeout(FS.tagHelp, 30); }).observe(document.querySelector('.fs'), { childList: true, subtree: true });
+FS.helpQ = new Set();
+new MutationObserver((recs) => {
+  for (const r of recs) for (const n of r.addedNodes) if (n.nodeType === 1) FS.helpQ.add(n);
+  clearTimeout(FS.helpT); FS.helpT = setTimeout(() => { const q = [...FS.helpQ]; FS.helpQ.clear(); for (const n of q) if (n.isConnected) FS.tagHelp(n); }, 30);
+}).observe(document.querySelector('.fs'), { childList: true, subtree: true });
 
 /* "How it works": every stat, grouped, from the same list */
 dash.draw('glossary', (el) => {

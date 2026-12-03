@@ -25,6 +25,10 @@ const load = (consts, file, patch) => { let src = file ? fs.readFileSync(file, '
 const E = require(path.join(repo, 'build/pipeline/earlier.js')).earlierSeasons(path.join(repo, 'build'));
 const cn = E.currentName;
 const lastFull = rd(path.join(repo, 'build/pipeline/last-full.json'));
+// Model 39+: players found in the games with 100+ games in hand get a row too (only when the loaded ovr.js has it)
+const seasonJ = rd(path.join(repo, 'build/season.json')), curSeason = seasonJ.seasons.find((s) => String(s.id) === String(seasonJ.current));
+const SEASON_FROM = curSeason?.start ? Date.parse(curSeason.start + 'T00:00:00Z') : 0;
+const addFound = (OVR, players, games) => { if (OVR.discoveredDrivers) players.push(...OVR.discoveredDrivers(players, games, SEASON_FROM, lastFull.excluded || [])); };
 const T0 = Date.parse(lastFull.generatedAt);
 const O = load({});
 const archived = [];
@@ -66,8 +70,9 @@ const recs = [];
 for (const T of cuts) {
   const t = Date.now();
   const games = gamesBefore(OVR, T);
-  const players = JSON.parse(JSON.stringify(lastFull.players)).filter((p) => !p.carried);
+  const players = JSON.parse(JSON.stringify(lastFull.players)).filter((p) => !p.carried && !p.discovered);
   players.push(...OVR.carriedDrivers(players, E.players));
+  addFound(OVR, players, games);
   OVR.applyRanked(players, games, T);
   const by = new Map(players.map((p) => [p.player.toLowerCase(), p]));
   // teammate concentration per mode: share of a driver's team games (before T, last 150) with their most frequent teammate
@@ -117,9 +122,9 @@ for (const T of cuts) {
   console.error('cut', new Date(T).toISOString(), 'games', games.length, 'tests', tests.length, 'records', recs.length, ((Date.now() - t) / 1000).toFixed(0) + 's');
 }
 // list agreement at T0
-const players = JSON.parse(JSON.stringify(lastFull.players)).filter((p) => !p.carried);
+const players = JSON.parse(JSON.stringify(lastFull.players)).filter((p) => !p.carried && !p.discovered);
 players.push(...OVR.carriedDrivers(players, E.players));
-OVR.applyRanked(players, gamesBefore(OVR, T0), T0);
+{ const g0 = gamesBefore(OVR, T0); addFound(OVR, players, g0); OVR.applyRanked(players, g0, T0); }
 const by = new Map(players.map((p) => [p.player.toLowerCase(), p]));
 const val = (n) => by.get(n)?.rankedOverall;
 const L = [...listed.keys()].filter((n) => pool.has(n) && Number.isFinite(val(n)));

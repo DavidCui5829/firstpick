@@ -39,7 +39,7 @@
   // setting here (rankedWeight, WIN_WEIGHT, EXPECT_SHARP, inactiveSplit) and can come back by changing it.
   // 38 (the owner: David shouldn't be #1): win strength is back in 2v2 and 3v3 at 25% (WIN_WEIGHT). David's ranked lead
   // came from team-mode points and defense, while BossCamp and EinSteiner3 win more often against the same lineups.
-  const VERSION = 38;
+  const VERSION = 39;
   const MODES = [['1v1', 'm1_'], ['2v2', 'm2_'], ['3v3', 'm3_']];
   const rankedModeWeights = { '1v1': 1 / 3, '2v2': 1 / 3, '3v3': 1 / 3 };
   // Ranked share of Overall; tournaments get the rest. 0.70 until model 26, 1 (no tournaments) in models 26-36, 0.70 again
@@ -624,8 +624,9 @@
     // Team modes: mix in win strength, on the OVR scale over the drivers rated here
     const share = timing.win ? WIN_WEIGHT[mode] || 0 : 0;
     if (share > 0) {
-      const named = drivers.map((d) => [key(d.name), timing.win.get(key(d.name))]).filter(([, w]) => w);
-      const scale = standardize(named.map(([, w]) => w.theta), 0.05);
+      const named = drivers.map((d) => [key(d.name), timing.win.get(key(d.name)), d]).filter(([, w]) => w);
+      const refNamed = timing.reference ? named.filter(([, , d]) => timing.reference(d)) : named;
+      const scale = standardize((refNamed.length >= 5 ? refNamed : named).map(([, w]) => w.theta), 0.05);
       for (const [name, w] of named) {
         const row = rows.get(name);
         row.winOvr = round(scale(w.theta));
@@ -668,10 +669,10 @@
         if (fit?.points) actions.points = fit.points;
         if (fit?.stops) actions.stops = fit.stops;
         if (fed) actions.feeds = { avg: fed.avg, n: fed.n, weight: fed.weight };
-        return { name: p.player, actions };
+        return { name: p.player, actions, ref: !p.discovered };
       });
       return [k, { model, feeding, rated: rateMode(mode, drivers, modeGames, {
-        asOf, halfLife: RANKED_HALF_LIFE, windows,
+        asOf, halfLife: RANKED_HALF_LIFE, windows, reference: (d) => d.ref,
         expected: model ? (g) => sharpen(model.winChance(g)) : null,
         win: WIN_WEIGHT[mode] > 0 ? winStrength(modeGames, mode, windows, weightOf) : null
       }) }];
@@ -680,9 +681,11 @@
 
   function applyRanked(players, games, asOf = Date.now()) {
     const modes = rankedModes(players, games, asOf);
-    // Each mode's typical age: the median over drivers with a board's worth of games (all rated drivers if none)
+    // Each mode's typical age: the median over drivers with a board's worth of games (all rated drivers if none); players
+    // found in the games (model 39) don't move it, like the rest of the scale
+    const found = new Set(players.filter((p) => p.discovered).map((p) => key(p.player)));
     const ageCenter = Object.fromEntries(MODES.map(([, k]) => {
-      const rated = [...modes[k].rated.values()].filter((r) => r.ovr != null && r.atN);
+      const rated = [...modes[k].rated.entries()].filter(([n, r]) => r.ovr != null && r.atN && !found.has(n)).map(([, r]) => r);
       const board = rated.filter((r) => r.games >= MODE_MIN_GAMES);
       const ages = (board.length ? board : rated).map((r) => ageDays(r.atSum / r.atN, asOf)).filter((d) => d != null).sort((a, b) => a - b);
       return [k, ages.length ? (ages[(ages.length - 1) >> 1] + ages[ages.length >> 1]) / 2 : 0];
@@ -743,8 +746,9 @@
         if (own != null && toward != null) p[k + 'skill'] = round(bounded(own + BORROW[mode] * (toward - own)));
       }
     }
-    // Drivers from earlier seasons (carriedDrivers): last played is their newest game in hand, which can be this season's
-    const carried = new Map(players.filter((p) => p.carried).map((p) => [key(p.player), p]));
+    // Drivers from earlier seasons (carriedDrivers) and players found in the games (discoveredDrivers): last played is their
+    // newest game in hand, which can be this season's
+    const carried = new Map(players.filter((p) => p.carried || p.discovered).map((p) => [key(p.player), p]));
     if (carried.size) {
       for (const g of games) for (const n of [...(g.A || []), ...(g.B || [])]) {
         const p = carried.get(key(n));
@@ -876,10 +880,43 @@
     return out;
   }
 
+  // Model 39 (the owner: "score everyone with 100+ games"): only top-board drivers and earlier seasons' saved drivers had a
+  // row, so a player under the boards (xav: 146 games, mostly 1v1) showed up only as a teammate or opponent. Everyone with
+  // DISCOVER_GAMES ranked games in hand (archive and feed, every season and mode, current names) now gets a row and is
+  // scored like any driver. They were already in every fit as teammates and opponents; they don't set the scale (75 is
+  // still the average top-board driver, rateMode's reference), or 458 mostly weaker players would lift everyone about 4
+  // points and squeeze the top against 99. gamesInHand counts them all for the 100-game rule; the records count this season's games in
+  // hand (from `from`). They have no profile, so no FRSim rating, rank or region, and no smurf check: a name on the
+  // excluded list stays out.
+  const DISCOVER_GAMES = 100;
+  function discoveredDrivers(players, games, from = 0, excluded = []) {
+    const skip = new Set([...players.map((p) => key(p.player)), ...excluded.map((x) => key(String(x.player || x)))]);
+    const per = new Map();
+    for (const g of games) {
+      if (!g || !MODES.some(([m]) => m === g.mode)) continue;
+      const k = 'm' + g.mode[0] + '_';
+      for (const [side, won] of [[g.A || [], g.y], [g.B || [], 1 - g.y]]) for (const n of side) {
+        if (!n || typeof n !== 'string' || skip.has(key(n))) continue;
+        let r = per.get(key(n));
+        if (!r) { r = { player: n, n: 0, last: 0, rec: {} }; for (const [, mk] of MODES) r.rec[mk] = [0, 0, 0]; per.set(key(n), r); }
+        r.n++; if (g.at > r.last) r.last = g.at;
+        if (g.at >= from) r.rec[k][won === 1 ? 0 : won === 0 ? 1 : 2]++;
+      }
+    }
+    const out = [];
+    for (const r of per.values()) {
+      if (r.n < DISCOVER_GAMES) continue;
+      const row = { player: r.player, was: null, region: null, lastPlayed: r.last ? new Date(r.last).toISOString().slice(0, 10) : null, discovered: true, gamesInHand: r.n };
+      for (const [, k] of MODES) { const [w, l, d] = r.rec[k]; Object.assign(row, { [k + 'rating']: null, [k + 'wins']: w, [k + 'losses']: l, [k + 'draws']: d, [k + 'games']: w + l + d }); }
+      out.push(row);
+    }
+    return out.sort((a, b) => b.gamesInHand - a.gamesInHand);
+  }
+
   const api = { VERSION, MODES, rankedModeWeights, MISSING_KEEP, MODE_PULL, BORROW, LOW_TARGET, AGE_PENALTY, AGE_CAP, ageAdjustment, rankedWeight, TOURNAMENT_PRIOR, TOURNAMENT_PULL, tournamentShare, RANKED_HALF_LIFE, TOURNAMENT_HALF_LIFE, RANKED_WINDOW,
     PART_PULL, FEED_PULL, RESULT_PULL, CLIP, MODE_MIN_GAMES, modeGames, OVERALL_MIN_GAMES, scoredGames, recentWindows, scoringOverall,
     actionShares, inactiveSplit, actionWeights, observed, validScore, completeGame, archiveGame, feedGame, fillScore, attachFeedStats, likelyRanked, REMATCH_MINUTES, robotId, scoreRows, scoringModel,
-    feedingModel, rateMode, applyRanked, carriedDrivers, WIN_WEIGHT, EXPECT_SHARP, sharpen, XDEF_RHO, XDEF_PULL, ELITE_DEF, eliteInactive,
+    feedingModel, rateMode, applyRanked, carriedDrivers, discoveredDrivers, DISCOVER_GAMES, WIN_WEIGHT, EXPECT_SHARP, sharpen, XDEF_RHO, XDEF_PULL, ELITE_DEF, eliteInactive,
     rankPositions, rankedOverall, modeCounts, playedLevel, overall, tournamentBlend, archivedScale, weighted, round, recency };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else globalThis.FP_OVR = api;
