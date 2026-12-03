@@ -775,16 +775,68 @@ FS.rank = (rating, board, seasonId) => {
   return [name + ' ' + ['I', 'II', 'III'][step % 3], color];
 };
 FS.conf = (g) => (!g ? 'None' : g >= 150 ? 'High' : g >= 50 ? 'Medium' : 'Low');
+// [section, icon, title, what it counts, value per driver, how a row reads ({ value, unit, note })]
 FS.LEADERS = [
-  ['Longest win streak', 'Most wins in a row, any mode.', (p) => Math.max(p.m1_bestStreak || 0, p.m2_bestStreak || 0, p.m3_bestStreak || 0), (p, v) => v + ' straight'],
-  ['Highest peak rating', 'Highest rating ever, any mode.', (p) => Math.max(p.m1_peak || 0, p.m2_peak || 0, p.m3_peak || 0), (p, v) => FS.fmt(v)],
-  ['Head-to-head kings', '1v1 win rate against other top drivers, 10+ games.', (p) => ((p.m1_h2hWins || 0) + (p.m1_h2hLosses || 0) >= 10 ? Math.round(1000 * p.m1_h2hWins / (p.m1_h2hWins + p.m1_h2hLosses)) / 10 : null), (p, v) => v + '% · ' + p.m1_h2hWins + '-' + p.m1_h2hLosses],
-  ['Biggest margins', 'Biggest average winning margin in 1v1.', (p) => (p.m1_marginGames >= 8 ? p.m1_avgMargin : null), (p, v) => '+' + v + '% of points'],
-  ['Hottest right now', '1v1 rating gained over the last 20 games.', (p) => p.m1_trend, (p, v) => (v > 0 ? '+' : '') + v],
+  ['win', 'zap', 'Longest win streak', 'Most wins in a row, any mode.', (p) => Math.max(p.m1_bestStreak || 0, p.m2_bestStreak || 0, p.m3_bestStreak || 0), (p, v) => ({ value: v, unit: 'in a row' })],
+  ['win', 'swords', 'Head-to-head kings', '1v1 win rate against other top drivers, 10+ games.', (p) => ((p.m1_h2hWins || 0) + (p.m1_h2hLosses || 0) >= 10 ? Math.round(1000 * p.m1_h2hWins / (p.m1_h2hWins + p.m1_h2hLosses)) / 10 : null), (p, v) => ({ value: v + '%', unit: 'won', note: p.m1_h2hWins + '-' + p.m1_h2hLosses + ' against top drivers' })],
+  ['win', 'up', 'Biggest margins', 'Biggest average winning margin in 1v1.', (p) => (p.m1_marginGames >= 8 ? p.m1_avgMargin : null), (p, v) => ({ value: '+' + v + '%', unit: 'of the points' })],
+  ['rating', 'star', 'Highest peak rating', 'Highest rating ever, any mode.', (p) => Math.max(p.m1_peak || 0, p.m2_peak || 0, p.m3_peak || 0), (p, v) => ({ value: FS.fmt(v), unit: 'rating' })],
   // Only drivers ranked on all three mode boards (rankable, MODE_MIN_GAMES in each), so a mode from a few games doesn't qualify
-  ['Best all-rounders', 'Strong in every mode: sorted by their weakest mode OVR.', (p) => (p.m1_rank != null && p.m2_rank != null && p.m3_rank != null ? Math.min(p.m1_skill, p.m2_skill, p.m3_skill) : null), (p, v) => p.m1_skill + ' / ' + p.m2_skill + ' / ' + p.m3_skill],
-  ['Most games', 'Ranked games across all modes.', (p) => (p.m1_games || 0) + (p.m2_games || 0) + (p.m3_games || 0), (p, v) => FS.fmt(v) + ' games']
+  ['rating', 'shield', 'Best all-rounders', 'Strong in every mode: sorted by their weakest mode OVR.', (p) => (p.m1_rank != null && p.m2_rank != null && p.m3_rank != null ? Math.min(p.m1_skill, p.m2_skill, p.m3_skill) : null), (p, v) => ({ value: v, unit: 'weakest mode', note: '1v1 ' + p.m1_skill + ' · 2v2 ' + p.m2_skill + ' · 3v3 ' + p.m3_skill })],
+  ['rating', 'flame', 'Hottest right now', '1v1 rating gained over the last 20 games.', (p) => p.m1_trend, (p, v) => ({ value: (v > 0 ? '+' : '') + v, unit: 'rating' })],
+  ['team', 'clock', 'Most games', 'Ranked games across all modes.', (p) => (p.m1_games || 0) + (p.m2_games || 0) + (p.m3_games || 0), (p, v) => ({ value: FS.fmt(v), unit: 'games' })]
 ];
+/* ===== Stat cards: one look for Fun stats, Leaders and Tournament standouts. A small grey icon, the title and a plain
+   line on what it counts, then a ranked list: the #1 a little bigger with its unit, the rest just name and number.
+   o.rows: [{ names, value, unit, note }]; o.open: { can(name), go(name) } makes names buttons; o.shown: rows before a
+   "Show top N" button; o.notes 'all' shows every row's note (otherwise only the #1's). ===== */
+FS.statWho = (names, open) => {
+  const w = document.createElement('span'); w.className = 'who';
+  names.forEach((n, i) => {
+    if (i) w.append(Object.assign(document.createElement('i'), { textContent: ' + ' }));
+    const can = open && open.can(n), a = document.createElement(can ? 'button' : 'span'); a.textContent = n;
+    if (can) { a.type = 'button'; a.addEventListener('click', () => open.go(n)); }
+    if (n === FS.me) a.className = 'me';
+    w.append(a);
+  });
+  return w;
+};
+FS.statCard = (o) => {
+  const c = document.createElement('article'); c.className = 'fp-stat'; if (o.id) c.id = o.id;
+  const head = document.createElement('header'), tx = document.createElement('div');
+  const h = document.createElement('h4'); h.textContent = o.title; tx.append(h);
+  if (o.desc) { const d = document.createElement('p'); d.textContent = o.desc; tx.append(d); }
+  if (o.icon) head.append(FS.funIcon(o.icon));
+  head.append(tx); c.append(head);
+  if (!o.rows.length) { const e = document.createElement('p'); e.className = 'fp-stat-none'; e.textContent = 'Nothing recorded yet.'; c.append(e); return c; }
+  const ol = document.createElement('ol'); ol.className = 'fp-stat-list';
+  o.rows.forEach((it, i) => {
+    const li = document.createElement('li'); if (!i) li.className = 'first';
+    const r = document.createElement('span'); r.className = 'r'; r.textContent = i + 1;
+    const v = document.createElement('span'); v.className = 'v'; v.textContent = it.value;
+    if (it.unit && !i) { const u = document.createElement('small'); u.textContent = it.unit; v.append(u); }
+    li.append(r, FS.statWho(it.names, o.open), v);
+    if (it.note && (!i || o.notes === 'all')) { const n = document.createElement('span'); n.className = 'note'; n.textContent = it.note; li.append(n); }
+    ol.append(li);
+  });
+  c.append(ol);
+  if (o.shown && o.rows.length > o.shown) {
+    const rest = [...ol.children].slice(o.shown);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'fp-morebtn';
+    const set = (on) => { rest.forEach((x) => { x.hidden = !on; }); b.setAttribute('aria-expanded', String(on)); b.textContent = on ? 'Show less' : (o.more || 'Show top ' + o.rows.length); };
+    b.addEventListener('click', () => set(b.getAttribute('aria-expanded') !== 'true')); set(false); c.append(b);
+  }
+  return c;
+};
+// A titled group of stat cards; it stays hidden until a card goes in
+FS.statSection = (parent, title, note) => {
+  const sec = document.createElement('section'); sec.className = 'fp-stat-sec'; sec.hidden = true;
+  const h = document.createElement('h3'); h.className = 'fp-sech'; h.textContent = title;
+  if (note) { const n = document.createElement('small'); n.textContent = note; h.append(n); }
+  const grid = document.createElement('div'); grid.className = 'fp-stat-grid';
+  sec.append(h, grid); parent.append(sec);
+  return { sec, grid, add: (c) => { grid.append(c); sec.hidden = false; } };
+};
 FS.HIDE = new Set(['daysInactive', 'inactivityPenalty', 'eventScore', 'overall', 'points', 'finals', 'top4', 'qualWins', 'qualLosses', 'captainTitles', 'firstPickTitles', 'secondPickTitles', 'lowerBracketWins', 'lowerBracketTitles', 'avgOppStrength', 'bestQualRank', 'weight', 'game',
   ...['m1_', 'm2_', 'm3_'].flatMap((k) => [k + 'cRating', k + 'cWin', k + 'cMargin', k + 'cMech', k + 'cForm', k + 'cMvp', k + 'board', k + 'worstVs', k + 'bestVs'])]);
 FS.colmark = (tb) => {
@@ -1182,34 +1234,32 @@ dash.draw('leaders', (el) => {
   el.replaceChildren();
   if (!P.length) { el.classList.toggle('dash-skeleton', dash.data('players').status === 'loading'); return; }
   el.classList.remove('dash-skeleton');
-  const card = (title, desc, items, id) => {
-    const c = document.createElement('div'); c.className = 'fs-award'; c.id = 'lead-' + id;
-    const h = document.createElement('h3'); h.textContent = title;
-    const p = document.createElement('p'); p.textContent = desc;
-    const l = document.createElement('div'); l.className = 'fs-list';
-    c.append(h, p, l); el.append(c); FS.moreList(l, items, 3, 'Show top ' + items.length);
-  };
-  FS.LEADERS.forEach(([title, desc, get, fmt], i) => {
+  // Three groups of cards; each card shows its top 3 and opens to the top 10
+  const known = new Set(P.map((p) => p.player)), open = { can: (n) => known.has(n), go: (n) => FS.openInRankings(n) };
+  const S = { win: FS.statSection(el, 'Winning'), rating: FS.statSection(el, 'Rating and form'), move: FS.statSection(el, 'This week'), team: FS.statSection(el, 'Games and teammates') };
+  const card = (sec, icon, title, desc, rows, id) => S[sec].add(FS.statCard({ id: 'lead-' + id, icon, title, desc, rows, open, shown: 3, notes: 'all' }));
+  const leader = ([sec, icon, title, desc, get, fmt], i) => {
     const top = P.map((p) => [p, get(p)]).filter(([, v]) => v != null && v !== 0).sort((a, b) => b[1] - a[1]).slice(0, 10);
-    card(title, desc, top.map(([p, v], j) => [(j + 1) + '. ' + p.player + (p.player === FS.me ? ' (you)' : ''), fmt(p, v)]), i);
-  });
+    card(sec, icon, title, desc, top.map(([p, v]) => Object.assign({ names: [p.player] }, fmt(p, v))), i);
+  };
+  FS.LEADERS.forEach(leader);
   const moved = P.filter((p) => p.ovrDelta7 != null && p.ovrDelta7 !== 0);
   const up = moved.filter((p) => p.ovrDelta7 > 0).sort((a, b) => b.ovrDelta7 - a.ovrDelta7).slice(0, 10);
   const down = moved.filter((p) => p.ovrDelta7 < 0).sort((a, b) => a.ovrDelta7 - b.ovrDelta7).slice(0, 10);
-  const fmtMove = (list) => list.map((p, j) => [(j + 1) + '. ' + p.player + (p.player === FS.me ? ' (you)' : ''), (p.ovrDelta7 > 0 ? '+' : '') + p.ovrDelta7 + ' · now ' + p.overall]);
+  const rowsMove = (list) => list.map((p) => ({ names: [p.player], value: (p.ovrDelta7 > 0 ? '+' : '−') + Math.abs(p.ovrDelta7), unit: 'OVR', note: 'now ' + p.overall }));
   // Movers need a week of daily updates; until then the cards stay off instead of showing an empty box
-  if (up.length) card('Biggest risers', 'Most OVR gained in the last 7 days.', fmtMove(up), 'risers');
-  if (down.length) card('Biggest fallers', 'Most OVR lost in the last 7 days.', fmtMove(down), 'fallers');
+  if (up.length) card('move', 'up', 'Biggest risers', 'Most OVR gained in the last 7 days.', rowsMove(up), 'risers');
+  if (down.length) card('move', 'down', 'Biggest fallers', 'Most OVR lost in the last 7 days.', rowsMove(down), 'fallers');
   const duos = FS.rows('teammates').filter((m) => m.games >= 30).sort((a, b) => b.winPct - a.winPct || b.games - a.games);
   const seen = new Set(); const best = [];
   for (const m of duos) { const key = [m.player, m.teammate].sort().join('|'); if (seen.has(key)) continue; seen.add(key); best.push(m); if (best.length === 10) break; }
-  card('Best duos', 'Best win rate together, 30+ games.', best.map((m, j) => [(j + 1) + '. ' + m.player + ' + ' + m.teammate, m.wins + '-' + m.losses + ' · ' + m.winPct + '%']), 'duos');
+  card('team', 'link', 'Best duos', 'Best win rate together, 30+ games.', best.map((m) => ({ names: [m.player, m.teammate], value: m.winPct + '%', unit: 'won', note: m.wins + '-' + m.losses + ' together' })), 'duos');
 });
 
-/* ===== Fun stats (Stats > Fun stats): just for fun, none of it feeds OVR. Cards come in sections, each in one of FRSim's
-   accent colors (fuel, algae, red, blue, go). Every card is a top 5 from everyone's numbers: an icon and title, the #1 on
-   a colored panel like FRSim's podium, then 2nd to 5th with bars against the #1 that grow in. A driver's name opens them
-   in Rankings; you show in yellow. ===== */
+/* ===== Fun stats (Stats > Fun stats): just for fun, none of it feeds OVR. Cards come in titled sections and use the
+   same stat card as Leaders (FS.statCard): a top 5 from everyone's numbers, the #1 a little bigger. Kept plain on
+   purpose (the owner's call, Dec 3: "more readable, less flare"): no section colors, glows or bars. A driver's name opens
+   them in Rankings; you show in yellow. ===== */
 FS.funSum = (p, f) => (p['m1_' + f] || 0) + (p['m2_' + f] || 0) + (p['m3_' + f] || 0);
 FS.funRec = (s) => { const m = /^(\d+)-(\d+)/.exec(s || ''); return m ? [+m[1], +m[2]] : null; };
 FS.REGION_NAMES = { NA: 'North America', EU: 'Europe', AS: 'Asia', SA: 'South America', OCE: 'Oceania', OC: 'Oceania', AF: 'Africa', ME: 'Middle East' };
@@ -1260,11 +1310,11 @@ dash.draw('fun-totals', (el) => {
   // Matches are counted once each (from the match feed at build time). Adding up every driver's own games would count a
   // 2v2 up to 4 times and a 3v3 up to 6 times.
   const M = window.FP_MATCHES, since = M && M.from ? new Date(M.from).toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' }) : null;
-  const tiles = [[P.length, 'drivers tracked', 'users', '#3d84fa'], [Math.round(hours), 'hours played, all added up', 'clock', '#ebab08']];
-  if (M && M.ranked) tiles.push([M.ranked, 'ranked matches since ' + since + ', each counted once', 'target', '#1bd4b7']);
-  tiles.push([robots, 'different robots driven', 'robot', '#5fd37f']);
-  for (const [v, k, ic, acc] of tiles) {
-    const t = document.createElement('div'); t.className = 'fp-fun-total'; t.style.setProperty('--acc', acc);
+  const tiles = [[P.length, 'drivers tracked', 'users'], [Math.round(hours), 'hours played, all added up', 'clock']];
+  if (M && M.ranked) tiles.push([M.ranked, 'ranked matches since ' + since + ', each counted once', 'target']);
+  tiles.push([robots, 'different robots driven', 'robot']);
+  for (const [v, k, ic] of tiles) {
+    const t = document.createElement('div'); t.className = 'fp-fun-total';
     const b = document.createElement('b'); if (animate) FS.countUp(b, v, FS.fmt); else b.textContent = FS.fmt(v);
     const s = document.createElement('span'); s.textContent = k;
     t.append(FS.funIcon(ic), b, s); el.append(t);
@@ -1277,59 +1327,14 @@ dash.draw('fun-stats', (el) => {
   el.classList.remove('dash-skeleton');
   const known = new Set(P.map((p) => p.player)), fmt = (v) => FS.fmt(v);
   // Names: a driver on the board is a button that opens them; a robot or region is plain text
-  const who = (names) => {
-    const w = document.createElement('span'); w.className = 'who';
-    names.forEach((n, i) => {
-      if (i) w.append(Object.assign(document.createElement('i'), { textContent: ' + ' }));
-      const a = document.createElement(known.has(n) ? 'button' : 'span'); a.textContent = n;
-      if (known.has(n)) { a.type = 'button'; a.addEventListener('click', () => FS.openInRankings(n)); }
-      if (n === FS.me) a.className = 'me';
-      w.append(a);
-    });
-    return w;
-  };
-  // Sections, each in one FRSim accent color (Streaks in FRSim's pumpkin orange, records in podium gold). The match-feed
-  // sections say where their numbers come from.
+  const open = { can: (n) => known.has(n), go: (n) => FS.openInRankings(n) };
+  // Sections; the match-feed ones say where their numbers come from
   const FEED_NOTE = 'Since ' + (window.FP_MATCHES && window.FP_MATCHES.from ? new Date(window.FP_MATCHES.from).toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' }) : 'Nov 17') + ', ranked games only.';
-  const SECTIONS = { streaks: ['Streaks', '#f06a12', FEED_NOTE], records: ['Single-game records', '#f0c13e', FEED_NOTE], grind: ['The grind', '#cc8553'], skill: ['Skill', '#1bd4b7'],
-    rivals: ['Rivals', '#f14445'], team: ['Teammates', '#3d84fa'], robots: ['Robots', '#5fd37f'], world: ['Around the world', '#bebebe'] };
-  const grids = {};
-  for (const [k, [name, acc, note]] of Object.entries(SECTIONS)) {
-    const s = document.createElement('section'); s.className = 'fp-fun-sec'; s.style.setProperty('--acc', acc);
-    const h = document.createElement('h3'); h.className = 'fp-fun-sech'; h.textContent = name;
-    if (note) { const n = document.createElement('small'); n.textContent = note; h.append(n); }
-    const g = document.createElement('div'); g.className = 'fp-fun-grid';
-    s.append(h, g); grids[k] = g; s.hidden = true; el.append(s);
-  }
-  // One card: icon, title and a plain line on what it counts; the #1 big on a colored panel; 2nd to 5th with bars
-  const card = (sec, icon, title, desc, items) => {
-    if (!items.length) return;
-    const c = document.createElement('article'); c.className = 'fp-fun';
-    const head = document.createElement('header'); head.className = 'fp-fun-h';
-    const tx = document.createElement('div'); const h = document.createElement('h4'); h.textContent = title; const d = document.createElement('p'); d.textContent = desc; tx.append(h, d);
-    head.append(FS.funIcon(icon), tx);
-    const [first, ...rest] = items, max = Math.abs(first.n) || 1;
-    const top = document.createElement('div'); top.className = 'fp-fun-top';
-    const pl = document.createElement('span'); pl.className = 'pl'; pl.append('1', Object.assign(document.createElement('sup'), { textContent: 'st' }));
-    const v = document.createElement('b'); v.className = 'v'; v.textContent = first.value;
-    if (first.unit) { const u = document.createElement('small'); u.textContent = first.unit; v.append(u); }
-    top.append(pl, who(first.names), v);
-    if (first.note) { const n = document.createElement('span'); n.className = 'note'; n.textContent = first.note; top.append(n); }
-    c.append(head, top);
-    if (rest.length) {
-      const ol = document.createElement('ol'); ol.className = 'fp-fun-list';
-      rest.forEach((it, i) => {
-        const li = document.createElement('li');
-        const r = document.createElement('span'); r.className = 'r'; r.textContent = i + 2;
-        const val = document.createElement('span'); val.className = 'v'; val.textContent = it.value + (it.unit ? ' ' + it.unit : '');
-        const bar = document.createElement('span'); bar.className = 'bar'; bar.setAttribute('aria-hidden', 'true');
-        const fill = document.createElement('i'); fill.style.width = Math.max(4, Math.round(100 * Math.abs(it.n) / max)) + '%'; fill.style.setProperty('--k', i); bar.append(fill);
-        li.append(r, who(it.names), val, bar); ol.append(li);
-      });
-      c.append(ol);
-    }
-    grids[sec].append(c); grids[sec].parentElement.hidden = false;
-  };
+  const SECTIONS = { streaks: ['Streaks', FEED_NOTE], records: ['Single-game records', FEED_NOTE], grind: ['The grind'], skill: ['Skill'],
+    rivals: ['Rivals'], team: ['Teammates'], robots: ['Robots'], world: ['Around the world'] };
+  const S = {};
+  for (const [k, [name, note]] of Object.entries(SECTIONS)) S[k] = FS.statSection(el, name, note);
+  const card = (sec, icon, title, desc, items) => { if (items.length) S[sec].add(FS.statCard({ icon, title, desc, rows: items, open })); };
   // The 5 biggest (or most negative) values of one number per driver; n is the raw number for the bars
   const top5 = (get, keep = (x) => x > 0, low = false) => P.map((p) => [p, get(p)]).filter(([, x]) => x != null && Number.isFinite(x) && keep(x))
     .sort((a, b) => (low ? a[1] - b[1] : b[1] - a[1])).slice(0, 5);
@@ -1557,13 +1562,17 @@ FS.waVal = (p) => FS.mVal(p, FS.waMode);
 FS.waRank = (p) => FS.mRank(p, FS.waMode);
 FS.waLabel = () => FS.mLabel(FS.waMode);
 FS.waRows = () => FS.mRows(FS.waMode);
+// Built once: a click only moves the pressed state, so the highlight slides across like the Rankings switch (rebuilding
+// the buttons also dropped the sliding highlight, which then jumped)
 dash.draw('wa-modes', (el) => {
-  el.replaceChildren();
-  for (const [m, label] of FS.WA_MODES) {
-    const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.setAttribute('aria-pressed', String(m === FS.waMode));
-    b.addEventListener('click', () => { FS.waMode = m; for (const d of ['wa-modes', 'ovrscale']) dash.draw(d); });
-    el.append(b);
+  if (!el.querySelector('button')) {
+    for (const [m, label] of FS.WA_MODES) {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.dataset.m = m;
+      b.addEventListener('click', () => { if (FS.waMode === m) return; FS.waMode = m; dash.draw('wa-modes'); dash.draw('ovrscale'); });
+      el.append(b);
+    }
   }
+  el.querySelectorAll('button[data-m]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === FS.waMode)));
 });
 /* One map, W pixels wide. o.mode: which OVR. o.maxH: the tallest it may get. o.focus: a driver to ring and name.
    o.mini: the small version (smaller ticks, no "average" tag). o.intro: the dots drop into place.
@@ -2416,14 +2425,18 @@ dash.draw('rec-body', (tb) => {
   tb.replaceChildren(); const P = FS.rows('players'); if (!P.length) return;
   const q = (FS.recQ || '').toLowerCase();
   const rows = FS.sorted(P.filter((p) => p.tot_games && (!q || p.player.toLowerCase().includes(q))), 'rec-body', 'tot_games', 'desc');
-  for (const p of rows) {
+  // Cells: a rank in the current order, the driver (opens them in Rankings), then each mode's record and win % with a line
+  // between modes; win % is the number to read, so it's brighter than the record
+  rows.forEach((p, i) => {
     const tr = document.createElement('tr'); if (p.player === FS.me) tr.classList.add('me');
-    const td = (v, n) => { const c = document.createElement('td'); if (n) c.className = 'n'; c.textContent = v == null || v === '' ? '—' : v; tr.append(c); };
-    td(p.player);
-    for (const k of ['m1_', 'm2_', 'm3_']) { td(p[k + 'games'] ? FS.recStr(p[k + 'wins'], p[k + 'losses'], p[k + 'draws']) : null, 1); td(p[k + 'games'] && p[k + 'winPct'] != null ? p[k + 'winPct'] + '%' : null, 1); }
-    td(FS.recStr(p.tot_wins, p.tot_losses, p.tot_draws), 1); td(FS.fmt(p.tot_games), 1); td(p.tot_winPct != null ? p.tot_winPct + '%' : null, 1);
+    const td = (v, cls) => { const c = document.createElement('td'); c.className = cls || ''; c.textContent = v == null || v === '' ? '—' : v; tr.append(c); return c; };
+    td(i + 1, 'n r');
+    const nm = td(null, 'who'); nm.textContent = ''; const b = document.createElement('button'); b.type = 'button'; b.className = 'fp-rec-name'; b.textContent = p.player;
+    b.addEventListener('click', () => FS.openInRankings(p.player)); nm.append(b);
+    for (const k of ['m1_', 'm2_', 'm3_']) { td(p[k + 'games'] ? FS.recStr(p[k + 'wins'], p[k + 'losses'], p[k + 'draws']) : null, 'n gs rec'); td(p[k + 'games'] && p[k + 'winPct'] != null ? p[k + 'winPct'] + '%' : null, 'n pct'); }
+    td(FS.recStr(p.tot_wins, p.tot_losses, p.tot_draws), 'n gs rec tot'); td(FS.fmt(p.tot_games), 'n tot'); td(p.tot_winPct != null ? p.tot_winPct + '%' : null, 'n pct tot');
     tb.append(tr);
-  }
+  });
 });
 
 /* Quick stats strip on profile cards */
@@ -3073,42 +3086,41 @@ dash.draw('t-you', (el) => {
   more.append(sum, dl); el.append(more);
 });
 
+// [section, field, icon, title, what it counts, how a row reads ({ value, unit, note })]
 FS.AWARDS = [
-  ['titles', 'Most titles', 'Events won.', (r) => FS.plural(r.titles, 'title') + ' · ' + FS.plural(r.events, 'event')],
-  ['captainTitles', 'Best captains', 'Titles won as alliance captain.', (r) => r.captainTitles + ' as captain'],
-  ['firstPickTitles', 'Best 1st picks', 'Titles won as the first pick.', (r) => r.firstPickTitles + ' as 1st pick'],
-  ['secondPickTitles', 'Best 2nd picks', 'Titles won as the second pick.', (r) => r.secondPickTitles + ' as 2nd pick'],
-  ['comebackSeries', 'Comeback kings', 'Series won after losing game 1.', (r) => FS.plural(r.comebackSeries, 'comeback')],
-  ['lowerBracketWins', 'Lower bracket runs', 'Wins after dropping to the lower bracket.', (r) => FS.plural(r.lowerBracketWins, 'win') + ' · ' + FS.plural(r.lowerBracketTitles, 'title')],
-  ['clutchWins', 'Clutch', 'Wins decided by under 3% of the score.', (r) => FS.plural(r.clutchWins, 'clutch win')],
-  ['upsetWins', 'Giant slayers', 'Wins as the underdog.', (r) => FS.plural(r.upsetWins, 'upset')],
-  ['playoffWins', 'Playoff machines', 'Most playoff match wins.', (r) => r.playoffWins + '-' + r.playoffLosses],
-  ['avgOppStrength', 'Toughest schedule', 'Strongest average opponents (3+ events).', (r) => FS.fmt(r.avgOppStrength) + ' avg opponent'],
-  ['pointsPerEvent', 'Best per event', 'Most points per event (3+ events).', (r) => r.pointsPerEvent + ' per event']
+  ['roles', 'titles', 'trophy', 'Most titles', 'Events won.', (r) => ({ value: r.titles, unit: r.titles === 1 ? 'title' : 'titles', note: FS.plural(r.events, 'event') })],
+  ['roles', 'captainTitles', 'crown', 'Best captains', 'Titles won as alliance captain.', (r) => ({ value: r.captainTitles, unit: 'as captain' })],
+  ['roles', 'firstPickTitles', 'userplus', 'Best 1st picks', 'Titles won as the first pick.', (r) => ({ value: r.firstPickTitles, unit: 'as 1st pick' })],
+  ['roles', 'secondPickTitles', 'users', 'Best 2nd picks', 'Titles won as the second pick.', (r) => ({ value: r.secondPickTitles, unit: 'as 2nd pick' })],
+  ['playoffs', 'playoffWins', 'swords', 'Playoff machines', 'Most playoff match wins.', (r) => ({ value: r.playoffWins + '-' + r.playoffLosses, unit: 'in playoffs' })],
+  ['playoffs', 'comebackSeries', 'up', 'Comeback kings', 'Series won after losing game 1.', (r) => ({ value: r.comebackSeries, unit: r.comebackSeries === 1 ? 'comeback' : 'comebacks' })],
+  ['playoffs', 'lowerBracketWins', 'down', 'Lower bracket runs', 'Wins after dropping to the lower bracket.', (r) => ({ value: r.lowerBracketWins, unit: r.lowerBracketWins === 1 ? 'win' : 'wins', note: FS.plural(r.lowerBracketTitles, 'title') })],
+  ['playoffs', 'clutchWins', 'clock', 'Clutch', 'Wins decided by under 3% of the score.', (r) => ({ value: r.clutchWins, unit: r.clutchWins === 1 ? 'clutch win' : 'clutch wins' })],
+  ['events', 'upsetWins', 'zap', 'Giant slayers', 'Wins as the underdog.', (r) => ({ value: r.upsetWins, unit: r.upsetWins === 1 ? 'upset' : 'upsets' })],
+  ['events', 'avgOppStrength', 'shield', 'Toughest schedule', 'Strongest average opponents (3+ events).', (r) => ({ value: FS.fmt(r.avgOppStrength), unit: 'avg opponent' })],
+  ['events', 'pointsPerEvent', 'target', 'Best per event', 'Most points per event (3+ events).', (r) => ({ value: r.pointsPerEvent, unit: 'per event' })]
 ];
 dash.draw('t-awards', (el) => {
   const T = FS.rows('tournament');
   el.replaceChildren();
   if (!T.length) { el.classList.toggle('dash-skeleton', dash.data('tournament').status === 'loading'); return; }
   el.classList.remove('dash-skeleton');
-  const cards = [];
-  for (const [f, title, desc, fmt] of FS.AWARDS) {
+  // Grouped like Leaders, four short cards to a row; titles and roles show, the rest open with one button and stay open
+  const known = new Set(T.map((r) => r.player)), open = { can: (n) => known.has(n), go: (n) => FS.tpick(n) };
+  const S = { roles: FS.statSection(el, 'Titles and roles'), playoffs: FS.statSection(el, 'Playoffs'), events: FS.statSection(el, 'Upsets and schedule') };
+  for (const [sec, f, icon, title, desc, fmt] of FS.AWARDS) {
     const pool = (f === 'avgOppStrength' || f === 'pointsPerEvent') ? T.filter((r) => r.events >= 3) : T;
     const top = pool.filter((r) => r[f] != null && r[f] > 0).sort((a, b) => b[f] - a[f] || b.points - a.points).slice(0, 10);
-    const c = document.createElement('div'); c.className = 'fs-award'; c.id = 'award-' + f;
-    const h = document.createElement('h3'); h.textContent = title;
-    const p = document.createElement('p'); p.textContent = desc;
-    const l = document.createElement('div'); l.className = 'fs-list';
-    c.append(h, p, l); el.append(c); cards.push(c);
-    FS.moreList(l, top.map((r, i) => [(i + 1) + '. ' + r.player + (r.player === FS.me ? ' (you)' : ''), fmt(r)]), 3, 'Show top ' + top.length);
+    S[sec].add(FS.statCard({ id: 'award-' + f, icon, title, desc, rows: top.map((r) => Object.assign({ names: [r.player] }, fmt(r))), open, shown: 3, notes: 'all' }));
   }
-  // Four cards in view; the rest open with one button and stay open across redraws
-  if (cards.length > 4) {
-    cards.slice(4).forEach((c) => { c.hidden = !FS.allAwards; });
+  const extra = [S.playoffs.sec, S.events.sec].filter((s) => !s.hidden);
+  if (extra.length) {
+    const n = el.querySelectorAll('.fp-stat').length;
+    const show = () => extra.forEach((s) => { s.hidden = !FS.allAwards; });
     const b = document.createElement('button'); b.type = 'button'; b.className = 'fs-plain-btn fp-allawards';
-    const label = () => { b.textContent = FS.allAwards ? 'Show fewer standouts' : 'Show all ' + cards.length + ' standouts'; b.setAttribute('aria-expanded', String(!!FS.allAwards)); };
-    b.addEventListener('click', () => { FS.allAwards = !FS.allAwards; cards.slice(4).forEach((c) => { c.hidden = !FS.allAwards; }); label(); });
-    label(); el.append(b);
+    const label = () => { b.textContent = FS.allAwards ? 'Show fewer standouts' : 'Show all ' + n + ' standouts'; b.setAttribute('aria-expanded', String(!!FS.allAwards)); };
+    b.addEventListener('click', () => { FS.allAwards = !FS.allAwards; show(); label(); });
+    show(); label(); el.append(b);
   }
 });
 
@@ -3632,6 +3644,90 @@ document.querySelectorAll('#rb-mode button').forEach((b) => b.addEventListener('
   document.querySelectorAll('#rb-mode button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
   dash.draw('rb-mine'); dash.draw('rb-sum'); dash.draw('rb-body');
 }));
+/* ===== Themed dropdowns (the owner's ask, Dec 3: filters "more in theme"). The list a browser draws for a <select> can't
+   be styled, so each select below gets a pill button and a menu like the site's own menus. The select stays in the page,
+   hidden, and keeps the value: picking an option sets it and fires "change", and setting .value in code (or new options
+   from a draw) updates the button, so everything that reads or listens to the selects works as before. A filter that
+   isn't on its first option ("All", "Any") is marked, so it's clear a filter is on. ===== */
+FS.PICKS = '#fs-region, #fs-tier, #fs-ming, #rb-pick, #fs-evpick';
+FS.pickMenu = () => {
+  let m = document.getElementById('fp-choosemenu');
+  if (!m) {
+    m = document.createElement('div'); m.id = 'fp-choosemenu'; m.setAttribute('role', 'listbox'); m.hidden = true;
+    m.addEventListener('keydown', (e) => {
+      const items = [...m.querySelectorAll('[role="option"]')], i = items.indexOf(document.activeElement);
+      const to = (k) => { e.preventDefault(); const x = items[Math.max(0, Math.min(items.length - 1, k))]; if (x) x.focus(); };
+      if (e.key === 'ArrowDown') to(i + 1); else if (e.key === 'ArrowUp') to(i - 1); else if (e.key === 'Home') to(0); else if (e.key === 'End') to(items.length - 1);
+      else if (e.key === 'Escape') { e.preventDefault(); FS.pickClose(true); } else if (e.key === 'Tab') FS.pickClose(false);
+    });
+    (document.querySelector('.fs') || document.body).append(m);
+  }
+  return m;
+};
+FS.pickClose = (refocus) => {
+  const o = FS._pickOpen; if (!o) return; FS._pickOpen = null;
+  o.m.hidden = true; o.wrap.classList.remove('open'); o.btn.setAttribute('aria-expanded', 'false');
+  if (refocus) o.btn.focus();
+};
+FS.pickUp = (sel) => {
+  if (sel._pick) return;
+  const chip = sel.closest('label.fp-chip');
+  const key = chip ? [...chip.childNodes].filter((n) => n !== sel).map((n) => n.textContent).join('').trim() : '';
+  const name = sel.getAttribute('aria-label') || key || 'Pick one';
+  const wrap = document.createElement('div'); wrap.className = 'fp-choose' + (chip ? ' chip' : ' solo');
+  const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'fp-choosebtn';
+  btn.setAttribute('aria-haspopup', 'listbox'); btn.setAttribute('aria-expanded', 'false');
+  if (key) { const k = document.createElement('span'); k.className = 'k'; k.textContent = key; btn.append(k); }
+  const v = document.createElement('b'), arrow = document.createElement('i'); arrow.setAttribute('aria-hidden', 'true'); btn.append(v, arrow);
+  (chip || sel).replaceWith(wrap); wrap.append(btn, sel);
+  sel.classList.add('fp-choose-native'); sel.tabIndex = -1; sel.setAttribute('aria-hidden', 'true');
+  const sync = () => {
+    const o = sel.options[sel.selectedIndex]; v.textContent = o ? o.textContent : '—';
+    btn.setAttribute('aria-label', name + ': ' + v.textContent);
+    // Marked only for a filter (first option "All" or "Any", value '' or 0), not for a picker like the robot list
+    const filter = sel.options.length > 0 && (sel.options[0].value === '' || sel.options[0].value === '0');
+    wrap.classList.toggle('set', filter && sel.selectedIndex > 0);
+  };
+  const real = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+  Object.defineProperty(sel, 'value', { configurable: true, get() { return real.get.call(this); }, set(x) { real.set.call(this, x); sync(); } });
+  new MutationObserver(sync).observe(sel, { childList: true, subtree: true, attributes: true, attributeFilter: ['selected'] });
+  sel.addEventListener('change', sync);
+  const open = (kb) => {
+    FS.pickClose(false);
+    const m = FS.pickMenu(); m.replaceChildren(); m.setAttribute('aria-label', name);
+    [...sel.options].forEach((o, idx) => {
+      const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'option'); b.textContent = o.textContent;
+      const on = idx === sel.selectedIndex; b.setAttribute('aria-selected', String(on)); if (on) b.className = 'on';
+      // Focus goes back to the button only after a keyboard pick (detail 0), so a mouse pick leaves no focus ring
+      b.addEventListener('click', (e) => {
+        if (sel.selectedIndex !== idx) { sel.selectedIndex = idx; sync(); sel.dispatchEvent(new Event('change', { bubbles: true })); }
+        FS.pickClose(e.detail === 0);
+      });
+      m.append(b);
+    });
+    // Under the button (above it when there's no room below), kept inside the window; fixed, so a sideways-scrolling
+    // filter row can't clip it
+    m.hidden = false; m.style.minWidth = Math.max(180, btn.offsetWidth) + 'px'; m.style.maxHeight = '';
+    const r = btn.getBoundingClientRect(), below = innerHeight - r.bottom - 12, above = r.top - 12;
+    const h = Math.min(m.scrollHeight, 340), up = h > below && above > below;
+    m.style.maxHeight = Math.max(120, Math.min(340, up ? above : below)) + 'px';
+    m.style.left = Math.max(8, Math.min(innerWidth - m.offsetWidth - 8, r.left)) + 'px';
+    m.style.top = (up ? r.top - 8 - Math.min(h, m.offsetHeight) : r.bottom + 8) + 'px';
+    m.classList.toggle('up', up);
+    wrap.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); FS._pickOpen = { m, wrap, btn };
+    // The picked option is scrolled into view; with the keyboard it also takes focus, so the arrows move from there
+    const cur = m.querySelector('.on') || m.firstElementChild; if (cur) { cur.scrollIntoView({ block: 'nearest' }); if (kb) cur.focus({ preventScroll: true }); }
+  };
+  btn.addEventListener('click', (e) => { if (FS._pickOpen && FS._pickOpen.btn === btn) FS.pickClose(false); else open(e.detail === 0); });
+  btn.addEventListener('keydown', (e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); open(true); } });
+  sel._pick = { sync }; sync();
+};
+document.querySelectorAll(FS.PICKS).forEach(FS.pickUp);
+// Close on a click outside, a scroll of the page or a resize (a scroll inside the menu itself is fine)
+document.addEventListener('pointerdown', (e) => { const o = FS._pickOpen; if (o && !o.m.contains(e.target) && !o.btn.contains(e.target)) FS.pickClose(false); }, true);
+document.addEventListener('scroll', (e) => { const o = FS._pickOpen; if (o && !o.m.contains(e.target)) FS.pickClose(false); }, true);
+addEventListener('resize', () => FS.pickClose(false));
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && FS._pickOpen) FS.pickClose(true); });
 /* Seasons are combined into one ranking; with no data at all yet, say so */
 if (window.FP_SEASON_EMPTY) {
   document.querySelectorAll('.fs').forEach((r) => r.classList.add('fp-empty'));
