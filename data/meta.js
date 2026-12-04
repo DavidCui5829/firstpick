@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-04T08:51:30.081Z",
-    "fullAt":  "2026-12-04T08:51:30.081Z",
+    "lightAt":  "2026-12-04T09:22:10.531Z",
+    "fullAt":  "2026-12-04T09:22:10.531Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -21,8 +21,8 @@
                                       "Adwaito1796",
                                       "j02h1601"
                                   ],
-                       "winOvr":  61.4,
-                       "loseOvr":  80.9,
+                       "winOvr":  61.3,
+                       "loseOvr":  80.8,
                        "chance":  0.004,
                        "score":  [
                                      1423,
@@ -41,7 +41,7 @@
                                       "NV_"
                                   ],
                        "winOvr":  69.6,
-                       "loseOvr":  87.2,
+                       "loseOvr":  87.1,
                        "chance":  0.007,
                        "score":  [
                                      1263,
@@ -62,7 +62,7 @@
                                       "Firebolt13"
                                   ],
                        "winOvr":  76,
-                       "loseOvr":  91.4,
+                       "loseOvr":  91.3,
                        "chance":  0.012,
                        "score":  [
                                      1746,
@@ -78,7 +78,7 @@
                        "losers":  [
                                       "dowookie"
                                   ],
-                       "winOvr":  61.1,
+                       "winOvr":  61,
                        "loseOvr":  83.9,
                        "chance":  0.013,
                        "score":  [
@@ -114,9 +114,9 @@
                                       "Chromey1714",
                                       "David"
                                   ],
-                       "winOvr":  78.8,
+                       "winOvr":  78.7,
                        "loseOvr":  92.1,
-                       "chance":  0.022,
+                       "chance":  0.021,
                        "score":  [
                                      1155,
                                      993
@@ -132,7 +132,7 @@
                                       "caseworth_1833"
                                   ],
                        "winOvr":  71.2,
-                       "loseOvr":  91.2,
+                       "loseOvr":  91.1,
                        "chance":  0.022,
                        "score":  [
                                      960,
@@ -157,25 +157,6 @@
                                  ]
                    },
                    {
-                       "at":  1796244930025,
-                       "mode":  "2v2",
-                       "winners":  [
-                                       "1833mentor",
-                                       "Karthik"
-                                   ],
-                       "losers":  [
-                                      "Catzufatzu",
-                                      "SubTomic_1833"
-                                  ],
-                       "winOvr":  72.9,
-                       "loseOvr":  85,
-                       "chance":  0.03,
-                       "score":  [
-                                     1369,
-                                     1344
-                                 ]
-                   },
-                   {
                        "at":  1795922793612,
                        "mode":  "1v1",
                        "winners":  [
@@ -190,6 +171,25 @@
                        "score":  [
                                      370,
                                      367
+                                 ]
+                   },
+                   {
+                       "at":  1796244930025,
+                       "mode":  "2v2",
+                       "winners":  [
+                                       "1833mentor",
+                                       "Karthik"
+                                   ],
+                       "losers":  [
+                                      "Catzufatzu",
+                                      "SubTomic_1833"
+                                  ],
+                       "winOvr":  72.8,
+                       "loseOvr":  84.9,
+                       "chance":  0.031,
+                       "score":  [
+                                     1369,
+                                     1344
                                  ]
                    }
                ]
