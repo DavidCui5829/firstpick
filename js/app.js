@@ -23,14 +23,18 @@
   throw new Error('First Pick runs only at ' + url);
 })();
 /* Visit counts: GoatCounter (no cookies, no personal data), only on the real site and only when build/hosting.json has
-   a site code. Each page load counts once (path / or /preview/); switching pages counts as an event, not a visit. */
+   a site code. Each page load counts once (path / or /preview/); switching pages counts as an event, not a visit.
+   The script is GoatCounter's fixed v5 with the hash they publish, so the browser refuses it if it ever changes.
+   A newer version means a new file name and hash (goatcounter.com/help/countjs-versions). */
 (() => {
   const code = window.FP_GOATCOUNTER;
   let home = 'firstpicks.github.io';
   try { home = new URL(window.FP_SITE).hostname || home; } catch (e) { /* keep the default */ }
   if (!code || location.hostname !== home) return;
   const s = document.createElement('script');
-  s.async = true; s.src = 'https://gc.zgo.at/count.js'; s.dataset.goatcounter = 'https://' + code + '.goatcounter.com/count';
+  s.async = true; s.src = 'https://gc.zgo.at/count.v5.js'; s.crossOrigin = 'anonymous';
+  s.integrity = 'sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ';
+  s.dataset.goatcounter = 'https://' + code + '.goatcounter.com/count';
   document.head.append(s);
 })();
 if (!window.FS) {
