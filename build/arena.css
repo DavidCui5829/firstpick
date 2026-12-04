@@ -1318,3 +1318,7 @@ body { background: var(--field); }
 #home-upsets .ic { background: rgba(255, 163, 58, .12); }
 #home-close .ic { background: rgba(106, 168, 255, .12); }
 @media (min-width: 900px) { .fp-home-week .fp-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1180px) { .fp-home-week .fp-stat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* Upsets: team names and who they beat wrap instead of being cut off */
+#home-upsets .fp-stat-list .who, #home-upsets .fp-stat-list .note { white-space: normal; overflow: visible; }
+.fp-home-week .fp-stat-grid { align-items: stretch; }
