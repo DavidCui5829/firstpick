@@ -153,7 +153,11 @@ tournament OVR scores only the latest `TOURNAMENT_RECENT` 3 (`event-ovr.js`: a t
 was re-read with Reckoning (Oct 25) and Rampage (Oct 18) added (`collect.mjs light` with `FP_EVENTS_FROM=` and
 `FP_EVENTS_BEFORE=2026-11-28`, no archive writes); its saved tournament OVRs were kept as they were (re-scoring without the
 replay samples moved them about 1 point), carried to current names for 4 renamed drivers. The re-read's First Pick tournament
-points and strength-of-schedule use today's ratings. No score changed, so no VERSION bump.
+points and strength-of-schedule use today's ratings. No score changed, so no VERSION bump. Home "This week" (Dec 4, display only): places gained and lost in the
+overall top 100 (`rankDelta7`, in the top 100 now or a week ago), upsets of the week (`weeklyUpsets` in `ovr.js`, run by the
+collector and `rescore.js`, saved as `meta.upsets` by `merge.ps1`: ranked games in the last 7 days the lower side won against a
+side averaging `UPSET_GIANT` 80+, odds from today's Mode OVR gap on the predictor's scale `UPSET_LOGIT`, one row per lineup), and
+neck and neck (smallest Overall gaps between neighbours in the top 25, in the page).
 
 ## Branches
 - `main` is the live site. A bot commits "Data update" about every 30 minutes. Only workflow and collector-infrastructure

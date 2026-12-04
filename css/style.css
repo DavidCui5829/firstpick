@@ -1519,3 +1519,10 @@ body { background: var(--field); }
 #home-climbed .ic { background: rgba(74, 222, 128, .12); }
 #home-fell .ic { background: rgba(255, 74, 78, .12); }
 #home-climbed .fp-stat-list li.first .r { color: #4ade80; }
+#home-upsets { border-color: rgba(255, 163, 58, .28); background: linear-gradient(180deg, rgba(255, 163, 58, .07), rgba(255, 255, 255, .02) 60%); }
+#home-close { border-color: rgba(106, 168, 255, .28); background: linear-gradient(180deg, rgba(106, 168, 255, .07), rgba(255, 255, 255, .02) 60%); }
+#home-upsets .v, #home-upsets .ic, #home-upsets .fp-stat-list li.first .r { color: #ffa33a; }
+#home-close .v, #home-close .ic, #home-close .fp-stat-list li.first .r { color: #6aa8ff; }
+#home-upsets .ic { background: rgba(255, 163, 58, .12); }
+#home-close .ic { background: rgba(106, 168, 255, .12); }
+@media (min-width: 900px) { .fp-home-week .fp-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

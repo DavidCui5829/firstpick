@@ -1253,12 +1253,23 @@ dash.draw('home-week', (el) => {
     Math.min(p.overallRank, p.overallRank + p.rankDelta7) <= 100);
   if (!P.length) return;   // needs a week of saved days
   const known = new Set(FS.rows('players').map((p) => p.player)), open = { can: (n) => known.has(n), go: (n) => FS.openInRankings(n) };
-  const S = FS.statSection(el, 'This week', 'Places moved in the overall top 100 in the last 7 days');
+  const S = FS.statSection(el, 'This week', 'Climbs, drops, upsets and close races at the top');
   const rows = (list) => list.map((p) => ({ names: [p.player], value: (p.rankDelta7 > 0 ? '▲' : '▼') + Math.abs(p.rankDelta7), unit: 'places', note: '#' + (p.overallRank + p.rankDelta7) + ' → #' + p.overallRank }));
   const up = P.filter((p) => p.rankDelta7 > 0).sort((a, b) => b.rankDelta7 - a.rankDelta7 || a.overallRank - b.overallRank).slice(0, 10);
   const down = P.filter((p) => p.rankDelta7 < 0).sort((a, b) => a.rankDelta7 - b.rankDelta7 || a.overallRank - b.overallRank).slice(0, 10);
   if (up.length) S.add(FS.statCard({ id: 'home-climbed', icon: 'up', title: 'Most places gained', desc: 'Biggest climbs in the top 100.', rows: rows(up), open, shown: 5, notes: 'all' }));
   if (down.length) S.add(FS.statCard({ id: 'home-fell', icon: 'down', title: 'Most places lost', desc: 'Biggest drops in the top 100.', rows: rows(down), open, shown: 5, notes: 'all' }));
+  // Upsets of the week (from the last full update): the lower-OVR side beat a strong one; "1 in N" from the OVR gap
+  const meta = FS.meta() || {};
+  const ups = (Array.isArray(meta.upsets) ? meta.upsets : []).filter((u) => u.winners && u.losers);
+  if (ups.length) S.add(FS.statCard({ id: 'home-upsets', icon: 'zap', title: 'Upsets of the week', desc: 'Underdogs who beat a much stronger side.',
+    rows: ups.map((u) => ({ names: u.winners, value: '1 in ' + Math.max(2, Math.round(1 / u.chance)), unit: 'odds',
+      note: 'beat ' + u.losers.join(' + ') + ' · OVR ' + u.winOvr + ' vs ' + u.loseOvr })), open, shown: 5, notes: 'all' }));
+  // Neck and neck: the smallest Overall gaps between neighbours in the top 25, the next places to change hands
+  const top = FS.rows('players').filter((p) => p.overallRank != null && p.overallRank <= 25 && p.overall != null).sort((a, b) => a.overallRank - b.overallRank);
+  const close = top.slice(1).map((p, i) => [p, top[i], Math.round((top[i].overall - p.overall) * 10) / 10]).filter(([, , g]) => g >= 0).sort((a, b) => a[2] - b[2] || a[1].overallRank - b[1].overallRank).slice(0, 10);
+  if (close.length) S.add(FS.statCard({ id: 'home-close', icon: 'swords', title: 'Neck and neck', desc: 'Closest races in the top 25. One good day flips these.',
+    rows: close.map(([p, ahead, g]) => ({ names: [p.player], value: g < 0.1 ? '<0.1' : g.toFixed(1), unit: 'OVR behind', note: '#' + p.overallRank + ', chasing ' + ahead.player + ' for #' + ahead.overallRank })), open, shown: 5, notes: 'all' }));
 });
 dash.draw('leaders', (el) => {
   const P = FS.rows('players');
