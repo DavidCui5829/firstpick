@@ -13,7 +13,9 @@ try {
     $rel = [Uri]::UnescapeDataString($c.Request.Url.AbsolutePath.TrimStart('/'))
     if (-not $rel) { $rel = 'index.html' }
     $full = [System.IO.Path]::GetFullPath((Join-Path $root $rel))
-    if ($full.StartsWith($root) -and (Test-Path $full -PathType Leaf)) {
+    # Only files inside the site folder: the trailing \ keeps out sibling folders whose names start the same
+    # ("FrSim website saves"), which an encoded ..%2F path could otherwise reach
+    if ($full.StartsWith($root + '\', [StringComparison]::OrdinalIgnoreCase) -and (Test-Path $full -PathType Leaf)) {
       $bytes = [System.IO.File]::ReadAllBytes($full)
       $ext = [System.IO.Path]::GetExtension($full).ToLower()
       $c.Response.ContentType = $(if ($types[$ext]) { $types[$ext] } else { 'application/octet-stream' })

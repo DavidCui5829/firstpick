@@ -141,7 +141,7 @@ window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [
     // ---------- 3. Tournaments (public) ----------
     step('reading tournaments');
     const EV = {};
-    const getEv = async (id) => EV[id] || (EV[id] = (await (await fetch(API + '/events/' + id)).json()).event);
+    const getEv = async (id) => EV[id] || (EV[id] = (await (await fetch(API + '/events/' + encodeURIComponent(id))).json()).event);
     const list = src.eventList ? await src.eventList() : (await (await fetch(API + '/events')).json()).events;
     const official = [];
     for (const e of list.filter((e) => e.status === 'done' && e.official && !/test/i.test(e.name) && e.teams >= 4)) {
