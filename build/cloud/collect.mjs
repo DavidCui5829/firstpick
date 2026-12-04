@@ -113,7 +113,9 @@ ctx.window = ctx;
 for (const script of ['ovr.js', 'replay-stats.js', 'ranked-stats.js', 'event-ovr.js', 'score.js', 'collect.js']) {
   vm.runInContext(readFileSync(join(pipe, script), 'utf8'), ctx, { filename: script });
 }
-ctx.FP_SEASON_START = cur.start || null;
+ctx.FP_SEASON_START = process.env.FP_EVENTS_FROM ?? (cur.start || null);
+// Re-reading an ended season's tournaments (light mode): FP_EVENTS_FROM / FP_EVENTS_BEFORE set the span ('' = no start)
+ctx.FP_EVENTS_BEFORE = process.env.FP_EVENTS_BEFORE || null;
 ctx.FP_ALIASES = Object.fromEntries(earlier.aliases);
 ctx.FP_EARLIER = earlier.players;
 // Model 40: players under the boards whose profiles were read on an earlier run (each is read again every 6 hours)

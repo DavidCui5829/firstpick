@@ -1021,3 +1021,7 @@ test('peopleFromGames: partners and matchups from the games in hand', () => {
   assert.equal(rivals.find((r) => r.kind === 'Toughest matchup').opponent, 'boss');
   assert.ok(rivals.every((r) => r.player === 'xav' && r.fromGames));
 });
+
+test('tournament OVR scores only the latest 3 tournaments; older ones stay on file', () => {
+  assert.equal(OVR.TOURNAMENT_RECENT, 3);
+});

@@ -148,10 +148,12 @@ window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [
       const d = await getEv(e.id); official.push({ id: e.id, name: e.name, game: e.game, size: e.size, date: new Date(d.started || d.ended).toISOString().slice(0, 10), ended: d.ended || d.started });
     }
     official.sort((a, b) => b.date.localeCompare(a.date));
-    // Only this season's events count (set window.FP_SEASON_START = 'YYYY-MM-DD' before collecting).
-    const since = window.FP_SEASON_START || null;
-    const last3 = official.filter((e) => !since || e.date >= since).slice(0, 3);
-    for (const e of last3) for (const dv of EV[e.id].divisions || []) await getEv(dv.id);
+    // Only this season's events count (set window.FP_SEASON_START = 'YYYY-MM-DD' before collecting; FP_EVENTS_BEFORE
+    // 'YYYY-MM-DD' stops at a date, for re-reading an ended season). Every official Rebuilt tournament in that span counts
+    // (until Dec 4 only the latest 3 did, so drivers lost older tournaments: Kaiju_Jones showed 3 of FRSim's 5).
+    const since = window.FP_SEASON_START || null, before = window.FP_EVENTS_BEFORE || null;
+    const picked = official.filter((e) => e.game === 'rebuilt' && (!since || e.date >= since) && (!before || e.date < before));
+    for (const e of picked) for (const dv of EV[e.id].divisions || []) await getEv(dv.id);
     const upcoming = list.filter((e) => e.official && e.status === 'open').map((e) => ({ name: e.name, startsAt: e.startsAt })).sort((a, b) => a.startsAt - b.startsAt);
 
     // ---------- 4. Ratings used as strength ----------
@@ -267,7 +269,7 @@ window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [
       evRows.push({ event: label, eventId: meta.id, date: meta.date, game: meta.game, mode: size + 'v' + size, official: true, teams: Object.keys(teams).length, quals: (e.quals || []).length,
         fieldStrength: Math.round(fieldStr), weight: Math.round(w * 100) / 100, champion: champ ? champ.names.join(', ') : null, championFromLower: champId ? lowerTeams.has(champId) : false });
     };
-    for (const [i, m0] of last3.entries()) { const m = { ...m0, recency: [1, 0.85, 0.7][i] || 0.7 }; const e = EV[m.id]; if (e.divisions && e.divisions.length) { for (const dv of e.divisions) { const de = EV[dv.id]; if (de) proc(de, { ...m, id: dv.id, div: dv.name }, false); } proc(e, { ...m, div: 'Super finals' }, true); } else proc(e, m, false); }
+    for (const [i, m0] of picked.entries()) { const m = { ...m0, recency: [1, 0.85, 0.7][i] || 0.7 }; const e = EV[m.id]; if (e.divisions && e.divisions.length) { for (const dv of e.divisions) { const de = EV[dv.id]; if (de) proc(de, { ...m, id: dv.id, div: dv.name }, false); } proc(e, { ...m, div: 'Super finals' }, true); } else proc(e, m, false); }
 
     const top = (o, best) => { const c = Object.entries(o).filter(([, r]) => r[0] + r[1] >= 2).map(([x, r]) => [x, r, (r[0] + 1) / (r[0] + r[1] + 2)]).sort((a, b) => best ? b[2] - a[2] || b[1][0] - a[1][0] : a[2] - b[2] || b[1][1] - a[1][1]); return c[0]; };
     const tournament = Object.values(S).filter((s) => s.events > 0).map((s) => {
@@ -282,7 +284,7 @@ window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [
         bestEventTeammate: bw ? bw[0] : null, bestEventTeammateRec: bw ? bw[1].join('-') : null, bestEventMatchup: bv ? bv[0] : null, bestEventMatchupRec: bv ? bv[1].join('-') : null,
         toughestEventMatchup: wv && wv[0] !== (bv && bv[0]) ? wv[0] : null, toughestEventMatchupRec: wv && wv[0] !== (bv && bv[0]) ? wv[1].join('-') : null };
     });
-    const out = { mode: MODE, generatedAt: new Date().toISOString(), boards, upcoming, lastEvents: last3.map((e) => ({ name: e.name, date: e.date })), tournament, events: evRows, playerEvents: peRows, eventQuals: qualRows, eventPlayoffs: poRows };
+    const out = { mode: MODE, generatedAt: new Date().toISOString(), boards, upcoming, lastEvents: picked.slice(0, 3).map((e) => ({ name: e.name, date: e.date })), tournament, events: evRows, playerEvents: peRows, eventQuals: qualRows, eventPlayoffs: poRows };
     const asOf = Date.parse(out.generatedAt);
     const loadReplay = async (id) => {
       const response = await fetch(API + '/rebuilt-replays/' + encodeURIComponent(id), { signal: AbortSignal.timeout(8000) });
