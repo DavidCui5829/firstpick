@@ -1,6 +1,6 @@
 ((window.FP_S = window.FP_S || {})['2'] = window.FP_S['2'] || {}).meta = {
-    "lightAt":  "2026-12-04T16:24:27.147Z",
-    "fullAt":  "2026-12-04T16:24:27.147Z",
+    "lightAt":  "2026-12-04T16:54:31.686Z",
+    "fullAt":  "2026-12-04T16:54:31.686Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -21,7 +21,7 @@
                                       "Adwaito1796",
                                       "j02h1601"
                                   ],
-                       "winOvr":  61.5,
+                       "winOvr":  61.6,
                        "loseOvr":  80.8,
                        "chance":  0.004,
                        "score":  [
@@ -78,8 +78,8 @@
                        "losers":  [
                                       "dowookie"
                                   ],
-                       "winOvr":  61.1,
-                       "loseOvr":  83.9,
+                       "winOvr":  61,
+                       "loseOvr":  83.8,
                        "chance":  0.013,
                        "score":  [
                                      856,
@@ -114,9 +114,9 @@
                                       "Chromey1714",
                                       "David"
                                   ],
-                       "winOvr":  78.7,
-                       "loseOvr":  92,
-                       "chance":  0.022,
+                       "winOvr":  78.8,
+                       "loseOvr":  92.2,
+                       "chance":  0.021,
                        "score":  [
                                      1155,
                                      993
@@ -184,9 +184,9 @@
                                       "Catzufatzu",
                                       "SubTomic_1833"
                                   ],
-                       "winOvr":  73.1,
+                       "winOvr":  73.2,
                        "loseOvr":  85.1,
-                       "chance":  0.031,
+                       "chance":  0.032,
                        "score":  [
                                      1369,
                                      1344
