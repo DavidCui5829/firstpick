@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-04T11:23:17.178Z",
-    "fullAt":  "2026-12-04T11:23:17.178Z",
+    "lightAt":  "2026-12-04T11:53:27.791Z",
+    "fullAt":  "2026-12-04T11:53:27.791Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -11,7 +11,7 @@
                  ],
     "upsets":  [
                    {
-                       "at":  1795988320510,
+                       "at":  1795988320500,
                        "mode":  "2v2",
                        "winners":  [
                                        "RyanZ",
@@ -78,7 +78,7 @@
                        "losers":  [
                                       "dowookie"
                                   ],
-                       "winOvr":  61,
+                       "winOvr":  61.1,
                        "loseOvr":  83.9,
                        "chance":  0.013,
                        "score":  [
