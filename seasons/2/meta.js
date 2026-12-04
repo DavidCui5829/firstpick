@@ -1,6 +1,6 @@
 ((window.FP_S = window.FP_S || {})['2'] = window.FP_S['2'] || {}).meta = {
-    "lightAt":  "2026-12-04T12:53:11.725Z",
-    "fullAt":  "2026-12-04T12:53:11.725Z",
+    "lightAt":  "2026-12-04T13:23:13.162Z",
+    "fullAt":  "2026-12-04T13:23:13.162Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -167,7 +167,7 @@
                                       "Catzufatzu",
                                       "SubTomic_1833"
                                   ],
-                       "winOvr":  72.9,
+                       "winOvr":  72.8,
                        "loseOvr":  85,
                        "chance":  0.03,
                        "score":  [
