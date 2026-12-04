@@ -1,6 +1,6 @@
 ((window.FP_S = window.FP_S || {})['2'] = window.FP_S['2'] || {}).meta = {
-    "lightAt":  "2026-12-04T20:26:13.712Z",
-    "fullAt":  "2026-12-04T20:26:13.712Z",
+    "lightAt":  "2026-12-04T20:57:15.771Z",
+    "fullAt":  "2026-12-04T20:57:15.771Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -40,7 +40,7 @@
                                       "NV_",
                                       "Matt"
                                   ],
-                       "winOvr":  69.6,
+                       "winOvr":  69.5,
                        "loseOvr":  87,
                        "chance":  0.007,
                        "score":  [
@@ -115,7 +115,7 @@
                                       "David"
                                   ],
                        "winOvr":  78.7,
-                       "loseOvr":  92.2,
+                       "loseOvr":  92.1,
                        "chance":  0.021,
                        "score":  [
                                      1155,
@@ -132,8 +132,8 @@
                                       "caseworth_1833"
                                   ],
                        "winOvr":  71.2,
-                       "loseOvr":  91.2,
-                       "chance":  0.022,
+                       "loseOvr":  91.3,
+                       "chance":  0.021,
                        "score":  [
                                      960,
                                      956
@@ -157,6 +157,25 @@
                                  ]
                    },
                    {
+                       "at":  1796244930025,
+                       "mode":  "2v2",
+                       "winners":  [
+                                       "1833mentor",
+                                       "Karthik"
+                                   ],
+                       "losers":  [
+                                      "Catzufatzu",
+                                      "SubTomic_1833"
+                                  ],
+                       "winOvr":  73,
+                       "loseOvr":  85.4,
+                       "chance":  0.028,
+                       "score":  [
+                                     1369,
+                                     1344
+                                 ]
+                   },
+                   {
                        "at":  1795922793612,
                        "mode":  "1v1",
                        "winners":  [
@@ -171,25 +190,6 @@
                        "score":  [
                                      370,
                                      367
-                                 ]
-                   },
-                   {
-                       "at":  1796244930025,
-                       "mode":  "2v2",
-                       "winners":  [
-                                       "1833mentor",
-                                       "Karthik"
-                                   ],
-                       "losers":  [
-                                      "Catzufatzu",
-                                      "SubTomic_1833"
-                                  ],
-                       "winOvr":  73.1,
-                       "loseOvr":  85,
-                       "chance":  0.032,
-                       "score":  [
-                                     1369,
-                                     1344
                                  ]
                    }
                ]
