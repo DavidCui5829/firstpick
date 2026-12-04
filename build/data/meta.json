@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-04T09:46:34.627Z",
-    "fullAt":  "2026-12-04T09:46:34.627Z",
+    "lightAt":  "2026-12-04T12:57:37.823Z",
+    "fullAt":  "2026-12-04T12:57:37.823Z",
     "lightEveryMinutes":  180,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -11,11 +11,11 @@
                  ],
     "upsets":  [
                    {
-                       "at":  1795988320500,
+                       "at":  1795988320515,
                        "mode":  "2v2",
                        "winners":  [
-                                       "RyanZ",
-                                       "That1Turnip"
+                                       "That1Turnip",
+                                       "RyanZ"
                                    ],
                        "losers":  [
                                       "Adwaito1796",
@@ -41,8 +41,8 @@
                                       "NV_"
                                   ],
                        "winOvr":  69.6,
-                       "loseOvr":  87.3,
-                       "chance":  0.006,
+                       "loseOvr":  87.2,
+                       "chance":  0.007,
                        "score":  [
                                      1263,
                                      1218
@@ -78,7 +78,7 @@
                        "losers":  [
                                       "dowookie"
                                   ],
-                       "winOvr":  61.1,
+                       "winOvr":  61,
                        "loseOvr":  83.9,
                        "chance":  0.013,
                        "score":  [
@@ -96,7 +96,7 @@
                                       "Chromey1714"
                                   ],
                        "winOvr":  75.2,
-                       "loseOvr":  96.7,
+                       "loseOvr":  96.8,
                        "chance":  0.016,
                        "score":  [
                                      718,
@@ -131,8 +131,8 @@
                        "losers":  [
                                       "caseworth_1833"
                                   ],
-                       "winOvr":  71.2,
-                       "loseOvr":  91.2,
+                       "winOvr":  71.1,
+                       "loseOvr":  91.1,
                        "chance":  0.022,
                        "score":  [
                                      960,
@@ -187,7 +187,7 @@
                                       "Firebolt13"
                                   ],
                        "winOvr":  71.9,
-                       "loseOvr":  84,
+                       "loseOvr":  84.1,
                        "chance":  0.03,
                        "score":  [
                                      1130,
