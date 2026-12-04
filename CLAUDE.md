@@ -130,7 +130,7 @@ region, rating, rank, FRSim's own records, old names and the smurf check like bo
 the current profile, so renames resolve there (Pongo -> DonBongo), and their games in hand join the current name. A profile
 is read again at most every `FOUND_EVERY` 6 hours (`FOUND_PER_RUN` 200 a run, oldest first); in between the row saved in
 `last-full.json` is kept (`FP_PREV_FOUND`, `profileAt`): about 1,800 reads a day on the live updates instead of 22,000.
-`lifetimeGames` (FRSim's total over every mode) counts for the 100-game rule. Found rows don't set the scale either.
+`lifetimeGames` (FRSim's total over every mode) counts for the 100-game rule. Since Dec 4 a player who played since their profile was last read (games in hand newer than `profileAt`) goes to the front and is read again after `ACTIVE_EVERY` 1 hour, so a climbing player's rating and rank aren't up to 6 hours stale (zibbles showed Copper II after reaching Aluminum I); about 60 such players at a time. Found rows don't set the scale either.
 `discovered` rows stay the fallback (profile not read, or `rescore.js` with no network). Same scores as model 39 on saved
 data until a collection reads the profiles. Partners and matchups for drivers whose People tab isn't read (found, discovered, earlier seasons) come from the games in
 hand (`peopleFromGames`, 3+ games together or against, rows marked `fromGames`; partners and matchups each filled on their own), in the collector and `rescore.js`. Display only. Model 41 (the owner: "api data from nov 17-30 has been fixed"): FRSim's feed now marks

@@ -76,8 +76,9 @@ window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [
     // Earlier seasons' drivers who aren't on a board now are read the same way, so their rows get this season's record,
     // rating, hours and robots; they stay `carried` (their place in the OVR scale is unchanged)
     const earlierNames = new Set();
+    let inHand = [];
     if (MODE === 'full' && src.loadProfile && window.FP_OVR.discoveredDrivers) {
-      const inHand = window.FP_OVR.gamesInHand(archive, src.feed || [], window.FP_ALIASES || {});
+      inHand = window.FP_OVR.gamesInHand(archive, src.feed || [], window.FP_ALIASES || {});
       const skip = [...names, ...(window.FP_EARLIER || []).map((r) => r.player)].map((n) => ({ player: n }));
       for (const r of window.FP_OVR.discoveredDrivers(skip, inHand, 0, [])) foundCount.set(r.player, r.gamesInHand);
       const onBoard = new Set(names.map((n) => n.toLowerCase())), count = new Map();
@@ -105,8 +106,14 @@ window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [
       // day on the live updates (every 30 minutes) instead of 22,000.
       const FOUND_EVERY = 6, FOUND_PER_RUN = 200, nowMs = Date.now();
       const prevAt = new Map((window.FP_PREV_FOUND || []).map((r) => [r.player.toLowerCase(), r.profileAt || 0]));
-      const want = [...foundCount.keys()].filter((n) => nowMs - (prevAt.get(n.toLowerCase()) || 0) >= FOUND_EVERY * 3600e3)
-        .sort((a, b) => (prevAt.get(a.toLowerCase()) || 0) - (prevAt.get(b.toLowerCase()) || 0)).slice(0, FOUND_PER_RUN);
+      // Players who played since their profile was last read go first and are read again after ACTIVE_EVERY hours, so a
+      // climbing player's rating and rank don't sit up to 6 hours stale (zibbles showed Copper II, 798, after reaching
+      // Aluminum I); everyone else waits FOUND_EVERY hours, oldest first.
+      const ACTIVE_EVERY = 1, lastGame = new Map();
+      for (const g of inHand) for (const n of [...g.A, ...g.B]) { const lc = String(n).toLowerCase(); if (g.at > (lastGame.get(lc) || 0)) lastGame.set(lc, g.at); }
+      const readAt = (n) => prevAt.get(n.toLowerCase()) || 0, active = (n) => (lastGame.get(n.toLowerCase()) || 0) > readAt(n);
+      const want = [...foundCount.keys()].filter((n) => nowMs - readAt(n) >= (active(n) ? ACTIVE_EVERY : FOUND_EVERY) * 3600e3)
+        .sort((a, b) => (active(b) - active(a)) || readAt(a) - readAt(b)).slice(0, FOUND_PER_RUN);
       const have = new Set(names.map((n) => n.toLowerCase())); let i = 0, read = 0;
       await Promise.all(Array.from({ length: 2 }, async () => {
         while (i < want.length) {
