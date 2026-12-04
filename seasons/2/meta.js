@@ -1,6 +1,6 @@
 ((window.FP_S = window.FP_S || {})['2'] = window.FP_S['2'] || {}).meta = {
-    "lightAt":  "2026-12-04T19:56:12.012Z",
-    "fullAt":  "2026-12-04T19:56:12.012Z",
+    "lightAt":  "2026-12-04T20:26:13.712Z",
+    "fullAt":  "2026-12-04T20:26:13.712Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -22,7 +22,7 @@
                                       "j02h1601"
                                   ],
                        "winOvr":  61.5,
-                       "loseOvr":  80.9,
+                       "loseOvr":  80.8,
                        "chance":  0.004,
                        "score":  [
                                      1423,
@@ -41,7 +41,7 @@
                                       "Matt"
                                   ],
                        "winOvr":  69.6,
-                       "loseOvr":  86.9,
+                       "loseOvr":  87,
                        "chance":  0.007,
                        "score":  [
                                      1263,
@@ -79,7 +79,7 @@
                                       "dowookie"
                                   ],
                        "winOvr":  61,
-                       "loseOvr":  83.8,
+                       "loseOvr":  83.9,
                        "chance":  0.013,
                        "score":  [
                                      856,
@@ -114,7 +114,7 @@
                                       "Chromey1714",
                                       "David"
                                   ],
-                       "winOvr":  78.8,
+                       "winOvr":  78.7,
                        "loseOvr":  92.2,
                        "chance":  0.021,
                        "score":  [
@@ -165,9 +165,9 @@
                        "losers":  [
                                       "Chromey1714"
                                   ],
-                       "winOvr":  78.8,
+                       "winOvr":  78.7,
                        "loseOvr":  96.7,
-                       "chance":  0.032,
+                       "chance":  0.031,
                        "score":  [
                                      370,
                                      367
@@ -185,8 +185,8 @@
                                       "SubTomic_1833"
                                   ],
                        "winOvr":  73.1,
-                       "loseOvr":  84.8,
-                       "chance":  0.034,
+                       "loseOvr":  85,
+                       "chance":  0.032,
                        "score":  [
                                      1369,
                                      1344
