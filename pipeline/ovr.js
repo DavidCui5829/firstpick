@@ -53,6 +53,9 @@
   // Tournaments are the exception (model 19): every tournament counts, and its weight halves every 7 days, so the latest
   // one leads without the others dropping out.
   const TOURNAMENT_HALF_LIFE = 7;
+  // Tournament OVR scores only the latest TOURNAMENT_RECENT tournaments (the owner's call, Dec 4); older ones stay on file
+  // (profiles, records, standings) but don't count. Until Dec 4 only the latest 3 were read at all.
+  const TOURNAMENT_RECENT = 3;
   // How many games a measured part needs before it counts as much as the average (75) it starts from
   const PART_PULL = 5;
   // Results: OVR points for winning more than expected against those opponents with those teammates
@@ -975,7 +978,7 @@
     return [...byId.values()];
   }
 
-  const api = { VERSION, MODES, rankedModeWeights, MISSING_KEEP, MODE_PULL, BORROW, LOW_TARGET, AGE_PENALTY, AGE_CAP, ageAdjustment, rankedWeight, TOURNAMENT_PRIOR, TOURNAMENT_PULL, tournamentShare, RANKED_HALF_LIFE, TOURNAMENT_HALF_LIFE, RANKED_WINDOW,
+  const api = { VERSION, MODES, rankedModeWeights, MISSING_KEEP, MODE_PULL, BORROW, LOW_TARGET, AGE_PENALTY, AGE_CAP, ageAdjustment, rankedWeight, TOURNAMENT_PRIOR, TOURNAMENT_PULL, tournamentShare, RANKED_HALF_LIFE, TOURNAMENT_HALF_LIFE, TOURNAMENT_RECENT, RANKED_WINDOW,
     PART_PULL, FEED_PULL, RESULT_PULL, CLIP, MODE_MIN_GAMES, modeGames, OVERALL_MIN_GAMES, scoredGames, recentWindows, scoringOverall,
     actionShares, inactiveSplit, actionWeights, observed, validScore, completeGame, archiveGame, feedGame, fillScore, attachFeedStats, likelyRanked, REMATCH_MINUTES, robotId, scoreRows, scoringModel,
     feedingModel, rateMode, applyRanked, carriedDrivers, discoveredDrivers, DISCOVER_GAMES, gamesInHand, peopleFromGames, handRecords, WIN_WEIGHT, EXPECT_SHARP, sharpen, XDEF_RHO, XDEF_PULL, ELITE_DEF, eliteInactive,

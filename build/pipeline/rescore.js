@@ -8,6 +8,7 @@
 // Ended season: re-scores that season's saved drivers (build/seasons/<id>/players.json) in place, as of the day the
 // season ended, with that season's games from the game archive. Records and ratings are left as they are.
 //   node build/pipeline/rescore.js --season 1
+// Add --events to re-score that season's tournaments too, or use --events-only for the tournaments alone.
 const fs = require('node:fs');
 const path = require('node:path');
 const OVR = require('./ovr');
@@ -89,6 +90,38 @@ async function rescoreEvents(id, players, asOf, rows) {
     tournament: read('tournament').map(({ ovr, ovrGames, ovrScoringGames, ...r }) => r),
     eventQuals: read('eventQuals'), playerEvents: read('playerEvents'), eventPlayoffs: read('eventPlayoffs')
   };
+  // The saved rows keep the names drivers had at the event, but FRSim's event data now gives their current names, so a
+  // driver who renamed since lost their Tournament OVR (Dec 3: Lifesense12 -> Larpsense12, Johan -> Frie and 4 more).
+  // Each saved name is also looked up under its current name: the renames on file (currentName), and for a rename not on
+  // file, the name FRSim now gives at the same qualification rank in that event, when the saved name is gone from it.
+  const renames = new Map();
+  for (const r of [...out.tournament, ...out.eventQuals, ...out.playerEvents]) {
+    const now = currentName(r.player);
+    if (now.toLowerCase() !== r.player.toLowerCase()) renames.set(r.player.toLowerCase(), now.toLowerCase());
+  }
+  for (const { id: eventId, event } of entries) {
+    const fetched = new Map((event.rankings || []).filter((r) => r.name && !r.bot).map((r) => [r.rank, r.name.toLowerCase()]));
+    const fetchedNames = new Set(fetched.values());
+    const saved = out.eventQuals.filter((r) => r.eventId === eventId);
+    const savedNames = new Set(saved.map((r) => r.player.toLowerCase()));
+    for (const r of saved) {
+      const old = r.player.toLowerCase(), now = fetched.get(r.rank);
+      if (renames.has(old) || fetchedNames.has(old) || !now || savedNames.has(now)) continue;
+      renames.set(old, now);
+    }
+  }
+  const under = (map, key, oldName, nowName) => {
+    if (!map.has(key(oldName)) && map.has(key(nowName))) map.set(key(oldName), map.get(key(nowName)));
+  };
+  for (const [old, now] of renames) under(data.ratings, (n) => n, old, now);
+  for (const r of [...out.eventQuals, ...out.playerEvents]) {
+    const now = renames.get(r.player.toLowerCase());
+    if (!now) continue;
+    const key = (n) => r.eventId + '/' + n;
+    under(data.qualifications, key, r.player.toLowerCase(), now);
+    under(data.playerEvents, key, r.player.toLowerCase(), now);
+  }
+  if (renames.size) console.log('Renamed since: ' + [...renames].map(([a, b]) => a + ' -> ' + b).join(', '));
   const next = EVENTS.enrich(out, data);
   for (const [name, list] of Object.entries(next)) fs.writeFileSync(path.join(sdir, name + '.json'), rows(list));
   console.log(`Re-scored season ${id} tournaments: ${entries.length} events, ${next.tournament.filter((t) => t.ovr != null).length} drivers with a tournament OVR, ${requests} requests.`);
@@ -128,15 +161,18 @@ if (at >= 0) {
   const prev = season.seasons.find((x) => String(x.id) === String(Number(id) - 1));
   const from = prev?.ended ? day(prev.ended) : s.start ? day(s.start) : 0;
   const asOf = day(s.ended);
-  const archived = archiveGames(from, asOf);
-  const { games } = withFeed(archived.games, from, asOf), added = archived.added;
-  applyRanked(players, games, asOf);
   const rows = (list) => '[\n' + list.map((p) => JSON.stringify(p)).join(',\n') + '\n]';
-  fs.writeFileSync(file, rows(players));
-  const rated = OVR.MODES.map(([mode, k]) => mode + ' ' + players.filter((p) => p[k + 'skill'] != null).length).join(', ');
-  console.log(`Re-scored season ${id} (${players.length} drivers; rated ${rated}) as of ${s.ended} with model ${OVR.VERSION}: ${added} archived games.`);
+  // --events-only: re-score the season's tournaments and leave its saved ranked scores as they are
+  if (!args.includes('--events-only')) {
+    const archived = archiveGames(from, asOf);
+    const { games } = withFeed(archived.games, from, asOf), added = archived.added;
+    applyRanked(players, games, asOf);
+    fs.writeFileSync(file, rows(players));
+    const rated = OVR.MODES.map(([mode, k]) => mode + ' ' + players.filter((p) => p[k + 'skill'] != null).length).join(', ');
+    console.log(`Re-scored season ${id} (${players.length} drivers; rated ${rated}) as of ${s.ended} with model ${OVR.VERSION}: ${added} archived games.`);
+  }
   // --events: also re-score that season's tournaments, reading the official events again from FRSim's public event data
-  if (args.includes('--events')) rescoreEvents(id, players, asOf, rows).catch((error) => { console.error(error); process.exit(1); });
+  if (args.includes('--events') || args.includes('--events-only')) rescoreEvents(id, players, asOf, rows).catch((error) => { console.error(error); process.exit(1); });
 } else if (args[0] === '--history') {
   // The OVR trend line and the weekly movers read only history days saved with the current model (VERSION), so every
   // model change used to blank them. This re-scores each earlier day of the current season (up to HISTORY_DAYS back) that

@@ -59,6 +59,10 @@
     const ends = events.map(({ event }) => timeOf(event?.ended ?? event?.started)).filter(Number.isFinite);
     const clock = ends.length ? Math.min(asOf, Math.max(...ends)) : asOf;
     const distinct = new Map(events.map((entry) => [entry.id, entry]));
+    // Only the latest TOURNAMENT_RECENT tournaments are scored (a tournament's divisions and super finals share its day);
+    // older ones still give standings and per-event stats
+    const dayOf = ({ event }) => { const t = timeOf(event?.started ?? event?.ended); return Number.isFinite(t) ? new Date(t).toISOString().slice(0, 10) : ''; };
+    const recentDays = new Set([...new Set([...distinct.values()].map(dayOf))].sort().reverse().slice(0, OVR.TOURNAMENT_RECENT ?? 3));
     const jobs = [...distinct.values()].flatMap(({ id, event }) => (event.bracket?.series || [])
       .filter((s) => s.games?.some(usable)).map((s) => [id, s.id]));
     const details = new Map();
@@ -85,9 +89,10 @@
         if (!eventPlayers.has(key)) eventPlayers.set(key, { name, samples: {}, qual: {}, playoff: {} });
         return eventPlayers.get(key);
       };
+      const scored = recentDays.has(dayOf({ event }));
       const record = (game) => {
         if (!OVR.completeGame(game, size)) return;
-        bucket.games.push(game);
+        if (scored) bucket.games.push(game);
         if (game.at && Array.isArray(game.score) && game.score.length === 2 && game.score.every(OVR.observed)) matches.push(game);
         for (const name of [...game.A, ...game.B]) named(name);
       };

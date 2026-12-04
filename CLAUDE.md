@@ -147,7 +147,13 @@ only), so they get this season's record, rating, hours and robots; they stay `ca
 (`rescore.js` keeps carried rows with `profileAt`). Reused found rows keep last run's robot lists (`FP_PREV_ROBOTS`); they
 were dropped before, which left 268 of 466 found players with none. Every driver also gets a record from the games in hand over every season and mode (`handRecords`:
 `handWins` / `handLosses` / `handDraws`); the page's all-seasons record uses it in place of FRSim's lifetime record until
-the profile has been read with one (it matched FRSim exactly or within a few games for 318 of 320 players with both).
+the profile has been read with one (it matched FRSim exactly or within a few games for 318 of 320 players with both). Tournaments (Dec 4, the owner: "have all tournaments on file but only score the recent tournaments"): the collector reads
+every official Rebuilt tournament of the season (until then only the latest 3, so Kaiju_Jones showed 3 of FRSim's 5), while
+tournament OVR scores only the latest `TOURNAMENT_RECENT` 3 (`event-ovr.js`: a tournament's divisions share its day). Season 1
+was re-read with Reckoning (Oct 25) and Rampage (Oct 18) added (`collect.mjs light` with `FP_EVENTS_FROM=` and
+`FP_EVENTS_BEFORE=2026-11-28`, no archive writes); its saved tournament OVRs were kept as they were (re-scoring without the
+replay samples moved them about 1 point), carried to current names for 4 renamed drivers. The re-read's First Pick tournament
+points and strength-of-schedule use today's ratings. No score changed, so no VERSION bump.
 
 ## Branches
 - `main` is the live site. A bot commits "Data update" about every 30 minutes. Only workflow and collector-infrastructure
