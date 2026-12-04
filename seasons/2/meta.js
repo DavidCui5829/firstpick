@@ -1,6 +1,6 @@
 ((window.FP_S = window.FP_S || {})['2'] = window.FP_S['2'] || {}).meta = {
-    "lightAt":  "2026-12-04T17:55:40.681Z",
-    "fullAt":  "2026-12-04T17:55:40.681Z",
+    "lightAt":  "2026-12-04T18:25:29.397Z",
+    "fullAt":  "2026-12-04T18:25:29.397Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -95,9 +95,9 @@
                        "losers":  [
                                       "Chromey1714"
                                   ],
-                       "winOvr":  75.2,
+                       "winOvr":  75.3,
                        "loseOvr":  96.7,
-                       "chance":  0.016,
+                       "chance":  0.017,
                        "score":  [
                                      718,
                                      711
@@ -132,7 +132,7 @@
                                       "caseworth_1833"
                                   ],
                        "winOvr":  71.2,
-                       "loseOvr":  91.1,
+                       "loseOvr":  91.2,
                        "chance":  0.022,
                        "score":  [
                                      960,
@@ -157,6 +157,23 @@
                                  ]
                    },
                    {
+                       "at":  1795922793612,
+                       "mode":  "1v1",
+                       "winners":  [
+                                       "Uscammer"
+                                   ],
+                       "losers":  [
+                                      "Chromey1714"
+                                  ],
+                       "winOvr":  78.8,
+                       "loseOvr":  96.7,
+                       "chance":  0.032,
+                       "score":  [
+                                     370,
+                                     367
+                                 ]
+                   },
+                   {
                        "at":  1796244930025,
                        "mode":  "2v2",
                        "winners":  [
@@ -168,30 +185,11 @@
                                       "SubTomic_1833"
                                   ],
                        "winOvr":  73.1,
-                       "loseOvr":  85,
+                       "loseOvr":  85.1,
                        "chance":  0.032,
                        "score":  [
                                      1369,
                                      1344
-                                 ]
-                   },
-                   {
-                       "at":  1796348031253,
-                       "mode":  "2v2",
-                       "winners":  [
-                                       "Boogy23",
-                                       "sema7160"
-                                   ],
-                       "losers":  [
-                                      "jpg",
-                                      "Matt"
-                                  ],
-                       "winOvr":  71.8,
-                       "loseOvr":  83.7,
-                       "chance":  0.032,
-                       "score":  [
-                                     1346,
-                                     1287
                                  ]
                    }
                ]
