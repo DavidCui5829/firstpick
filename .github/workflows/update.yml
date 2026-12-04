@@ -10,6 +10,8 @@ on:
     inputs:
       mode:
         description: 'full (profiles + scores), light (leaderboards + tournaments) or build (no collecting)'
+        type: choice
+        options: [full, light, build]
         default: full
   push:
     branches: [main]
@@ -23,9 +25,77 @@ concurrency:
   group: first-pick-update
   cancel-in-progress: false
 jobs:
+  # The preview branch, if there is one, is published at /preview/ beside the live site: rebuilt from its own source
+  # and data, kept out of search engines and marked with a strip at the top. It is built in this job, which can only
+  # read the repository and keeps no token, so preview code never runs beside the live site's publishing rights. The
+  # update job below only copies the finished pages into /preview/. If this job fails, the live site still publishes.
+  # See "Preview site" in the README.
+  preview:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    permissions:
+      contents: read
+    outputs:
+      start: ${{ steps.start.outputs.start }}
+      sha: ${{ steps.src.outputs.sha }}
+      ready: ${{ steps.done.outputs.ready }}
+    steps:
+      # This job runs first, so the 30-minute timer counts from here. It is noted before any preview code runs.
+      - name: Note start time
+        id: start
+        shell: pwsh
+        run: "\"start=$([DateTimeOffset]::UtcNow.ToUnixTimeSeconds())\" >> $env:GITHUB_OUTPUT"
+      - name: Look for the preview branch
+        id: branch
+        shell: pwsh
+        run: |
+          git ls-remote --exit-code --heads "https://github.com/$env:GITHUB_REPOSITORY" preview | Out-Null
+          $ok = $LASTEXITCODE -eq 0
+          "exists=$($ok.ToString().ToLower())" >> $env:GITHUB_OUTPUT
+          if (-not $ok) { 'No preview branch; nothing to add.' }
+          exit 0
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        if: steps.branch.outputs.exists == 'true'
+        with:
+          ref: preview
+          persist-credentials: false
+      - name: Note the preview commit
+        id: src
+        if: steps.branch.outputs.exists == 'true'
+        shell: pwsh
+        run: "\"sha=$(git rev-parse --short HEAD)\" >> $env:GITHUB_OUTPUT"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        if: steps.branch.outputs.exists == 'true'
+        with:
+          node-version: 20
+      - name: Build the preview site
+        if: steps.branch.outputs.exists == 'true'
+        shell: pwsh
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File build\build.ps1
+          if ($LASTEXITCODE) { throw 'The preview branch did not build.' }
+          $p = "$env:RUNNER_TEMP\preview-site"; New-Item -ItemType Directory -Force $p | Out-Null
+          foreach ($f in 'index.html', 'favicon.svg', 'og.png') { if (Test-Path $f) { Copy-Item $f $p } }
+          foreach ($d in 'css', 'js', 'data', 'pipeline', 'seasons') { if (Test-Path $d) { Copy-Item $d $p -Recurse } }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: steps.branch.outputs.exists == 'true'
+        with:
+          name: preview-site
+          path: ${{ runner.temp }}/preview-site
+          if-no-files-found: error
+          retention-days: 1
+      - name: Mark the preview as ready
+        id: done
+        if: steps.branch.outputs.exists == 'true'
+        shell: pwsh
+        run: "\"ready=true\" >> $env:GITHUB_OUTPUT"
   update:
     # Only main publishes. Started on another branch (e.g. preview), this job would push that branch onto main.
-    if: github.ref == 'refs/heads/main'
+    # It waits for the preview job, but runs whether that job worked or not.
+    needs: preview
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
     runs-on: windows-latest
     timeout-minutes: 55
     environment:
@@ -34,42 +104,60 @@ jobs:
     steps:
       - name: Note start time
         shell: pwsh
-        run: "\"RUN_START=$([DateTimeOffset]::UtcNow.ToUnixTimeSeconds())\" >> $env:GITHUB_ENV"
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+        env:
+          PREVIEW_START: ${{ needs.preview.outputs.start }}
+        run: |
+          $t = "$env:PREVIEW_START"
+          if ($t -notmatch '^\d{9,11}$') { $t = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds() }
+          "RUN_START=$t" >> $env:GITHUB_ENV
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          # The checkout keeps no token; only the step that pushes the data gets one
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 20
+      # Event text (the commit message, the chosen mode) goes in through env and is only read as data. Pasted into the
+      # script with ${{ }}, a commit message line starting with '@ could run as code.
       - name: Pick mode
         id: mode
         shell: pwsh
+        env:
+          INPUT_MODE: ${{ github.event.inputs.mode }}
+          HEAD_MSG: ${{ github.event.head_commit.message }}
         run: |
-          $m = '${{ github.event.inputs.mode }}'
-          if ('${{ github.event_name }}' -eq 'push') { $m = 'build'; $msg = @'
-          ${{ github.event.head_commit.message }}
-          '@; if ($msg -match '\[full\]') { $m = 'full' } elseif ($msg -match '\[light\]') { $m = 'light' } }
+          $m = "$env:INPUT_MODE".Trim().ToLower()
+          if ($env:GITHUB_EVENT_NAME -eq 'push') { $m = 'build'; if ($env:HEAD_MSG -match '\[full\]') { $m = 'full' } elseif ($env:HEAD_MSG -match '\[light\]') { $m = 'light' } }
           if (-not $m) { $m = 'full' }
+          if ($m -notin 'full', 'light', 'build') { throw 'Unknown mode: use full, light or build.' }
           "mode=$m" >> $env:GITHUB_OUTPUT
           "Mode: $m"
       - name: Collect from FRSim
         if: steps.mode.outputs.mode != 'build'
         shell: pwsh
         env:
-          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+          MODE: ${{ steps.mode.outputs.mode }}
           # FRSim official API key (boards and event list); the collector on the preview branch uses it, the older one ignores it
           FRSIM_API_KEY: ${{ secrets.FRSIM_API_KEY2 }}
         run: |
-          npm install --no-save --no-package-lock playwright@1 | Out-Null
-          node build/cloud/collect.mjs ${{ steps.mode.outputs.mode }} "$env:RUNNER_TEMP\fp-out.json"
+          node build/cloud/collect.mjs $env:MODE "$env:RUNNER_TEMP\fp-out.json"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Merge and build
         shell: powershell
+        env:
+          MODE: ${{ steps.mode.outputs.mode }}
         run: |
-          if ('${{ steps.mode.outputs.mode }}' -eq 'build') { & .\build\build.ps1 }
+          if ($env:MODE -eq 'build') { & .\build\build.ps1 }
           else { & .\build\update.ps1 -From "$env:RUNNER_TEMP\fp-out.json" -NoDeploy }
       - name: Prediction check
         if: steps.mode.outputs.mode == 'full'
         shell: pwsh
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
         run: |
+          # Only predict.mjs uses Playwright (with the runner's own Chrome). An exact version, installed in this step, which
+          # has no API key. Raise the version on purpose when needed.
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.65.2 | Out-Null
           node build/cloud/predict.mjs "$env:RUNNER_TEMP\fp-out.json"
           if ($LASTEXITCODE) { Write-Warning 'Prediction check failed; publishing anyway.' }
           powershell -NoProfile -File build\build.ps1
@@ -77,7 +165,15 @@ jobs:
       - name: Save data to the repository
         if: steps.mode.outputs.mode != 'build'
         shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          # The checkout kept no token, so git gets it here, for this step's pull and push only
+          $auth = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("x-access-token:$env:GH_TOKEN"))
+          "::add-mask::$auth"
+          $env:GIT_CONFIG_COUNT = '1'
+          $env:GIT_CONFIG_KEY_0 = 'http.https://github.com/.extraheader'
+          $env:GIT_CONFIG_VALUE_0 = "AUTHORIZATION: basic $auth"
           git config user.name 'First Pick updater'
           git config user.email 'actions@users.noreply.github.com'
           # Only paths that exist: git add stops on a missing one (main has no build/feed) and nothing gets saved.
@@ -96,40 +192,45 @@ jobs:
           foreach ($f in 'index.html', 'favicon.svg', 'og.png') { if (Test-Path $f) { Copy-Item $f $s } }
           foreach ($d in 'css', 'js', 'data', 'pipeline', 'seasons') { if (Test-Path $d) { Copy-Item $d $s -Recurse } }
           New-Item -ItemType File "$s\.nojekyll" -Force | Out-Null
-      # The preview branch, if there is one, is published at /preview/ beside the live site: rebuilt from its own source
-      # and data, kept out of search engines and marked with a strip at the top. It never changes the live pages, and if it
-      # fails to build the live site still publishes. See "Preview site" in the README.
-      - name: Add the preview site
-        continue-on-error: true
-        shell: pwsh
-        run: |
-          $s = "$env:RUNNER_TEMP\site"
           "User-agent: *`nDisallow: /preview/" | Set-Content -Encoding utf8NoBOM "$s\robots.txt"
-          git fetch --depth=1 origin preview 2>$null
-          if ($LASTEXITCODE) { 'No preview branch; nothing to add.'; exit 0 }
-          $w = "$env:RUNNER_TEMP\preview-src"
-          git worktree add --detach $w FETCH_HEAD | Out-Null
-          if ($LASTEXITCODE) { throw 'Could not check out the preview branch.' }
-          powershell -NoProfile -ExecutionPolicy Bypass -File "$w\build\build.ps1"
-          if ($LASTEXITCODE) { throw 'The preview branch did not build.' }
-          $p = "$s\preview"; New-Item -ItemType Directory -Force $p | Out-Null
-          foreach ($f in 'index.html', 'favicon.svg', 'og.png') { if (Test-Path "$w\$f") { Copy-Item "$w\$f" $p } }
-          foreach ($d in 'css', 'js', 'data', 'pipeline', 'seasons') { if (Test-Path "$w\$d") { Copy-Item "$w\$d" $p -Recurse } }
-          $sha = git -C $w rev-parse --short HEAD
-          $i = "$p\index.html"; $h = [IO.File]::ReadAllText($i)
-          $h = $h.Replace('<head>', "<head>`n  <meta name=`"robots`" content=`"noindex, nofollow`">")
-          # A strip in the normal page flow at the very top, so it never covers content (the menu below it is sticky)
-          $bar = '<div id="fp-preview-bar" style="padding:6px 12px;text-align:center;background:#e8b100;color:#000;font:600 13px system-ui,sans-serif">Preview ' + $sha + ' &middot; not the live site &middot; <a href="../" style="color:#000">open live site</a></div>'
-          $h = $h.Replace('<body>', "<body>`n$bar")
-          [IO.File]::WriteAllText($i, $h)
-          "Preview $sha added at /preview/"
-      - uses: actions/upload-pages-artifact@v3
+      # The preview pages come from the preview job above. This job only copies them into /preview/ and marks them.
+      - name: Add the preview site
+        if: needs.preview.outputs.ready == 'true'
+        continue-on-error: true
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: preview-site
+          path: ${{ runner.temp }}/site/preview
+      - name: Mark the preview site
+        if: needs.preview.outputs.ready == 'true'
+        shell: pwsh
+        env:
+          PREVIEW_SHA: ${{ needs.preview.outputs.sha }}
+        run: |
+          $p = "$env:RUNNER_TEMP\site\preview"
+          try {
+            $sha = "$env:PREVIEW_SHA"
+            if ($sha -notmatch '^[0-9a-f]{7,40}$') { throw 'Unexpected preview commit id.' }
+            $i = "$p\index.html"; $h = [IO.File]::ReadAllText($i)
+            if (-not ($h.Contains('<head>') -and $h.Contains('<body>'))) { throw 'The preview page has no <head> or <body> to mark.' }
+            $h = $h.Replace('<head>', "<head>`n  <meta name=`"robots`" content=`"noindex, nofollow`">")
+            # A strip in the normal page flow at the very top, so it never covers content (the menu below it is sticky)
+            $bar = '<div id="fp-preview-bar" style="padding:6px 12px;text-align:center;background:#e8b100;color:#000;font:600 13px system-ui,sans-serif">Preview ' + $sha + ' &middot; not the live site &middot; <a href="../" style="color:#000">open live site</a></div>'
+            $h = $h.Replace('<body>', "<body>`n$bar")
+            [IO.File]::WriteAllText($i, $h)
+            "Preview $sha added at /preview/"
+          } catch {
+            # An unmarked preview never goes out: leave it out and publish the live site alone
+            if (Test-Path $p) { Remove-Item $p -Recurse -Force }
+            Write-Warning "Preview left out: $($_.Exception.Message)"
+          }
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
         with:
           path: ${{ runner.temp }}/site
       # GitHub sometimes can't find the just-uploaded site package yet ("No artifacts named github-pages"), so a failed
       # publish waits a moment and tries once more
       - id: deploy
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
         continue-on-error: true
       - name: Wait before retrying the publish
         if: steps.deploy.outcome == 'failure'
@@ -137,7 +238,7 @@ jobs:
         run: Start-Sleep -Seconds 45
       - id: deploy2
         if: steps.deploy.outcome == 'failure'
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
       # GitHub's own schedule (cron above) often skips or delays runs, so each update hands off to the timer workflow,
       # which waits until 30 minutes after this update started and then starts the next one. The cron stays as a backup.
       - name: Hand off to the 30-minute timer

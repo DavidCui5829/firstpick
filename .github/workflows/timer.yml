@@ -22,6 +22,9 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           START: ${{ github.event.inputs.start }}
         run: |
+          # START must be digits only: bash works out what's inside $(( )) as an expression, and could run a command
+          # hidden in it
+          case "$START" in ''|*[!0-9]*) echo "::error::start must be a Unix time in seconds"; exit 1;; esac
           wait=$(( START + 1800 - $(date +%s) ))
           if [ "$wait" -gt 0 ]; then echo "Waiting $wait s"; sleep "$wait"; fi
           api="https://api.github.com/repos/${{ github.repository }}/actions"
