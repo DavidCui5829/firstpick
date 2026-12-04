@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-04T08:21:22.594Z",
-    "fullAt":  "2026-12-04T08:21:22.594Z",
+    "lightAt":  "2026-12-04T08:51:30.081Z",
+    "fullAt":  "2026-12-04T08:51:30.081Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -30,18 +30,18 @@
                                  ]
                    },
                    {
-                       "at":  1796354509094,
+                       "at":  1796354509105,
                        "mode":  "2v2",
                        "winners":  [
                                        "Da_Muzzzz",
                                        "HXL"
                                    ],
                        "losers":  [
-                                      "NV_",
-                                      "Matt"
+                                      "Matt",
+                                      "NV_"
                                   ],
                        "winOvr":  69.6,
-                       "loseOvr":  87.1,
+                       "loseOvr":  87.2,
                        "chance":  0.007,
                        "score":  [
                                      1263,
@@ -104,23 +104,6 @@
                                  ]
                    },
                    {
-                       "at":  1795865538800,
-                       "mode":  "1v1",
-                       "winners":  [
-                                       "idk_name"
-                                   ],
-                       "losers":  [
-                                      "caseworth_1833"
-                                  ],
-                       "winOvr":  71.1,
-                       "loseOvr":  91.2,
-                       "chance":  0.021,
-                       "score":  [
-                                     960,
-                                     956
-                                 ]
-                   },
-                   {
                        "at":  1795930882253,
                        "mode":  "2v2",
                        "winners":  [
@@ -137,6 +120,23 @@
                        "score":  [
                                      1155,
                                      993
+                                 ]
+                   },
+                   {
+                       "at":  1795865538800,
+                       "mode":  "1v1",
+                       "winners":  [
+                                       "idk_name"
+                                   ],
+                       "losers":  [
+                                      "caseworth_1833"
+                                  ],
+                       "winOvr":  71.2,
+                       "loseOvr":  91.2,
+                       "chance":  0.022,
+                       "score":  [
+                                     960,
+                                     956
                                  ]
                    },
                    {
