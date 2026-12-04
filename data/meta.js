@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-04T13:53:26.376Z",
-    "fullAt":  "2026-12-04T13:53:26.376Z",
+    "lightAt":  "2026-12-04T14:24:08.279Z",
+    "fullAt":  "2026-12-04T14:24:08.279Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -21,7 +21,7 @@
                                       "Adwaito1796",
                                       "j02h1601"
                                   ],
-                       "winOvr":  61.5,
+                       "winOvr":  61.4,
                        "loseOvr":  80.8,
                        "chance":  0.004,
                        "score":  [
@@ -96,7 +96,7 @@
                                       "Chromey1714"
                                   ],
                        "winOvr":  75.2,
-                       "loseOvr":  96.8,
+                       "loseOvr":  96.7,
                        "chance":  0.016,
                        "score":  [
                                      718,
@@ -157,23 +157,6 @@
                                  ]
                    },
                    {
-                       "at":  1795922793612,
-                       "mode":  "1v1",
-                       "winners":  [
-                                       "Uscammer"
-                                   ],
-                       "losers":  [
-                                      "Chromey1714"
-                                  ],
-                       "winOvr":  78.6,
-                       "loseOvr":  96.8,
-                       "chance":  0.03,
-                       "score":  [
-                                     370,
-                                     367
-                                 ]
-                   },
-                   {
                        "at":  1796244930025,
                        "mode":  "2v2",
                        "winners":  [
@@ -184,12 +167,29 @@
                                       "Catzufatzu",
                                       "SubTomic_1833"
                                   ],
-                       "winOvr":  72.9,
-                       "loseOvr":  84.9,
-                       "chance":  0.031,
+                       "winOvr":  72.8,
+                       "loseOvr":  85,
+                       "chance":  0.03,
                        "score":  [
                                      1369,
                                      1344
+                                 ]
+                   },
+                   {
+                       "at":  1795922793612,
+                       "mode":  "1v1",
+                       "winners":  [
+                                       "Uscammer"
+                                   ],
+                       "losers":  [
+                                      "Chromey1714"
+                                  ],
+                       "winOvr":  78.6,
+                       "loseOvr":  96.7,
+                       "chance":  0.031,
+                       "score":  [
+                                     370,
+                                     367
                                  ]
                    }
                ]
