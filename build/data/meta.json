@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-04T21:57:13.840Z",
-    "fullAt":  "2026-12-04T21:57:13.840Z",
+    "lightAt":  "2026-12-04T22:20:17.904Z",
+    "fullAt":  "2026-12-04T22:20:17.904Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -62,8 +62,8 @@
                                       "Firebolt13"
                                   ],
                        "winOvr":  75.9,
-                       "loseOvr":  91.3,
-                       "chance":  0.012,
+                       "loseOvr":  91.2,
+                       "chance":  0.013,
                        "score":  [
                                      1746,
                                      1720
@@ -78,7 +78,7 @@
                        "losers":  [
                                       "dowookie"
                                   ],
-                       "winOvr":  60.9,
+                       "winOvr":  61,
                        "loseOvr":  83.8,
                        "chance":  0.013,
                        "score":  [
@@ -95,7 +95,7 @@
                        "losers":  [
                                       "Chromey1714"
                                   ],
-                       "winOvr":  75.2,
+                       "winOvr":  75.1,
                        "loseOvr":  96.7,
                        "chance":  0.016,
                        "score":  [
@@ -133,7 +133,7 @@
                                   ],
                        "winOvr":  78.7,
                        "loseOvr":  91.9,
-                       "chance":  0.022,
+                       "chance":  0.023,
                        "score":  [
                                      1155,
                                      993
@@ -152,7 +152,7 @@
                                   ],
                        "winOvr":  73,
                        "loseOvr":  85.9,
-                       "chance":  0.025,
+                       "chance":  0.024,
                        "score":  [
                                      1369,
                                      1344
@@ -167,9 +167,9 @@
                        "losers":  [
                                       "Jorgeous"
                                   ],
-                       "winOvr":  70.9,
+                       "winOvr":  71,
                        "loseOvr":  89.7,
-                       "chance":  0.027,
+                       "chance":  0.028,
                        "score":  [
                                      851,
                                      776
