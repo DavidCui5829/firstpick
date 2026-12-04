@@ -920,6 +920,32 @@
     return out.sort((a, b) => b.gamesInHand - a.gamesInHand);
   }
 
+  // Upsets of the week for the home page: ranked games in the last 7 days that the side with the lower Mode OVR won, by how
+  // unlikely the win was from the OVR gap (the page predictor's scale, UPSET_LOGIT OVR points per logit; side = average).
+  // Today's OVRs, not the ones on the day. Every player in the game needs a Mode OVR; one row per lineup (its biggest upset).
+  // Only giants count as beaten: the losing side averages UPSET_GIANT+ (80 is about a top-50 driver).
+  const UPSET_GIANT = 80;
+  const UPSET_LOGIT = { 1: 5.25, 2: 3.5, 3: 3.5 };
+  function weeklyUpsets(players, games, asOf, n = 10) {
+    const ovr = new Map(players.map((p) => [key(p.player), p]));
+    const from = asOf - 7 * 864e5, best = new Map();
+    for (const g of games) {
+      if (!g || !(g.at >= from && g.at <= asOf) || (g.y !== 0 && g.y !== 1) || !Array.isArray(g.A) || !Array.isArray(g.B)) continue;
+      const k = 'm' + String(g.mode)[0] + '_', size = Number(String(g.mode)[0]);
+      if (!UPSET_LOGIT[size] || g.A.length !== size || g.B.length !== size) continue;
+      const side = (names) => { const v = names.map((x) => ovr.get(key(x))?.[k + 'skill']); return v.every((x) => Number.isFinite(x)) ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+      const a = side(g.A), b = side(g.B); if (a == null || b == null) continue;
+      const [win, lose, w, l] = g.y === 1 ? [g.A, g.B, a, b] : [g.B, g.A, b, a];
+      const chance = 1 / (1 + Math.exp((l - w) / UPSET_LOGIT[size]));
+      if (chance >= 0.25 || l < UPSET_GIANT) continue;
+      const lineup = g.mode + '|' + [win.map(key).sort().join(','), lose.map(key).sort().join(',')].join('>');
+      const have = best.get(lineup);
+      if (!have || chance < have.chance) best.set(lineup, { at: g.at, mode: g.mode, winners: win, losers: lose, winOvr: round(w), loseOvr: round(l),
+        chance: Math.round(chance * 1000) / 1000, score: Array.isArray(g.score) ? (g.y === 1 ? g.score : [g.score[1], g.score[0]]) : null });
+    }
+    return [...best.values()].sort((x, y) => x.chance - y.chance || y.loseOvr - x.loseOvr).slice(0, n);
+  }
+
   // Every season's record from the games in hand (archive and feed, every mode, current names): handWins / handLosses /
   // handDraws. The page uses it for the all-seasons record when it holds more games than the saved seasons and FRSim's
   // lifetime record (a player with no earlier-season row whose profile hasn't been read again yet). Display only.
@@ -981,7 +1007,7 @@
   const api = { VERSION, MODES, rankedModeWeights, MISSING_KEEP, MODE_PULL, BORROW, LOW_TARGET, AGE_PENALTY, AGE_CAP, ageAdjustment, rankedWeight, TOURNAMENT_PRIOR, TOURNAMENT_PULL, tournamentShare, RANKED_HALF_LIFE, TOURNAMENT_HALF_LIFE, TOURNAMENT_RECENT, RANKED_WINDOW,
     PART_PULL, FEED_PULL, RESULT_PULL, CLIP, MODE_MIN_GAMES, modeGames, OVERALL_MIN_GAMES, scoredGames, recentWindows, scoringOverall,
     actionShares, inactiveSplit, actionWeights, observed, validScore, completeGame, archiveGame, feedGame, fillScore, attachFeedStats, likelyRanked, REMATCH_MINUTES, robotId, scoreRows, scoringModel,
-    feedingModel, rateMode, applyRanked, carriedDrivers, discoveredDrivers, DISCOVER_GAMES, gamesInHand, peopleFromGames, handRecords, WIN_WEIGHT, EXPECT_SHARP, sharpen, XDEF_RHO, XDEF_PULL, ELITE_DEF, eliteInactive,
+    feedingModel, rateMode, applyRanked, carriedDrivers, discoveredDrivers, DISCOVER_GAMES, gamesInHand, peopleFromGames, handRecords, weeklyUpsets, UPSET_LOGIT, WIN_WEIGHT, EXPECT_SHARP, sharpen, XDEF_RHO, XDEF_PULL, ELITE_DEF, eliteInactive,
     rankPositions, rankedOverall, modeCounts, playedLevel, overall, tournamentBlend, archivedScale, weighted, round, recency };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else globalThis.FP_OVR = api;

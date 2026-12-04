@@ -337,6 +337,7 @@ window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [
       out.players.push(...window.FP_OVR.discoveredDrivers(out.players, out.games, window.FP_SEASON_START ? Date.parse(window.FP_SEASON_START + 'T00:00:00Z') : 0, out.excluded || []));
       window.FP_OVR.applyRanked(out.players, out.games, asOf);
       window.FP_OVR.handRecords(out.players, out.games);
+      out.upsets = window.FP_OVR.weeklyUpsets(out.players, out.games, asOf);
       // Partners and matchups from the games for drivers without a People tab read (found, discovered, earlier seasons)
       // (each list on its own: a driver with matchups from FRSim but no partners gets partners from the games)
       { const hasT = new Set((out.teammates || []).map((r) => r.player)), hasR = new Set((out.rivals || []).map((r) => r.player));

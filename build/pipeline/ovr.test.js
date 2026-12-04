@@ -1025,3 +1025,17 @@ test('peopleFromGames: partners and matchups from the games in hand', () => {
 test('tournament OVR scores only the latest 3 tournaments; older ones stay on file', () => {
   assert.equal(OVR.TOURNAMENT_RECENT, 3);
 });
+
+test('upsets of the week: the lower-OVR side beat a strong one, within 7 days, one row per lineup', () => {
+  const players = [{ player: 'Low', m1_skill: 70 }, { player: 'Giant', m1_skill: 92 }, { player: 'Mid', m1_skill: 79 }];
+  const at = 10 * 864e5, g = (id, A, B, y, t = at) => ({ id, mode: '1v1', A: [A], B: [B], y, at: t, score: [500, 490] });
+  const ups = OVR.weeklyUpsets(players, [
+    g('a', 'Low', 'Giant', 1), g('b', 'Low', 'Giant', 1), // the same upset twice counts once
+    g('c', 'Giant', 'Low', 1),                           // the favourite won: no upset
+    g('d', 'Low', 'Mid', 1),                             // the loser isn't a giant (under 80)
+    g('e', 'Low', 'Giant', 1, at - 8 * 864e5)            // older than a week
+  ], at);
+  assert.equal(ups.length, 1);
+  assert.deepEqual([ups[0].winners, ups[0].losers], [['Low'], ['Giant']]);
+  assert.ok(ups[0].chance < 0.02);
+});
