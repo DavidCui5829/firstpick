@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-04T14:54:15.891Z",
-    "fullAt":  "2026-12-04T14:54:15.891Z",
+    "lightAt":  "2026-12-04T15:24:11.971Z",
+    "fullAt":  "2026-12-04T15:24:11.971Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -21,8 +21,8 @@
                                       "Adwaito1796",
                                       "j02h1601"
                                   ],
-                       "winOvr":  61.5,
-                       "loseOvr":  80.8,
+                       "winOvr":  61.3,
+                       "loseOvr":  80.7,
                        "chance":  0.004,
                        "score":  [
                                      1423,
@@ -61,8 +61,8 @@
                                       "BossCamp",
                                       "Firebolt13"
                                   ],
-                       "winOvr":  76,
-                       "loseOvr":  91.4,
+                       "winOvr":  75.9,
+                       "loseOvr":  91.3,
                        "chance":  0.012,
                        "score":  [
                                      1746,
@@ -78,9 +78,9 @@
                        "losers":  [
                                       "dowookie"
                                   ],
-                       "winOvr":  61,
+                       "winOvr":  60.9,
                        "loseOvr":  83.9,
-                       "chance":  0.013,
+                       "chance":  0.012,
                        "score":  [
                                      856,
                                      842
@@ -114,9 +114,9 @@
                                       "Chromey1714",
                                       "David"
                                   ],
-                       "winOvr":  78.7,
-                       "loseOvr":  92.1,
-                       "chance":  0.022,
+                       "winOvr":  78.6,
+                       "loseOvr":  92,
+                       "chance":  0.021,
                        "score":  [
                                      1155,
                                      993
@@ -131,7 +131,7 @@
                        "losers":  [
                                       "caseworth_1833"
                                   ],
-                       "winOvr":  71.2,
+                       "winOvr":  71.1,
                        "loseOvr":  91.1,
                        "chance":  0.022,
                        "score":  [
@@ -148,9 +148,9 @@
                        "losers":  [
                                       "Jorgeous"
                                   ],
-                       "winOvr":  71,
+                       "winOvr":  70.8,
                        "loseOvr":  89.5,
-                       "chance":  0.029,
+                       "chance":  0.028,
                        "score":  [
                                      851,
                                      776
