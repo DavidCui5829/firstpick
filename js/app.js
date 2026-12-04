@@ -1245,18 +1245,20 @@ dash.draw('detail', (el) => {
   el.append(head, modes, hl, FS.people3(p), ...(fun ? [fun] : []), robotsWrap);
 });
 
-// Home, under everything: who climbed and who fell the most places on the overall board this week (FS.moveBadge's ▲ / ▼)
+// Home, under everything: who climbed and who fell the most places on the overall board this week (FS.moveBadge's ▲ / ▼).
+// Only the top 100 (the owner's call): drivers in it now or a week ago, since lower down a small OVR change moves hundreds of places
 dash.draw('home-week', (el) => {
   el.replaceChildren();
-  const P = FS.rows('players').filter((p) => typeof p.rankDelta7 === 'number' && p.rankDelta7 !== 0 && p.overallRank != null);
+  const P = FS.rows('players').filter((p) => typeof p.rankDelta7 === 'number' && p.rankDelta7 !== 0 && p.overallRank != null &&
+    Math.min(p.overallRank, p.overallRank + p.rankDelta7) <= 100);
   if (!P.length) return;   // needs a week of saved days
   const known = new Set(FS.rows('players').map((p) => p.player)), open = { can: (n) => known.has(n), go: (n) => FS.openInRankings(n) };
-  const S = FS.statSection(el, 'This week', 'Places moved on the overall board in the last 7 days');
-  const rows = (list) => list.map((p) => ({ names: [p.player], value: (p.rankDelta7 > 0 ? '▲' : '▼') + Math.abs(p.rankDelta7), unit: 'places', note: 'now #' + p.overallRank }));
+  const S = FS.statSection(el, 'This week', 'Places moved in the overall top 100 in the last 7 days');
+  const rows = (list) => list.map((p) => ({ names: [p.player], value: (p.rankDelta7 > 0 ? '▲' : '▼') + Math.abs(p.rankDelta7), unit: 'places', note: '#' + (p.overallRank + p.rankDelta7) + ' → #' + p.overallRank }));
   const up = P.filter((p) => p.rankDelta7 > 0).sort((a, b) => b.rankDelta7 - a.rankDelta7 || a.overallRank - b.overallRank).slice(0, 10);
   const down = P.filter((p) => p.rankDelta7 < 0).sort((a, b) => a.rankDelta7 - b.rankDelta7 || a.overallRank - b.overallRank).slice(0, 10);
-  if (up.length) S.add(FS.statCard({ id: 'home-climbed', icon: 'up', title: 'Most places gained', desc: 'Biggest climbs on the overall board.', rows: rows(up), open, shown: 5, notes: 'all' }));
-  if (down.length) S.add(FS.statCard({ id: 'home-fell', icon: 'down', title: 'Most places lost', desc: 'Biggest drops on the overall board.', rows: rows(down), open, shown: 5, notes: 'all' }));
+  if (up.length) S.add(FS.statCard({ id: 'home-climbed', icon: 'up', title: 'Most places gained', desc: 'Biggest climbs in the top 100.', rows: rows(up), open, shown: 5, notes: 'all' }));
+  if (down.length) S.add(FS.statCard({ id: 'home-fell', icon: 'down', title: 'Most places lost', desc: 'Biggest drops in the top 100.', rows: rows(down), open, shown: 5, notes: 'all' }));
 });
 dash.draw('leaders', (el) => {
   const P = FS.rows('players');
