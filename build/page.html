@@ -269,6 +269,7 @@ section[id], [data-lb] { scroll-margin-top: 110px; }
         <p class="fp-legend" aria-label="OVR colors"><span class="fp-heat h6">95+</span><span class="fp-heat h5">90-94</span><span class="fp-heat h4">85-89</span><span class="fp-heat h3">80-84</span><span class="fp-heat h2">75-79</span><span class="fp-heat h1">Under 75</span><small>Hover a dot to see who it is</small></p>
       </div>
     </section>
+    <div class="fp-home-week" data-draw="home-week" data-source="players"></div>
   </div>
 
   <div class="fs-view" id="view-rankings" data-view-panel="rankings" hidden>
@@ -1873,6 +1874,19 @@ dash.draw('detail', (el) => {
   el.append(head, modes, hl, FS.people3(p), ...(fun ? [fun] : []), robotsWrap);
 });
 
+// Home, under everything: who climbed and who fell the most places on the overall board this week (FS.moveBadge's ▲ / ▼)
+dash.draw('home-week', (el) => {
+  el.replaceChildren();
+  const P = FS.rows('players').filter((p) => typeof p.rankDelta7 === 'number' && p.rankDelta7 !== 0 && p.overallRank != null);
+  if (!P.length) return;   // needs a week of saved days
+  const known = new Set(FS.rows('players').map((p) => p.player)), open = { can: (n) => known.has(n), go: (n) => FS.openInRankings(n) };
+  const S = FS.statSection(el, 'This week', 'Places moved on the overall board in the last 7 days');
+  const rows = (list) => list.map((p) => ({ names: [p.player], value: (p.rankDelta7 > 0 ? '▲' : '▼') + Math.abs(p.rankDelta7), unit: 'places', note: 'now #' + p.overallRank }));
+  const up = P.filter((p) => p.rankDelta7 > 0).sort((a, b) => b.rankDelta7 - a.rankDelta7 || a.overallRank - b.overallRank).slice(0, 10);
+  const down = P.filter((p) => p.rankDelta7 < 0).sort((a, b) => a.rankDelta7 - b.rankDelta7 || a.overallRank - b.overallRank).slice(0, 10);
+  if (up.length) S.add(FS.statCard({ id: 'home-climbed', icon: 'up', title: 'Most places gained', desc: 'Biggest climbs on the overall board.', rows: rows(up), open, shown: 5, notes: 'all' }));
+  if (down.length) S.add(FS.statCard({ id: 'home-fell', icon: 'down', title: 'Most places lost', desc: 'Biggest drops on the overall board.', rows: rows(down), open, shown: 5, notes: 'all' }));
+});
 dash.draw('leaders', (el) => {
   const P = FS.rows('players');
   el.replaceChildren();
