@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-04T19:00:28.656Z",
-    "fullAt":  "2026-12-04T19:00:28.656Z",
+    "lightAt":  "2026-12-04T21:00:31.253Z",
+    "fullAt":  "2026-12-04T21:00:31.253Z",
     "lightEveryMinutes":  180,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -11,17 +11,17 @@
                  ],
     "upsets":  [
                    {
-                       "at":  1795988320515,
+                       "at":  1795988320500,
                        "mode":  "2v2",
                        "winners":  [
-                                       "That1Turnip",
-                                       "RyanZ"
+                                       "RyanZ",
+                                       "That1Turnip"
                                    ],
                        "losers":  [
                                       "Adwaito1796",
                                       "j02h1601"
                                   ],
-                       "winOvr":  61.5,
+                       "winOvr":  61.4,
                        "loseOvr":  80.9,
                        "chance":  0.004,
                        "score":  [
@@ -30,17 +30,17 @@
                                  ]
                    },
                    {
-                       "at":  1796354509105,
+                       "at":  1796354509094,
                        "mode":  "2v2",
                        "winners":  [
                                        "Da_Muzzzz",
                                        "HXL"
                                    ],
                        "losers":  [
-                                      "Matt",
-                                      "NV_"
+                                      "NV_",
+                                      "Matt"
                                   ],
-                       "winOvr":  69.6,
+                       "winOvr":  69.5,
                        "loseOvr":  87,
                        "chance":  0.007,
                        "score":  [
@@ -104,6 +104,23 @@
                                  ]
                    },
                    {
+                       "at":  1795865538800,
+                       "mode":  "1v1",
+                       "winners":  [
+                                       "idk_name"
+                                   ],
+                       "losers":  [
+                                      "caseworth_1833"
+                                  ],
+                       "winOvr":  71.2,
+                       "loseOvr":  91.3,
+                       "chance":  0.021,
+                       "score":  [
+                                     960,
+                                     956
+                                 ]
+                   },
+                   {
                        "at":  1795930882253,
                        "mode":  "2v2",
                        "winners":  [
@@ -115,28 +132,11 @@
                                       "David"
                                   ],
                        "winOvr":  78.7,
-                       "loseOvr":  92.2,
-                       "chance":  0.021,
+                       "loseOvr":  92.1,
+                       "chance":  0.022,
                        "score":  [
                                      1155,
                                      993
-                                 ]
-                   },
-                   {
-                       "at":  1795865538800,
-                       "mode":  "1v1",
-                       "winners":  [
-                                       "idk_name"
-                                   ],
-                       "losers":  [
-                                      "caseworth_1833"
-                                  ],
-                       "winOvr":  71.1,
-                       "loseOvr":  91.2,
-                       "chance":  0.021,
-                       "score":  [
-                                     960,
-                                     956
                                  ]
                    },
                    {
@@ -149,11 +149,30 @@
                                       "Jorgeous"
                                   ],
                        "winOvr":  71,
-                       "loseOvr":  89.6,
+                       "loseOvr":  89.7,
                        "chance":  0.028,
                        "score":  [
                                      851,
                                      776
+                                 ]
+                   },
+                   {
+                       "at":  1796244930025,
+                       "mode":  "2v2",
+                       "winners":  [
+                                       "1833mentor",
+                                       "Karthik"
+                                   ],
+                       "losers":  [
+                                      "Catzufatzu",
+                                      "SubTomic_1833"
+                                  ],
+                       "winOvr":  72.9,
+                       "loseOvr":  85.3,
+                       "chance":  0.028,
+                       "score":  [
+                                     1369,
+                                     1344
                                  ]
                    },
                    {
@@ -171,25 +190,6 @@
                        "score":  [
                                      370,
                                      367
-                                 ]
-                   },
-                   {
-                       "at":  1795919457129,
-                       "mode":  "2v2",
-                       "winners":  [
-                                       "Avi",
-                                       "pineappletwo1"
-                                   ],
-                       "losers":  [
-                                      "AntPoison",
-                                      "Firebolt13"
-                                  ],
-                       "winOvr":  71.9,
-                       "loseOvr":  84,
-                       "chance":  0.031,
-                       "score":  [
-                                     1130,
-                                     1127
                                  ]
                    }
                ]
