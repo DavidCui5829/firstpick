@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=dfb2e0903d">
+  <link rel="stylesheet" href="css/style.css?v=69caa0ffa7">
 </head>
 <body>
 <div class="fs">
@@ -113,7 +113,8 @@
         <p class="fp-legend" aria-label="OVR colors"><span class="fp-heat h6">95+</span><span class="fp-heat h5">90-94</span><span class="fp-heat h4">85-89</span><span class="fp-heat h3">80-84</span><span class="fp-heat h2">75-79</span><span class="fp-heat h1">Under 75</span><small>Hover a dot to see who it is</small></p>
       </div>
     </section>
-    <div class="fp-home-week" data-draw="home-week" data-source="players meta"></div>
+    <button type="button" class="fp-scrollcue" id="fp-scrollcue" hidden aria-label="Scroll to this week's movers and upsets"><span>This week</span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="fp-home-week" id="fp-home-week" data-draw="home-week" data-source="players meta"></div>
   </div>
 
   <div class="fs-view" id="view-rankings" data-view-panel="rankings" hidden>
@@ -484,7 +485,7 @@
   <script src="js/predictions.js?v=ff4a4d1cd8"></script>
   <script src="js/feed-stats.js?v=bf68881793"></script>
   <script src="js/runtime.js?v=a472238aa0"></script>
-  <script src="js/app.js?v=0cfea3af26"></script>
+  <script src="js/app.js?v=03c050ea53"></script>
   <script>FP_START();</script>
 </body>
 </html>

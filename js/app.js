@@ -1245,10 +1245,20 @@ dash.draw('detail', (el) => {
   el.append(head, modes, hl, FS.people3(p), ...(fun ? [fun] : []), robotsWrap);
 });
 
+/* A small "This week ↓" cue at the bottom of the home hero: the cards sit below the fold on most screens. It fades once the
+   page is scrolled and jumps to the cards when clicked. */
+FS.scrollCue = (on) => {
+  const b = document.getElementById('fp-scrollcue'); if (!b) return;
+  b.hidden = !on;
+  if (b._wired) return; b._wired = true;
+  b.addEventListener('click', () => { const w = document.getElementById('fp-home-week'); if (w) w.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); });
+  const fade = () => b.classList.toggle('gone', window.scrollY > 80);
+  window.addEventListener('scroll', fade, { passive: true }); fade();
+};
 // Home, under everything: who climbed and who fell the most places on the overall board this week (FS.moveBadge's ▲ / ▼).
 // Only the top 100 (the owner's call): drivers in it now or a week ago, since lower down a small OVR change moves hundreds of places
 dash.draw('home-week', (el) => {
-  el.replaceChildren();
+  el.replaceChildren(); FS.scrollCue(false);
   const P = FS.rows('players').filter((p) => typeof p.rankDelta7 === 'number' && p.rankDelta7 !== 0 && p.overallRank != null &&
     Math.min(p.overallRank, p.overallRank + p.rankDelta7) <= 100);
   if (!P.length) return;   // needs a week of saved days
@@ -1268,6 +1278,7 @@ dash.draw('home-week', (el) => {
   // Neck and neck: the smallest Overall gaps between neighbours in the top 25, the next places to change hands
   const top = FS.rows('players').filter((p) => p.overallRank != null && p.overallRank <= 25 && p.overall != null).sort((a, b) => a.overallRank - b.overallRank);
   const close = top.slice(1).map((p, i) => [p, top[i], Math.round((top[i].overall - p.overall) * 10) / 10]).filter(([, , g]) => g >= 0).sort((a, b) => a[2] - b[2] || a[1].overallRank - b[1].overallRank).slice(0, 10);
+  FS.scrollCue(true);
   if (close.length) S.add(FS.statCard({ id: 'home-close', icon: 'swords', title: 'Neck and neck', desc: 'Closest races in the top 25.',
     rows: close.map(([p, ahead, g]) => ({ names: [p.player], value: g < 0.1 ? '<0.1' : g.toFixed(1), unit: 'OVR behind', note: '#' + p.overallRank + ', chasing ' + ahead.player + ' for #' + ahead.overallRank })), open, shown: 5, notes: 'all' }));
 });
