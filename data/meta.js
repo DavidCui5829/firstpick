@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-05T20:08:33.780Z",
-    "fullAt":  "2026-12-05T20:08:33.780Z",
+    "lightAt":  "2026-12-05T20:39:08.589Z",
+    "fullAt":  "2026-12-05T20:39:08.589Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -14,15 +14,15 @@
                  ],
     "upsets":  [
                    {
-                       "at":  1796428279004,
+                       "at":  1796428279010,
                        "mode":  "2v2",
                        "winners":  [
-                                       "Gl1tch",
-                                       "Matthieu_gabriel"
+                                       "Matthieu_gabriel",
+                                       "Gl1tch"
                                    ],
                        "losers":  [
-                                      "caseworth_1833",
-                                      "BossCamp"
+                                      "BossCamp",
+                                      "caseworth_1833"
                                   ],
                        "winOvr":  73.9,
                        "loseOvr":  94.1,
@@ -83,7 +83,7 @@
                                       "caseworth_1833",
                                       "Firebolt13"
                                   ],
-                       "winOvr":  75.6,
+                       "winOvr":  75.7,
                        "loseOvr":  91,
                        "chance":  0.012,
                        "score":  [
@@ -118,7 +118,7 @@
                                       "Chromey1714"
                                   ],
                        "winOvr":  74.6,
-                       "loseOvr":  96.2,
+                       "loseOvr":  96.1,
                        "chance":  0.016,
                        "score":  [
                                      718,
@@ -137,7 +137,7 @@
                                       "David"
                                   ],
                        "winOvr":  78.2,
-                       "loseOvr":  92.3,
+                       "loseOvr":  92.4,
                        "chance":  0.017,
                        "score":  [
                                      1155,
@@ -156,29 +156,10 @@
                                       "SubTomic_1833"
                                   ],
                        "winOvr":  72.6,
-                       "loseOvr":  85.6,
-                       "chance":  0.024,
+                       "loseOvr":  85.7,
+                       "chance":  0.023,
                        "score":  [
                                      1369,
-                                     1344
-                                 ]
-                   },
-                   {
-                       "at":  1795920048808,
-                       "mode":  "2v2",
-                       "winners":  [
-                                       "AnthonyBPS",
-                                       "dragonfire"
-                                   ],
-                       "losers":  [
-                                      "Labyrinthknight1",
-                                      "Chromey1714"
-                                  ],
-                       "winOvr":  76.8,
-                       "loseOvr":  88.6,
-                       "chance":  0.033,
-                       "score":  [
-                                     1362,
                                      1344
                                  ]
                    },
@@ -197,6 +178,25 @@
                        "score":  [
                                      851,
                                      776
+                                 ]
+                   },
+                   {
+                       "at":  1795920048808,
+                       "mode":  "2v2",
+                       "winners":  [
+                                       "AnthonyBPS",
+                                       "dragonfire"
+                                   ],
+                       "losers":  [
+                                      "Labyrinthknight1",
+                                      "Chromey1714"
+                                  ],
+                       "winOvr":  76.8,
+                       "loseOvr":  88.5,
+                       "chance":  0.034,
+                       "score":  [
+                                     1362,
+                                     1344
                                  ]
                    }
                ],
