@@ -1,7 +1,7 @@
 ((window.FP_S = window.FP_S || {})['2'] = window.FP_S['2'] || {}).meta = {
-    "lightAt":  "2026-12-05T18:23:40.482Z",
-    "fullAt":  "2026-12-05T18:23:40.482Z",
-    "lightEveryMinutes":  180,
+    "lightAt":  "2026-12-05T20:08:33.780Z",
+    "fullAt":  "2026-12-05T20:08:33.780Z",
+    "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
 
@@ -24,8 +24,8 @@
                                       "caseworth_1833",
                                       "BossCamp"
                                   ],
-                       "winOvr":  73.8,
-                       "loseOvr":  94,
+                       "winOvr":  73.9,
+                       "loseOvr":  94.1,
                        "chance":  0.003,
                        "score":  [
                                      1335,
@@ -43,7 +43,7 @@
                                       "Adwaito1796",
                                       "j02h1601"
                                   ],
-                       "winOvr":  61.2,
+                       "winOvr":  61.3,
                        "loseOvr":  80.2,
                        "chance":  0.004,
                        "score":  [
@@ -62,8 +62,8 @@
                                       "NV_",
                                       "Matt"
                                   ],
-                       "winOvr":  68.8,
-                       "loseOvr":  86.7,
+                       "winOvr":  68.9,
+                       "loseOvr":  86.8,
                        "chance":  0.006,
                        "score":  [
                                      1263,
@@ -71,12 +71,12 @@
                                  ]
                    },
                    {
-                       "at":  1796352941508,
+                       "at":  1796352941481,
                        "mode":  "3v3",
                        "winners":  [
-                                       "j02h1601",
                                        "ZZZ1601",
-                                       "taco1601"
+                                       "taco1601",
+                                       "j02h1601"
                                    ],
                        "losers":  [
                                       "BossCamp",
@@ -84,7 +84,7 @@
                                       "Firebolt13"
                                   ],
                        "winOvr":  75.6,
-                       "loseOvr":  90.9,
+                       "loseOvr":  91,
                        "chance":  0.012,
                        "score":  [
                                      1746,
@@ -100,8 +100,8 @@
                        "losers":  [
                                       "dowookie"
                                   ],
-                       "winOvr":  60.7,
-                       "loseOvr":  83.6,
+                       "winOvr":  60.8,
+                       "loseOvr":  83.7,
                        "chance":  0.013,
                        "score":  [
                                      856,
@@ -117,9 +117,9 @@
                        "losers":  [
                                       "Chromey1714"
                                   ],
-                       "winOvr":  74.5,
-                       "loseOvr":  96.3,
-                       "chance":  0.015,
+                       "winOvr":  74.6,
+                       "loseOvr":  96.2,
+                       "chance":  0.016,
                        "score":  [
                                      718,
                                      711
@@ -138,7 +138,7 @@
                                   ],
                        "winOvr":  78.2,
                        "loseOvr":  92.3,
-                       "chance":  0.018,
+                       "chance":  0.017,
                        "score":  [
                                      1155,
                                      993
@@ -155,29 +155,31 @@
                                       "Catzufatzu",
                                       "SubTomic_1833"
                                   ],
-                       "winOvr":  72.5,
+                       "winOvr":  72.6,
                        "loseOvr":  85.6,
-                       "chance":  0.023,
+                       "chance":  0.024,
                        "score":  [
                                      1369,
                                      1344
                                  ]
                    },
                    {
-                       "at":  1795922793612,
-                       "mode":  "1v1",
+                       "at":  1795920048808,
+                       "mode":  "2v2",
                        "winners":  [
-                                       "Uscammer"
+                                       "AnthonyBPS",
+                                       "dragonfire"
                                    ],
                        "losers":  [
+                                      "Labyrinthknight1",
                                       "Chromey1714"
                                   ],
-                       "winOvr":  78.8,
-                       "loseOvr":  96.3,
-                       "chance":  0.034,
+                       "winOvr":  76.8,
+                       "loseOvr":  88.6,
+                       "chance":  0.033,
                        "score":  [
-                                     370,
-                                     367
+                                     1362,
+                                     1344
                                  ]
                    },
                    {
@@ -189,13 +191,14 @@
                        "losers":  [
                                       "Jorgeous"
                                   ],
-                       "winOvr":  71.7,
-                       "loseOvr":  89.2,
+                       "winOvr":  71.8,
+                       "loseOvr":  89.3,
                        "chance":  0.034,
                        "score":  [
                                      851,
                                      776
                                  ]
                    }
-               ]
+               ],
+    "live":  null
 };
