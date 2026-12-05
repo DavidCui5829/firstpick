@@ -263,9 +263,13 @@ window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [
         const place = placeOf[t.id] ?? null; const bonus = place === 1 ? 40 : place === 2 ? 25 : place === 3 ? 15 : place === 4 ? 10 : 0;
         for (const n of t.names.concat(t.bench && !t.names.includes(t.bench) ? [t.bench] : [])) {
           const s = pl(n), p = P(n), r = role[n] || 'member';
-          if (!isParent) { s.events++; s[r] = (s[r] || 0) + 1; }
+          if (!isParent) { s.events++; s[r] = (s[r] || 0) + 1; divRole[n] = r; }
           const b = bonus * w * (isParent ? 0.75 : 1) * roleMul(n); s.points += b; p.pts += b;
-          if (place === 1 && !isParent) { s.titles++; if (r === 'captain') s.capTitles++; else if (r === 'first') s.firstTitles++; else if (r === 'second') s.secondTitles++; if (lowerTeams.has(t.id)) s.lowerTitles++; }
+          // Winning the super finals of a split event is a title of its own, beside the division title: FRSim lists it as
+          // Champion next to the division's Winner award (the owner: yippe_ showed 2 titles, FRSim 3). Role titles use the
+          // role the driver had in their division.
+          const tr = isParent ? divRole[n] || r : r;
+          if (place === 1) { s.titles++; if (tr === 'captain') s.capTitles++; else if (tr === 'first') s.firstTitles++; else if (tr === 'second') s.secondTitles++; if (lowerTeams.has(t.id)) s.lowerTitles++; }
           if (place === 2 && !isParent) s.finals++; if (place && place <= 4 && !isParent) s.top4++;
           const qr = (e.rankings || []).find((x) => x.name === n);
           peRows.push({ player: n, event: label, eventId: meta.id, date: meta.date, game: meta.game, mode: size + 'v' + size, official: true, role: isParent ? 'super finals' : r, place, teams: Object.keys(teams).length,
@@ -276,7 +280,8 @@ window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [
       evRows.push({ event: label, eventId: meta.id, date: meta.date, game: meta.game, mode: size + 'v' + size, official: true, teams: Object.keys(teams).length, quals: (e.quals || []).length,
         fieldStrength: Math.round(fieldStr), weight: Math.round(w * 100) / 100, champion: champ ? champ.names.join(', ') : null, championFromLower: champId ? lowerTeams.has(champId) : false });
     };
-    for (const [i, m0] of picked.entries()) { const m = { ...m0, recency: [1, 0.85, 0.7][i] || 0.7 }; const e = EV[m.id]; if (e.divisions && e.divisions.length) { for (const dv of e.divisions) { const de = EV[dv.id]; if (de) proc(de, { ...m, id: dv.id, div: dv.name }, false); } proc(e, { ...m, div: 'Super finals' }, true); } else proc(e, m, false); }
+    let divRole = {};   // each driver's role in their division of the event being scored, for a super finals title
+    for (const [i, m0] of picked.entries()) { divRole = {}; const m = { ...m0, recency: [1, 0.85, 0.7][i] || 0.7 }; const e = EV[m.id]; if (e.divisions && e.divisions.length) { for (const dv of e.divisions) { const de = EV[dv.id]; if (de) proc(de, { ...m, id: dv.id, div: dv.name }, false); } proc(e, { ...m, div: 'Super finals' }, true); } else proc(e, m, false); }
 
     const top = (o, best) => { const c = Object.entries(o).filter(([, r]) => r[0] + r[1] >= 2).map(([x, r]) => [x, r, (r[0] + 1) / (r[0] + r[1] + 2)]).sort((a, b) => best ? b[2] - a[2] || b[1][0] - a[1][0] : a[2] - b[2] || b[1][1] - a[1][1]); return c[0]; };
     const tournament = Object.values(S).filter((s) => s.events > 0).map((s) => {

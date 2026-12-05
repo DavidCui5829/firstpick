@@ -15,7 +15,7 @@ concurrency:
 jobs:
   wait:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60   # up to 30 minutes' wait, then up to 20 while another run ends
     steps:
       - name: Wait, then start the next update
         env:
@@ -28,12 +28,20 @@ jobs:
           wait=$(( START + 1800 - $(date +%s) ))
           if [ "$wait" -gt 0 ]; then echo "Waiting $wait s"; sleep "$wait"; fi
           api="https://api.github.com/repos/${{ github.repository }}/actions"
-          # Skip if an update started after the previous one and is still queued or running (e.g. the backup schedule or a
-          # manual update): it starts its own timer when it ends. A finished one doesn't count: a real update would have
-          # started a newer timer, which cancels this one, so a finished run seen here only published (mode build, as the
-          # preview refresh starts), and counting it stopped the 30-minute chain (Dec 2, 18:50).
+          # An update that started after the previous one and is still queued or running (the backup schedule, a manual
+          # update, or a publish-only run that the preview refresh starts) is waited out, not counted. A real update starts
+          # a newer timer when it ends, which cancels this one. A publish-only run (mode build) starts none, so once nothing
+          # is queued or running this timer starts the next update itself. Counting a running publish-only run as an update
+          # stopped the 30-minute chain (Dec 5, 03:00 UTC: the timer woke 13 s after the preview's publish run began), and
+          # so did counting a finished one (Dec 2, 18:50).
           since=$(date -u -d "@$START" +%Y-%m-%dT%H:%M:%SZ)
-          newer=$(curl -s -H "Authorization: Bearer $GH_TOKEN" "$api/workflows/update.yml/runs?per_page=10" | jq --arg s "$since" '[.workflow_runs[] | select(.created_at > $s and .status != "completed" and (.event != "push" or (.display_title | test("\\[(full|light)\\]"))))] | length')
-          if [ "$newer" -gt 0 ]; then echo "An update already started since; not starting another."; exit 0; fi
+          for i in $(seq 1 60); do
+            newer=$(curl -s -H "Authorization: Bearer $GH_TOKEN" "$api/workflows/update.yml/runs?per_page=10" | jq --arg s "$since" '[.workflow_runs[] | select(.created_at > $s and .status != "completed" and (.event != "push" or (.display_title | test("\\[(full|light)\\]"))))] | length') || newer=''
+            if [ "$newer" = "0" ]; then break; fi
+            # Still busy after 20 minutes: that is a real update (a publish-only run takes about 2), and it starts its own timer
+            if [ "$i" -eq 60 ]; then echo "An update is still running; it starts its own timer when it ends."; exit 0; fi
+            if [ "$i" -eq 1 ]; then echo "An update is queued or running; waiting for it to end."; fi
+            sleep 20
+          done
           curl -s -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$api/workflows/update.yml/dispatches" -d '{"ref":"main","inputs":{"mode":"full"}}'
           echo "Started the next update."
