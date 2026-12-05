@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-05T14:17:07.540Z",
-    "fullAt":  "2026-12-05T14:17:07.540Z",
+    "lightAt":  "2026-12-05T14:47:07.942Z",
+    "fullAt":  "2026-12-05T14:47:07.942Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -24,7 +24,7 @@
                                       "caseworth_1833",
                                       "BossCamp"
                                   ],
-                       "winOvr":  74,
+                       "winOvr":  73.9,
                        "loseOvr":  94.1,
                        "chance":  0.003,
                        "score":  [
@@ -33,7 +33,7 @@
                                  ]
                    },
                    {
-                       "at":  1795988320500,
+                       "at":  1795988320510,
                        "mode":  "2v2",
                        "winners":  [
                                        "RyanZ",
@@ -44,8 +44,8 @@
                                       "j02h1601"
                                   ],
                        "winOvr":  61.4,
-                       "loseOvr":  80.3,
-                       "chance":  0.004,
+                       "loseOvr":  80.2,
+                       "chance":  0.005,
                        "score":  [
                                      1423,
                                      1376
@@ -62,7 +62,7 @@
                                       "NV_",
                                       "Matt"
                                   ],
-                       "winOvr":  69,
+                       "winOvr":  68.9,
                        "loseOvr":  86.9,
                        "chance":  0.006,
                        "score":  [
@@ -80,7 +80,7 @@
                                       "dowookie"
                                   ],
                        "winOvr":  61,
-                       "loseOvr":  84.2,
+                       "loseOvr":  84.1,
                        "chance":  0.012,
                        "score":  [
                                      856,
@@ -101,7 +101,7 @@
                                       "Firebolt13"
                                   ],
                        "winOvr":  75.7,
-                       "loseOvr":  91,
+                       "loseOvr":  90.9,
                        "chance":  0.013,
                        "score":  [
                                      1746,
@@ -137,7 +137,7 @@
                                       "David"
                                   ],
                        "winOvr":  78.3,
-                       "loseOvr":  92.4,
+                       "loseOvr":  92.3,
                        "chance":  0.018,
                        "score":  [
                                      1155,
@@ -155,8 +155,8 @@
                                       "Catzufatzu",
                                       "SubTomic_1833"
                                   ],
-                       "winOvr":  72.8,
-                       "loseOvr":  85.8,
+                       "winOvr":  72.7,
+                       "loseOvr":  85.7,
                        "chance":  0.024,
                        "score":  [
                                      1369,
@@ -192,8 +192,8 @@
                                       "jpg"
                                   ],
                        "winOvr":  71.8,
-                       "loseOvr":  83.5,
-                       "chance":  0.034,
+                       "loseOvr":  83.4,
+                       "chance":  0.035,
                        "score":  [
                                      1346,
                                      1287
