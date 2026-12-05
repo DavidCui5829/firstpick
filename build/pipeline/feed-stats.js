@@ -20,15 +20,16 @@ const O = require('./ovr.js');
 const root = path.resolve(__dirname, '..');
 const readJson = (f, fallback) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return fallback; } };
 
-// The site's drivers (current names) and every old name they had
-const names = new Map(), alias = {};
-for (const dir of [path.join(root, 'data'), ...fs.readdirSync(path.join(root, 'seasons')).map((s) => path.join(root, 'seasons', s))]) {
-  for (const p of readJson(path.join(dir, 'players.json'), [])) {
-    if (!p || !p.player) continue;
-    names.set(p.player.toLowerCase(), p.player);
-    for (const w of [].concat(p.was || [])) if (w && w !== p.player) alias[w] = p.player;
-  }
-}
+// The site's drivers (current names) and every old name they had. Newer evidence wins (O.aliasMap), so a driver who
+// renamed and renamed back (Jester -> NotJEster -> Jester) doesn't map both ways
+const names = new Map();
+const currentSeason = String((readJson(path.join(root, 'season.json'), {}) || {}).current || '');
+const currentRows = O.dropStaleRenames(readJson(path.join(root, 'data', 'players.json'), []).filter((p) => p && p.player)).players;
+const earlierRows = fs.readdirSync(path.join(root, 'seasons')).filter((s) => s !== currentSeason)
+  .flatMap((s) => readJson(path.join(root, 'seasons', s, 'players.json'), []).filter((p) => p && p.player));
+for (const p of [...earlierRows, ...currentRows]) names.set(p.player.toLowerCase(), p.player);
+const alias = {};
+for (const [o, n] of O.aliasMap(earlierRows, currentRows)) alias[o] = n;
 
 // Every match in the feed, once
 const all = new Map();

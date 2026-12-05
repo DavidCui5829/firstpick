@@ -76,6 +76,9 @@ window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [
     // Earlier seasons' drivers who aren't on a board now are read the same way, so their rows get this season's record,
     // rating, hours and robots; they stay `carried` (their place in the OVR scale is unchanged)
     const earlierNames = new Set();
+    // Every name a profile read this run answered for (the name asked, the current name and its old names): last run's
+    // row under any of them is stale (Jester -> NotJEster -> Jester kept both rows)
+    const claimed = new Set();
     let inHand = [];
     if (MODE === 'full' && src.loadProfile && window.FP_OVR.discoveredDrivers) {
       inHand = window.FP_OVR.gamesInHand(archive, src.feed || [], window.FP_ALIASES || {});
@@ -121,6 +124,7 @@ window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [
           const pr = await src.loadProfile(asked).catch(() => null);
           step('profile of a player under the boards ' + (++read) + ' of ' + want.length + ': ' + asked);
           if (!pr || !pr.name || !pr.rebuiltRanked) continue;
+          for (const w of [asked, pr.name, ...[].concat(pr.was || []).map((x) => (typeof x === 'string' ? x : x && x.name))]) if (w) claimed.add(String(w).toLowerCase());
           // Renamed (asked under an old name): the games in hand under the old name belong to the current one
           const n = pr.name, lc = n.toLowerCase(), extra = n === asked ? 0 : foundCount.get(asked) || 0;
           if (have.has(lc)) { const f = found.find((x) => x.toLowerCase() === lc); if (f && extra) foundCount.set(f, (foundCount.get(f) || 0) + extra); continue; }
@@ -325,11 +329,14 @@ window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [
       const prevRobots = new Map();
       for (const r of window.FP_PREV_ROBOTS || []) { const lc = r.player.toLowerCase(); if (!prevRobots.has(lc)) prevRobots.set(lc, []); prevRobots.get(lc).push(r); }
       for (const r of window.FP_PREV_FOUND || []) {
-        const lc = r.player.toLowerCase(); if (inOut.has(lc) || !stillFound.has(lc)) continue;
+        const lc = r.player.toLowerCase(); if (inOut.has(lc) || !stillFound.has(lc) || claimed.has(lc)) continue;
         inOut.add(lc);
         out.players.push({ ...r, ...(r.carried ? {} : { found: true }), gamesInHand: foundCount.get(stillFound.get(lc)) || r.gamesInHand || 0 });
         out.robots = [...(out.robots || []), ...(prevRobots.get(lc) || [])];
       }
+      // A driver who renamed has one row: an older row under one of their names goes (and its robots with it)
+      { const st = window.FP_OVR.dropStaleRenames(out.players);
+        if (st.dropped.length) { const gone = new Set(st.dropped); out.players = st.players; out.robots = (out.robots || []).filter((r) => !gone.has(r.player)); } }
       step('reading ranked match-history blocks');
       // Block counts only matter for rated drivers, so only games with a top-board driver are looked up (newest first)
       const top = new Set(names.map((n) => n.toLowerCase()));

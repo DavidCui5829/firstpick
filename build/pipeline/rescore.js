@@ -196,7 +196,7 @@ if (at >= 0) {
   if (!Array.isArray(out.players)) throw new Error('last-full.json has no drivers to re-score');
   const { games: archived } = archiveGames(0, now, out.games || []);
   const { games: all } = withFeed(archived, 0, now);
-  const base = out.players.filter((p) => !(p.carried && !p.profileAt) && !p.discovered);
+  const base = OVR.dropStaleRenames(out.players.filter((p) => !(p.carried && !p.profileAt) && !p.discovered)).players;
   base.push(...OVR.carriedDrivers(base, EARLIER.players));
   const seasonFrom = cur?.start ? day(cur.start) : 0;
   const tfile = path.join(root, 'data', 'tournament.json');
@@ -230,6 +230,9 @@ if (at >= 0) {
   // Earlier rows saved by an older re-score are replaced, then drivers from earlier seasons not on a top board are added
   // Earlier seasons' drivers with a profile read (profileAt) keep their row; carriedDrivers fills in the rest
   out.players = out.players.filter((p) => !(p.carried && !p.profileAt) && !p.discovered);
+  // A driver who renamed has one row: an older row under one of their names goes (Jester -> NotJEster -> Jester kept both)
+  { const st = OVR.dropStaleRenames(out.players);
+    if (st.dropped.length) { const gone = new Set(st.dropped); out.players = st.players; out.robots = (out.robots || []).filter((r) => !gone.has(r.player)); console.log(`Dropped stale rows under old names: ${st.dropped.join(', ')}`); } }
   out.players.push(...OVR.carriedDrivers(out.players, EARLIER.players));
   // Model 39: everyone else with 100+ games in hand too
   const cur = season.seasons.find((s) => String(s.id) === String(season.current));

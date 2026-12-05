@@ -8,14 +8,14 @@ function earlierSeasons(root) {
   const read = (f) => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8').replace(/^﻿/, '')) : []);
   const ids = season.seasons.map((s) => String(s.id));
   const byId = Object.fromEntries(ids.map((id) => [id, read(path.join(root, 'seasons', id, 'players.json'))]));
-  // FRSim lists a driver's old names in their profile ("was"); games keep the name used at the time
-  const aliases = new Map();
-  for (const rows of [read(path.join(root, 'data', 'players.json')), ...Object.values(byId)]) {
-    for (const p of rows) for (const w of [].concat(p.was || [])) if (typeof w === 'string' && w && w !== p.player) aliases.set(w.toLowerCase(), p.player);
-  }
+  // FRSim lists a driver's old names in their profile ("was"); games keep the name used at the time. Newer evidence wins
+  // (ovr.js aliasMap), and a stale row under a driver's earlier name doesn't count as a current name (dropStaleRenames)
+  const OVR = require('./ovr');
+  const current = OVR.dropStaleRenames(read(path.join(root, 'data', 'players.json'))).players;
+  const aliases = OVR.aliasMap(ids.filter((id) => id !== String(season.current)).flatMap((id) => byId[id]), current);
   const currentName = (name) => {
-    let n = name;
-    for (let i = 0; i < 10 && aliases.has(String(n).toLowerCase()); i++) n = aliases.get(String(n).toLowerCase());
+    let n = name; const seen = new Set();
+    while (aliases.has(String(n).toLowerCase()) && !seen.has(String(n).toLowerCase())) { seen.add(String(n).toLowerCase()); n = aliases.get(String(n).toLowerCase()); }
     return n;
   };
   // Earlier seasons only (the current one is being scored), newest first, under current names

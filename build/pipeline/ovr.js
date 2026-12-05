@@ -946,6 +946,36 @@
     return [...best.values()].sort((x, y) => x.chance - y.chance || y.loseOvr - x.loseOvr).slice(0, n);
   }
 
+  // A renamed driver can be left with two rows: the profile read under the new name, and last run's saved row under the old
+  // name (reused until its own turn comes). Rows are the same driver when one lists the other's name as an old name ("was");
+  // the freshest wins (top-board rows are read every run; others by profileAt). Jester / NotJEster renamed back and forth and
+  // had a row under each name, each listing the other.
+  function dropStaleRenames(players) {
+    const fresh = (p) => (p.profileAt != null ? p.profileAt : (p.carried || p.found || p.discovered) ? 0 : Infinity);
+    const byName = new Map(players.map((p) => [key(p.player), p])), drop = new Set();
+    for (const p of [...players].sort((a, b) => fresh(b) - fresh(a))) {
+      if (drop.has(p)) continue;
+      for (const w of [].concat(p.was || [])) {
+        const q = typeof w === 'string' && byName.get(key(w));
+        if (q && q !== p && !drop.has(q) && fresh(q) <= fresh(p)) drop.add(q);
+      }
+    }
+    return { players: players.filter((p) => !drop.has(p)), dropped: [...drop].map((p) => p.player) };
+  }
+
+  // Old name -> current name from the drivers' "was" lists. Newer evidence wins: earlier seasons' rows in order, then the
+  // current rows by how fresh they are, where a current row's own name is never an old name. Without that, a driver who
+  // renamed back and forth (Jester -> NotJEster -> Jester) got each name pointing at the other.
+  function aliasMap(earlierRows, currentRows) {
+    const al = new Map(), fresh = (p) => (p.profileAt != null ? p.profileAt : (p.carried || p.found || p.discovered) ? 0 : Infinity);
+    for (const p of earlierRows) for (const w of [].concat(p.was || [])) if (typeof w === 'string' && w && key(w) !== key(p.player)) al.set(key(w), p.player);
+    for (const p of [...currentRows].sort((a, b) => fresh(a) - fresh(b))) {
+      al.delete(key(p.player));
+      for (const w of [].concat(p.was || [])) if (typeof w === 'string' && w && key(w) !== key(p.player)) al.set(key(w), p.player);
+    }
+    return al;
+  }
+
   // Every season's record from the games in hand (archive and feed, every mode, current names): handWins / handLosses /
   // handDraws. The page uses it for the all-seasons record when it holds more games than the saved seasons and FRSim's
   // lifetime record (a player with no earlier-season row whose profile hasn't been read again yet). Display only.
@@ -978,13 +1008,16 @@
       }
     }
     const teammates = [], rivals = [];
+    // Ties go to more games together, then the name, so the collector and rescore.js (which see the games in a different
+    // order) pick the same people
+    const tie = (a, b) => b[1].games - a[1].games || (key(a[0]) < key(b[0]) ? -1 : key(a[0]) > key(b[0]) ? 1 : 0);
     for (const [n, p] of P) {
-      [...p.with].filter(([, r]) => r.games >= PEOPLE_MIN).map(([t, r]) => [t, r, (r.w + 3) / (r.games + 5)]).sort((a, b) => b[2] - a[2]).slice(0, 3)
+      [...p.with].filter(([, r]) => r.games >= PEOPLE_MIN).map(([t, r]) => [t, r, (r.w + 3) / (r.games + 5)]).sort((a, b) => b[2] - a[2] || tie(a, b)).slice(0, 3)
         .forEach(([t, r], j) => teammates.push({ player: n, pick: j + 1, teammate: t, wins: r.w, losses: r.l, draws: r.t, games: r.games, winPct: Math.round(1000 * r.w / r.games) / 10, fromGames: true }));
       const vs = [...p.vs].filter(([, r]) => r.games >= PEOPLE_MIN);
-      const easy = vs.slice().sort((a, b) => b[1].w / b[1].games - a[1].w / a[1].games || b[1].w - a[1].w)[0];
-      const tough = vs.filter(([, r]) => r.l > 0).sort((a, b) => b[1].l / b[1].games - a[1].l / a[1].games || b[1].l - a[1].l)[0];
-      const most = [...p.vs].filter(([, r]) => r.l > 0).sort((a, b) => b[1].l - a[1].l || a[1].w - b[1].w)[0];
+      const easy = vs.slice().sort((a, b) => b[1].w / b[1].games - a[1].w / a[1].games || b[1].w - a[1].w || tie(a, b))[0];
+      const tough = vs.filter(([, r]) => r.l > 0).sort((a, b) => b[1].l / b[1].games - a[1].l / a[1].games || b[1].l - a[1].l || tie(a, b))[0];
+      const most = [...p.vs].filter(([, r]) => r.l > 0).sort((a, b) => b[1].l - a[1].l || a[1].w - b[1].w || tie(a, b))[0];
       if (easy) rivals.push({ player: n, kind: 'Best matchup', opponent: easy[0], wins: easy[1].w, losses: easy[1].l, fromGames: true });
       if (tough) rivals.push({ player: n, kind: 'Toughest matchup', opponent: tough[0], wins: tough[1].w, losses: tough[1].l, fromGames: true });
       if (most && most[0] !== (tough && tough[0])) rivals.push({ player: n, kind: 'Loses to most', opponent: most[0], wins: most[1].w, losses: most[1].l, fromGames: true });
@@ -1007,7 +1040,7 @@
   const api = { VERSION, MODES, rankedModeWeights, MISSING_KEEP, MODE_PULL, BORROW, LOW_TARGET, AGE_PENALTY, AGE_CAP, ageAdjustment, rankedWeight, TOURNAMENT_PRIOR, TOURNAMENT_PULL, tournamentShare, RANKED_HALF_LIFE, TOURNAMENT_HALF_LIFE, TOURNAMENT_RECENT, RANKED_WINDOW,
     PART_PULL, FEED_PULL, RESULT_PULL, CLIP, MODE_MIN_GAMES, modeGames, OVERALL_MIN_GAMES, scoredGames, recentWindows, scoringOverall,
     actionShares, inactiveSplit, actionWeights, observed, validScore, completeGame, archiveGame, feedGame, fillScore, attachFeedStats, likelyRanked, REMATCH_MINUTES, robotId, scoreRows, scoringModel,
-    feedingModel, rateMode, applyRanked, carriedDrivers, discoveredDrivers, DISCOVER_GAMES, gamesInHand, peopleFromGames, handRecords, weeklyUpsets, UPSET_LOGIT, WIN_WEIGHT, EXPECT_SHARP, sharpen, XDEF_RHO, XDEF_PULL, ELITE_DEF, eliteInactive,
+    feedingModel, rateMode, applyRanked, carriedDrivers, discoveredDrivers, DISCOVER_GAMES, gamesInHand, peopleFromGames, handRecords, weeklyUpsets, UPSET_LOGIT, dropStaleRenames, aliasMap, WIN_WEIGHT, EXPECT_SHARP, sharpen, XDEF_RHO, XDEF_PULL, ELITE_DEF, eliteInactive,
     rankPositions, rankedOverall, modeCounts, playedLevel, overall, tournamentBlend, archivedScale, weighted, round, recency };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else globalThis.FP_OVR = api;
