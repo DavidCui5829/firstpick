@@ -1,0 +1,43 @@
+name: Live event
+# The owner: refresh only the live tournament, faster than the 30-minute update. Every 10 minutes this checks FRSim's
+# public event list; while an official Rebuilt tournament is on, it reads just that event every 90 seconds for 14
+# minutes (the next run takes over) and pushes live.json to the live-data branch, which the page reads every 2 minutes.
+# No event on: one short read, nothing else. It never touches main or the published site.
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: first-pick-live
+  cancel-in-progress: false
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          sparse-checkout: build/cloud
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 20
+      - name: Read the live tournament
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FP_LIVE_PUSH: bash "${{ runner.temp }}/push.sh"
+        run: |
+          # One small commit on its own branch, replaced each time, so the branch stays tiny
+          cat > "$RUNNER_TEMP/push.sh" <<'SH'
+          set -e
+          d="$RUNNER_TEMP/live-data"; rm -rf "$d"; mkdir -p "$d"; cp "$GITHUB_WORKSPACE/live.json" "$d/"; cd "$d"
+          git init -q; git checkout -q -b live-data
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" add live.json
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Live event standings"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" live-data
+          SH
+          old=$(curl -sf "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/live-data/live.json?t=$(date +%s)" || echo none)
+          node build/cloud/live.mjs live.json --loop 14
+          # The last read is pushed unless the branch already has it (no event: {"live":null} once, then nothing)
+          if [ "$(cat live.json)" != "$old" ]; then bash "$RUNNER_TEMP/push.sh"; fi
