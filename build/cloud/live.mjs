@@ -15,9 +15,13 @@ const get = async (route) => {
 };
 const r1 = (x) => (Number.isFinite(x) ? Math.round(x) : null);
 
+// An official tournament starting within SOON minutes keeps the run going, so it is already reading when the event starts
+const SOON = 30;
+let soon = false;
 async function readLive() {
   const list = (await get('/events')).events || [];
   const now = Date.now();
+  soon = list.some((x) => x.official && x.game === 'rebuilt' && !['done', 'cancelled'].includes(x.status) && x.startsAt && x.startsAt > now && x.startsAt <= now + SOON * 60e3);
   for (const e of list.filter((x) => x.official && x.game === 'rebuilt' && !['done', 'cancelled'].includes(x.status) && x.startsAt && x.startsAt <= now + 15 * 60e3).sort((x, y) => y.startsAt - x.startsAt)) {
     const d = (await get('/events/' + encodeURIComponent(e.id))).event;
     if (!d || !d.started || d.ended) continue;
@@ -53,6 +57,9 @@ for (;;) {
       last = key; pushedAt = Date.now();
     }
   }
-  if (live === null || Date.now() + 90e3 > until) break;   // a failed read (undefined) keeps trying
+  if ((live === null && !soon) || Date.now() + 90e3 > until) break;   // a failed read (undefined) keeps trying
   await new Promise((r) => setTimeout(r, 90e3));
 }
+// GitHub starts scheduled runs late, sometimes by many minutes. While an event is on or about to start, the workflow
+// starts the next run itself as this one ends (live-continue), so the reads don't wait for the timer.
+fs.writeFileSync('live-continue', last !== null && (JSON.parse(fs.readFileSync(out, 'utf8')).live || soon) ? '1' : '0');
