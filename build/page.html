@@ -714,7 +714,7 @@ FS.drawIfSeen = (d) => { if (FS.seen(d)) { FS.stale.delete(d); dash.draw(d); } e
 window.FP_DEFER = (d) => { if (FS.seen(d)) return false; FS.stale.add(d); return true; };
 FS.idle = window.requestIdleCallback ? (fn) => requestIdleCallback(fn, { timeout: 2000 }) : (fn) => setTimeout(() => fn({ timeRemaining: () => 8 }), 50);
 window.FP_AFTER_START = () => {
-  FS.liveMark();
+  FS.liveMark(); FS.liveFetch();
   if (FS.linkedDriver) { FS.openLinked(FS.linkedDriver); FS.linkedDriver = null; }
   const step = (deadline) => {
     // One section per idle slot at least, more while there is idle time left
@@ -3202,7 +3202,23 @@ FS.recStr = (w, l, d) => (w || l || d ? (w || 0) + '-' + (l || 0) + (d ? '-' + d
    2 spreads; it moves the OVR by up to 2 x games / (games + 4), so 2.4 after the usual 6 qualification matches. The
    standings come with each collection (meta.live); FRSim doesn't let other sites read events from the browser. */
 FS.LIVE_STALE = 90 * 60e3;
-FS.liveEvent = () => { const L = FS.meta() && FS.meta().live; return L && Array.isArray(L.divisions) && L.divisions.length && Date.now() - L.at < FS.LIVE_STALE ? L : null; };
+/* Fast refresh (the owner: refresh only the event, faster): during an event the workflow live.yml reads just the event
+   every 90 seconds and pushes live.json to the live-data branch; the page reads it from GitHub's raw file host (which
+   other sites may read) every 2 minutes while an event is on, every 10 minutes otherwise. The newer of that file and
+   the collection's meta.live wins. */
+FS.LIVE_URL = 'https://raw.githubusercontent.com/firstpicks/firstpicks.github.io/live-data/live.json';
+FS.liveEvent = () => {
+  const ok = (L) => L && Array.isArray(L.divisions) && L.divisions.length && Date.now() - L.at < FS.LIVE_STALE;
+  const a = FS.meta() && FS.meta().live, b = FS.liveData;
+  return [a, b].filter(ok).sort((x, y) => y.at - x.at)[0] || null;
+};
+FS.liveFetch = async () => {
+  try {
+    const r = await fetch(FS.LIVE_URL + '?t=' + Math.floor(Date.now() / 60e3), { cache: 'no-store' });
+    if (r.ok) { const j = await r.json(); const was = FS.liveData && FS.liveData.at; FS.liveData = (j && j.live) || null; if ((FS.liveData && FS.liveData.at) !== was) { FS.liveMark(); FS.drawIfSeen('live'); } }
+  } catch (e) { /* no network or no file yet: the collection's copy still counts */ }
+  setTimeout(FS.liveFetch, FS.liveEvent() ? 120e3 : 600e3);
+};
 FS.liveRank = (div, size) => {
   const k = 'm' + size + '_skill', rows = div.drivers.map((d) => {
     const p = FS.find(d.name), base = p ? (p[k] ?? p.overall ?? p.rankedOverall ?? null) : null;
@@ -3230,7 +3246,7 @@ dash.draw('live', (el) => {
   }
   const size = L.size || 3, at = new Date(L.at);
   if (title) title.textContent = L.name;
-  if (note) note.textContent = 'Live OVR: each driver\'s ' + size + 'v' + size + ' OVR, moved a little (up to about 2) by how they play here. Updated ' + at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + ', about every 30 minutes.';
+  if (note) note.textContent = 'Live OVR: each driver\'s ' + size + 'v' + size + ' OVR, moved a little (up to about 2) by how they play here. Updated ' + at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + ', about every 2 minutes.';
   for (const div of L.divisions) {
     const box = document.createElement('section'); box.className = 'fs-head fp-livediv';
     const h = document.createElement('h3'); h.textContent = div.name || 'Division';
