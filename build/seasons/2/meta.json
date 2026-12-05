@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-05T09:16:10.795Z",
-    "fullAt":  "2026-12-05T09:16:10.795Z",
+    "lightAt":  "2026-12-05T09:46:24.880Z",
+    "fullAt":  "2026-12-05T09:46:24.880Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -52,7 +52,7 @@
                                  ]
                    },
                    {
-                       "at":  1796354509094,
+                       "at":  1796354509113,
                        "mode":  "2v2",
                        "winners":  [
                                        "Da_Muzzzz",
