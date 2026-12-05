@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-05T12:47:27.382Z",
-    "fullAt":  "2026-12-05T12:47:27.382Z",
+    "lightAt":  "2026-12-05T13:17:15.864Z",
+    "fullAt":  "2026-12-05T13:17:15.864Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -25,7 +25,7 @@
                                       "BossCamp"
                                   ],
                        "winOvr":  74,
-                       "loseOvr":  94.1,
+                       "loseOvr":  94.2,
                        "chance":  0.003,
                        "score":  [
                                      1335,
@@ -63,7 +63,7 @@
                                       "Matt"
                                   ],
                        "winOvr":  69,
-                       "loseOvr":  86.9,
+                       "loseOvr":  87,
                        "chance":  0.006,
                        "score":  [
                                      1263,
@@ -100,7 +100,7 @@
                                       "caseworth_1833",
                                       "Firebolt13"
                                   ],
-                       "winOvr":  75.8,
+                       "winOvr":  75.7,
                        "loseOvr":  91,
                        "chance":  0.013,
                        "score":  [
@@ -136,7 +136,7 @@
                                       "Chromey1714",
                                       "David"
                                   ],
-                       "winOvr":  78.4,
+                       "winOvr":  78.3,
                        "loseOvr":  92.4,
                        "chance":  0.018,
                        "score":  [
@@ -181,22 +181,22 @@
                                  ]
                    },
                    {
-                       "at":  1795920048808,
+                       "at":  1796348031268,
                        "mode":  "2v2",
                        "winners":  [
-                                       "AnthonyBPS",
-                                       "dragonfire"
+                                       "sema7160",
+                                       "Boogy23"
                                    ],
                        "losers":  [
-                                      "Labyrinthknight1",
-                                      "Chromey1714"
+                                      "Matt",
+                                      "jpg"
                                   ],
-                       "winOvr":  76.9,
-                       "loseOvr":  88.5,
-                       "chance":  0.035,
+                       "winOvr":  71.8,
+                       "loseOvr":  83.5,
+                       "chance":  0.034,
                        "score":  [
-                                     1362,
-                                     1344
+                                     1346,
+                                     1287
                                  ]
                    }
                ]
