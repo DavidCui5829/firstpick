@@ -1655,5 +1655,14 @@
 {"id":"607a49bdf1483e2b","at":1796458077669,"m":"1v1","r":"loss","s":[780,868],"a":["pmayusm"],"b":["chocolatte"],"ra":[1114],"rb":[1114],"mvp":null},
 {"id":"3a13c913d9de3570","at":1796458147141,"m":"1v1","r":"win","s":[844,727],"a":["radubanciu"],"b":["vulcan3835"],"ra":[254],"rb":[254],"mvp":"radubanciu"},
 {"id":"5fdb9402b9b9c667","at":1796458304255,"m":"1v1","r":"loss","s":[913,923],"a":["cloudcake8"],"b":["chocolatte"],"ra":[254],"rb":[254],"mvp":null},
-{"id":"12507d05689a61e5","at":1796458454921,"m":"2v2","r":"loss","s":[1269,1315],"a":["radubanciu","StratBoard"],"b":["sPUD42AG","DanTCA"],"ra":[1690,7558],"rb":[7558,1690],"mvp":null}
+{"id":"12507d05689a61e5","at":1796458454921,"m":"2v2","r":"loss","s":[1269,1315],"a":["radubanciu","StratBoard"],"b":["sPUD42AG","DanTCA"],"ra":[1690,7558],"rb":[7558,1690],"mvp":null},
+{"id":"f5c748f9daaa0752","at":1796458575168,"m":"1v1","r":"win","s":[921,826],"a":["tomiokay"],"b":["cloudcake8"],"ra":[2910],"rb":[2910],"mvp":"tomiokay"},
+{"id":"4aeca24ae82d58c3","at":1796458953066,"m":"2v2","r":"win","s":[1263,1051],"a":["tomiokay","radubanciu"],"b":["sPUD42AG","DanTCA"],"ra":[254,1678],"rb":[254,2481],"mvp":"tomiokay"},
+{"id":"7240d6e84bc4bcfa","at":1796459223853,"m":"2v2","r":"win","s":[1119,974],"a":["tomiokay","radubanciu"],"b":["sPUD42AG","DanTCA"],"ra":[1690,9785],"rb":[9785,1690],"mvp":"tomiokay"},
+{"id":"8e62db0eee52083c","at":1796459465410,"m":"1v1","r":"win","s":[912,799],"a":["tomiokay"],"b":["HYDRA"],"ra":[1678],"rb":[1678],"mvp":"tomiokay"},
+{"id":"10b53e3f86c234f3","at":1796459499224,"m":"1v1","r":"win","s":[775,621],"a":["AntPoison"],"b":["chocolatte"],"ra":[2910],"rb":[2910],"mvp":"AntPoison"},
+{"id":"0f3a85d3014b1189","at":1796459536831,"m":"2v2","r":"win","s":[1200,1012],"a":["Deadheat3267","StratBoard"],"b":["sPUD42AG","DanTCA"],"ra":[9785,1323],"rb":[9785,1323],"mvp":null},
+{"id":"9fcc3b4ef475f39f","at":1796459804514,"m":"2v2","r":"win","s":[1533,1043],"a":["Deadheat3267","StratBoard"],"b":["sPUD42AG","DanTCA"],"ra":[2910,1690],"rb":[2910,1690],"mvp":"Deadheat3267"},
+{"id":"fac516ba83a9686f","at":1796460002035,"m":"1v1","r":"loss","s":[757,843],"a":["tomiokay"],"b":["cloudcake8"],"ra":[4414],"rb":[4414],"mvp":null},
+{"id":"d7f0ceeac357d929","at":1796460266446,"m":"1v1","r":"win","s":[646,532],"a":["baytar"],"b":["lalalala"],"ra":[6329],"rb":[6329],"mvp":"baytar"}
 ]
