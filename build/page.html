@@ -1409,11 +1409,11 @@ FS.big = (el, k, text, sub, field, player, src) => {
 };
 /* The driver's in-game FRSim rank, from current rating, using the game's bands (each 100 wide, Einstein III at 1,700+). */
 /* Season 1: Wood, Polycarb, Aluminum, Titanium, Champion, Einstein. Season 2: Wood, Polycarb, Copper, Aluminum, Gold,
-   Champs, and Einstein only for the top 5 in a mode at 1,800+. */
+   Champion, and Einstein only for the top 5 in a mode at 1,800+. */
 FS.seasonInfo = () => { const C = window.FP_SEASONS || {}; const sel = (window.FP_SEASON_SEL || {}).id || C.current; const id = sel === 'all' ? C.current : sel; return (C.seasons || []).find((s) => s.id === id) || { ranks: 's1' }; };
 FS.RANK_SETS = {
   s1: { bands: [['Wood', '#b07a48'], ['Polycarb', '#7cc6e8'], ['Aluminum', '#9aa3ad'], ['Titanium', '#5b8db8'], ['Champion', '#8b5cf6'], ['Einstein', '#f4ce23']], tiers: [['Einstein', 1500], ['Champion', 1200], ['Titanium', 900]], low: 'Aluminum or lower' },
-  s2: { bands: [['Wood', '#b07a48'], ['Polycarb', '#7cc6e8'], ['Copper', '#c8794a'], ['Aluminum', '#9aa3ad'], ['Gold', '#eab308'], ['Champs', '#8b5cf6']], einstein: 1800, tiers: [['Champs', 1500], ['Gold', 1200], ['Aluminum', 900]], low: 'Copper or lower' },
+  s2: { bands: [['Wood', '#b07a48'], ['Polycarb', '#7cc6e8'], ['Copper', '#c8794a'], ['Aluminum', '#9aa3ad'], ['Gold', '#eab308'], ['Champion', '#8b5cf6']], einstein: 1800, tiers: [['Champion', 1500], ['Gold', 1200], ['Aluminum', 900]], low: 'Copper or lower' },
 };
 FS.rankSet = () => FS.RANK_SETS[FS.seasonInfo().ranks] || FS.RANK_SETS.s1;
 FS.RANKS = FS.rankSet().bands;

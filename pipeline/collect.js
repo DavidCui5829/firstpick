@@ -19,7 +19,12 @@ window.FP_COPY_BUTTON = function () {
 window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [], archive = [], src = {}) {
   const API = 'https://reefscape-ws.frsim.com';
   const ME_MODES = [['1v1', 'm1_', 1], ['2v2', 'm2_', 2], ['3v3', 'm3_', 3]];
-  const RANKS = { 'Copper I': 650, 'Copper II': 750, 'Copper III': 850, 'Gold I': 1250, 'Gold II': 1350, 'Gold III': 1450, 'Champs I': 1550, 'Champs II': 1650, 'Champs III': 1750, 'Einstein': 1850, 'Wood I': 50, 'Wood II': 150, 'Wood III': 250, 'Polycarb I': 350, 'Polycarb II': 450, 'Polycarb III': 550, 'Aluminum I': 650, 'Aluminum II': 750, 'Aluminum III': 850, 'Titanium I': 950, 'Titanium II': 1050, 'Titanium III': 1150, 'Champion I': 1250, 'Champion II': 1350, 'Champion III': 1450, 'Einstein I': 1550, 'Einstein II': 1650, 'Einstein III': 1750 };
+  // A rank name's middle rating, for players in a tournament with no rating of their own. The seasons share names on
+  // different scales (Season 2's Aluminum I is about 950, Season 1's 650), so a tournament from the current season
+  // (on or after FP_SEASON_START) reads Season 2's ladder: 100 points a step from Wood I, Einstein 1,800+.
+  const S2_LADDER = ['Wood', 'Polycarb', 'Copper', 'Aluminum', 'Gold', 'Champion'];
+  const RANKS_S2 = Object.fromEntries([...S2_LADDER.flatMap((t, i) => ['I', 'II', 'III'].map((n, j) => [t + ' ' + n, 50 + 100 * (3 * i + j)])), ['Einstein', 1850]]);
+  const RANKS_S1 = { 'Wood I': 50, 'Wood II': 150, 'Wood III': 250, 'Polycarb I': 350, 'Polycarb II': 450, 'Polycarb III': 550, 'Aluminum I': 650, 'Aluminum II': 750, 'Aluminum III': 850, 'Titanium I': 950, 'Titanium II': 1050, 'Titanium III': 1150, 'Champion I': 1250, 'Champion II': 1350, 'Champion III': 1450, 'Einstein I': 1550, 'Einstein II': 1650, 'Einstein III': 1750 };
   const sl = (ms) => new Promise((r) => setTimeout(r, ms));
   const wait = async (f, t = 8000) => { const s = Date.now(); while (Date.now() - s < t) { if (f()) return true; await sl(120); } return false; };
   const FP = window.__FP = window.__FP || { profiles: {}, people: {} };
@@ -169,7 +174,9 @@ window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [
 
     // ---------- 4. Ratings used as strength ----------
     const peak = {};
+    const seasonFrom = window.FP_SEASON_START ? Date.parse(window.FP_SEASON_START + 'T00:00:00Z') : Infinity;
     for (const e of Object.values(EV)) {
+      const RANKS = new Date(e.started || e.ended || 0).getTime() >= seasonFrom ? RANKS_S2 : RANKS_S1;
       for (const r of e.rankings || []) if (r.peak && RANKS[r.peak]) peak[r.name.toLowerCase()] = RANKS[r.peak];
       for (const k in e.reps || {}) { const p = e.reps[k] && e.reps[k].peak; if (p && RANKS[p]) peak[k.toLowerCase()] = Math.max(peak[k.toLowerCase()] || 0, RANKS[p]); }
     }
