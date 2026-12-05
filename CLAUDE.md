@@ -157,7 +157,7 @@ points and strength-of-schedule use today's ratings. No score changed, so no VER
 overall top 100 (`rankDelta7`, in the top 100 now or a week ago), upsets of the week (`weeklyUpsets` in `ovr.js`, run by the
 collector and `rescore.js`, saved as `meta.upsets` by `merge.ps1`: ranked games in the last 7 days the lower side won against a
 side averaging `UPSET_GIANT` 80+, odds from today's Mode OVR gap on the predictor's scale `UPSET_LOGIT`, one row per lineup), and
-neck and neck (smallest Overall gaps between neighbours in the top 25, in the page). Tournament OVR (Dec 5, the owner: yippe_, 3 titles, sat 13 places under Ross, none): the alliance-points fit from `event-ovr.js` (saved as `ovr`) is now called Tournament score (`scoreOvr` in the page), and Tournament OVR is half that score, half results (points 45%, points per event 30%, titles 25%, put on the score's scale, 40-99; `resultScore`), worked out in the page. The tournament board and Overall's 30% both use it. The pipeline's output is unchanged (no VERSION bump); saved history rows keep the score at index 8.
+neck and neck (smallest Overall gaps between neighbours in the top 25, in the page).
 
 ## Branches
 - `main` is the live site. A bot commits "Data update" about every 30 minutes. Only workflow and collector-infrastructure
@@ -204,4 +204,4 @@ neck and neck (smallest Overall gaps between neighbours in the top 25, in the pa
 - FRSim data: public endpoints only. The official API is api.frsim.com (120 requests/minute, 20,000/day; the key lives in
   the GitHub secret `FRSIM_API_KEY2` and, on this PC, the user environment variable `FRSIM_API_KEY`; never in a file). Don't copy every player's profile; FRSim forbids it.
 - Commit after each working step with a message that says why. Run the tests and build before committing.
-- Site text: plain, short sentences.
+- Site text: plain, short sentences. Tournament board (Dec 5, the owner: yippe_, 3 titles, sat 13 places under Ross, none): the board ranks by Tournament score, half Tournament OVR and half results (points 45%, points per event 30%, titles 25%, put on the OVR scale, 40-99; `resultScore` in the page), since Tournament OVR counts alliance points only. Overall still uses Tournament OVR alone. Display only, so no VERSION bump: yippe_ #22 -> #6, Ross #9 -> #19.
