@@ -1689,5 +1689,8 @@
 {"id":"c255bd2824f82947","at":1796465775919,"m":"1v1","r":"win","s":[597,545],"a":["midnight229"],"b":["Dandik"],"ra":[9496],"rb":[9496],"mvp":"midnight229"},
 {"id":"2608e71f2abb8cb9","at":1796466004820,"m":"1v1","r":"win","s":[708,648],"a":["midnight229"],"b":["penguin101"],"ra":[7769],"rb":[7769],"mvp":"midnight229"},
 {"id":"afd500f4d45e70fb","at":1796466263236,"m":"1v1","r":"win","s":[962,860],"a":["midnight229"],"b":["penguin101"],"ra":[254],"rb":[254],"mvp":"midnight229"},
-{"id":"9dfba7e41c4905dc","at":1796466997497,"m":"1v1","r":"win","s":[678,614],"a":["defans_faresi"],"b":["midnight229"],"ra":[7769],"rb":[7769],"mvp":"defans_faresi"}
+{"id":"9dfba7e41c4905dc","at":1796466997497,"m":"1v1","r":"win","s":[678,614],"a":["defans_faresi"],"b":["midnight229"],"ra":[7769],"rb":[7769],"mvp":"defans_faresi"},
+{"id":"49a4ce081ddf6ac8","at":1796468632716,"m":"1v1","r":"loss","s":[715,894],"a":["Giraffe"],"b":["Sina_4253"],"ra":[5460],"rb":[1678],"mvp":null},
+{"id":"7f2572f7f4b3c642","at":1796468853504,"m":"1v1","r":"win","s":[878,770],"a":["Marginofsafety"],"b":["Sina_4253"],"ra":[1678],"rb":[1678],"mvp":"Marginofsafety"},
+{"id":"337641ed6a619eb8","at":1796469216692,"m":"1v1","r":"win","s":[769,587],"a":["Marginofsafety"],"b":["Giraffe"],"ra":[5460],"rb":[5460],"mvp":"Marginofsafety"}
 ]
