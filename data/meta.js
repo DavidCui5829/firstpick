@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-05T04:45:21.140Z",
-    "fullAt":  "2026-12-05T04:45:21.140Z",
+    "lightAt":  "2026-12-05T05:15:16.890Z",
+    "fullAt":  "2026-12-05T05:15:16.890Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -22,7 +22,7 @@
                                       "BossCamp"
                                   ],
                        "winOvr":  74.1,
-                       "loseOvr":  94.1,
+                       "loseOvr":  94.2,
                        "chance":  0.003,
                        "score":  [
                                      1335,
@@ -114,7 +114,7 @@
                        "losers":  [
                                       "Chromey1714"
                                   ],
-                       "winOvr":  75,
+                       "winOvr":  74.9,
                        "loseOvr":  96.8,
                        "chance":  0.015,
                        "score":  [
@@ -151,7 +151,7 @@
                                       "caseworth_1833"
                                   ],
                        "winOvr":  70.8,
-                       "loseOvr":  90.9,
+                       "loseOvr":  91,
                        "chance":  0.021,
                        "score":  [
                                      960,
@@ -171,7 +171,7 @@
                                   ],
                        "winOvr":  72.8,
                        "loseOvr":  85.8,
-                       "chance":  0.023,
+                       "chance":  0.024,
                        "score":  [
                                      1369,
                                      1344
@@ -187,7 +187,7 @@
                                       "Jorgeous"
                                   ],
                        "winOvr":  71.5,
-                       "loseOvr":  89.3,
+                       "loseOvr":  89.2,
                        "chance":  0.033,
                        "score":  [
                                      851,
