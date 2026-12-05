@@ -1039,3 +1039,40 @@ test('upsets of the week: the lower-OVR side beat a strong one, within 7 days, o
   assert.deepEqual([ups[0].winners, ups[0].losers], [['Low'], ['Giant']]);
   assert.ok(ups[0].chance < 0.02);
 });
+
+test('renamed and renamed back: one row, and old names map one way (Jester -> NotJEster -> Jester)', () => {
+  // The newer profile read (profileAt) wins; a board row (no profileAt, read this run) beats any saved row
+  const rows = [
+    { player: 'Jester', was: ['NotJEster'], carried: true, profileAt: 2000 },
+    { player: 'NotJEster', was: ['Jester'], carried: true, profileAt: 1000 },
+    { player: 'Board', was: ['OldBoard'] }, { player: 'OldBoard', found: true, profileAt: 5000 },
+    { player: 'Alone', was: null, found: true, profileAt: 10 }
+  ];
+  const { players, dropped } = OVR.dropStaleRenames(rows);
+  assert.deepEqual(players.map((p) => p.player), ['Jester', 'Board', 'Alone']);
+  assert.deepEqual(dropped.sort(), ['NotJEster', 'OldBoard']);
+  // aliasMap: an earlier season's old name is kept unless a current row claims that name; the newest row wins a cycle
+  const al = OVR.aliasMap([{ player: 'Pongo2', was: ['Pongo'] }, { player: 'NotJEster', was: ['Jester'] }], rows);
+  assert.equal(al.get('notjester'), 'Jester');
+  assert.equal(al.has('jester'), false);
+  assert.equal(al.get('pongo'), 'Pongo2');
+  assert.equal(al.get('oldboard'), 'Board');
+});
+
+test('the season join maps a renamed-back driver one way and keeps the row under the current name', () => {
+  const window = { FP_OVR: OVR, FP_SEASON_SEL: { id: '2', ids: ['1', '2'] }, FP_ALIAS_BASE: { NotJEster: 'Jester', Jester: 'NotJEster' },
+    FP_CAREER_BASE: {},
+    FP_S: {
+      1: { players: [{ player: 'NotJEster', m1_skill: 70, m1_games: 30, wv: OVR.VERSION }], meta: {} },
+      2: { players: [
+        { player: 'Jester', was: ['NotJEster'], carried: true, profileAt: 2000, m1_skill: 81, m1_games: 10, wv: OVR.VERSION },
+        { player: 'NotJEster', was: ['Jester'], carried: true, profileAt: 1000, m1_skill: 79, m1_games: 40, wv: OVR.VERSION }
+      ], meta: {} } } };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'seasons.js'), 'utf8'), { window });
+  assert.equal(window.FP_ALIASES.NotJEster, 'Jester');
+  assert.equal(window.FP_ALIASES.Jester, undefined);
+  const s2 = window.FP_S[2].players.filter((p) => p.player === 'Jester');
+  assert.equal(s2.length, 1);
+  assert.equal(s2[0].m1_skill, 81);
+  assert.equal(window.FP_S[1].players[0].player, 'Jester');
+});

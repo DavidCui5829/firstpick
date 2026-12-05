@@ -123,7 +123,8 @@ window.FP_SCORE_RANKED = function (names, PRall, PEall, boards, now = Date.now()
       margin: ms.length ? ms.reduce((a, b) => a + b, 0) / ms.length : null, marginN: ms.length, mvp: mv[1] ? (mv[0] + 0.9) / (mv[1] + 3) : null, mvpN: mv[1], mvpRate: mv[1] ? Math.round(100 * mv[0] / mv[1]) : null }; } }
 
   // Ratings and recorded play time still drive the existing low-hours account filter.
-  const hours = (n) => Object.values(PR[n].stats || {}).reduce((a, s) => a + (s.seconds || 0), 0) / 3600;
+  // Rebuilt only: FRSim's profile also counts Reefscape and Crescendo time (BossCamp showed 170 h, 163.5 in Rebuilt)
+  const hours = (n) => ((PR[n].stats || {}).rebuilt?.seconds || 0) / 3600;
   const excluded = [];
   for (const n of N0) {
     const h = hours(n), bestRating = Math.max(0, ...MODES.map(([m]) => M[n][m].rating || 0));
@@ -142,7 +143,9 @@ window.FP_SCORE_RANKED = function (names, PRall, PEall, boards, now = Date.now()
     const sr = PR[n].stats?.rebuilt || {}; const cand = {}; const g = (t) => cand[t] = cand[t] || { team: String(t), use: 0, pb: null, r: { '1v1': [0, 0], '2v2': [0, 0], '3v3': [0, 0] } };
     for (const r of sr.robots || []) g(r.team).use = r.games; for (const r of sr.bests || []) g(r.team).pb = r.points;
     for (const a of app[n] || []) { const c = g(a.team); if (!c.r[a.mode]) continue; if (a.won) c.r[a.mode][0]++; else if (!a.draw) c.r[a.mode][1]++; }
-    const L = Object.values(cand).filter((c) => c.pb || Object.values(c.r).some((x) => x[0] + x[1]));
+    let L = Object.values(cand).filter((c) => c.pb || Object.values(c.r).some((x) => x[0] + x[1]));
+    // No best score or recent ranked record with any robot: fall back to the robots they play (LoganB had none listed)
+    if (!L.length) L = Object.values(cand).filter((c) => c.use);
     for (const c of L) c.rel = c.pb && med[c.team] && c.use >= 10 ? c.pb / med[c.team] : null;
     const maxRel = Math.max(1e-4, ...L.map((c) => c.rel || 0));
     /* Best robot. FRSim profiles keep only the last 30 games, so per-robot win records are tiny samples; they count

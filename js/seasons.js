@@ -5,21 +5,37 @@
   const S = window.FP_S || {};
   // Renamed drivers: FRSim keeps a driver's old name(s) in their profile ("was"). Every old name is replaced with the
   // current one in every season and list, so a renamed driver shows up once (e.g. AidoPotatoe -> Burgers).
+  // Newer evidence wins: older seasons first, and the newest season's rows oldest profile first, each dropping its own name
+  // as an alias. A driver who renamed and renamed back (Jester -> NotJEster -> Jester) then maps one way only.
   const AL = Object.assign({}, window.FP_ALIAS_BASE || {});
-  for (const id of Object.keys(S)) for (const p of (S[id] && S[id].players) || []) for (const w of p.was || []) if (w && w !== p.player) AL[w] = p.player;
-  for (const k of Object.keys(AL)) { let v = AL[k], guard = 0; while (AL[v] && guard++ < 10) v = AL[v]; AL[k] = v; }
+  const ids = Object.keys(S).sort((a, b) => Number(a) - Number(b)), newest = ids[ids.length - 1];
+  const fresh = (p) => (p.profileAt != null ? p.profileAt : (p.carried || p.found || p.discovered) ? 0 : Infinity);
+  for (const id of ids) {
+    const rows = ((S[id] && S[id].players) || []).filter((p) => p && p.player);
+    for (const p of id === newest ? rows.slice().sort((a, b) => fresh(a) - fresh(b)) : rows) {
+      if (id === newest) delete AL[p.player];
+      for (const w of [].concat(p.was || [])) if (typeof w === 'string' && w && w !== p.player) AL[w] = p.player;
+    }
+  }
+  for (const k of Object.keys(AL)) { let v = AL[k]; const seen = new Set([k]); while (AL[v] !== undefined && !seen.has(v)) { seen.add(v); v = AL[v]; } AL[k] = v; }
+  for (const k of Object.keys(AL)) if (AL[k] === k) delete AL[k];
   window.FP_ALIASES = AL;
   if (Object.keys(AL).length) {
     // A plain name is one lookup; only lists ("a, b") and labels ("x: y") are split into names
     const fix = (s) => (AL[s] ? AL[s] : s.indexOf(',') < 0 && s.indexOf(':') < 0 ? s : s.replace(/[^,:]+/g, (tok) => { const t = tok.trim(); return AL[t] ? tok.replace(t, AL[t]) : tok; }));
+    const renamedRow = new WeakSet();
     for (const id of Object.keys(S)) for (const set of Object.keys(S[id] || {})) {
       const rows = S[id][set]; if (!Array.isArray(rows)) continue;
       // (for...in and writing only what changes: rows have hundreds of fields and most are numbers)
-      for (const r of rows) if (r && typeof r === 'object') for (const f in r) { const v = r[f]; if (typeof v === 'string' && f !== 'event' && f !== 'eventId') { const n = fix(v); if (n !== v) r[f] = n; } }
+      for (const r of rows) if (r && typeof r === 'object') for (const f in r) { const v = r[f]; if (typeof v === 'string' && f !== 'event' && f !== 'eventId') { const n = fix(v); if (n !== v) { r[f] = n; if (f === 'player') renamedRow.add(r); } } }
       if (set === 'players') {
-        // Both names in one season: keep the row with more games, and remember the old name
+        // Both names in one season: keep the row saved under the current name (the newer one), else the one with more
+        // games, and remember the old name
         const by = new Map();
-        for (const r of rows) { const g = (r.m1_games || 0) + (r.m2_games || 0) + (r.m3_games || 0); const o = by.get(r.player); if (!o || g > o[1]) by.set(r.player, [r, g]); }
+        for (const r of rows) {
+          const g = (r.m1_games || 0) + (r.m2_games || 0) + (r.m3_games || 0), cur = renamedRow.has(r) ? 0 : 1, o = by.get(r.player);
+          if (!o || cur > o[2] || (cur === o[2] && g > o[1])) by.set(r.player, [r, g, cur]);
+        }
         S[id][set] = [...by.values()].map(([r]) => r);
       }
     }

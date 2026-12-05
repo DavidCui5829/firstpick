@@ -1551,3 +1551,16 @@ body { background: var(--field); }
 .fp-oc-tip b { color: var(--ink); font-size: 13px; }
 .fp-oc-tip[hidden] { display: none; }
 .fp-ovrchart-note { margin: 0; font-size: 12px; }
+
+/* Live tournament: a red marker in the top bar while an official tournament is on, and the division tables */
+.fp-livebtn { display: inline-flex; align-items: center; gap: 6px; color: #ff5a5a !important; font-weight: 700; }
+.fp-livebtn[hidden] { display: none; }
+.fp-livebtn i { width: 8px; height: 8px; border-radius: 50%; background: #ff3b3b; box-shadow: 0 0 0 0 rgba(255, 59, 59, .6); animation: fp-livepulse 1.6s ease-out infinite; }
+@keyframes fp-livepulse { 0% { box-shadow: 0 0 0 0 rgba(255, 59, 59, .6); } 70% { box-shadow: 0 0 0 7px rgba(255, 59, 59, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 59, 59, 0); } }
+@media (prefers-reduced-motion: reduce) { .fp-livebtn i { animation: none; } }
+.fp-live { display: grid; gap: 16px; }
+@media (min-width: 1100px) { .fp-live { grid-template-columns: 1fr 1fr; } }
+.fp-livediv h3 { margin: 0 0 8px; font-size: 1.05rem; }
+.fp-livediv h3 .fs-muted { font-weight: 400; font-size: .85rem; margin-left: 6px; }
+.fp-linkbtn { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
+.fp-linkbtn:hover, .fp-linkbtn:focus-visible { text-decoration: underline; }

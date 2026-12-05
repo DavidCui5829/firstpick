@@ -19,7 +19,12 @@ window.FP_COPY_BUTTON = function () {
 window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [], archive = [], src = {}) {
   const API = 'https://reefscape-ws.frsim.com';
   const ME_MODES = [['1v1', 'm1_', 1], ['2v2', 'm2_', 2], ['3v3', 'm3_', 3]];
-  const RANKS = { 'Copper I': 650, 'Copper II': 750, 'Copper III': 850, 'Gold I': 1250, 'Gold II': 1350, 'Gold III': 1450, 'Champs I': 1550, 'Champs II': 1650, 'Champs III': 1750, 'Einstein': 1850, 'Wood I': 50, 'Wood II': 150, 'Wood III': 250, 'Polycarb I': 350, 'Polycarb II': 450, 'Polycarb III': 550, 'Aluminum I': 650, 'Aluminum II': 750, 'Aluminum III': 850, 'Titanium I': 950, 'Titanium II': 1050, 'Titanium III': 1150, 'Champion I': 1250, 'Champion II': 1350, 'Champion III': 1450, 'Einstein I': 1550, 'Einstein II': 1650, 'Einstein III': 1750 };
+  // A rank name's middle rating, for players in a tournament with no rating of their own. The seasons share names on
+  // different scales (Season 2's Aluminum I is about 950, Season 1's 650), so a tournament from the current season
+  // (on or after FP_SEASON_START) reads Season 2's ladder: 100 points a step from Wood I, Einstein 1,800+.
+  const S2_LADDER = ['Wood', 'Polycarb', 'Copper', 'Aluminum', 'Gold', 'Champion'];
+  const RANKS_S2 = Object.fromEntries([...S2_LADDER.flatMap((t, i) => ['I', 'II', 'III'].map((n, j) => [t + ' ' + n, 50 + 100 * (3 * i + j)])), ['Einstein', 1850]]);
+  const RANKS_S1 = { 'Wood I': 50, 'Wood II': 150, 'Wood III': 250, 'Polycarb I': 350, 'Polycarb II': 450, 'Polycarb III': 550, 'Aluminum I': 650, 'Aluminum II': 750, 'Aluminum III': 850, 'Titanium I': 950, 'Titanium II': 1050, 'Titanium III': 1150, 'Champion I': 1250, 'Champion II': 1350, 'Champion III': 1450, 'Einstein I': 1550, 'Einstein II': 1650, 'Einstein III': 1750 };
   const sl = (ms) => new Promise((r) => setTimeout(r, ms));
   const wait = async (f, t = 8000) => { const s = Date.now(); while (Date.now() - s < t) { if (f()) return true; await sl(120); } return false; };
   const FP = window.__FP = window.__FP || { profiles: {}, people: {} };
@@ -76,6 +81,9 @@ window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [
     // Earlier seasons' drivers who aren't on a board now are read the same way, so their rows get this season's record,
     // rating, hours and robots; they stay `carried` (their place in the OVR scale is unchanged)
     const earlierNames = new Set();
+    // Every name a profile read this run answered for (the name asked, the current name and its old names): last run's
+    // row under any of them is stale (Jester -> NotJEster -> Jester kept both rows)
+    const claimed = new Set();
     let inHand = [];
     if (MODE === 'full' && src.loadProfile && window.FP_OVR.discoveredDrivers) {
       inHand = window.FP_OVR.gamesInHand(archive, src.feed || [], window.FP_ALIASES || {});
@@ -121,6 +129,7 @@ window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [
           const pr = await src.loadProfile(asked).catch(() => null);
           step('profile of a player under the boards ' + (++read) + ' of ' + want.length + ': ' + asked);
           if (!pr || !pr.name || !pr.rebuiltRanked) continue;
+          for (const w of [asked, pr.name, ...[].concat(pr.was || []).map((x) => (typeof x === 'string' ? x : x && x.name))]) if (w) claimed.add(String(w).toLowerCase());
           // Renamed (asked under an old name): the games in hand under the old name belong to the current one
           const n = pr.name, lc = n.toLowerCase(), extra = n === asked ? 0 : foundCount.get(asked) || 0;
           if (have.has(lc)) { const f = found.find((x) => x.toLowerCase() === lc); if (f && extra) foundCount.set(f, (foundCount.get(f) || 0) + extra); continue; }
@@ -162,10 +171,31 @@ window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [
     const picked = official.filter((e) => e.game === 'rebuilt' && (!since || e.date >= since) && (!before || e.date < before));
     for (const e of picked) for (const dv of EV[e.id].divisions || []) await getEv(dv.id);
     const upcoming = list.filter((e) => e.official && e.status === 'open').map((e) => ({ name: e.name, startsAt: e.startsAt })).sort((a, b) => a.startsAt - b.startsAt);
+    // A live tournament (Dec 5): an official Rebuilt event that has started and not ended. Each division's qualification
+    // standings so far (record, average alliance score, own points) are saved as they are; the page ranks the drivers
+    // with their current OVR and moves them a little by how they are playing (FS.liveRank). FRSim doesn't let other
+    // sites read events from the browser, so this updates with each collection (every 30 minutes on the live site).
+    let live = null;
+    for (const e of list.filter((x) => x.official && x.game === 'rebuilt' && !['done', 'cancelled'].includes(x.status) && x.startsAt && x.startsAt <= Date.now() + 15 * 60e3).sort((x, y) => y.startsAt - x.startsAt)) {
+      const d = await getEv(e.id).catch(() => null); if (!d || !d.started || d.ended) continue;
+      const divs = (d.divisions || []).length ? d.divisions : [{ id: e.id }], divisions = [];
+      const r1 = (x) => (Number.isFinite(x) ? Math.round(x) : null);
+      for (const dv of divs) {
+        const x = dv.id === e.id ? d : await getEv(dv.id).catch(() => null); if (!x) continue;
+        const drivers = (x.rankings || []).filter((r) => r && r.name && !r.bot).map((r) => ({ name: r.name, rank: r.rank ?? null, played: r.played || 0, wins: r.wins || 0, losses: r.losses || 0, ties: r.ties || 0, avgScore: r1(r.avgScore), avgOwn: r1(r.avgOwn) }));
+        const seen = new Set(drivers.map((r) => r.name.toLowerCase()));
+        for (const t of x.teams || []) for (const m of t.members || []) if (m && !m.bot && m.name && !seen.has(m.name.toLowerCase())) { seen.add(m.name.toLowerCase()); drivers.push({ name: m.name, rank: null, played: 0, wins: 0, losses: 0, ties: 0, avgScore: null, avgOwn: null }); }
+        divisions.push({ id: dv.id, name: dv.name || (x.parent && x.parent.division) || null, phase: x.phase || null, round: (x.qualRound && x.qualRound.n) ?? null, rounds: (x.qualRound && x.qualRound.of) ?? null, drivers });
+      }
+      live = { id: e.id, name: e.name, size: e.size || 3, startsAt: e.startsAt, at: Date.now(), phase: d.phase || null, divisions };
+      break;
+    }
 
     // ---------- 4. Ratings used as strength ----------
     const peak = {};
+    const seasonFrom = window.FP_SEASON_START ? Date.parse(window.FP_SEASON_START + 'T00:00:00Z') : Infinity;
     for (const e of Object.values(EV)) {
+      const RANKS = new Date(e.started || e.ended || 0).getTime() >= seasonFrom ? RANKS_S2 : RANKS_S1;
       for (const r of e.rankings || []) if (r.peak && RANKS[r.peak]) peak[r.name.toLowerCase()] = RANKS[r.peak];
       for (const k in e.reps || {}) { const p = e.reps[k] && e.reps[k].peak; if (p && RANKS[p]) peak[k.toLowerCase()] = Math.max(peak[k.toLowerCase()] || 0, RANKS[p]); }
     }
@@ -296,7 +326,7 @@ window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [
         bestEventTeammate: bw ? bw[0] : null, bestEventTeammateRec: bw ? bw[1].join('-') : null, bestEventMatchup: bv ? bv[0] : null, bestEventMatchupRec: bv ? bv[1].join('-') : null,
         toughestEventMatchup: wv && wv[0] !== (bv && bv[0]) ? wv[0] : null, toughestEventMatchupRec: wv && wv[0] !== (bv && bv[0]) ? wv[1].join('-') : null };
     });
-    const out = { mode: MODE, generatedAt: new Date().toISOString(), boards, upcoming, lastEvents: picked.slice(0, 3).map((e) => ({ name: e.name, date: e.date })), tournament, events: evRows, playerEvents: peRows, eventQuals: qualRows, eventPlayoffs: poRows };
+    const out = { mode: MODE, generatedAt: new Date().toISOString(), boards, upcoming, live, lastEvents: picked.slice(0, 3).map((e) => ({ name: e.name, date: e.date })), tournament, events: evRows, playerEvents: peRows, eventQuals: qualRows, eventPlayoffs: poRows };
     const asOf = Date.parse(out.generatedAt);
     const loadReplay = async (id) => {
       const response = await fetch(API + '/rebuilt-replays/' + encodeURIComponent(id), { signal: AbortSignal.timeout(8000) });
@@ -330,11 +360,14 @@ window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [
       const prevRobots = new Map();
       for (const r of window.FP_PREV_ROBOTS || []) { const lc = r.player.toLowerCase(); if (!prevRobots.has(lc)) prevRobots.set(lc, []); prevRobots.get(lc).push(r); }
       for (const r of window.FP_PREV_FOUND || []) {
-        const lc = r.player.toLowerCase(); if (inOut.has(lc) || !stillFound.has(lc)) continue;
+        const lc = r.player.toLowerCase(); if (inOut.has(lc) || !stillFound.has(lc) || claimed.has(lc)) continue;
         inOut.add(lc);
         out.players.push({ ...r, ...(r.carried ? {} : { found: true }), gamesInHand: foundCount.get(stillFound.get(lc)) || r.gamesInHand || 0 });
         out.robots = [...(out.robots || []), ...(prevRobots.get(lc) || [])];
       }
+      // A driver who renamed has one row: an older row under one of their names goes (and its robots with it)
+      { const st = window.FP_OVR.dropStaleRenames(out.players);
+        if (st.dropped.length) { const gone = new Set(st.dropped); out.players = st.players; out.robots = (out.robots || []).filter((r) => !gone.has(r.player)); } }
       step('reading ranked match-history blocks');
       // Block counts only matter for rated drivers, so only games with a top-board driver are looked up (newest first)
       const top = new Set(names.map((n) => n.toLowerCase()));

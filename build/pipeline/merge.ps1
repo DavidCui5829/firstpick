@@ -70,7 +70,9 @@ if ($o.mode -eq 'full') { & $set 'fullAt' $now }
 & $set 'upcoming' $o.upcoming
 # Upsets of the week (home page), from full collections and re-scores; a light update keeps the last list
 if ($null -ne $o.upsets) { & $set 'upsets' @($o.upsets) }
-[System.IO.File]::WriteAllText($metaPath, ($meta | ConvertTo-Json -Depth 5), $enc)
+# A live tournament's division standings (collect.js; null when none is running, which clears it)
+if ($o.PSObject.Properties['live']) { & $set 'live' $o.live }
+[System.IO.File]::WriteAllText($metaPath, ($meta | ConvertTo-Json -Depth 8), $enc)
 "Merged $($o.mode) data generated at $now."
 & "$PSScriptRoot\history.ps1" -Date ([datetime]$now).ToUniversalTime().ToString('yyyy-MM-dd')
 

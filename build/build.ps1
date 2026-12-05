@@ -73,10 +73,16 @@ foreach ($sz in $cfg.seasons) {
 # Renamed drivers (old name -> current name) from every season's "was" lists, and each driver's ranked games per season
 # (1v1 + 2v2 + 3v3; only drivers with 100+ in total are ranked), loaded on every page so single-season views also show
 # current names and know who is ranked
+# Newer evidence wins: older seasons first, and the live season's rows oldest profile first (profileAt; a board row was
+# read this run), each dropping its own name as an alias, so a driver who renamed and renamed back (Jester -> NotJEster
+# -> Jester) maps one way only
 $alias = [ordered]@{}; $career = [ordered]@{}
 foreach ($sz in $cfg.seasons) { $f = "$b\seasons\$($sz.id)\players.json"; if (-not (Test-Path $f)) { continue }
-  $games = [ordered]@{}
-  foreach ($row in @(([System.IO.File]::ReadAllText($f) | ConvertFrom-Json))) {
+  $games = [ordered]@{}; $live = [string]$sz.id -eq [string]$cfg.current
+  $rows = @(([System.IO.File]::ReadAllText($f) | ConvertFrom-Json))
+  if ($live) { $rows = @($rows | Sort-Object { if ($null -ne $_.profileAt) { [double]$_.profileAt } elseif ($_.carried -or $_.found -or $_.discovered) { 0 } else { [double]::MaxValue } }) }
+  foreach ($row in $rows) {
+    if ($live -and $alias.Contains([string]$row.player)) { $alias.Remove([string]$row.player) }
     foreach ($w in @($row.was)) { if ($w -and $w -ne $row.player) { $alias[[string]$w] = [string]$row.player } }
     $games[[string]$row.player] = [int]$row.m1_games + [int]$row.m2_games + [int]$row.m3_games
   }
