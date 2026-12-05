@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-05T17:48:14.324Z",
-    "fullAt":  "2026-12-05T17:48:14.324Z",
+    "lightAt":  "2026-12-05T18:18:24.028Z",
+    "fullAt":  "2026-12-05T18:18:24.028Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -25,7 +25,7 @@
                                       "BossCamp"
                                   ],
                        "winOvr":  73.9,
-                       "loseOvr":  94.1,
+                       "loseOvr":  94,
                        "chance":  0.003,
                        "score":  [
                                      1335,
@@ -63,7 +63,7 @@
                                       "Matt"
                                   ],
                        "winOvr":  68.9,
-                       "loseOvr":  86.9,
+                       "loseOvr":  86.8,
                        "chance":  0.006,
                        "score":  [
                                      1263,
@@ -137,7 +137,7 @@
                                       "David"
                                   ],
                        "winOvr":  78.3,
-                       "loseOvr":  92.3,
+                       "loseOvr":  92.4,
                        "chance":  0.018,
                        "score":  [
                                      1155,
@@ -155,50 +155,46 @@
                                       "Catzufatzu",
                                       "SubTomic_1833"
                                   ],
-                       "winOvr":  72.8,
+                       "winOvr":  72.6,
                        "loseOvr":  85.7,
-                       "chance":  0.024,
+                       "chance":  0.023,
                        "score":  [
                                      1369,
                                      1344
                                  ]
                    },
                    {
-                       "at":  1795920048808,
-                       "mode":  "2v2",
+                       "at":  1795922793612,
+                       "mode":  "1v1",
                        "winners":  [
-                                       "AnthonyBPS",
-                                       "dragonfire"
+                                       "Uscammer"
                                    ],
                        "losers":  [
-                                      "Labyrinthknight1",
                                       "Chromey1714"
                                   ],
-                       "winOvr":  76.9,
-                       "loseOvr":  88.6,
+                       "winOvr":  78.8,
+                       "loseOvr":  96.3,
                        "chance":  0.034,
                        "score":  [
-                                     1362,
-                                     1344
+                                     370,
+                                     367
                                  ]
                    },
                    {
-                       "at":  1796348031268,
-                       "mode":  "2v2",
+                       "at":  1796027984487,
+                       "mode":  "1v1",
                        "winners":  [
-                                       "sema7160",
-                                       "Boogy23"
+                                       "LaundryMachine"
                                    ],
                        "losers":  [
-                                      "Matt",
-                                      "jpg"
+                                      "Jorgeous"
                                   ],
-                       "winOvr":  71.7,
-                       "loseOvr":  83.4,
+                       "winOvr":  71.8,
+                       "loseOvr":  89.3,
                        "chance":  0.034,
                        "score":  [
-                                     1346,
-                                     1287
+                                     851,
+                                     776
                                  ]
                    }
                ]
