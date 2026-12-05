@@ -955,15 +955,6 @@ FS.prep = () => {
   const evFn = scale(T.map((t) => t.raw_eventScore)); T.forEach((t) => { t.eventScore = modern ? (t.ovr ?? null) : evFn(t.raw_eventScore); });
   const [m4, s4] = st(raw); const tpFn = scale(raw);
   T.forEach((t, i) => { t.raw_tournamentPower = (raw[i] - m4) / s4; t.tournamentPower = modern ? t.eventScore : tpFn(raw[i]); t.tournamentRank = null; });
-  if (modern) {
-    /* Tournament score (the owner's call, Dec 5): the board ranks half Tournament OVR, half results, so titles and playoff
-       points count (yippe_, 3 titles, sat 13 places under Ross, none). Results: points 45%, points per event 30%, titles
-       25%, put on the Tournament OVR scale. Overall still uses Tournament OVR alone. */
-    const res = T.map((t) => { const y1 = (sq(t.points) - q1[0]) / q1[1], y2 = (sq(t.points / (t.events + 2)) - q2[0]) / q2[1], yt = (Math.sqrt(t.titles || 0) - qt[0]) / qt[1]; return 0.45 * y1 + 0.3 * y2 + 0.25 * yt; });
-    const has = T.map((t, i) => (t.ovr != null ? i : -1)).filter((i) => i >= 0);
-    const [mo, so] = st(has.map((i) => T[i].ovr)), [mr, sr] = st(has.map((i) => res[i]));
-    T.forEach((t, i) => { t.resultScore = Math.round(10 * Math.min(99, Math.max(40, mo + so * (res[i] - mr) / sr))) / 10; t.tournamentPower = t.ovr == null ? null : Math.round(5 * (t.ovr + t.resultScore)) / 10; });
-  }
   T.filter((t) => t.tournamentPower != null && rankableName(t.player)).sort((a, b) => b.tournamentPower - a.tournamentPower || b.points - a.points || a.player.localeCompare(b.player))
     .forEach((t, i) => { t.tournamentRank = i + 1; });
   const tBy = new Map(T.map((t) => [t.player.toLowerCase(), t]));
@@ -2668,7 +2659,7 @@ FS.HELP_LIST = [
   ['Overall', 'Overall rank', 'Your place among ranked drivers. You need 100+ ranked games to get a rank.', ['#']],
   ['Overall', 'Ranked', 'Your three mode OVRs mixed equally. They are three different games, so none counts more than another. A mode with few games counts closer to average: 10 games count half. 70% of Overall.', ['Ranked OVR', 'Ranked skill']],
   ['Overall', 'Scoring OVR', 'Your scoring (Active) across the three modes, mixed equally.', ['Scoring overall']],
-  ['Overall', 'Tournaments', 'OVR from official tournament games, worked out the same way as ranked. Newer tournaments count more. 30% of Overall, less with few tournament games. The tournament board ranks half this OVR, half results (points, titles).', ['Tournament OVR', 'Event score']],
+  ['Overall', 'Tournaments', 'OVR from official tournament games, worked out the same way as ranked. Newer tournaments count more. 30% of Overall, less with few tournament games.', ['Tournament OVR', 'Event score']],
   ['Overall', '1v1 / 2v2 / 3v3', 'Your OVR in that mode, from your last 75 games in 1v1 or your last 150 in 2v2 and 3v3.', ['1v1', '2v2', '3v3', '1v1 OVR', '2v2 OVR', '3v3 OVR', 'Skill', 'Mode OVR', 'Average Mode OVR']],
   ['Overall', 'This week', 'How much your Overall OVR moved in the last 7 days.', ['7 days', 'Change in 7 days']],
   ['Overall', 'Last played', 'The date of your last ranked game.', ['Days since played']],
@@ -3490,7 +3481,7 @@ dash.draw('compare', (el) => {
     row('Best robot', FS.bestRobotOf(A, k), FS.bestRobotOf(B, k), 0);
   }
   sec('Tournaments (last 3 official)');
-  row(FS.modern ? 'Tournament score' : 'Tournament power', ta.tournamentPower, tb.tournamentPower, 1);
+  if (!FS.modern) row('Tournament power', ta.tournamentPower, tb.tournamentPower, 1);   // modern: the Tournament OVR row above
   row('Titles', ta.titles, tb.titles, 1);
   row('Points', ta.points, tb.points, 1);
   row('Playoff record', ta.events ? ta.playoffWins + '-' + ta.playoffLosses : null, tb.events ? tb.playoffWins + '-' + tb.playoffLosses : null, 0);
@@ -3849,8 +3840,8 @@ dash.draw('t-you', (el) => {
   if (!t) { el.classList.toggle('dash-skeleton', dash.data('tournament').status === 'loading'); if (dash.data('tournament').status === 'ok') el.textContent = FS.me ? FS.me + ' did not play in the last 3 official tournaments.' : 'Type your FRSim username at the top to see your tournament card here.'; return; }
   el.classList.remove('dash-skeleton');
   el.append(FS.nameBlock('Your tournaments', t.player));
-  FS.big(el, FS.modern ? 'Tournament score' : 'Tournament power', t.tournamentPower == null ? '—' : String(t.tournamentPower),
-    (t.tournamentRank == null ? '' : '#' + t.tournamentRank) + (FS.modern && t.ovr != null ? ' · OVR ' + t.ovr + ' · results ' + t.resultScore : ''), 'tournamentPower', t.player, 'tournament');
+  FS.big(el, FS.modern ? 'Tournament OVR' : 'Tournament power', t.tournamentPower == null ? '—' : String(t.tournamentPower),
+    t.tournamentRank == null ? '' : '#' + t.tournamentRank, 'tournamentPower', t.player, 'tournament');
   FS.big(el, 'Titles', String(t.titles), t.events + (t.events === 1 ? ' event' : ' events') + ' · ' + t.points + ' points', 'titles', t.player, 'tournament');
   FS.big(el, 'Playoffs', t.playoffWins + '-' + t.playoffLosses, 'quals ' + t.qualWins + '-' + t.qualLosses, 'playoffWins', t.player, 'tournament');
   const dl = document.createElement('dl'); dl.className = 'fs-kv';
@@ -3903,7 +3894,7 @@ dash.draw('t-awards', (el) => {
 /* Tournament board columns, all shown, in labeled groups (Tournament OVR first; the rest don't count toward it).
    [field, label, kind]: kind 'text' is shown as is, 'fmt' with thousands. */
 FS.TCOLS = () => [
-  [null, [['tournamentRank', '#'], ['player', 'Driver', 'text'], ['tournamentPower', FS.modern ? 'Score' : 'Tournament OVR', 'skill'], ...(FS.modern ? [['ovr', 'OVR', 'ovr'], ['resultScore', 'Results', 'ovr']] : [])]],
+  [null, [['tournamentRank', '#'], ['player', 'Driver', 'text'], ['tournamentPower', 'Tournament OVR', 'skill']]],
   ['Events', [...(FS.modern ? [] : [['eventScore', 'Event score']]), ['events', 'Events'], ['titles', 'Titles'], ['finals', 'Finals'], ['top4', 'Top 4'], ['points', 'Points']]],
   ['Qualifications', [['qualWins', 'Qual W'], ['qualLosses', 'Qual L'], ['qualSos', 'Qual SOS'], ['bestQualRank', 'Best qual rank', 'text']]],
   ['Playoffs', [['playoffWins', 'Playoff W'], ['playoffLosses', 'Playoff L'], ['playoffSos', 'Playoff SOS']]],
@@ -3963,8 +3954,8 @@ dash.draw('t-detail', (el) => {
   head.append(FS.nameBlock(t.player === FS.me ? 'Tournament profile · you' : 'Tournament profile', t.player));
   const sample = FS.modern ? (t.ovrGames ? ' · ' + t.ovrGames + ' results' : '') +
     (t.ovrScoringGames ? ' · ' + t.ovrScoringGames + ' games with robot-adjusted scoring' : '') : ' · event score ' + t.eventScore;
-  FS.big(head, FS.modern ? 'Tournament score' : 'Tournament power', t.tournamentPower == null ? '—' : String(t.tournamentPower),
-    (t.tournamentRank == null ? '' : '#' + t.tournamentRank) + (FS.modern && t.ovr != null ? ' · half OVR ' + t.ovr + ', half results ' + t.resultScore : '') + sample, 'tournamentPower', t.player, 'tournament');
+  FS.big(head, FS.modern ? 'Tournament OVR' : 'Tournament power', t.tournamentPower == null ? '—' : String(t.tournamentPower),
+    t.tournamentRank == null ? '' : '#' + t.tournamentRank + sample, 'tournamentPower', t.player, 'tournament');
   FS.big(head, 'Titles', String(t.titles), t.finals + ' finals · ' + t.top4 + ' top 4', 'titles', t.player, 'tournament');
   FS.big(head, 'Playoffs', t.playoffWins + '-' + t.playoffLosses, 'quals ' + t.qualWins + '-' + t.qualLosses, 'playoffWins', t.player, 'tournament');
   const al = document.createElement('div'); al.className = 'fs-list';
