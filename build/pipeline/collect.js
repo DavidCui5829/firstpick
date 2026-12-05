@@ -176,7 +176,7 @@ window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [
     // with their current OVR and moves them a little by how they are playing (FS.liveRank). FRSim doesn't let other
     // sites read events from the browser, so this updates with each collection (every 30 minutes on the live site).
     let live = null;
-    for (const e of list.filter((x) => x.official && x.game === 'rebuilt' && x.status === 'open' && x.startsAt && x.startsAt <= Date.now() + 15 * 60e3).sort((x, y) => y.startsAt - x.startsAt)) {
+    for (const e of list.filter((x) => x.official && x.game === 'rebuilt' && !['done', 'cancelled'].includes(x.status) && x.startsAt && x.startsAt <= Date.now() + 15 * 60e3).sort((x, y) => y.startsAt - x.startsAt)) {
       const d = await getEv(e.id).catch(() => null); if (!d || !d.started || d.ended) continue;
       const divs = (d.divisions || []).length ? d.divisions : [{ id: e.id }], divisions = [];
       const r1 = (x) => (Number.isFinite(x) ? Math.round(x) : null);
