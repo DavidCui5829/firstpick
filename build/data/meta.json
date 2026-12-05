@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-05T00:02:37.140Z",
-    "fullAt":  "2026-12-05T00:02:37.140Z",
+    "lightAt":  "2026-12-05T00:32:33.622Z",
+    "fullAt":  "2026-12-05T00:32:33.622Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -21,9 +21,9 @@
                                       "caseworth_1833",
                                       "BossCamp"
                                   ],
-                       "winOvr":  74.7,
-                       "loseOvr":  93.9,
-                       "chance":  0.004,
+                       "winOvr":  74.4,
+                       "loseOvr":  94.2,
+                       "chance":  0.003,
                        "score":  [
                                      1335,
                                      1322
@@ -40,8 +40,8 @@
                                       "Adwaito1796",
                                       "j02h1601"
                                   ],
-                       "winOvr":  61.2,
-                       "loseOvr":  80.6,
+                       "winOvr":  61.3,
+                       "loseOvr":  80.7,
                        "chance":  0.004,
                        "score":  [
                                      1423,
@@ -60,7 +60,7 @@
                                       "Matt"
                                   ],
                        "winOvr":  69.5,
-                       "loseOvr":  87,
+                       "loseOvr":  87.1,
                        "chance":  0.007,
                        "score":  [
                                      1263,
@@ -68,16 +68,16 @@
                                  ]
                    },
                    {
-                       "at":  1796352941461,
+                       "at":  1796352941508,
                        "mode":  "3v3",
                        "winners":  [
+                                       "j02h1601",
                                        "ZZZ1601",
-                                       "taco1601",
-                                       "j02h1601"
+                                       "taco1601"
                                    ],
                        "losers":  [
-                                      "caseworth_1833",
                                       "BossCamp",
+                                      "caseworth_1833",
                                       "Firebolt13"
                                   ],
                        "winOvr":  75.9,
@@ -98,8 +98,8 @@
                                       "dowookie"
                                   ],
                        "winOvr":  60.9,
-                       "loseOvr":  83.8,
-                       "chance":  0.013,
+                       "loseOvr":  83.9,
+                       "chance":  0.012,
                        "score":  [
                                      856,
                                      842
@@ -114,12 +114,29 @@
                        "losers":  [
                                       "Chromey1714"
                                   ],
-                       "winOvr":  75.1,
+                       "winOvr":  75.2,
                        "loseOvr":  96.7,
                        "chance":  0.016,
                        "score":  [
                                      718,
                                      711
+                                 ]
+                   },
+                   {
+                       "at":  1795865538800,
+                       "mode":  "1v1",
+                       "winners":  [
+                                       "idk_name"
+                                   ],
+                       "losers":  [
+                                      "caseworth_1833"
+                                  ],
+                       "winOvr":  71,
+                       "loseOvr":  91.1,
+                       "chance":  0.021,
+                       "score":  [
+                                     960,
+                                     956
                                  ]
                    },
                    {
@@ -133,29 +150,12 @@
                                       "Chromey1714",
                                       "David"
                                   ],
-                       "winOvr":  78.6,
+                       "winOvr":  78.7,
                        "loseOvr":  91.9,
                        "chance":  0.022,
                        "score":  [
                                      1155,
                                      993
-                                 ]
-                   },
-                   {
-                       "at":  1795865538800,
-                       "mode":  "1v1",
-                       "winners":  [
-                                       "idk_name"
-                                   ],
-                       "losers":  [
-                                      "caseworth_1833"
-                                  ],
-                       "winOvr":  71.1,
-                       "loseOvr":  91,
-                       "chance":  0.022,
-                       "score":  [
-                                     960,
-                                     956
                                  ]
                    },
                    {
@@ -169,9 +169,9 @@
                                       "Catzufatzu",
                                       "SubTomic_1833"
                                   ],
-                       "winOvr":  72.9,
+                       "winOvr":  73,
                        "loseOvr":  85.9,
-                       "chance":  0.023,
+                       "chance":  0.024,
                        "score":  [
                                      1369,
                                      1344
