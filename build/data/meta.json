@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-05T09:46:24.880Z",
-    "fullAt":  "2026-12-05T09:46:24.880Z",
+    "lightAt":  "2026-12-05T10:16:16.321Z",
+    "fullAt":  "2026-12-05T10:16:16.321Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -52,7 +52,7 @@
                                  ]
                    },
                    {
-                       "at":  1796354509113,
+                       "at":  1796354509094,
                        "mode":  "2v2",
                        "winners":  [
                                        "Da_Muzzzz",
@@ -137,7 +137,7 @@
                                       "David"
                                   ],
                        "winOvr":  78.4,
-                       "loseOvr":  92.4,
+                       "loseOvr":  92.3,
                        "chance":  0.018,
                        "score":  [
                                      1155,
