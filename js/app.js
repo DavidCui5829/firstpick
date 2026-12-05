@@ -2080,7 +2080,7 @@ FS.HELP_LIST = [
   ['Tournaments', 'Tournament power', 'Tournament OVR. Older seasons used a different formula.', []],
   ['Tournaments', 'Points', 'Tournament points. Wins earn points, more against stronger alliances and in stronger events. A top-4 finish adds a bonus. The captain gets the biggest share, then the 1st pick, then the 2nd.', []],
   ['Tournaments', 'Events', 'How many of the last 3 official tournaments you played.', []],
-  ['Tournaments', 'Titles', 'Tournaments won. Finals: lost in the final. Top 4: finished in the top 4. Role titles: won as captain, 1st pick or 2nd pick.', ['Finals', 'Top 4', 'Captain titles', '1st pick titles', '2nd pick titles']],
+  ['Tournaments', 'Titles', 'Tournaments won. Winning the super finals of a split event counts as its own title, as on FRSim. Finals: lost in the final. Top 4: finished in the top 4. Role titles: won as captain, 1st pick or 2nd pick.', ['Finals', 'Top 4', 'Captain titles', '1st pick titles', '2nd pick titles']],
   ['Tournaments', 'Roles', 'How often you were captain, 1st pick or 2nd pick.', ['As captain', 'As 1st pick', 'As 2nd pick']],
   ['Tournaments', 'Qualifications', 'Qualification wins and losses. Partners and opponents are random.', ['Qual W', 'Qual L', 'W-L-T', 'Best qual rank', 'Rank', 'Avg RP', 'Avg score']],
   ['Tournaments', 'Playoffs', 'Playoff wins and losses.', ['Playoff W', 'Playoff L', 'Playoff record']],
@@ -2285,7 +2285,7 @@ FS.deepText = () => {
     'Tournament power': [['What it is', 'Tournament OVR. Earlier seasons used a different formula, so old seasons show that instead.']],
     'Points': [['How it works', 'Tournament points are a tally of results. Each win earns points, more against stronger alliances and in stronger events, and a top-4 finish adds a bonus. On an alliance, the captain gets the biggest share, then the 1st pick, then the 2nd. Tournament OVR is worked out from the games themselves.']],
     'Events': [['What it is', 'How many of the last 3 official tournaments you played.']],
-    'Titles': [['What it is', 'Tournaments won. Finals: lost in the final. Top 4: finished in the top 4. Role titles split your wins by role: captain, 1st pick or 2nd pick.']],
+    'Titles': [['What it is', 'Tournaments won. Winning the super finals of a split event counts as its own title, as on FRSim. Finals: lost in the final. Top 4: finished in the top 4. Role titles split your wins by role: captain, 1st pick or 2nd pick.']],
     'Roles': [['What it is', 'How often you were captain, 1st pick or 2nd pick. Being picked early means other captains rated you highly.']],
     'Qualifications': [['What it is', 'Qualification wins and losses. In quals, partners and opponents are random, so a strong record means you won with whoever you got.']],
     'Playoffs': [['What it is', 'Playoff wins and losses, where alliances are picked.']],
@@ -3225,7 +3225,7 @@ dash.draw('t-you', (el) => {
 
 // [section, field, icon, title, what it counts, how a row reads ({ value, unit, note })]
 FS.AWARDS = [
-  ['roles', 'titles', 'trophy', 'Most titles', 'Events won.', (r) => ({ value: r.titles, unit: r.titles === 1 ? 'title' : 'titles', note: FS.plural(r.events, 'event') })],
+  ['roles', 'titles', 'trophy', 'Most titles', 'Events won, super finals included.', (r) => ({ value: r.titles, unit: r.titles === 1 ? 'title' : 'titles', note: FS.plural(r.events, 'event') })],
   ['roles', 'captainTitles', 'crown', 'Best captains', 'Titles won as alliance captain.', (r) => ({ value: r.captainTitles, unit: 'as captain' })],
   ['roles', 'firstPickTitles', 'userplus', 'Best 1st picks', 'Titles won as the first pick.', (r) => ({ value: r.firstPickTitles, unit: 'as 1st pick' })],
   ['roles', 'secondPickTitles', 'users', 'Best 2nd picks', 'Titles won as the second pick.', (r) => ({ value: r.secondPickTitles, unit: 'as 2nd pick' })],
