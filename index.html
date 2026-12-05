@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=46ee20ae7f">
+  <link rel="stylesheet" href="css/style.css?v=b1531d69e9">
 </head>
 <body>
 <div class="fs">
@@ -34,6 +34,7 @@
         <span>First Pick</span>
       </a>
       <nav class="fp-menu" id="fs-nav" aria-label="Sections">
+        <button type="button" class="fp-livebtn" data-view="live" aria-pressed="false" hidden title="A tournament is on now"><i aria-hidden="true"></i>Live</button>
         <button type="button" data-view="rankings" aria-pressed="false">Rankings</button>
         <div class="fp-dd">
           <button type="button" class="fp-ddbtn" data-view="tournaments" aria-pressed="false" aria-haspopup="true" aria-expanded="false">Tournaments<i aria-hidden="true"></i></button>
@@ -327,6 +328,12 @@
     </section>
   </div>
 
+  <div class="fs-view" id="view-live" data-view-panel="live" hidden>
+    <section class="fp-pagehead">
+      <div><h2 id="live-title">Live tournament</h2><p class="fs-muted" id="live-note">Who is best in each division right now.</p></div>
+    </section>
+    <div class="fp-live" id="live-body" data-draw="live" data-source="players meta"></div>
+  </div>
   <div class="fs-view" id="view-robots" data-view-panel="robots" hidden>
     <section class="fp-pagehead">
       <div><h2>Best with each robot</h2><p class="fs-muted">Pick a robot to see who drives it best.</p></div>
@@ -485,7 +492,7 @@
   <script src="js/predictions.js?v=ff4a4d1cd8"></script>
   <script src="js/feed-stats.js?v=b50524ad65"></script>
   <script src="js/runtime.js?v=a472238aa0"></script>
-  <script src="js/app.js?v=6397d3efd7"></script>
+  <script src="js/app.js?v=8e21c9b0d3"></script>
   <script>FP_START();</script>
 </body>
 </html>

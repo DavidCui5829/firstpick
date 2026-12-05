@@ -171,6 +171,25 @@ window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [
     const picked = official.filter((e) => e.game === 'rebuilt' && (!since || e.date >= since) && (!before || e.date < before));
     for (const e of picked) for (const dv of EV[e.id].divisions || []) await getEv(dv.id);
     const upcoming = list.filter((e) => e.official && e.status === 'open').map((e) => ({ name: e.name, startsAt: e.startsAt })).sort((a, b) => a.startsAt - b.startsAt);
+    // A live tournament (Dec 5): an official Rebuilt event that has started and not ended. Each division's qualification
+    // standings so far (record, average alliance score, own points) are saved as they are; the page ranks the drivers
+    // with their current OVR and moves them a little by how they are playing (FS.liveRank). FRSim doesn't let other
+    // sites read events from the browser, so this updates with each collection (every 30 minutes on the live site).
+    let live = null;
+    for (const e of list.filter((x) => x.official && x.game === 'rebuilt' && x.status === 'open' && x.startsAt && x.startsAt <= Date.now() + 15 * 60e3).sort((x, y) => y.startsAt - x.startsAt)) {
+      const d = await getEv(e.id).catch(() => null); if (!d || !d.started || d.ended) continue;
+      const divs = (d.divisions || []).length ? d.divisions : [{ id: e.id }], divisions = [];
+      const r1 = (x) => (Number.isFinite(x) ? Math.round(x) : null);
+      for (const dv of divs) {
+        const x = dv.id === e.id ? d : await getEv(dv.id).catch(() => null); if (!x) continue;
+        const drivers = (x.rankings || []).filter((r) => r && r.name && !r.bot).map((r) => ({ name: r.name, rank: r.rank ?? null, played: r.played || 0, wins: r.wins || 0, losses: r.losses || 0, ties: r.ties || 0, avgScore: r1(r.avgScore), avgOwn: r1(r.avgOwn) }));
+        const seen = new Set(drivers.map((r) => r.name.toLowerCase()));
+        for (const t of x.teams || []) for (const m of t.members || []) if (m && !m.bot && m.name && !seen.has(m.name.toLowerCase())) { seen.add(m.name.toLowerCase()); drivers.push({ name: m.name, rank: null, played: 0, wins: 0, losses: 0, ties: 0, avgScore: null, avgOwn: null }); }
+        divisions.push({ id: dv.id, name: dv.name || (x.parent && x.parent.division) || null, phase: x.phase || null, round: (x.qualRound && x.qualRound.n) ?? null, rounds: (x.qualRound && x.qualRound.of) ?? null, drivers });
+      }
+      live = { id: e.id, name: e.name, size: e.size || 3, startsAt: e.startsAt, at: Date.now(), phase: d.phase || null, divisions };
+      break;
+    }
 
     // ---------- 4. Ratings used as strength ----------
     const peak = {};
@@ -307,7 +326,7 @@ window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [
         bestEventTeammate: bw ? bw[0] : null, bestEventTeammateRec: bw ? bw[1].join('-') : null, bestEventMatchup: bv ? bv[0] : null, bestEventMatchupRec: bv ? bv[1].join('-') : null,
         toughestEventMatchup: wv && wv[0] !== (bv && bv[0]) ? wv[0] : null, toughestEventMatchupRec: wv && wv[0] !== (bv && bv[0]) ? wv[1].join('-') : null };
     });
-    const out = { mode: MODE, generatedAt: new Date().toISOString(), boards, upcoming, lastEvents: picked.slice(0, 3).map((e) => ({ name: e.name, date: e.date })), tournament, events: evRows, playerEvents: peRows, eventQuals: qualRows, eventPlayoffs: poRows };
+    const out = { mode: MODE, generatedAt: new Date().toISOString(), boards, upcoming, live, lastEvents: picked.slice(0, 3).map((e) => ({ name: e.name, date: e.date })), tournament, events: evRows, playerEvents: peRows, eventQuals: qualRows, eventPlayoffs: poRows };
     const asOf = Date.parse(out.generatedAt);
     const loadReplay = async (id) => {
       const response = await fetch(API + '/rebuilt-replays/' + encodeURIComponent(id), { signal: AbortSignal.timeout(8000) });

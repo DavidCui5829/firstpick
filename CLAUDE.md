@@ -157,7 +157,7 @@ points and strength-of-schedule use today's ratings. No score changed, so no VER
 overall top 100 (`rankDelta7`, in the top 100 now or a week ago), upsets of the week (`weeklyUpsets` in `ovr.js`, run by the
 collector and `rescore.js`, saved as `meta.upsets` by `merge.ps1`: ranked games in the last 7 days the lower side won against a
 side averaging `UPSET_GIANT` 80+, odds from today's Mode OVR gap on the predictor's scale `UPSET_LOGIT`, one row per lineup), and
-neck and neck (smallest Overall gaps between neighbours in the top 25, in the page).
+neck and neck (smallest Overall gaps between neighbours in the top 25, in the page). Live tournament (Dec 5, the owner): while an official Rebuilt tournament has started and not ended, the collector saves each division's qualification standings (record, average alliance score, own points; `live` in `collect.js`, `meta.live` via `merge.ps1`), and the page shows a red Live marker and a Live view (`FS.liveEvent`, hidden once the data is 90 minutes old). Drivers are ranked by Live OVR (`FS.liveRank`): their OVR in the event's mode (else Overall, else 75), moved by event form (own points vs the division 60%, win rate 40%, capped at 2 spreads) x 2 x games / (games + 4), about 2.4 at most after 6 quals. FRSim refuses browser reads from other sites, so it updates with each collection. Display only.
 
 ## Branches
 - `main` is the live site. A bot commits "Data update" about every 30 minutes. Only workflow and collector-infrastructure
