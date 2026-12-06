@@ -2032,7 +2032,7 @@ FS.HELP_LIST = [
   ['Overall', 'Overall rank', 'Your place among ranked drivers. You need 100+ ranked games to get a rank.', ['#']],
   ['Overall', 'Ranked', 'Your three mode OVRs mixed equally. They are three different games, so none counts more than another. A mode with few games counts closer to average: 10 games count half. 70% of Overall.', ['Ranked OVR', 'Ranked skill']],
   ['Overall', 'Scoring OVR', 'Your scoring (Active) across the three modes, mixed equally.', ['Scoring overall']],
-  ['Overall', 'Tournaments', 'OVR from official tournament games: half the points you add and stop, half who wins, with opponents and partners taken into account. Newer tournaments count more. 30% of Overall, less with few tournament games.', ['Tournament OVR', 'Event score']],
+  ['Overall', 'Tournaments', 'OVR from official tournament games: 65% the points you add and stop, 35% who wins, with opponents and partners taken into account. Newer tournaments count more. 30% of Overall, less with few tournament games.', ['Tournament OVR', 'Event score']],
   ['Overall', '1v1 / 2v2 / 3v3', 'Your OVR in that mode, from your last 75 games in 1v1 or your last 150 in 2v2 and 3v3.', ['1v1', '2v2', '3v3', '1v1 OVR', '2v2 OVR', '3v3 OVR', 'Skill', 'Mode OVR', 'Average Mode OVR']],
   ['Overall', 'This week', 'How much your Overall OVR moved in the last 7 days.', ['7 days', 'Change in 7 days']],
   ['Overall', 'Last played', 'The date of your last ranked game.', ['Days since played']],
@@ -2120,6 +2120,7 @@ FS.deepText = () => {
   const O = window.FP_OVR || {}, W = O.RANKED_WINDOW || {}, B = O.BORROW || {}, E = (O.ELITE_DEF || {})['1v1'] || [95, 1];
   const half = O.RANKED_HALF_LIFE, tHalf = O.TOURNAMENT_HALF_LIFE, tPull = O.TOURNAMENT_PULL, rw = O.rankedWeight;
   const tPct = Math.round(100 * (1 - rw)), rPct = Math.round(100 * rw), win = Math.round(100 * ((O.WIN_WEIGHT || {})['2v2'] || 0));
+  const tWin = Math.round(100 * (O.TOURNAMENT_WIN_WEIGHT ?? 0));
   const notOvr = 'It is not part of OVR.';
   return {
     'Overall OVR': [
@@ -2142,8 +2143,8 @@ FS.deepText = () => {
       ['What it shows', 'Who puts up the most points across all three modes, with robots and opponents taken out. Defense, results and win strength are left out.']
     ],
     'Tournaments': [
-      ['How it\'s worked out', 'Two halves, from every official qualification and playoff game. Points: the points you add and stop, with robots and opponents taken out, then results against what was expected, as in ranked. Wins: who wins, against those opponents with those alliance partners, so winning tournaments counts and not only scoring.'],
-      ['Why half wins', 'Points alone predicted tournament games about as well, but rated drivers who score a lot and rarely win above title winners. Half wins predicts games just as well and puts winners where they belong.'],
+      ['How it\'s worked out', 'Two parts, from every official qualification and playoff game. Points (' + (100 - tWin) + '%): the points you add and stop, with robots and opponents taken out, then results against what was expected, as in ranked. Wins (' + tWin + '%): who wins, against those opponents with those alliance partners, so winning tournaments counts and not only scoring.'],
+      ['Why wins count', 'Points alone rated drivers who score a lot and rarely win above title winners. Mixing in who wins predicts tournament games just as well and puts winners where they belong.'],
       ['Newer tournaments count more', 'Every tournament counts, but its weight halves every ' + tHalf + ' days. The clock starts at the latest tournament, not today, so a quiet week between events doesn\'t fade them.'],
       ['Share of Overall', tPct + '% when you have enough tournament games, less with few: ' + tPct + '% x games / (games + ' + tPull + '). The rest goes to Ranked OVR.'],
       ['Tournament board', 'A rank needs ' + (O.TOURNAMENT_MIN_GAMES ?? 8) + ' recent tournament games, counted with the same fading: a game ' + tHalf + ' days older than the latest tournament counts half. A driver whose only tournaments are old keeps their Tournament OVR but has no rank until they play another.']
