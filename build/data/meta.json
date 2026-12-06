@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-06T14:37:17.694Z",
-    "fullAt":  "2026-12-06T14:37:17.694Z",
+    "lightAt":  "2026-12-06T15:07:17.507Z",
+    "fullAt":  "2026-12-06T15:07:17.507Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -24,9 +24,9 @@
                                       "caseworth_1833",
                                       "BossCamp"
                                   ],
-                       "winOvr":  74.4,
+                       "winOvr":  74.5,
                        "loseOvr":  94.2,
-                       "chance":  0.003,
+                       "chance":  0.004,
                        "score":  [
                                      1335,
                                      1322
@@ -119,9 +119,9 @@
                                       "Catzufatzu",
                                       "SubTomic_1833"
                                   ],
-                       "winOvr":  72,
+                       "winOvr":  71.6,
                        "loseOvr":  85.2,
-                       "chance":  0.023,
+                       "chance":  0.02,
                        "score":  [
                                      1369,
                                      1344
