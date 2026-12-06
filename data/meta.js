@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-06T09:31:24.186Z",
-    "fullAt":  "2026-12-06T09:31:24.186Z",
+    "lightAt":  "2026-12-06T10:01:24.142Z",
+    "fullAt":  "2026-12-06T10:01:24.142Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -25,8 +25,8 @@
                                       "BossCamp"
                                   ],
                        "winOvr":  74.5,
-                       "loseOvr":  94.3,
-                       "chance":  0.003,
+                       "loseOvr":  94.2,
+                       "chance":  0.004,
                        "score":  [
                                      1335,
                                      1322
@@ -60,7 +60,7 @@
                        "losers":  [
                                       "dowookie"
                                   ],
-                       "winOvr":  60.1,
+                       "winOvr":  60.2,
                        "loseOvr":  84.6,
                        "chance":  0.009,
                        "score":  [
@@ -119,8 +119,8 @@
                                       "Catzufatzu",
                                       "SubTomic_1833"
                                   ],
-                       "winOvr":  72.2,
-                       "loseOvr":  85.3,
+                       "winOvr":  72.1,
+                       "loseOvr":  85.2,
                        "chance":  0.023,
                        "score":  [
                                      1369,
@@ -156,7 +156,7 @@
                                       "r4ngerx"
                                   ],
                        "winOvr":  62.5,
-                       "loseOvr":  80.3,
+                       "loseOvr":  80.2,
                        "chance":  0.033,
                        "score":  [
                                      697,
@@ -181,20 +181,20 @@
                                  ]
                    },
                    {
-                       "at":  1796050560850,
+                       "at":  1796053215447,
                        "mode":  "1v1",
                        "winners":  [
-                                       "Gl1tch"
+                                       "Sina_4253"
                                    ],
                        "losers":  [
-                                      "NV_"
+                                      "SubTomic_1833"
                                   ],
-                       "winOvr":  69.6,
-                       "loseOvr":  87,
-                       "chance":  0.035,
+                       "winOvr":  67.3,
+                       "loseOvr":  84.8,
+                       "chance":  0.034,
                        "score":  [
-                                     883,
-                                     826
+                                     849,
+                                     800
                                  ]
                    }
                ],
