@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-06T16:07:30.805Z",
-    "fullAt":  "2026-12-06T16:07:30.805Z",
+    "lightAt":  "2026-12-06T16:37:28.985Z",
+    "fullAt":  "2026-12-06T16:37:28.985Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -14,15 +14,15 @@
                  ],
     "upsets":  [
                    {
-                       "at":  1796428279008,
+                       "at":  1796428279004,
                        "mode":  "2v2",
                        "winners":  [
                                        "Gl1tch",
                                        "Matthieu_gabriel"
                                    ],
                        "losers":  [
-                                      "BossCamp",
-                                      "caseworth_1833"
+                                      "caseworth_1833",
+                                      "BossCamp"
                                   ],
                        "winOvr":  74.4,
                        "loseOvr":  94.2,
@@ -33,7 +33,7 @@
                                  ]
                    },
                    {
-                       "at":  1796354509094,
+                       "at":  1796354509113,
                        "mode":  "2v2",
                        "winners":  [
                                        "Da_Muzzzz",
@@ -156,7 +156,7 @@
                                       "r4ngerx"
                                   ],
                        "winOvr":  62.5,
-                       "loseOvr":  80.3,
+                       "loseOvr":  80.2,
                        "chance":  0.033,
                        "score":  [
                                      697,
@@ -183,20 +183,22 @@
                                  ]
                    },
                    {
-                       "at":  1796053215447,
-                       "mode":  "1v1",
+                       "at":  1796348031262,
+                       "mode":  "2v2",
                        "winners":  [
-                                       "Sina_4253"
+                                       "Boogy23",
+                                       "sema7160"
                                    ],
                        "losers":  [
-                                      "SubTomic_1833"
+                                      "Matt",
+                                      "jpg"
                                   ],
-                       "winOvr":  67.5,
-                       "loseOvr":  84.9,
+                       "winOvr":  71.3,
+                       "loseOvr":  82.9,
                        "chance":  0.035,
                        "score":  [
-                                     849,
-                                     800
+                                     1346,
+                                     1287
                                  ]
                    }
                ],
