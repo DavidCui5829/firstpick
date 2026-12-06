@@ -1,6 +1,6 @@
 ((window.FP_S = window.FP_S || {})['2'] = window.FP_S['2'] || {}).meta = {
-    "lightAt":  "2026-12-06T15:07:17.507Z",
-    "fullAt":  "2026-12-06T15:07:17.507Z",
+    "lightAt":  "2026-12-06T15:37:25.474Z",
+    "fullAt":  "2026-12-06T15:37:25.474Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -24,9 +24,9 @@
                                       "caseworth_1833",
                                       "BossCamp"
                                   ],
-                       "winOvr":  74.5,
+                       "winOvr":  74.4,
                        "loseOvr":  94.2,
-                       "chance":  0.004,
+                       "chance":  0.003,
                        "score":  [
                                      1335,
                                      1322
@@ -81,7 +81,7 @@
                                       "caseworth_1833",
                                       "Firebolt13"
                                   ],
-                       "winOvr":  75.3,
+                       "winOvr":  75.2,
                        "loseOvr":  90.9,
                        "chance":  0.011,
                        "score":  [
@@ -140,7 +140,7 @@
                                   ],
                        "winOvr":  68.5,
                        "loseOvr":  80.4,
-                       "chance":  0.033,
+                       "chance":  0.032,
                        "score":  [
                                      1243,
                                      1203
@@ -183,7 +183,7 @@
                                  ]
                    },
                    {
-                       "at":  1796053215447,
+                       "at":  1796053215453,
                        "mode":  "1v1",
                        "winners":  [
                                        "Sina_4253"
