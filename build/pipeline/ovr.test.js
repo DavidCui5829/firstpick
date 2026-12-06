@@ -368,11 +368,11 @@ test('model 13: a part from few games sits near average, by game count, not by h
   near((fresh.actions.points.raw - 75) / (many.actions.points.raw - 75), (5 / 10) / (45 / 50));
 });
 
-test('model 22: older ranked games count less (half every 21 days); tournaments halve every 7 days', () => {
+test('model 22: older ranked games count less (half every 21 days); tournaments too since model 42', () => {
   const day = 864e5;
   const now = Date.UTC(2026, 10, 29);
   assert.equal(OVR.recency(now - 21 * day, now, OVR.RANKED_HALF_LIFE), 0.5);
-  assert.equal(OVR.recency(now - 7 * day, now, OVR.TOURNAMENT_HALF_LIFE), 0.5);
+  assert.equal(OVR.recency(now - 21 * day, now, OVR.TOURNAMENT_HALF_LIFE), 0.5);
   const players = [{ player: 'A', m1_games: 5 }, { player: 'B', m1_games: 5 }];
   const games = [
     { id: 'win', at: now, mode: '1v1', A: ['A'], B: ['B'], y: 1, score: [800, 600] },
@@ -760,22 +760,23 @@ test('every tournament counts toward tournament OVR, recent ones more', async ()
     const recent = entry('recent', now - 864e5, ['B', 'C', 'D', 'F', 'G', 'A']);
     return events.collect([older, recent], async () => null, now, {}, () => 1500);
   };
-  const far = await rate(30), near = await rate(2);
+  const far = await rate(90), near = await rate(2);
   const a = far.ratings.get('a'), e = far.ratings.get('e');
   // A won everything in the older event and lost everything in the latest one. Both events count (all 40 games), but
-  // the older one 30 days back has little weight left, so A rates low; two days back it still pulls A up.
+  // the older one 90 days back (over 4 half-lives of 21 days) has little weight left, so A rates low; two days back it
+  // still pulls A up.
   assert.equal(a.ovrEventId, 'recent');
   assert.equal(a.ovrGames, 40);
   // ovrWeight counts each game by recency from the latest tournament: ~18 from the recent event, under 1 from the old one
   assert.ok(a.ovrWeight > 17 && a.ovrWeight < 21, 'weighted games ' + a.ovrWeight);
-  assert.ok(e.ovrWeight < 2, 'E drove only a month before the latest tournament: ' + e.ovrWeight);
+  assert.ok(e.ovrWeight < 2, 'E drove only three months before the latest tournament: ' + e.ovrWeight);
   assert.ok(a.ovr < 70, 'A leans on the latest event: ' + a.ovr);
   assert.ok(near.ratings.get('a').ovr > a.ovr + 3, 'a close older event counts more: ' + near.ratings.get('a').ovr + ' vs ' + a.ovr);
   // E only drove in the older event, so that one is their latest
   assert.equal(e.ovrEventId, 'older');
   assert.ok(Number.isFinite(e.ovr));
   // Weights count back from the latest tournament, not today: rating the same events later changes nothing
-  const later = await events.collect([entry('older', now - 31 * 864e5, ['A', 'B', 'C', 'D', 'E', 'F']), entry('recent', now - 864e5, ['B', 'C', 'D', 'F', 'G', 'A'])],
+  const later = await events.collect([entry('older', now - 91 * 864e5, ['A', 'B', 'C', 'D', 'E', 'F']), entry('recent', now - 864e5, ['B', 'C', 'D', 'F', 'G', 'A'])],
     async () => null, now + 60 * 864e5, {}, () => 1500);
   assert.equal(later.ratings.get('a').ovr, a.ovr);
 });
@@ -784,12 +785,12 @@ test('tournament OVRs rated apart are joined by recency-weighted games, aged to 
   const day = 864e5, t0 = Date.UTC(2026, 11, 20);
   // Same time: a plain weighted mean
   assert.deepEqual(OVR.tournamentBlend([{ ovr: 80, ovrWeight: 10, ovrAt: t0 }, { ovr: 90, ovrWeight: 30, ovrAt: t0 }], t0), { ovr: 87.5, ovrWeight: 40, ovrAt: t0 });
-  // 14 days older: a quarter of its weight
-  const j = OVR.tournamentBlend([{ ovr: 80, ovrWeight: 40, ovrAt: t0 - 14 * day }, { ovr: 90, ovrWeight: 10, ovrAt: t0 }], t0);
+  // 42 days older (two 21-day half-lives): a quarter of its weight
+  const j = OVR.tournamentBlend([{ ovr: 80, ovrWeight: 40, ovrAt: t0 - 42 * day }, { ovr: 90, ovrWeight: 10, ovrAt: t0 }], t0);
   assert.equal(j.ovr, 85);
   assert.equal(j.ovrWeight, 20);
   // A driver whose only tournaments are old keeps their OVR but loses weight, so ranked takes more of Overall
-  const old = OVR.tournamentBlend([{ ovr: 88, ovrWeight: 20, ovrAt: t0 - 21 * day }], t0);
+  const old = OVR.tournamentBlend([{ ovr: 88, ovrWeight: 20, ovrAt: t0 - 63 * day }], t0);
   assert.equal(old.ovr, 88);
   assert.equal(old.ovrWeight, 2.5);
   // Its share of Overall falls with that weight
@@ -1022,8 +1023,10 @@ test('peopleFromGames: partners and matchups from the games in hand', () => {
   assert.ok(rivals.every((r) => r.player === 'xav' && r.fromGames));
 });
 
-test('tournament OVR scores only the latest 3 tournaments; older ones stay on file', () => {
-  assert.equal(OVR.TOURNAMENT_RECENT, 3);
+test('model 42: tournament OVR scores every tournament day, newer ones counting more', () => {
+  assert.equal(OVR.TOURNAMENT_RECENT, Infinity);
+  const days = ['2026-10-18', '2026-11-21', '2026-12-06', '2026-11-15'];
+  assert.deepEqual([...days].sort().reverse().slice(0, OVR.TOURNAMENT_RECENT).length, 4);
 });
 
 test('upsets of the week: the lower-OVR side beat a strong one, within 7 days, one row per lineup', () => {

@@ -2080,7 +2080,7 @@ FS.HELP_LIST = [
 
   ['Tournaments', 'Tournament power', 'Tournament OVR. Older seasons used a different formula.', []],
   ['Tournaments', 'Points', 'Tournament points. Wins earn points, more against stronger alliances and in stronger events. A top-4 finish adds a bonus. The captain gets the biggest share, then the 1st pick, then the 2nd.', []],
-  ['Tournaments', 'Events', 'How many of the last 3 official tournaments you played.', []],
+  ['Tournaments', 'Events', 'How many official tournaments you played.', []],
   ['Tournaments', 'Titles', 'Tournaments won. Winning the super finals of a split event counts as its own title, as on FRSim. Finals: lost in the final. Top 4: finished in the top 4. Role titles: won as captain, 1st pick or 2nd pick.', ['Finals', 'Top 4', 'Captain titles', '1st pick titles', '2nd pick titles']],
   ['Tournaments', 'Roles', 'How often you were captain, 1st pick or 2nd pick.', ['As captain', 'As 1st pick', 'As 2nd pick']],
   ['Tournaments', 'Qualifications', 'Qualification wins and losses. Partners and opponents are random.', ['Qual W', 'Qual L', 'W-L-T', 'Best qual rank', 'Rank', 'Avg RP', 'Avg score']],
@@ -2285,7 +2285,7 @@ FS.deepText = () => {
 
     'Tournament power': [['What it is', 'Tournament OVR. Earlier seasons used a different formula, so old seasons show that instead.']],
     'Points': [['How it works', 'Tournament points are a tally of results. Each win earns points, more against stronger alliances and in stronger events, and a top-4 finish adds a bonus. On an alliance, the captain gets the biggest share, then the 1st pick, then the 2nd. Tournament OVR is worked out from the games themselves.']],
-    'Events': [['What it is', 'How many of the last 3 official tournaments you played.']],
+    'Events': [['What it is', 'How many official tournaments you played.']],
     'Titles': [['What it is', 'Tournaments won. Winning the super finals of a split event counts as its own title, as on FRSim. Finals: lost in the final. Top 4: finished in the top 4. Role titles split your wins by role: captain, 1st pick or 2nd pick.']],
     'Roles': [['What it is', 'How often you were captain, 1st pick or 2nd pick. Being picked early means other captains rated you highly.']],
     'Qualifications': [['What it is', 'Qualification wins and losses. In quals, partners and opponents are random, so a strong record means you won with whoever you got.']],
@@ -3015,7 +3015,7 @@ dash.draw('compare', (el) => {
     row('Best win streak', A[k + 'bestStreak'], B[k + 'bestStreak'], 1);
     row('Best robot', FS.bestRobotOf(A, k), FS.bestRobotOf(B, k), 0);
   }
-  sec('Tournaments (last 3 official)');
+  sec('Tournaments (official)');
   if (!FS.modern) row('Tournament power', ta.tournamentPower, tb.tournamentPower, 1);   // modern: the Tournament OVR row above
   row('Titles', ta.titles, tb.titles, 1);
   row('Points', ta.points, tb.points, 1);
@@ -3372,7 +3372,7 @@ dash.draw('smurfs', (tb) => {
 dash.draw('t-you', (el) => {
   const t = FS.rows('tournament').find((r) => r.player === FS.me);
   el.replaceChildren();
-  if (!t) { el.classList.toggle('dash-skeleton', dash.data('tournament').status === 'loading'); if (dash.data('tournament').status === 'ok') el.textContent = FS.me ? FS.me + ' did not play in the last 3 official tournaments.' : 'Type your FRSim username at the top to see your tournament card here.'; return; }
+  if (!t) { el.classList.toggle('dash-skeleton', dash.data('tournament').status === 'loading'); if (dash.data('tournament').status === 'ok') el.textContent = FS.me ? FS.me + ' has not played an official tournament.' : 'Type your FRSim username at the top to see your tournament card here.'; return; }
   el.classList.remove('dash-skeleton');
   el.append(FS.nameBlock('Your tournaments', t.player));
   FS.big(el, FS.modern ? 'Tournament OVR' : 'Tournament power', t.tournamentPower == null ? '—' : String(t.tournamentPower),
@@ -3602,7 +3602,7 @@ dash.draw('ev-playoffs', (tb) => {
 dash.draw('t-events-note', (el) => {
   const m = FS.meta();
   const ev = m && m.lastEvents ? m.lastEvents.map((e) => e.name.replace(/^FRS (PRESENTS|OFFICAL|OFFICIAL):\s*/i, '')).join(' · ') : '';
-  el.textContent = ev ? 'Last 3 official events: ' + ev : 'Last 3 official events';
+  el.textContent = ev ? 'Latest official events: ' + ev : 'Latest official events';
 });
 
 /* Update timer: last refresh and countdown to the next one */

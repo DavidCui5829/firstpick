@@ -39,7 +39,9 @@
   // setting here (rankedWeight, WIN_WEIGHT, EXPECT_SHARP, inactiveSplit) and can come back by changing it.
   // 38 (the owner: David shouldn't be #1): win strength is back in 2v2 and 3v3 at 25% (WIN_WEIGHT). David's ranked lead
   // came from team-mode points and defense, while BossCamp and EinSteiner3 win more often against the same lineups.
-  const VERSION = 41;
+  // 42 (the owner: tournaments "doesnt seem to be the best way"): Tournament OVR counts every official tournament with its
+  // weight halving every 21 days, like ranked games, instead of the latest 3 at 7 days (TOURNAMENT_HALF_LIFE, TOURNAMENT_RECENT).
+  const VERSION = 42;
   const MODES = [['1v1', 'm1_'], ['2v2', 'm2_'], ['3v3', 'm3_']];
   const rankedModeWeights = { '1v1': 1 / 3, '2v2': 1 / 3, '3v3': 1 / 3 };
   // Ranked share of Overall; tournaments get the rest. 0.70 until model 26, 1 (no tournaments) in models 26-36, 0.70 again
@@ -50,12 +52,14 @@
   // This weights the scoring and defense fit, feeding, the result adjustment and win strength. The windows below still keep
   // each driver's most recent games only. 14 and 30 days did no better in the backtest; 7 did worse.
   const RANKED_HALF_LIFE = 21;
-  // Tournaments are the exception (model 19): every tournament counts, and its weight halves every 7 days, so the latest
-  // one leads without the others dropping out.
-  const TOURNAMENT_HALF_LIFE = 7;
-  // Tournament OVR scores only the latest TOURNAMENT_RECENT tournaments (the owner's call, Dec 4); older ones stay on file
-  // (profiles, records, standings) but don't count. Until Dec 4 only the latest 3 were read at all.
-  const TOURNAMENT_RECENT = 3;
+  // A tournament's weight halves every 21 days, counted back from the latest tournament (model 42; 7 days in models 19-41).
+  // Lab (Dec 6): each of the 5 tournaments after the first predicted from the ones before it, 1,407 games: the latest 3
+  // at 7 days got 59.7% right (log loss 0.6578), every tournament at 21 days 61.3% (0.6552; better in 100% of 2000
+  // bootstrap resamples), 14 days the same, no fading 61.8% but 0.6564. A wins-only Tournament OVR (Bradley-Terry on who
+  // won, playoffs x1 or x2) did worse (best 0.6591), and mixing it in at 25-75% gained nothing reliable (71% of resamples).
+  const TOURNAMENT_HALF_LIFE = 21;
+  // How many of the latest tournament days are scored: all of them since model 42 (3 from Dec 4 to model 41)
+  const TOURNAMENT_RECENT = Infinity;
   // How many games a measured part needs before it counts as much as the average (75) it starts from
   const PART_PULL = 5;
   // Results: OVR points for winning more than expected against those opponents with those teammates
@@ -81,7 +85,7 @@
   // Tournaments: a driver's tournament games are few, so the fit there keeps a light pull
   const TOURNAMENT_PRIOR = { offense: 1, defense: 1 };
   // A tournament OVR from little recent evidence counts less in Overall: its share (none since model 26) is scaled by w / (w + this), where w
-  // is the driver's tournament games weighted by recency (ovrWeight: a game 7 days before the latest tournament counts half)
+  // is the driver's tournament games weighted by recency (ovrWeight: a game 21 days before the latest tournament counts half)
   const TOURNAMENT_PULL = 8;
   // A mode with no score counts this far from average (75) toward the driver's own average in the modes they play
   // (0: counts as 75; 1: counts as their own average). Used in Ranked OVR and Scoring OVR.
@@ -774,6 +778,10 @@
   // 100-game rule counts every FRSim game, but OVR is built only from the games in each mode's window. Display only.
   // 60 since Dec 3 (was 75): the feed has no games before Nov 17, so early Season 1 players like dani fell short.
   const OVERALL_MIN_GAMES = 60;
+  // The Tournament board ranks only drivers with this many tournament games weighted by age (ovrWeight; the owner's call,
+  // Dec 6): since model 42 every tournament counts, so two October events (Adwaito1796, 6.8) put a driver #4 on games
+  // that count a quarter each. Same as TOURNAMENT_PULL, where Tournament OVR gets half its share of Overall. Display only.
+  const TOURNAMENT_MIN_GAMES = 8;
   const scoredGames = (p) => MODES.reduce((s, [, k]) => s + modeGames(p, k), 0);
   function rankPositions(players) {
     for (const [, k] of MODES) {
@@ -1038,7 +1046,7 @@
   }
 
   const api = { VERSION, MODES, rankedModeWeights, MISSING_KEEP, MODE_PULL, BORROW, LOW_TARGET, AGE_PENALTY, AGE_CAP, ageAdjustment, rankedWeight, TOURNAMENT_PRIOR, TOURNAMENT_PULL, tournamentShare, RANKED_HALF_LIFE, TOURNAMENT_HALF_LIFE, TOURNAMENT_RECENT, RANKED_WINDOW,
-    PART_PULL, FEED_PULL, RESULT_PULL, CLIP, MODE_MIN_GAMES, modeGames, OVERALL_MIN_GAMES, scoredGames, recentWindows, scoringOverall,
+    PART_PULL, FEED_PULL, RESULT_PULL, CLIP, MODE_MIN_GAMES, modeGames, OVERALL_MIN_GAMES, TOURNAMENT_MIN_GAMES, scoredGames, recentWindows, scoringOverall,
     actionShares, inactiveSplit, actionWeights, observed, validScore, completeGame, archiveGame, feedGame, fillScore, attachFeedStats, likelyRanked, REMATCH_MINUTES, robotId, scoreRows, scoringModel,
     feedingModel, rateMode, applyRanked, carriedDrivers, discoveredDrivers, DISCOVER_GAMES, gamesInHand, peopleFromGames, handRecords, weeklyUpsets, UPSET_LOGIT, dropStaleRenames, aliasMap, WIN_WEIGHT, EXPECT_SHARP, sharpen, XDEF_RHO, XDEF_PULL, ELITE_DEF, eliteInactive,
     rankPositions, rankedOverall, modeCounts, playedLevel, overall, tournamentBlend, archivedScale, weighted, round, recency };

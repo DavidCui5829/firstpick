@@ -366,12 +366,14 @@ section[id], [data-lb] { scroll-margin-top: 110px; }
 
     <section class="fs-head" id="t-awards-sec" data-tsub-panel="standings">
       <h2>Tournament standouts</h2>
-      <p class="fs-muted">From the last 3 official tournaments.</p>
+      <p class="fs-muted">From every official tournament. Newer ones count more.</p>
       <div class="fp-stat-wrap fp-stat-tight" data-draw="t-awards" data-source="tournament"></div>
     </section>
 
     <section class="fs-head" id="t-board" data-tsub-panel="standings">
       <h2>Tournament rankings</h2>
+      <!-- 8 is TOURNAMENT_MIN_GAMES and 21 TOURNAMENT_HALF_LIFE in ovr.js -->
+      <p class="fs-muted">A rank needs 8 recent tournament games. A game counts half once it is 21 days older than the latest tournament.</p>
       <div class="fs-tools">
         <input id="fs-tsearch" type="search" placeholder="Find a driver" aria-label="Find a tournament driver">
       </div>
@@ -600,7 +602,7 @@ section[id], [data-lb] { scroll-margin-top: 110px; }
             <li><b>Other modes.</b> Good drivers are good in every mode. Each mode OVR moves part way toward your level in the modes you play: 40% in 1v1, 60% in 2v2 and 3v3. A mode you never play doesn't count. Overall uses each mode's own value.</li>
             <li><b>Few games.</b> A part from only a few games sits near average until more games come in. In Ranked OVR, a mode with 10 games counts half and one with 30 counts three quarters.</li>
             <li><b>Where games come from.</b> Every ranked game since Nov 17, from FRSim's match feed. Before Dec 1 the feed doesn't mark ranked games, so a game counts unless the same players met again within 8 minutes (a private room).</li>
-            <li><b>Tournament OVR.</b> Worked out the same way from qualification and playoff games. A tournament's weight halves every 7 days before the latest one. It's 30% of Overall. With few tournament games it counts less and Ranked OVR counts more.</li>
+            <li><b>Tournament OVR.</b> Worked out the same way from qualification and playoff games. Every official tournament counts, and a tournament's weight halves every 21 days before the latest one. It's 30% of Overall. With few tournament games it counts less and Ranked OVR counts more.</li>
             <li><b>Seasons.</b> All seasons count as one ranking. Records add up across seasons.</li>
             <li><b>Tuning.</b> The settings were picked to agree with top drivers' own ranking, as long as game predictions got no worse.</li>
           </ul>
@@ -964,7 +966,9 @@ FS.prep = () => {
   const evFn = scale(T.map((t) => t.raw_eventScore)); T.forEach((t) => { t.eventScore = modern ? (t.ovr ?? null) : evFn(t.raw_eventScore); });
   const [m4, s4] = st(raw); const tpFn = scale(raw);
   T.forEach((t, i) => { t.raw_tournamentPower = (raw[i] - m4) / s4; t.tournamentPower = modern ? t.eventScore : tpFn(raw[i]); t.tournamentRank = null; });
-  T.filter((t) => t.tournamentPower != null && rankableName(t.player)).sort((a, b) => b.tournamentPower - a.tournamentPower || b.points - a.points || a.player.localeCompare(b.player))
+  // The Tournament board needs TOURNAMENT_MIN_GAMES games weighted by age (ovrWeight), so a few old events don't rank high
+  const tMin = modern ? (OVR.TOURNAMENT_MIN_GAMES ?? 8) : 0, tWeight = (t) => t.ovrWeight ?? t.ovrGames ?? 0;
+  T.filter((t) => t.tournamentPower != null && rankableName(t.player) && tWeight(t) >= tMin).sort((a, b) => b.tournamentPower - a.tournamentPower || b.points - a.points || a.player.localeCompare(b.player))
     .forEach((t, i) => { t.tournamentRank = i + 1; });
   const tBy = new Map(T.map((t) => [t.player.toLowerCase(), t]));
   /* Earlier season snapshots retain their original tournament blend. */
@@ -2626,7 +2630,7 @@ dash.draw('howdecay', (el) => {
 dash.draw('howgates', (el) => {
   el.replaceChildren();
   const box = document.createElement('div'); box.className = 'fp-gates';
-  for (const [n, text] of [[FS.MIN_GAMES, 'ranked games, to be ranked at all'], [window.FP_OVR.OVERALL_MIN_GAMES, 'of them in OVR, for the Overall board'], [window.FP_OVR.MODE_MIN_GAMES, 'in a mode, for that mode\'s board']]) {
+  for (const [n, text] of [[FS.MIN_GAMES, 'ranked games, to be ranked at all'], [window.FP_OVR.OVERALL_MIN_GAMES, 'of them in OVR, for the Overall board'], [window.FP_OVR.MODE_MIN_GAMES, 'in a mode, for that mode\'s board'], [window.FP_OVR.TOURNAMENT_MIN_GAMES ?? 8, 'recent tournament games, for the Tournament board']]) {
     const g = document.createElement('div'); g.className = 'fp-gate';
     const b = document.createElement('b'); b.textContent = n + '+';
     const s = document.createElement('span'); s.textContent = text;
@@ -2718,7 +2722,7 @@ FS.HELP_LIST = [
 
   ['Tournaments', 'Tournament power', 'Tournament OVR. Older seasons used a different formula.', []],
   ['Tournaments', 'Points', 'Tournament points. Wins earn points, more against stronger alliances and in stronger events. A top-4 finish adds a bonus. The captain gets the biggest share, then the 1st pick, then the 2nd.', []],
-  ['Tournaments', 'Events', 'How many of the last 3 official tournaments you played.', []],
+  ['Tournaments', 'Events', 'How many official tournaments you played.', []],
   ['Tournaments', 'Titles', 'Tournaments won. Winning the super finals of a split event counts as its own title, as on FRSim. Finals: lost in the final. Top 4: finished in the top 4. Role titles: won as captain, 1st pick or 2nd pick.', ['Finals', 'Top 4', 'Captain titles', '1st pick titles', '2nd pick titles']],
   ['Tournaments', 'Roles', 'How often you were captain, 1st pick or 2nd pick.', ['As captain', 'As 1st pick', 'As 2nd pick']],
   ['Tournaments', 'Qualifications', 'Qualification wins and losses. Partners and opponents are random.', ['Qual W', 'Qual L', 'W-L-T', 'Best qual rank', 'Rank', 'Avg RP', 'Avg score']],
@@ -2780,7 +2784,8 @@ FS.deepText = () => {
     'Tournaments': [
       ['How it\'s worked out', 'Official tournament games are scored the same way as ranked games: the points you add and stop, with robots and opponents taken out, then results against what was expected.'],
       ['Newer tournaments count more', 'Every tournament counts, but its weight halves every ' + tHalf + ' days. The clock starts at the latest tournament, not today, so a quiet week between events doesn\'t fade them.'],
-      ['Share of Overall', tPct + '% when you have enough tournament games, less with few: ' + tPct + '% x games / (games + ' + tPull + '). The rest goes to Ranked OVR.']
+      ['Share of Overall', tPct + '% when you have enough tournament games, less with few: ' + tPct + '% x games / (games + ' + tPull + '). The rest goes to Ranked OVR.'],
+      ['Tournament board', 'A rank needs ' + (O.TOURNAMENT_MIN_GAMES ?? 8) + ' recent tournament games, counted with the same fading: a game ' + tHalf + ' days older than the latest tournament counts half. A driver whose only tournaments are old keeps their Tournament OVR but has no rank until they play another.']
     ],
     '1v1 / 2v2 / 3v3': [
       ['Which games', 'Each mode OVR is built from your recent games in that mode: the last ' + W['1v1'] + ' in 1v1 and the last ' + W['2v2'] + ' in 2v2 and 3v3, from any season. Newer games count more: a game\'s weight halves every ' + half + ' days.'],
@@ -2923,7 +2928,7 @@ FS.deepText = () => {
 
     'Tournament power': [['What it is', 'Tournament OVR. Earlier seasons used a different formula, so old seasons show that instead.']],
     'Points': [['How it works', 'Tournament points are a tally of results. Each win earns points, more against stronger alliances and in stronger events, and a top-4 finish adds a bonus. On an alliance, the captain gets the biggest share, then the 1st pick, then the 2nd. Tournament OVR is worked out from the games themselves.']],
-    'Events': [['What it is', 'How many of the last 3 official tournaments you played.']],
+    'Events': [['What it is', 'How many official tournaments you played.']],
     'Titles': [['What it is', 'Tournaments won. Winning the super finals of a split event counts as its own title, as on FRSim. Finals: lost in the final. Top 4: finished in the top 4. Role titles split your wins by role: captain, 1st pick or 2nd pick.']],
     'Roles': [['What it is', 'How often you were captain, 1st pick or 2nd pick. Being picked early means other captains rated you highly.']],
     'Qualifications': [['What it is', 'Qualification wins and losses. In quals, partners and opponents are random, so a strong record means you won with whoever you got.']],
@@ -3653,7 +3658,7 @@ dash.draw('compare', (el) => {
     row('Best win streak', A[k + 'bestStreak'], B[k + 'bestStreak'], 1);
     row('Best robot', FS.bestRobotOf(A, k), FS.bestRobotOf(B, k), 0);
   }
-  sec('Tournaments (last 3 official)');
+  sec('Tournaments (official)');
   if (!FS.modern) row('Tournament power', ta.tournamentPower, tb.tournamentPower, 1);   // modern: the Tournament OVR row above
   row('Titles', ta.titles, tb.titles, 1);
   row('Points', ta.points, tb.points, 1);
@@ -4007,14 +4012,21 @@ dash.draw('smurfs', (tb) => {
 });
 
 /* Tournaments */
+// Rank line under a Tournament OVR: the board rank, or why there is none (too few recent tournament games)
+FS.tRankText = (t) => {
+  if (t.tournamentRank != null) return '#' + t.tournamentRank;
+  if (!FS.modern || t.tournamentPower == null) return '';
+  const w = t.ovrWeight ?? t.ovrGames ?? 0, min = (window.FP_OVR || {}).TOURNAMENT_MIN_GAMES ?? 8;
+  return w < min ? 'Not ranked · ' + w + ' of ' + min + ' recent games' : '';
+};
 dash.draw('t-you', (el) => {
   const t = FS.rows('tournament').find((r) => r.player === FS.me);
   el.replaceChildren();
-  if (!t) { el.classList.toggle('dash-skeleton', dash.data('tournament').status === 'loading'); if (dash.data('tournament').status === 'ok') el.textContent = FS.me ? FS.me + ' did not play in the last 3 official tournaments.' : 'Type your FRSim username at the top to see your tournament card here.'; return; }
+  if (!t) { el.classList.toggle('dash-skeleton', dash.data('tournament').status === 'loading'); if (dash.data('tournament').status === 'ok') el.textContent = FS.me ? FS.me + ' has not played an official tournament.' : 'Type your FRSim username at the top to see your tournament card here.'; return; }
   el.classList.remove('dash-skeleton');
   el.append(FS.nameBlock('Your tournaments', t.player));
   FS.big(el, FS.modern ? 'Tournament OVR' : 'Tournament power', t.tournamentPower == null ? '—' : String(t.tournamentPower),
-    t.tournamentRank == null ? '' : '#' + t.tournamentRank, 'tournamentPower', t.player, 'tournament');
+    FS.tRankText(t), 'tournamentPower', t.player, 'tournament');
   FS.big(el, 'Titles', String(t.titles), t.events + (t.events === 1 ? ' event' : ' events') + ' · ' + t.points + ' points', 'titles', t.player, 'tournament');
   FS.big(el, 'Playoffs', t.playoffWins + '-' + t.playoffLosses, 'quals ' + t.qualWins + '-' + t.qualLosses, 'playoffWins', t.player, 'tournament');
   const dl = document.createElement('dl'); dl.className = 'fs-kv';
@@ -4128,7 +4140,7 @@ dash.draw('t-detail', (el) => {
   const sample = FS.modern ? (t.ovrGames ? ' · ' + t.ovrGames + ' results' : '') +
     (t.ovrScoringGames ? ' · ' + t.ovrScoringGames + ' games with robot-adjusted scoring' : '') : ' · event score ' + t.eventScore;
   FS.big(head, FS.modern ? 'Tournament OVR' : 'Tournament power', t.tournamentPower == null ? '—' : String(t.tournamentPower),
-    t.tournamentRank == null ? '' : '#' + t.tournamentRank + sample, 'tournamentPower', t.player, 'tournament');
+    FS.tRankText(t) + (FS.tRankText(t) ? sample : ''), 'tournamentPower', t.player, 'tournament');
   FS.big(head, 'Titles', String(t.titles), t.finals + ' finals · ' + t.top4 + ' top 4', 'titles', t.player, 'tournament');
   FS.big(head, 'Playoffs', t.playoffWins + '-' + t.playoffLosses, 'quals ' + t.qualWins + '-' + t.qualLosses, 'playoffWins', t.player, 'tournament');
   const al = document.createElement('div'); al.className = 'fs-list';
@@ -4240,7 +4252,7 @@ dash.draw('ev-playoffs', (tb) => {
 dash.draw('t-events-note', (el) => {
   const m = FS.meta();
   const ev = m && m.lastEvents ? m.lastEvents.map((e) => e.name.replace(/^FRS (PRESENTS|OFFICAL|OFFICIAL):\s*/i, '')).join(' · ') : '';
-  el.textContent = ev ? 'Last 3 official events: ' + ev : 'Last 3 official events';
+  el.textContent = ev ? 'Latest official events: ' + ev : 'Latest official events';
 });
 
 /* Update timer: last refresh and countdown to the next one */

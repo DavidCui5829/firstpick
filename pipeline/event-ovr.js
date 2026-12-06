@@ -59,8 +59,8 @@
     const ends = events.map(({ event }) => timeOf(event?.ended ?? event?.started)).filter(Number.isFinite);
     const clock = ends.length ? Math.min(asOf, Math.max(...ends)) : asOf;
     const distinct = new Map(events.map((entry) => [entry.id, entry]));
-    // Only the latest TOURNAMENT_RECENT tournaments are scored (a tournament's divisions and super finals share its day);
-    // older ones still give standings and per-event stats
+    // Only the latest TOURNAMENT_RECENT tournament days are scored (a tournament's divisions and super finals share its
+    // day; all of them since model 42); any older ones still give standings and per-event stats
     const dayOf = ({ event }) => { const t = timeOf(event?.started ?? event?.ended); return Number.isFinite(t) ? new Date(t).toISOString().slice(0, 10) : ''; };
     const recentDays = new Set([...new Set([...distinct.values()].map(dayOf))].sort().reverse().slice(0, OVR.TOURNAMENT_RECENT ?? 3));
     const jobs = [...distinct.values()].flatMap(({ id, event }) => (event.bracket?.series || [])
@@ -252,7 +252,7 @@
       ovr: OVR.round(OVR.weighted(rows.map((r) => [r.ovr, r.weight]))),
       ovrGames: sum(rows.map((r) => r.games)),
       ovrScoringGames: sum(rows.map((r) => r.actions.points?.n || 0)),
-      // Games weighted by recency (a game 7 days before the latest tournament counts half): how much recent tournament
+      // Games weighted by recency (a game 21 days before the latest tournament counts half): how much recent tournament
       // evidence the OVR stands on, which sets its share of Overall
       ovrWeight: Math.round(10 * sum(rows.map((r) => r.recencyWeight || 0))) / 10,
       ovrAt: clock,
