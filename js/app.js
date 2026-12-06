@@ -2601,6 +2601,11 @@ FS.liveRank = (div, size) => {
   }
   return rows.sort((a, b) => b.live - a.live || (a.rank ?? 999) - (b.rank ?? 999) || a.name.localeCompare(b.name));
 };
+/* Cross out (the owner): a box by each driver on the Live view, for scouting during alliance selection. Kept in this
+   browser only, per event (localStorage), and read back on every refresh. */
+FS.liveCrossKey = (id) => 'fp-live-cross-' + id;
+FS.liveCrossed = (id) => { try { return new Set(JSON.parse(localStorage.getItem(FS.liveCrossKey(id)) || '[]')); } catch (e) { return new Set(); } };
+FS.liveCrossSave = (id, set) => { try { localStorage.setItem(FS.liveCrossKey(id), JSON.stringify([...set])); } catch (e) { /* private window: crosses last until reload */ } };
 FS.liveMark = () => { const on = !!FS.liveEvent(); document.querySelectorAll('.fp-livebtn').forEach((b) => { b.hidden = !on; }); if (on) FS.thumbs(); };
 // Home: a card at the top while a tournament is on, with the top drivers so far and a link to the Live view
 dash.draw('home-live', (el) => {
@@ -2631,6 +2636,10 @@ dash.draw('live', (el) => {
   if (note) note.textContent = (signup ? 'Everyone signed up, ranked by ' + size + 'v' + size + ' OVR in each division. Once matches start, play here moves drivers a little.'
     : 'Live OVR: each driver\'s ' + size + 'v' + size + ' OVR, moved a little (up to about 2) by how they play here.') +
     ' Updated ' + at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '. This page updates by itself about every 2 minutes, no need to reload.';
+  const crossed = FS.liveCrossed(L.id);
+  const clr = document.createElement('button'); clr.type = 'button'; clr.className = 'fp-crossclear'; clr.id = 'live-crossclear';
+  clr.addEventListener('click', () => { FS.liveCrossSave(L.id, new Set()); dash.draw('live'); });
+  el.append(clr); FS.liveClearBtn = (id) => { const n = FS.liveCrossed(id).size; clr.hidden = !n; clr.textContent = 'Clear ' + n + ' crossed out'; }; FS.liveClearBtn(L.id);
   for (const div of L.divisions) {
     const box = document.createElement('section'); box.className = 'fs-head fp-livediv';
     const h = document.createElement('h3'); h.textContent = div.name || 'Division';
@@ -2644,12 +2653,30 @@ dash.draw('live', (el) => {
     const t = document.createElement('table'); t.className = 'fs-table';
     const head = document.createElement('tr');
     const pre = div.phase === 'signup';
-    for (const [label, n] of pre ? [['#', 1], ['Driver', 0], ['OVR', 1], ['Checked in', 1]] : [['#', 1], ['Driver', 0], ['Live OVR', 1], ['OVR', 1], ['Here', 1], ['Record', 1], ['Own pts', 1], ['Qual rank', 1]]) { const th = document.createElement('th'); th.textContent = label; if (n) th.className = 'n'; head.append(th); }
+    /* Sort by any column (the owner): click a header, click again to flip. The choice stays across refreshes; '#' is the
+       Live OVR order. Crossed-out drivers can be sorted to the bottom with the box column. */
+    rows.forEach((r, i) => { r.pos = i + 1; r.crossed = crossed.has(r.name.toLowerCase()) ? 1 : 0; r.winPct = r.played ? (r.wins + 0.5 * r.ties) / r.played : null; r.disp = (r.p ? r.p.player : r.name).toLowerCase(); });
+    const cols = pre ? [['', 'crossed', 1], ['#', 'pos', 1], ['Driver', 'disp', 1], ['OVR', 'base', -1], ['Checked in', 'checkedIn', -1]]
+      : [['', 'crossed', 1], ['#', 'pos', 1], ['Driver', 'disp', 1], ['Live OVR', 'live', -1], ['OVR', 'base', -1], ['Here', 'adj', -1], ['Record', 'winPct', -1], ['Own pts', 'own', -1], ['Qual rank', 'rank', 1]];
+    const so = FS.liveSort && cols.some((c) => c[1] === FS.liveSort.f) ? FS.liveSort : { f: 'pos', d: 1 };
+    rows.sort((a, b) => { const x = a[so.f], y = b[so.f]; if (x == null && y == null) return a.pos - b.pos; if (x == null) return 1; if (y == null) return -1; return (x < y ? -1 : x > y ? 1 : 0) * so.d || a.pos - b.pos; });
+    for (const [label, f, dflt] of cols) {
+      const th = document.createElement('th'); if (f !== 'disp' && f !== 'crossed') th.className = 'n';
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'fp-sortbtn'; b.textContent = label || '✕';
+      b.title = label ? 'Sort by ' + label : 'Crossed out last';
+      if (so.f === f) { th.setAttribute('aria-sort', so.d === 1 ? 'ascending' : 'descending'); b.textContent += so.d === 1 ? ' ▲' : ' ▼'; }
+      b.addEventListener('click', () => { FS.liveSort = { f, d: so.f === f ? -so.d : dflt }; dash.draw('live'); });
+      th.append(b); head.append(th);
+    }
     const thead = document.createElement('thead'); thead.append(head); const tb = document.createElement('tbody');
     rows.forEach((r, i) => {
       const tr = document.createElement('tr'); if (r.p && r.p.player === FS.me) tr.classList.add('me');
       const td = (v, n) => { const c = document.createElement('td'); if (v instanceof Node) c.append(v); else c.textContent = v == null || v === '' ? '—' : v; if (n) c.className = 'n'; tr.append(c); return c; };
-      td(i + 1, 1);
+      const key = r.name.toLowerCase(), box = document.createElement('input'); box.type = 'checkbox'; box.className = 'fp-cross';
+      box.checked = crossed.has(key); box.setAttribute('aria-label', 'Cross out ' + r.name); if (box.checked) tr.classList.add('fp-crossed');
+      box.addEventListener('change', () => { if (box.checked) crossed.add(key); else crossed.delete(key); FS.liveCrossSave(L.id, crossed); tr.classList.toggle('fp-crossed', box.checked); FS.liveClearBtn(L.id); });
+      td(box).className = 'fp-crosscell';
+      td(r.pos, 1);
       if (r.p) { const b = document.createElement('button'); b.type = 'button'; b.className = 'fp-linkbtn'; b.textContent = r.p.player; b.addEventListener('click', () => FS.openInRankings(r.p.player)); td(b); } else td(r.name);
       if (pre) { const o = td(r.base == null ? 'new' : r.base, 1); if (r.base != null) { o.style.color = FS.tierText(r.base); o.style.fontWeight = '700'; } td(r.checkedIn ? '✓' : '—', 1); tb.append(tr); return; }
       const lv = td(r.live.toFixed(1), 1); lv.style.color = FS.tierText(r.live); lv.style.fontWeight = '700';
