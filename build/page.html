@@ -3199,8 +3199,8 @@ dash.draw('rb-body', (tb) => {
 FS.recStr = (w, l, d) => (w || l || d ? (w || 0) + '-' + (l || 0) + (d ? '-' + d : '') : '—');
 /* Live tournament (Dec 5, the owner): each division of an official tournament that is on now, ranked by Live OVR: the
    driver's OVR in the event's mode (Overall if they have none there, 75 if no OVR at all), moved a little by how they
-   play at this event. Event form mixes own points per match against the division (60%) and win rate (40%), capped at
-   2 spreads; it moves the OVR by up to 2 x FS.LIVE_SHIFT x games / (games + 3), about 4.6 after 10 qualification matches. The
+   play at this event. Event form is own points (60%) and win rate (40%) above or below what the driver's OVR predicts in
+   the division, capped at 2 spreads; it moves the OVR by up to 2 x FS.LIVE_SHIFT x games / (games + 3), about 4.6 after 10 qualification matches. The
    standings come with each collection (meta.live); FRSim doesn't let other sites read events from the browser. */
 FS.LIVE_STALE = 90 * 60e3;
 // How far event form can move Live OVR: SHIFT x form (capped at 2 spreads) x games / (games + 3). The owner asked for more
@@ -3232,10 +3232,23 @@ FS.liveRank = (div, size) => {
     const p = FS.find(d.name), base = p ? (p[k] ?? p.overall ?? p.rankedOverall ?? null) : null;
     return { ...d, p, base, own: d.avgOwn != null ? d.avgOwn : d.avgScore };
   });
-  const played = rows.filter((r) => r.played > 0 && r.own != null), mu = played.reduce((a, r) => a + r.own, 0) / Math.max(1, played.length);
-  const sd = Math.sqrt(played.reduce((a, r) => a + (r.own - mu) ** 2, 0) / Math.max(1, played.length)) || 1;
+  /* Form is play above or below what each driver's OVR predicts, so a top driver scoring their usual high points isn't
+     boosted twice: own points and win rate are each fit on OVR over the division (least squares), and form is the
+     leftover in spreads, own points 60% and win rate 40%, capped at 2. Own points are FRSim's avgOwn; a driver without
+     one (absent, a stand-in) gets no own-points part, and the rest keep theirs. A driver with no OVR counts as 75. */
+  const ok = rows.filter((r) => r.played > 0), mB = 75;
+  for (const r of rows) { r.own = r.avgOwn; r.winPct = r.played ? (r.wins + 0.5 * r.ties) / r.played : null; }
+  const fit = (val) => {
+    const pts = ok.filter((r) => val(r) != null).map((r) => [r.base ?? mB, val(r), r.played]);
+    if (pts.length < 5) return null;
+    const W = pts.reduce((a, p) => a + p[2], 0), mx = pts.reduce((a, p) => a + p[0] * p[2], 0) / W, my = pts.reduce((a, p) => a + p[1] * p[2], 0) / W;
+    const sxx = pts.reduce((a, p) => a + p[2] * (p[0] - mx) ** 2, 0), b = sxx ? pts.reduce((a, p) => a + p[2] * (p[0] - mx) * (p[1] - my), 0) / sxx : 0;
+    const res = (r) => val(r) - (my + b * ((r.base ?? mB) - mx)), sd = Math.sqrt(pts.reduce((a, p) => a + p[2] * (p[1] - (my + b * (p[0] - mx))) ** 2, 0) / W) || 1;
+    return (r) => res(r) / sd;
+  };
+  const zOwnOf = fit((r) => r.own), zWinOf = fit((r) => r.winPct);
   for (const r of rows) {
-    const zOwn = r.played && r.own != null ? (r.own - mu) / sd : 0, zWin = r.played ? ((r.wins + 0.5 * r.ties) / r.played - 0.5) * 4 : 0;
+    const zOwn = r.played && r.own != null && zOwnOf ? zOwnOf(r) : 0, zWin = r.played && zWinOf ? zWinOf(r) : 0;
     const form = Math.max(-2, Math.min(2, 0.6 * zOwn + 0.4 * zWin));
     r.adj = Math.round(10 * FS.LIVE_SHIFT * form * r.played / (r.played + 3)) / 10;
     r.live = Math.round(10 * ((r.base ?? 75) + r.adj)) / 10;
@@ -3296,7 +3309,7 @@ dash.draw('live', (el) => {
     const pre = div.phase === 'signup';
     /* Sort by any column (the owner): click a header, click again to flip. The choice stays across refreshes; '#' is the
        Live OVR order. Crossed-out drivers can be sorted to the bottom with the box column. */
-    rows.forEach((r, i) => { r.pos = i + 1; r.crossed = crossed.has(r.name.toLowerCase()) ? 1 : 0; r.winPct = r.played ? (r.wins + 0.5 * r.ties) / r.played : null; r.disp = (r.p ? r.p.player : r.name).toLowerCase(); });
+    rows.forEach((r, i) => { r.pos = i + 1; r.crossed = crossed.has(r.name.toLowerCase()) ? 1 : 0; r.disp = (r.p ? r.p.player : r.name).toLowerCase(); });
     const cols = pre ? [['', 'crossed', 1], ['#', 'pos', 1], ['Driver', 'disp', 1], ['OVR', 'base', -1], ['Checked in', 'checkedIn', -1]]
       : [['', 'crossed', 1], ['#', 'pos', 1], ['Driver', 'disp', 1], ['Live OVR', 'live', -1], ['OVR', 'base', -1], ['Here', 'adj', -1], ['Record', 'winPct', -1], ['Own pts', 'own', -1], ['Qual rank', 'rank', 1]];
     const so = FS.liveSort && cols.some((c) => c[1] === FS.liveSort.f) ? FS.liveSort : { f: 'pos', d: 1 };
