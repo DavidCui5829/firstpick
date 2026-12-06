@@ -3208,6 +3208,7 @@ FS.LIVE_STALE = 90 * 60e3;
    other sites may read) every 2 minutes while an event is on, every 10 minutes otherwise. The newer of that file and
    the collection's meta.live wins. */
 FS.LIVE_URL = 'https://raw.githubusercontent.com/firstpicks/firstpicks.github.io/live-data/live.json';
+FS.LIVE_API = 'https://api.github.com/repos/firstpicks/firstpicks.github.io/contents/live.json?ref=live-data';
 FS.liveEvent = () => {
   const ok = (L) => L && Array.isArray(L.divisions) && L.divisions.length && Date.now() - L.at < FS.LIVE_STALE;
   const a = FS.meta() && FS.meta().live, b = FS.liveData;
@@ -3215,7 +3216,10 @@ FS.liveEvent = () => {
 };
 FS.liveFetch = async () => {
   try {
-    const r = await fetch(FS.LIVE_URL + '?t=' + Math.floor(Date.now() / 60e3), { cache: 'no-store' });
+    // GitHub's API serves the branch's current file (the raw host keeps a copy up to 5 minutes and ignores ?t=); the raw
+    // host is the fallback (the API allows 60 reads an hour per visitor)
+    let r = await fetch(FS.LIVE_API, { cache: 'no-store', headers: { Accept: 'application/vnd.github.raw+json' } }).catch(() => null);
+    if (!r || !r.ok) r = await fetch(FS.LIVE_URL + '?t=' + Math.floor(Date.now() / 60e3), { cache: 'no-store' });
     if (r.ok) { const j = await r.json(); const was = FS.liveData && FS.liveData.at; FS.liveData = (j && j.live) || null; if ((FS.liveData && FS.liveData.at) !== was) { FS.liveMark(); FS.drawIfSeen('live'); FS.drawIfSeen('home-live'); } }
   } catch (e) { /* no network or no file yet: the collection's copy still counts */ }
   setTimeout(FS.liveFetch, FS.liveEvent() ? 120e3 : 600e3);
