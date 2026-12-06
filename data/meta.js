@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-06T10:05:30.208Z",
-    "fullAt":  "2026-12-06T10:05:30.208Z",
+    "lightAt":  "2026-12-06T12:12:07.462Z",
+    "fullAt":  "2026-12-06T12:12:07.462Z",
     "lightEveryMinutes":  180,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -14,15 +14,15 @@
                  ],
     "upsets":  [
                    {
-                       "at":  1796428279004,
+                       "at":  1796428279008,
                        "mode":  "2v2",
                        "winners":  [
                                        "Gl1tch",
                                        "Matthieu_gabriel"
                                    ],
                        "losers":  [
-                                      "caseworth_1833",
-                                      "BossCamp"
+                                      "BossCamp",
+                                      "caseworth_1833"
                                   ],
                        "winOvr":  74.5,
                        "loseOvr":  94.2,
@@ -44,7 +44,7 @@
                                       "Matt"
                                   ],
                        "winOvr":  68.5,
-                       "loseOvr":  86.5,
+                       "loseOvr":  86.4,
                        "chance":  0.006,
                        "score":  [
                                      1263,
@@ -172,16 +172,16 @@
                        "losers":  [
                                       "Jorgeous"
                                   ],
-                       "winOvr":  71.2,
-                       "loseOvr":  88.8,
-                       "chance":  0.034,
+                       "winOvr":  71.3,
+                       "loseOvr":  88.7,
+                       "chance":  0.035,
                        "score":  [
                                      851,
                                      776
                                  ]
                    },
                    {
-                       "at":  1796053215447,
+                       "at":  1796053215453,
                        "mode":  "1v1",
                        "winners":  [
                                        "Sina_4253"
