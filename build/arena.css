@@ -1356,3 +1356,13 @@ body { background: var(--field); }
 .fp-livediv h3 .fs-muted { font-weight: 400; font-size: .85rem; margin-left: 6px; }
 .fp-linkbtn { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
 .fp-linkbtn:hover, .fp-linkbtn:focus-visible { text-decoration: underline; }
+
+/* Home: the live tournament card */
+.fp-homelive { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; padding: 12px 16px; border: 1px solid rgba(255, 59, 59, .45); border-radius: 12px; background: rgba(255, 59, 59, .08); }
+.fp-homelive[hidden] { display: none; }
+.fp-homelive > i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #ff3b3b; animation: fp-livepulse 1.6s ease-out infinite; }
+.fp-hl-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.fp-hl-text span { opacity: .8; font-size: .9rem; }
+.fp-hl-go { flex: none; border: 0; border-radius: 999px; padding: 8px 14px; font: inherit; font-weight: 700; background: #ff3b3b; color: #fff; cursor: pointer; }
+@media (max-width: 560px) { .fp-homelive { flex-wrap: wrap; } .fp-hl-go { width: 100%; } }
+@media (prefers-reduced-motion: reduce) { .fp-homelive > i { animation: none; } }
