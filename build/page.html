@@ -3200,9 +3200,12 @@ FS.recStr = (w, l, d) => (w || l || d ? (w || 0) + '-' + (l || 0) + (d ? '-' + d
 /* Live tournament (Dec 5, the owner): each division of an official tournament that is on now, ranked by Live OVR: the
    driver's OVR in the event's mode (Overall if they have none there, 75 if no OVR at all), moved a little by how they
    play at this event. Event form mixes own points per match against the division (60%) and win rate (40%), capped at
-   2 spreads; it moves the OVR by up to 2 x games / (games + 4), so 2.4 after the usual 6 qualification matches. The
+   2 spreads; it moves the OVR by up to 2 x FS.LIVE_SHIFT x games / (games + 3), about 4.6 after 10 qualification matches. The
    standings come with each collection (meta.live); FRSim doesn't let other sites read events from the browser. */
 FS.LIVE_STALE = 90 * 60e3;
+// How far event form can move Live OVR: SHIFT x form (capped at 2 spreads) x games / (games + 3). The owner asked for more
+// than the first 2 / (games + 4), within reason: about 4.6 at most after 10 quals, 2 after 2 games for a standout.
+FS.LIVE_SHIFT = 3;
 /* Fast refresh (the owner: refresh only the event, faster): during an event the workflow live.yml reads just the event
    every 90 seconds and pushes live.json to the live-data branch; the page reads it from GitHub's raw file host (which
    other sites may read) every 2 minutes while an event is on, every 10 minutes otherwise. The newer of that file and
@@ -3234,7 +3237,7 @@ FS.liveRank = (div, size) => {
   for (const r of rows) {
     const zOwn = r.played && r.own != null ? (r.own - mu) / sd : 0, zWin = r.played ? ((r.wins + 0.5 * r.ties) / r.played - 0.5) * 4 : 0;
     const form = Math.max(-2, Math.min(2, 0.6 * zOwn + 0.4 * zWin));
-    r.adj = Math.round(10 * 2 * form * r.played / (r.played + 4)) / 10;
+    r.adj = Math.round(10 * FS.LIVE_SHIFT * form * r.played / (r.played + 3)) / 10;
     r.live = Math.round(10 * ((r.base ?? 75) + r.adj)) / 10;
   }
   return rows.sort((a, b) => b.live - a.live || (a.rank ?? 999) - (b.rank ?? 999) || a.name.localeCompare(b.name));
@@ -3272,7 +3275,7 @@ dash.draw('live', (el) => {
   if (title) title.textContent = L.name;
   const signup = L.phase === 'signup';
   if (note) note.textContent = (signup ? 'Everyone signed up, ranked by ' + size + 'v' + size + ' OVR in each division. Once matches start, play here moves drivers a little.'
-    : 'Live OVR: each driver\'s ' + size + 'v' + size + ' OVR, moved a little (up to about 2) by how they play here.') +
+    : 'Live OVR: each driver\'s ' + size + 'v' + size + ' OVR, moved by how they play here (up to about 5 after 10 matches).') +
     ' Updated ' + at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '. This page updates by itself about every 2 minutes, no need to reload.';
   const crossed = FS.liveCrossed(L.id);
   const clr = document.createElement('button'); clr.type = 'button'; clr.className = 'fp-crossclear'; clr.id = 'live-crossclear';
