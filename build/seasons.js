@@ -304,6 +304,11 @@
     o.ovr = blend?.ovr ?? null;
     o.ovrWeight = blend?.ovrWeight ?? null;
     o.ovrAt = blend?.ovrAt ?? null;
+    // Tournament OVR's two parts (model 43) are joined the same way, not added up
+    for (const f of ['ovrPoints', 'ovrWins']) {
+      const part = rows.filter((r) => Number.isFinite(r[f])).map((r) => ({ ovr: r[f], ovrWeight: r.ovrWeight, ovrAt: r.ovrAt, ovrGames: r.ovrGames }));
+      o[f] = part.length ? OVR.tournamentBlend(part, newestTournament)?.ovr ?? null : null;
+    }
     o.ovrEventId = rated.length ? rated[rated.length - 1].ovrEventId ?? null : null;
     for (const f of ['ovrGames', 'ovrScoringGames']) o[f] = rated.length ? rated[rated.length - 1][f] ?? null : null;
     o.qualOnly = rows.every((r) => r.qualOnly);
