@@ -3311,13 +3311,13 @@ dash.draw('live', (el) => {
        Live OVR order. Crossed-out drivers can be sorted to the bottom with the box column. */
     rows.forEach((r, i) => { r.pos = i + 1; r.crossed = crossed.has(r.name.toLowerCase()) ? 1 : 0; r.disp = (r.p ? r.p.player : r.name).toLowerCase(); });
     const cols = pre ? [['', 'crossed', 1], ['#', 'pos', 1], ['Driver', 'disp', 1], ['OVR', 'base', -1], ['Checked in', 'checkedIn', -1]]
-      : [['', 'crossed', 1], ['#', 'pos', 1], ['Driver', 'disp', 1], ['Live OVR', 'live', -1], ['OVR', 'base', -1], ['Here', 'adj', -1], ['Record', 'winPct', -1], ['Own pts', 'own', -1], ['Qual rank', 'rank', 1]];
+      : [['', 'crossed', 1], ['#', 'pos', 1], ['Driver', 'disp', 1], ['Event rank', 'rank', 1], ['Live OVR', 'live', -1], ['OVR', 'base', -1], ['Here', 'adj', -1], ['Record', 'winPct', -1], ['Own pts', 'own', -1]];
     const so = FS.liveSort && cols.some((c) => c[1] === FS.liveSort.f) ? FS.liveSort : { f: 'pos', d: 1 };
     rows.sort((a, b) => { const x = a[so.f], y = b[so.f]; if (x == null && y == null) return a.pos - b.pos; if (x == null) return 1; if (y == null) return -1; return (x < y ? -1 : x > y ? 1 : 0) * so.d || a.pos - b.pos; });
     for (const [label, f, dflt] of cols) {
       const th = document.createElement('th'); if (f !== 'disp' && f !== 'crossed') th.className = 'n';
       const b = document.createElement('button'); b.type = 'button'; b.className = 'fp-sortbtn'; b.textContent = label || '✕';
-      b.title = label ? 'Sort by ' + label : 'Crossed out last';
+      b.title = !label ? 'Crossed out last' : f === 'rank' ? "Sort by Event rank: the event's own live standings" : 'Sort by ' + label;
       if (so.f === f) { th.setAttribute('aria-sort', so.d === 1 ? 'ascending' : 'descending'); b.textContent += so.d === 1 ? ' ▲' : ' ▼'; }
       b.addEventListener('click', () => { FS.liveSort = { f, d: so.f === f ? -so.d : dflt }; dash.draw('live'); });
       th.append(b); head.append(th);
@@ -3333,11 +3333,12 @@ dash.draw('live', (el) => {
       td(r.pos, 1);
       if (r.p) { const b = document.createElement('button'); b.type = 'button'; b.className = 'fp-linkbtn'; b.textContent = r.p.player; b.addEventListener('click', () => FS.openInRankings(r.p.player)); td(b); } else td(r.name);
       if (pre) { const o = td(r.base == null ? 'new' : r.base, 1); if (r.base != null) { o.style.color = FS.tierText(r.base); o.style.fontWeight = '700'; } td(r.checkedIn ? '✓' : '—', 1); tb.append(tr); return; }
+      td(r.rank, 1);
       const lv = td(r.live.toFixed(1), 1); lv.style.color = FS.tierText(r.live); lv.style.fontWeight = '700';
       td(r.base == null ? 'new' : r.base, 1);
       td(r.played ? (r.adj > 0 ? '+' : '') + r.adj.toFixed(1) : '—', 1);
       td(r.played ? r.wins + '-' + r.losses + (r.ties ? '-' + r.ties : '') : '—', 1);
-      td(r.played ? r.own : null, 1); td(r.rank, 1);
+      td(r.played ? r.own : null, 1);
       tb.append(tr);
     });
     t.append(thead, tb); wrap.append(t); box.append(wrap); el.append(box);
