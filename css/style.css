@@ -1559,7 +1559,12 @@ body { background: var(--field); }
 @keyframes fp-livepulse { 0% { box-shadow: 0 0 0 0 rgba(255, 59, 59, .6); } 70% { box-shadow: 0 0 0 7px rgba(255, 59, 59, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 59, 59, 0); } }
 @media (prefers-reduced-motion: reduce) { .fp-livebtn i { animation: none; } }
 .fp-live { display: grid; gap: 16px; }
-@media (min-width: 1100px) { .fp-live { grid-template-columns: 1fr 1fr; } }
+/* The Live view gets the whole window (the owner: every column at once): divisions side by side when both fit with
+   every column, else one above the other; each list is as tall as the screen */
+.fs:has(#view-live:not([hidden])) { max-width: min(1900px, calc(100vw - 32px)); }
+@media (min-width: 1440px) { .fp-live { grid-template-columns: 1fr 1fr; } }
+.fp-livediv .fs-table th, .fp-livediv .fs-table td { padding: 8px 9px; }
+.fp-livediv .fs-scroll { max-height: max(440px, calc(100vh - 180px)); }
 .fp-livediv h3 { margin: 0 0 8px; font-size: 1.05rem; }
 .fp-livediv h3 .fs-muted { font-weight: 400; font-size: .85rem; margin-left: 6px; }
 .fp-linkbtn { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
@@ -1581,6 +1586,19 @@ body { background: var(--field); }
 .fp-livediv tr.fp-crossed td:not(.fp-crosscell) { opacity: .35; text-decoration: line-through; }
 .fp-crossclear { justify-self: start; border: 1px solid rgba(255, 255, 255, .25); border-radius: 999px; padding: 6px 12px; background: none; color: inherit; font: inherit; cursor: pointer; }
 .fp-crossclear[hidden] { display: none; }
-@media (min-width: 1100px) { .fp-crossclear { grid-column: 1 / -1; } }
+@media (min-width: 1440px) { .fp-crossclear { grid-column: 1 / -1; } }
+/* Phones only: five columns, the rest in a line under the name, sorted with the menu */
+.fp-livediv { container-type: inline-size; }
+.fp-lv-sub, .fp-livesort { display: none; }
+@container (max-width: 560px) {
+  .fp-livediv .fp-lv-x { display: none; }
+  .fp-lv-sub { display: block; margin-top: 2px; font-size: 12px; color: var(--muted); white-space: normal; }
+  .fp-livediv .fs-table th, .fp-livediv .fs-table td { padding: 8px 6px; }
+  .fp-livediv .fs-table th { white-space: normal; line-height: 1.2; }
+  .fp-livediv .fp-lv-who { white-space: normal; overflow-wrap: anywhere; width: 100%; }
+  .fp-livesort { display: flex; gap: 8px; align-items: center; margin: 0 0 8px; font-size: 14px; }
+  .fp-livesort select { font: inherit; color: inherit; background: var(--tile); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; }
+}
+
 .fp-sortbtn { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; white-space: nowrap; }
 .fp-sortbtn:hover, .fp-sortbtn:focus-visible { text-decoration: underline; }
