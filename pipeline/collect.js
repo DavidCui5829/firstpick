@@ -180,9 +180,17 @@ window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [
       const d = await getEv(e.id).catch(() => null); if (!d || d.ended) continue;
       // Before it starts (check-in): everyone signed up, as one list, until FRSim makes the divisions (as live.mjs)
       if (!d.started) {
-        const drivers = [];
-        for (const t of d.teams || []) for (const m of t.members || []) if (m && !m.bot && m.name) drivers.push({ name: m.name, rank: null, played: 0, wins: 0, losses: 0, ties: 0, avgScore: null, avgOwn: null, checkedIn: !!t.checkedIn });
-        live = { id: e.id, name: e.name, size: e.size || 3, startsAt: e.startsAt, at: Date.now(), phase: 'signup', status: d.status || e.status, divisions: [{ id: e.id, name: 'Signed up', phase: 'signup', round: null, rounds: null, drivers }] };
+        // Divisions come out before the start as a number on each sign-up (config.divisions names them); split by it,
+        // with anyone not placed yet in a list of their own
+        const names = (d.config && d.config.divisions) || [], groups = new Map();
+        for (const t of d.teams || []) for (const m of t.members || []) if (m && !m.bot && m.name) {
+          const k = Number.isInteger(t.division) ? t.division : -1;
+          if (!groups.has(k)) groups.set(k, []);
+          groups.get(k).push({ name: m.name, rank: null, played: 0, wins: 0, losses: 0, ties: 0, avgScore: null, avgOwn: null, checkedIn: !!t.checkedIn });
+        }
+        const split = [...groups.keys()].some((k) => k >= 0);
+        const divisions = [...groups].sort((a, b) => (a[0] < 0) - (b[0] < 0) || a[0] - b[0]).map(([k, drivers]) => ({ id: e.id + (k >= 0 ? ':' + k : ''), name: !split ? 'Signed up' : k >= 0 ? names[k] || 'Division ' + (k + 1) : 'Not in a division yet', phase: 'signup', round: null, rounds: null, drivers }));
+        live = { id: e.id, name: e.name, size: e.size || 3, startsAt: e.startsAt, at: Date.now(), phase: 'signup', status: d.status || e.status, divisions };
         break;
       }
       const divs = (d.divisions || []).length ? d.divisions : [{ id: e.id }], divisions = [];

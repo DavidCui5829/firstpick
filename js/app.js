@@ -2606,7 +2606,7 @@ dash.draw('home-live', (el) => {
   const t = document.createElement('div'); t.className = 'fp-hl-text';
   const h = document.createElement('strong'); h.textContent = 'Live now: ' + L.name;
   const p = document.createElement('span');
-  p.textContent = (L.phase === 'signup' ? L.divisions[0].drivers.length + ' drivers signed up. ' : L.divisions.length + (L.divisions.length === 1 ? ' division. ' : ' divisions. ')) + (L.phase === 'signup' ? 'Top by OVR: ' : 'Top so far: ') + all.map((r) => (r.p ? r.p.player : r.name)).join(', ') + '.';
+  p.textContent = (L.phase === 'signup' ? L.divisions.reduce((n, d) => n + d.drivers.length, 0) + ' drivers signed up' + (L.divisions.length > 1 ? ', in ' + L.divisions.filter((d) => !/^Not in/.test(d.name)).map((d) => d.name).join(' and ') + '. ' : '. ') : L.divisions.length + (L.divisions.length === 1 ? ' division. ' : ' divisions. ')) + (L.phase === 'signup' ? 'Top by OVR: ' : 'Top so far: ') + all.map((r) => (r.p ? r.p.player : r.name)).join(', ') + '.';
   t.append(h, p);
   const b = document.createElement('button'); b.type = 'button'; b.className = 'fp-hl-go'; b.textContent = L.phase === 'signup' ? 'See who signed up' : 'See each division';
   b.addEventListener('click', () => FS.show('live'));
@@ -2624,7 +2624,7 @@ dash.draw('live', (el) => {
   const size = L.size || 3, at = new Date(L.at);
   if (title) title.textContent = L.name;
   const signup = L.phase === 'signup';
-  if (note) note.textContent = (signup ? 'Everyone signed up, ranked by ' + size + 'v' + size + ' OVR. Once matches start, each division gets its own list and play here moves drivers a little.'
+  if (note) note.textContent = (signup ? 'Everyone signed up, ranked by ' + size + 'v' + size + ' OVR in each division. Once matches start, play here moves drivers a little.'
     : 'Live OVR: each driver\'s ' + size + 'v' + size + ' OVR, moved a little (up to about 2) by how they play here.') +
     ' Updated ' + at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '. This page updates by itself about every 2 minutes, no need to reload.';
   for (const div of L.divisions) {
