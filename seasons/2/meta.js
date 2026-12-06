@@ -1,6 +1,6 @@
 ((window.FP_S = window.FP_S || {})['2'] = window.FP_S['2'] || {}).meta = {
-    "lightAt":  "2026-12-06T02:41:21.011Z",
-    "fullAt":  "2026-12-06T02:41:21.011Z",
+    "lightAt":  "2026-12-06T03:11:16.793Z",
+    "fullAt":  "2026-12-06T03:11:16.793Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -40,7 +40,7 @@
                                       "NV_",
                                       "Matt"
                                   ],
-                       "winOvr":  68.6,
+                       "winOvr":  68.5,
                        "loseOvr":  86.5,
                        "chance":  0.006,
                        "score":  [
@@ -57,8 +57,8 @@
                        "losers":  [
                                       "dowookie"
                                   ],
-                       "winOvr":  60.4,
-                       "loseOvr":  84.4,
+                       "winOvr":  60.3,
+                       "loseOvr":  84.3,
                        "chance":  0.01,
                        "score":  [
                                      856,
@@ -78,7 +78,7 @@
                                       "caseworth_1833",
                                       "Firebolt13"
                                   ],
-                       "winOvr":  75.3,
+                       "winOvr":  75.4,
                        "loseOvr":  91.1,
                        "chance":  0.011,
                        "score":  [
@@ -97,9 +97,9 @@
                                       "Somebody_1261",
                                       "Vinny1261"
                                   ],
-                       "winOvr":  65.4,
+                       "winOvr":  65.3,
                        "loseOvr":  80.6,
-                       "chance":  0.013,
+                       "chance":  0.012,
                        "score":  [
                                      1600,
                                      831
@@ -133,9 +133,9 @@
                        "losers":  [
                                       "Chromey1714"
                                   ],
-                       "winOvr":  74.3,
+                       "winOvr":  74.1,
                        "loseOvr":  95.4,
-                       "chance":  0.018,
+                       "chance":  0.017,
                        "score":  [
                                      718,
                                      711
@@ -178,22 +178,22 @@
                                  ]
                    },
                    {
-                       "at":  1796348031262,
+                       "at":  1796246721114,
                        "mode":  "2v2",
                        "winners":  [
-                                       "Boogy23",
-                                       "sema7160"
+                                       "pseudonym",
+                                       "William"
                                    ],
                        "losers":  [
-                                      "Matt",
-                                      "jpg"
+                                      "ForbiddenWaffle",
+                                      "next"
                                   ],
-                       "winOvr":  71.4,
-                       "loseOvr":  83.1,
+                       "winOvr":  72.8,
+                       "loseOvr":  84.4,
                        "chance":  0.035,
                        "score":  [
-                                     1346,
-                                     1287
+                                     1223,
+                                     1214
                                  ]
                    }
                ],
@@ -202,7 +202,7 @@
                  "name":  "FRS PRESENTS: SUBZERO SHOWDOWN",
                  "size":  3,
                  "startsAt":  1796515200000,
-                 "at":  1796524881011,
+                 "at":  1796526676792,
                  "phase":  "divisions",
                  "divisions":  [
                                    {
