@@ -79,7 +79,7 @@
                        "losers":  [
                                       "dowookie"
                                   ],
-                       "winOvr":  60.5,
+                       "winOvr":  60.4,
                        "loseOvr":  84.4,
                        "chance":  0.01,
                        "score":  [
@@ -140,7 +140,7 @@
                                   ],
                        "winOvr":  78.1,
                        "loseOvr":  92.7,
-                       "chance":  0.015,
+                       "chance":  0.016,
                        "score":  [
                                      1155,
                                      993
@@ -180,6 +180,23 @@
                        "score":  [
                                      1369,
                                      1344
+                                 ]
+                   },
+                   {
+                       "at":  1796355782540,
+                       "mode":  "1v1",
+                       "winners":  [
+                                       "RuudraPatel"
+                                   ],
+                       "losers":  [
+                                      "r4ngerx"
+                                  ],
+                       "winOvr":  62.4,
+                       "loseOvr":  80.5,
+                       "chance":  0.031,
+                       "score":  [
+                                     697,
+                                     677
                                  ]
                    },
                    {

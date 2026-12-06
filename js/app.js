@@ -2594,10 +2594,23 @@ FS.liveRank = (div, size) => {
     const p = FS.find(d.name), base = p ? (p[k] ?? p.overall ?? p.rankedOverall ?? null) : null;
     return { ...d, p, base, own: d.avgOwn != null ? d.avgOwn : d.avgScore };
   });
-  const played = rows.filter((r) => r.played > 0 && r.own != null), mu = played.reduce((a, r) => a + r.own, 0) / Math.max(1, played.length);
-  const sd = Math.sqrt(played.reduce((a, r) => a + (r.own - mu) ** 2, 0) / Math.max(1, played.length)) || 1;
+  /* Form is play above or below what each driver's OVR predicts, so a top driver scoring their usual high points isn't
+     boosted twice: own points and win rate are each fit on OVR over the division (least squares), and form is the
+     leftover in spreads, own points 60% and win rate 40%, capped at 2. Own points are FRSim's avgOwn; a driver without
+     one (absent, a stand-in) gets no own-points part, and the rest keep theirs. A driver with no OVR counts as 75. */
+  const ok = rows.filter((r) => r.played > 0), mB = 75;
+  for (const r of rows) { r.own = r.avgOwn; r.winPct = r.played ? (r.wins + 0.5 * r.ties) / r.played : null; }
+  const fit = (val) => {
+    const pts = ok.filter((r) => val(r) != null).map((r) => [r.base ?? mB, val(r), r.played]);
+    if (pts.length < 5) return null;
+    const W = pts.reduce((a, p) => a + p[2], 0), mx = pts.reduce((a, p) => a + p[0] * p[2], 0) / W, my = pts.reduce((a, p) => a + p[1] * p[2], 0) / W;
+    const sxx = pts.reduce((a, p) => a + p[2] * (p[0] - mx) ** 2, 0), b = sxx ? pts.reduce((a, p) => a + p[2] * (p[0] - mx) * (p[1] - my), 0) / sxx : 0;
+    const res = (r) => val(r) - (my + b * ((r.base ?? mB) - mx)), sd = Math.sqrt(pts.reduce((a, p) => a + p[2] * (p[1] - (my + b * (p[0] - mx))) ** 2, 0) / W) || 1;
+    return (r) => res(r) / sd;
+  };
+  const zOwnOf = fit((r) => r.own), zWinOf = fit((r) => r.winPct);
   for (const r of rows) {
-    const zOwn = r.played && r.own != null ? (r.own - mu) / sd : 0, zWin = r.played ? ((r.wins + 0.5 * r.ties) / r.played - 0.5) * 4 : 0;
+    const zOwn = r.played && r.own != null && zOwnOf ? zOwnOf(r) : 0, zWin = r.played && zWinOf ? zWinOf(r) : 0;
     const form = Math.max(-2, Math.min(2, 0.6 * zOwn + 0.4 * zWin));
     r.adj = Math.round(10 * FS.LIVE_SHIFT * form * r.played / (r.played + 3)) / 10;
     r.live = Math.round(10 * ((r.base ?? 75) + r.adj)) / 10;
