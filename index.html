@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=750f00304f">
+  <link rel="stylesheet" href="css/style.css?v=95fe69c1bf">
 </head>
 <body>
 <div class="fs">
@@ -216,6 +216,8 @@
 
     <section class="fs-head" id="t-board" data-tsub-panel="standings">
       <h2>Tournament rankings</h2>
+      <!-- 8 is TOURNAMENT_MIN_GAMES and 21 TOURNAMENT_HALF_LIFE in ovr.js -->
+      <p class="fs-muted">A rank needs 8 recent tournament games. A game counts half once it is 21 days older than the latest tournament.</p>
       <div class="fs-tools">
         <input id="fs-tsearch" type="search" placeholder="Find a driver" aria-label="Find a tournament driver">
       </div>
@@ -486,14 +488,14 @@
   })();
   </script>
   <script src="js/config.js?v=e0d36c7e4a"></script>
-  <script src="js/data.js?v=a9fa14a204"></script>
-  <script src="js/aliases.js?v=f4ecdaf5cf"></script>
-  <script src="pipeline/ovr.js?v=51fa09ab9c"></script>
+  <script src="js/data.js?v=0eaee392fd"></script>
+  <script src="js/aliases.js?v=f4f5d21ea2"></script>
+  <script src="pipeline/ovr.js?v=2449ca7baf"></script>
   <script src="js/seasons.js?v=9e74325660"></script>
-  <script src="js/predictions.js?v=ff4a4d1cd8"></script>
-  <script src="js/feed-stats.js?v=ce75178c62"></script>
+  <script src="js/predictions.js?v=ba59058908"></script>
+  <script src="js/feed-stats.js?v=3f23c528d5"></script>
   <script src="js/runtime.js?v=7766702bf3"></script>
-  <script src="js/app.js?v=39e5fedc53"></script>
+  <script src="js/app.js?v=977bd63bda"></script>
   <script>FP_START();</script>
 </body>
 </html>

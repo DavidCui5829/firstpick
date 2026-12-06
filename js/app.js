@@ -326,7 +326,9 @@ FS.prep = () => {
   const evFn = scale(T.map((t) => t.raw_eventScore)); T.forEach((t) => { t.eventScore = modern ? (t.ovr ?? null) : evFn(t.raw_eventScore); });
   const [m4, s4] = st(raw); const tpFn = scale(raw);
   T.forEach((t, i) => { t.raw_tournamentPower = (raw[i] - m4) / s4; t.tournamentPower = modern ? t.eventScore : tpFn(raw[i]); t.tournamentRank = null; });
-  T.filter((t) => t.tournamentPower != null && rankableName(t.player)).sort((a, b) => b.tournamentPower - a.tournamentPower || b.points - a.points || a.player.localeCompare(b.player))
+  // The Tournament board needs TOURNAMENT_MIN_GAMES games weighted by age (ovrWeight), so a few old events don't rank high
+  const tMin = modern ? (OVR.TOURNAMENT_MIN_GAMES ?? 8) : 0, tWeight = (t) => t.ovrWeight ?? t.ovrGames ?? 0;
+  T.filter((t) => t.tournamentPower != null && rankableName(t.player) && tWeight(t) >= tMin).sort((a, b) => b.tournamentPower - a.tournamentPower || b.points - a.points || a.player.localeCompare(b.player))
     .forEach((t, i) => { t.tournamentRank = i + 1; });
   const tBy = new Map(T.map((t) => [t.player.toLowerCase(), t]));
   /* Earlier season snapshots retain their original tournament blend. */
@@ -1988,7 +1990,7 @@ dash.draw('howdecay', (el) => {
 dash.draw('howgates', (el) => {
   el.replaceChildren();
   const box = document.createElement('div'); box.className = 'fp-gates';
-  for (const [n, text] of [[FS.MIN_GAMES, 'ranked games, to be ranked at all'], [window.FP_OVR.OVERALL_MIN_GAMES, 'of them in OVR, for the Overall board'], [window.FP_OVR.MODE_MIN_GAMES, 'in a mode, for that mode\'s board']]) {
+  for (const [n, text] of [[FS.MIN_GAMES, 'ranked games, to be ranked at all'], [window.FP_OVR.OVERALL_MIN_GAMES, 'of them in OVR, for the Overall board'], [window.FP_OVR.MODE_MIN_GAMES, 'in a mode, for that mode\'s board'], [window.FP_OVR.TOURNAMENT_MIN_GAMES ?? 8, 'recent tournament games, for the Tournament board']]) {
     const g = document.createElement('div'); g.className = 'fp-gate';
     const b = document.createElement('b'); b.textContent = n + '+';
     const s = document.createElement('span'); s.textContent = text;
@@ -2142,7 +2144,8 @@ FS.deepText = () => {
     'Tournaments': [
       ['How it\'s worked out', 'Official tournament games are scored the same way as ranked games: the points you add and stop, with robots and opponents taken out, then results against what was expected.'],
       ['Newer tournaments count more', 'Every tournament counts, but its weight halves every ' + tHalf + ' days. The clock starts at the latest tournament, not today, so a quiet week between events doesn\'t fade them.'],
-      ['Share of Overall', tPct + '% when you have enough tournament games, less with few: ' + tPct + '% x games / (games + ' + tPull + '). The rest goes to Ranked OVR.']
+      ['Share of Overall', tPct + '% when you have enough tournament games, less with few: ' + tPct + '% x games / (games + ' + tPull + '). The rest goes to Ranked OVR.'],
+      ['Tournament board', 'A rank needs ' + (O.TOURNAMENT_MIN_GAMES ?? 8) + ' recent tournament games, counted with the same fading: a game ' + tHalf + ' days older than the latest tournament counts half. A driver whose only tournaments are old keeps their Tournament OVR but has no rank until they play another.']
     ],
     '1v1 / 2v2 / 3v3': [
       ['Which games', 'Each mode OVR is built from your recent games in that mode: the last ' + W['1v1'] + ' in 1v1 and the last ' + W['2v2'] + ' in 2v2 and 3v3, from any season. Newer games count more: a game\'s weight halves every ' + half + ' days.'],
@@ -3369,6 +3372,13 @@ dash.draw('smurfs', (tb) => {
 });
 
 /* Tournaments */
+// Rank line under a Tournament OVR: the board rank, or why there is none (too few recent tournament games)
+FS.tRankText = (t) => {
+  if (t.tournamentRank != null) return '#' + t.tournamentRank;
+  if (!FS.modern || t.tournamentPower == null) return '';
+  const w = t.ovrWeight ?? t.ovrGames ?? 0, min = (window.FP_OVR || {}).TOURNAMENT_MIN_GAMES ?? 8;
+  return w < min ? 'Not ranked · ' + w + ' of ' + min + ' recent games' : '';
+};
 dash.draw('t-you', (el) => {
   const t = FS.rows('tournament').find((r) => r.player === FS.me);
   el.replaceChildren();
@@ -3376,7 +3386,7 @@ dash.draw('t-you', (el) => {
   el.classList.remove('dash-skeleton');
   el.append(FS.nameBlock('Your tournaments', t.player));
   FS.big(el, FS.modern ? 'Tournament OVR' : 'Tournament power', t.tournamentPower == null ? '—' : String(t.tournamentPower),
-    t.tournamentRank == null ? '' : '#' + t.tournamentRank, 'tournamentPower', t.player, 'tournament');
+    FS.tRankText(t), 'tournamentPower', t.player, 'tournament');
   FS.big(el, 'Titles', String(t.titles), t.events + (t.events === 1 ? ' event' : ' events') + ' · ' + t.points + ' points', 'titles', t.player, 'tournament');
   FS.big(el, 'Playoffs', t.playoffWins + '-' + t.playoffLosses, 'quals ' + t.qualWins + '-' + t.qualLosses, 'playoffWins', t.player, 'tournament');
   const dl = document.createElement('dl'); dl.className = 'fs-kv';
@@ -3490,7 +3500,7 @@ dash.draw('t-detail', (el) => {
   const sample = FS.modern ? (t.ovrGames ? ' · ' + t.ovrGames + ' results' : '') +
     (t.ovrScoringGames ? ' · ' + t.ovrScoringGames + ' games with robot-adjusted scoring' : '') : ' · event score ' + t.eventScore;
   FS.big(head, FS.modern ? 'Tournament OVR' : 'Tournament power', t.tournamentPower == null ? '—' : String(t.tournamentPower),
-    t.tournamentRank == null ? '' : '#' + t.tournamentRank + sample, 'tournamentPower', t.player, 'tournament');
+    FS.tRankText(t) + (FS.tRankText(t) ? sample : ''), 'tournamentPower', t.player, 'tournament');
   FS.big(head, 'Titles', String(t.titles), t.finals + ' finals · ' + t.top4 + ' top 4', 'titles', t.player, 'tournament');
   FS.big(head, 'Playoffs', t.playoffWins + '-' + t.playoffLosses, 'quals ' + t.qualWins + '-' + t.qualLosses, 'playoffWins', t.player, 'tournament');
   const al = document.createElement('div'); al.className = 'fs-list';

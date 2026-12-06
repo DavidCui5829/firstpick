@@ -735,7 +735,7 @@ label.fp-chip:hover { background: var(--field); }
 .fp-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
 .fp-chip-n { padding: 5px 10px; border-radius: 8px; background: var(--field); border: 1px solid var(--line); color: var(--ink-2); }
 .fp-chip-n b { margin-right: 2px; font-size: 15px; font-stretch: var(--num); color: var(--ink); }
-.fp-gates { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; max-width: 640px; }
+.fp-gates { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; max-width: 820px; }
 .fp-gate { display: grid; gap: 4px; align-content: start; padding: 12px 14px; border-radius: 6px; background: var(--field); border: 1px solid var(--line); }
 .fp-gate b { font-size: 28px; font-weight: 800; font-stretch: var(--num); line-height: 1; color: var(--ink); }
 .fp-gate span { font-size: 12.5px; line-height: 1.35; color: var(--muted); }
@@ -746,6 +746,7 @@ label.fp-chip:hover { background: var(--field); }
   .fp-how-row { grid-template-columns: 1fr; padding: 18px 0; }
   .fp-pct-row { grid-template-columns: 112px minmax(0, 1fr) 38px; gap: 10px; }
   .fp-div-row { grid-template-columns: 112px minmax(0, 1fr); }
+  .fp-gates { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .fp-gate { padding: 10px; }
   .fp-gate b { font-size: 24px; }
   .fp-mixrow { grid-template-columns: minmax(0, 1fr); gap: 8px; }

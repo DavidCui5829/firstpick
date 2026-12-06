@@ -778,6 +778,10 @@
   // 100-game rule counts every FRSim game, but OVR is built only from the games in each mode's window. Display only.
   // 60 since Dec 3 (was 75): the feed has no games before Nov 17, so early Season 1 players like dani fell short.
   const OVERALL_MIN_GAMES = 60;
+  // The Tournament board ranks only drivers with this many tournament games weighted by age (ovrWeight; the owner's call,
+  // Dec 6): since model 42 every tournament counts, so two October events (Adwaito1796, 6.8) put a driver #4 on games
+  // that count a quarter each. Same as TOURNAMENT_PULL, where Tournament OVR gets half its share of Overall. Display only.
+  const TOURNAMENT_MIN_GAMES = 8;
   const scoredGames = (p) => MODES.reduce((s, [, k]) => s + modeGames(p, k), 0);
   function rankPositions(players) {
     for (const [, k] of MODES) {
@@ -1042,7 +1046,7 @@
   }
 
   const api = { VERSION, MODES, rankedModeWeights, MISSING_KEEP, MODE_PULL, BORROW, LOW_TARGET, AGE_PENALTY, AGE_CAP, ageAdjustment, rankedWeight, TOURNAMENT_PRIOR, TOURNAMENT_PULL, tournamentShare, RANKED_HALF_LIFE, TOURNAMENT_HALF_LIFE, TOURNAMENT_RECENT, RANKED_WINDOW,
-    PART_PULL, FEED_PULL, RESULT_PULL, CLIP, MODE_MIN_GAMES, modeGames, OVERALL_MIN_GAMES, scoredGames, recentWindows, scoringOverall,
+    PART_PULL, FEED_PULL, RESULT_PULL, CLIP, MODE_MIN_GAMES, modeGames, OVERALL_MIN_GAMES, TOURNAMENT_MIN_GAMES, scoredGames, recentWindows, scoringOverall,
     actionShares, inactiveSplit, actionWeights, observed, validScore, completeGame, archiveGame, feedGame, fillScore, attachFeedStats, likelyRanked, REMATCH_MINUTES, robotId, scoreRows, scoringModel,
     feedingModel, rateMode, applyRanked, carriedDrivers, discoveredDrivers, DISCOVER_GAMES, gamesInHand, peopleFromGames, handRecords, weeklyUpsets, UPSET_LOGIT, dropStaleRenames, aliasMap, WIN_WEIGHT, EXPECT_SHARP, sharpen, XDEF_RHO, XDEF_PULL, ELITE_DEF, eliteInactive,
     rankPositions, rankedOverall, modeCounts, playedLevel, overall, tournamentBlend, archivedScale, weighted, round, recency };
