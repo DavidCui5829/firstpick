@@ -1,6 +1,6 @@
 ((window.FP_S = window.FP_S || {})['2'] = window.FP_S['2'] || {}).meta = {
-    "lightAt":  "2026-12-06T08:01:15.266Z",
-    "fullAt":  "2026-12-06T08:01:15.266Z",
+    "lightAt":  "2026-12-06T08:31:18.584Z",
+    "fullAt":  "2026-12-06T08:31:18.584Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -14,19 +14,19 @@
                  ],
     "upsets":  [
                    {
-                       "at":  1796428279008,
+                       "at":  1796428279004,
                        "mode":  "2v2",
                        "winners":  [
                                        "Gl1tch",
                                        "Matthieu_gabriel"
                                    ],
                        "losers":  [
-                                      "BossCamp",
-                                      "caseworth_1833"
+                                      "caseworth_1833",
+                                      "BossCamp"
                                   ],
                        "winOvr":  74.5,
-                       "loseOvr":  94.2,
-                       "chance":  0.004,
+                       "loseOvr":  94.3,
+                       "chance":  0.003,
                        "score":  [
                                      1335,
                                      1322
@@ -44,7 +44,7 @@
                                       "Matt"
                                   ],
                        "winOvr":  68.5,
-                       "loseOvr":  86.4,
+                       "loseOvr":  86.5,
                        "chance":  0.006,
                        "score":  [
                                      1263,
@@ -82,8 +82,8 @@
                                       "Firebolt13"
                                   ],
                        "winOvr":  75.3,
-                       "loseOvr":  90.8,
-                       "chance":  0.012,
+                       "loseOvr":  90.9,
+                       "chance":  0.011,
                        "score":  [
                                      1746,
                                      1720
@@ -101,7 +101,7 @@
                                       "Vinny1261"
                                   ],
                        "winOvr":  65.4,
-                       "loseOvr":  80.3,
+                       "loseOvr":  80.4,
                        "chance":  0.014,
                        "score":  [
                                      1600,
@@ -189,9 +189,9 @@
                        "losers":  [
                                       "SubTomic_1833"
                                   ],
-                       "winOvr":  67.2,
+                       "winOvr":  67.4,
                        "loseOvr":  84.8,
-                       "chance":  0.034,
+                       "chance":  0.035,
                        "score":  [
                                      849,
                                      800
