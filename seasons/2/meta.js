@@ -1,6 +1,6 @@
 ((window.FP_S = window.FP_S || {})['2'] = window.FP_S['2'] || {}).meta = {
-    "lightAt":  "2026-12-06T02:11:19.197Z",
-    "fullAt":  "2026-12-06T02:11:19.197Z",
+    "lightAt":  "2026-12-06T02:41:21.011Z",
+    "fullAt":  "2026-12-06T02:41:21.011Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -97,7 +97,7 @@
                                       "Somebody_1261",
                                       "Vinny1261"
                                   ],
-                       "winOvr":  65.5,
+                       "winOvr":  65.4,
                        "loseOvr":  80.6,
                        "chance":  0.013,
                        "score":  [
@@ -117,7 +117,7 @@
                                       "David"
                                   ],
                        "winOvr":  78.2,
-                       "loseOvr":  92.7,
+                       "loseOvr":  92.6,
                        "chance":  0.016,
                        "score":  [
                                      1155,
@@ -134,8 +134,8 @@
                                       "Chromey1714"
                                   ],
                        "winOvr":  74.3,
-                       "loseOvr":  95.5,
-                       "chance":  0.017,
+                       "loseOvr":  95.4,
+                       "chance":  0.018,
                        "score":  [
                                      718,
                                      711
@@ -169,31 +169,31 @@
                        "losers":  [
                                       "r4ngerx"
                                   ],
-                       "winOvr":  62,
+                       "winOvr":  62.6,
                        "loseOvr":  80.5,
-                       "chance":  0.029,
+                       "chance":  0.032,
                        "score":  [
                                      697,
                                      677
                                  ]
                    },
                    {
-                       "at":  1795920048808,
+                       "at":  1796348031262,
                        "mode":  "2v2",
                        "winners":  [
-                                       "AnthonyBPS",
-                                       "dragonfire"
+                                       "Boogy23",
+                                       "sema7160"
                                    ],
                        "losers":  [
-                                      "Labyrinthknight1",
-                                      "Chromey1714"
+                                      "Matt",
+                                      "jpg"
                                   ],
-                       "winOvr":  76.5,
-                       "loseOvr":  88.4,
-                       "chance":  0.031,
+                       "winOvr":  71.4,
+                       "loseOvr":  83.1,
+                       "chance":  0.035,
                        "score":  [
-                                     1362,
-                                     1344
+                                     1346,
+                                     1287
                                  ]
                    }
                ],
@@ -202,7 +202,7 @@
                  "name":  "FRS PRESENTS: SUBZERO SHOWDOWN",
                  "size":  3,
                  "startsAt":  1796515200000,
-                 "at":  1796523079196,
+                 "at":  1796524881011,
                  "phase":  "divisions",
                  "divisions":  [
                                    {
@@ -997,7 +997,7 @@
                                    {
                                        "id":  "ZWCrBc8",
                                        "name":  "Avalanche",
-                                       "phase":  "selection",
+                                       "phase":  "playoffs",
                                        "round":  null,
                                        "rounds":  10,
                                        "drivers":  [
