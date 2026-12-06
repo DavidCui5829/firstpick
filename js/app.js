@@ -2561,15 +2561,19 @@ dash.draw('rb-body', (tb) => {
 FS.recStr = (w, l, d) => (w || l || d ? (w || 0) + '-' + (l || 0) + (d ? '-' + d : '') : '—');
 /* Live tournament (Dec 5, the owner): each division of an official tournament that is on now, ranked by Live OVR: the
    driver's OVR in the event's mode (Overall if they have none there, 75 if no OVR at all), moved a little by how they
-   play at this event. Event form mixes own points per match against the division (60%) and win rate (40%), capped at
-   2 spreads; it moves the OVR by up to 2 x games / (games + 4), so 2.4 after the usual 6 qualification matches. The
+   play at this event. Event form is own points (60%) and win rate (40%) above or below what the driver's OVR predicts in
+   the division, capped at 2 spreads; it moves the OVR by up to 2 x FS.LIVE_SHIFT x games / (games + 3), about 4.6 after 10 qualification matches. The
    standings come with each collection (meta.live); FRSim doesn't let other sites read events from the browser. */
 FS.LIVE_STALE = 90 * 60e3;
+// How far event form can move Live OVR: SHIFT x form (capped at 2 spreads) x games / (games + 3). The owner asked for more
+// than the first 2 / (games + 4), within reason: about 4.6 at most after 10 quals, 2 after 2 games for a standout.
+FS.LIVE_SHIFT = 3;
 /* Fast refresh (the owner: refresh only the event, faster): during an event the workflow live.yml reads just the event
    every 90 seconds and pushes live.json to the live-data branch; the page reads it from GitHub's raw file host (which
    other sites may read) every 2 minutes while an event is on, every 10 minutes otherwise. The newer of that file and
    the collection's meta.live wins. */
 FS.LIVE_URL = 'https://raw.githubusercontent.com/firstpicks/firstpicks.github.io/live-data/live.json';
+FS.LIVE_API = 'https://api.github.com/repos/firstpicks/firstpicks.github.io/contents/live.json?ref=live-data';
 FS.liveEvent = () => {
   const ok = (L) => L && Array.isArray(L.divisions) && L.divisions.length && Date.now() - L.at < FS.LIVE_STALE;
   const a = FS.meta() && FS.meta().live, b = FS.liveData;
@@ -2577,7 +2581,10 @@ FS.liveEvent = () => {
 };
 FS.liveFetch = async () => {
   try {
-    const r = await fetch(FS.LIVE_URL + '?t=' + Math.floor(Date.now() / 60e3), { cache: 'no-store' });
+    // GitHub's API serves the branch's current file (the raw host keeps a copy up to 5 minutes and ignores ?t=); the raw
+    // host is the fallback (the API allows 60 reads an hour per visitor)
+    let r = await fetch(FS.LIVE_API, { cache: 'no-store', headers: { Accept: 'application/vnd.github.raw+json' } }).catch(() => null);
+    if (!r || !r.ok) r = await fetch(FS.LIVE_URL + '?t=' + Math.floor(Date.now() / 60e3), { cache: 'no-store' });
     if (r.ok) { const j = await r.json(); const was = FS.liveData && FS.liveData.at; FS.liveData = (j && j.live) || null; if ((FS.liveData && FS.liveData.at) !== was) { FS.liveMark(); FS.drawIfSeen('live'); FS.drawIfSeen('home-live'); } }
   } catch (e) { /* no network or no file yet: the collection's copy still counts */ }
   setTimeout(FS.liveFetch, FS.liveEvent() ? 120e3 : 600e3);
@@ -2587,16 +2594,34 @@ FS.liveRank = (div, size) => {
     const p = FS.find(d.name), base = p ? (p[k] ?? p.overall ?? p.rankedOverall ?? null) : null;
     return { ...d, p, base, own: d.avgOwn != null ? d.avgOwn : d.avgScore };
   });
-  const played = rows.filter((r) => r.played > 0 && r.own != null), mu = played.reduce((a, r) => a + r.own, 0) / Math.max(1, played.length);
-  const sd = Math.sqrt(played.reduce((a, r) => a + (r.own - mu) ** 2, 0) / Math.max(1, played.length)) || 1;
+  /* Form is play above or below what each driver's OVR predicts, so a top driver scoring their usual high points isn't
+     boosted twice: own points and win rate are each fit on OVR over the division (least squares), and form is the
+     leftover in spreads, own points 60% and win rate 40%, capped at 2. Own points are FRSim's avgOwn; a driver without
+     one (absent, a stand-in) gets no own-points part, and the rest keep theirs. A driver with no OVR counts as 75. */
+  const ok = rows.filter((r) => r.played > 0), mB = 75;
+  for (const r of rows) { r.own = r.avgOwn; r.winPct = r.played ? (r.wins + 0.5 * r.ties) / r.played : null; }
+  const fit = (val) => {
+    const pts = ok.filter((r) => val(r) != null).map((r) => [r.base ?? mB, val(r), r.played]);
+    if (pts.length < 5) return null;
+    const W = pts.reduce((a, p) => a + p[2], 0), mx = pts.reduce((a, p) => a + p[0] * p[2], 0) / W, my = pts.reduce((a, p) => a + p[1] * p[2], 0) / W;
+    const sxx = pts.reduce((a, p) => a + p[2] * (p[0] - mx) ** 2, 0), b = sxx ? pts.reduce((a, p) => a + p[2] * (p[0] - mx) * (p[1] - my), 0) / sxx : 0;
+    const res = (r) => val(r) - (my + b * ((r.base ?? mB) - mx)), sd = Math.sqrt(pts.reduce((a, p) => a + p[2] * (p[1] - (my + b * (p[0] - mx))) ** 2, 0) / W) || 1;
+    return (r) => res(r) / sd;
+  };
+  const zOwnOf = fit((r) => r.own), zWinOf = fit((r) => r.winPct);
   for (const r of rows) {
-    const zOwn = r.played && r.own != null ? (r.own - mu) / sd : 0, zWin = r.played ? ((r.wins + 0.5 * r.ties) / r.played - 0.5) * 4 : 0;
+    const zOwn = r.played && r.own != null && zOwnOf ? zOwnOf(r) : 0, zWin = r.played && zWinOf ? zWinOf(r) : 0;
     const form = Math.max(-2, Math.min(2, 0.6 * zOwn + 0.4 * zWin));
-    r.adj = Math.round(10 * 2 * form * r.played / (r.played + 4)) / 10;
+    r.adj = Math.round(10 * FS.LIVE_SHIFT * form * r.played / (r.played + 3)) / 10;
     r.live = Math.round(10 * ((r.base ?? 75) + r.adj)) / 10;
   }
   return rows.sort((a, b) => b.live - a.live || (a.rank ?? 999) - (b.rank ?? 999) || a.name.localeCompare(b.name));
 };
+/* Cross out (the owner): a box by each driver on the Live view, for scouting during alliance selection. Kept in this
+   browser only, per event (localStorage), and read back on every refresh. */
+FS.liveCrossKey = (id) => 'fp-live-cross-' + id;
+FS.liveCrossed = (id) => { try { return new Set(JSON.parse(localStorage.getItem(FS.liveCrossKey(id)) || '[]')); } catch (e) { return new Set(); } };
+FS.liveCrossSave = (id, set) => { try { localStorage.setItem(FS.liveCrossKey(id), JSON.stringify([...set])); } catch (e) { /* private window: crosses last until reload */ } };
 FS.liveMark = () => { const on = !!FS.liveEvent(); document.querySelectorAll('.fp-livebtn').forEach((b) => { b.hidden = !on; }); if (on) FS.thumbs(); };
 // Home: a card at the top while a tournament is on, with the top drivers so far and a link to the Live view
 dash.draw('home-live', (el) => {
@@ -2625,8 +2650,12 @@ dash.draw('live', (el) => {
   if (title) title.textContent = L.name;
   const signup = L.phase === 'signup';
   if (note) note.textContent = (signup ? 'Everyone signed up, ranked by ' + size + 'v' + size + ' OVR in each division. Once matches start, play here moves drivers a little.'
-    : 'Live OVR: each driver\'s ' + size + 'v' + size + ' OVR, moved a little (up to about 2) by how they play here.') +
+    : 'Live OVR: each driver\'s ' + size + 'v' + size + ' OVR, moved by how they play here (up to about 5 after 10 matches).') +
     ' Updated ' + at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '. This page updates by itself about every 2 minutes, no need to reload.';
+  const crossed = FS.liveCrossed(L.id);
+  const clr = document.createElement('button'); clr.type = 'button'; clr.className = 'fp-crossclear'; clr.id = 'live-crossclear';
+  clr.addEventListener('click', () => { FS.liveCrossSave(L.id, new Set()); dash.draw('live'); });
+  el.append(clr); FS.liveClearBtn = (id) => { const n = FS.liveCrossed(id).size; clr.hidden = !n; clr.textContent = 'Clear ' + n + ' crossed out'; }; FS.liveClearBtn(L.id);
   for (const div of L.divisions) {
     const box = document.createElement('section'); box.className = 'fs-head fp-livediv';
     const h = document.createElement('h3'); h.textContent = div.name || 'Division';
@@ -2640,12 +2669,30 @@ dash.draw('live', (el) => {
     const t = document.createElement('table'); t.className = 'fs-table';
     const head = document.createElement('tr');
     const pre = div.phase === 'signup';
-    for (const [label, n] of pre ? [['#', 1], ['Driver', 0], ['OVR', 1], ['Checked in', 1]] : [['#', 1], ['Driver', 0], ['Live OVR', 1], ['OVR', 1], ['Here', 1], ['Record', 1], ['Own pts', 1], ['Qual rank', 1]]) { const th = document.createElement('th'); th.textContent = label; if (n) th.className = 'n'; head.append(th); }
+    /* Sort by any column (the owner): click a header, click again to flip. The choice stays across refreshes; '#' is the
+       Live OVR order. Crossed-out drivers can be sorted to the bottom with the box column. */
+    rows.forEach((r, i) => { r.pos = i + 1; r.crossed = crossed.has(r.name.toLowerCase()) ? 1 : 0; r.disp = (r.p ? r.p.player : r.name).toLowerCase(); });
+    const cols = pre ? [['', 'crossed', 1], ['#', 'pos', 1], ['Driver', 'disp', 1], ['OVR', 'base', -1], ['Checked in', 'checkedIn', -1]]
+      : [['', 'crossed', 1], ['#', 'pos', 1], ['Driver', 'disp', 1], ['Live OVR', 'live', -1], ['OVR', 'base', -1], ['Here', 'adj', -1], ['Record', 'winPct', -1], ['Own pts', 'own', -1], ['Qual rank', 'rank', 1]];
+    const so = FS.liveSort && cols.some((c) => c[1] === FS.liveSort.f) ? FS.liveSort : { f: 'pos', d: 1 };
+    rows.sort((a, b) => { const x = a[so.f], y = b[so.f]; if (x == null && y == null) return a.pos - b.pos; if (x == null) return 1; if (y == null) return -1; return (x < y ? -1 : x > y ? 1 : 0) * so.d || a.pos - b.pos; });
+    for (const [label, f, dflt] of cols) {
+      const th = document.createElement('th'); if (f !== 'disp' && f !== 'crossed') th.className = 'n';
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'fp-sortbtn'; b.textContent = label || '✕';
+      b.title = label ? 'Sort by ' + label : 'Crossed out last';
+      if (so.f === f) { th.setAttribute('aria-sort', so.d === 1 ? 'ascending' : 'descending'); b.textContent += so.d === 1 ? ' ▲' : ' ▼'; }
+      b.addEventListener('click', () => { FS.liveSort = { f, d: so.f === f ? -so.d : dflt }; dash.draw('live'); });
+      th.append(b); head.append(th);
+    }
     const thead = document.createElement('thead'); thead.append(head); const tb = document.createElement('tbody');
     rows.forEach((r, i) => {
       const tr = document.createElement('tr'); if (r.p && r.p.player === FS.me) tr.classList.add('me');
       const td = (v, n) => { const c = document.createElement('td'); if (v instanceof Node) c.append(v); else c.textContent = v == null || v === '' ? '—' : v; if (n) c.className = 'n'; tr.append(c); return c; };
-      td(i + 1, 1);
+      const key = r.name.toLowerCase(), box = document.createElement('input'); box.type = 'checkbox'; box.className = 'fp-cross';
+      box.checked = crossed.has(key); box.setAttribute('aria-label', 'Cross out ' + r.name); if (box.checked) tr.classList.add('fp-crossed');
+      box.addEventListener('change', () => { if (box.checked) crossed.add(key); else crossed.delete(key); FS.liveCrossSave(L.id, crossed); tr.classList.toggle('fp-crossed', box.checked); FS.liveClearBtn(L.id); });
+      td(box).className = 'fp-crosscell';
+      td(r.pos, 1);
       if (r.p) { const b = document.createElement('button'); b.type = 'button'; b.className = 'fp-linkbtn'; b.textContent = r.p.player; b.addEventListener('click', () => FS.openInRankings(r.p.player)); td(b); } else td(r.name);
       if (pre) { const o = td(r.base == null ? 'new' : r.base, 1); if (r.base != null) { o.style.color = FS.tierText(r.base); o.style.fontWeight = '700'; } td(r.checkedIn ? '✓' : '—', 1); tb.append(tr); return; }
       const lv = td(r.live.toFixed(1), 1); lv.style.color = FS.tierText(r.live); lv.style.fontWeight = '700';
