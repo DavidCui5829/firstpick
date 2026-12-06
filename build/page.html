@@ -602,7 +602,7 @@ section[id], [data-lb] { scroll-margin-top: 110px; }
             <li><b>Other modes.</b> Good drivers are good in every mode. Each mode OVR moves part way toward your level in the modes you play: 40% in 1v1, 60% in 2v2 and 3v3. A mode you never play doesn't count. Overall uses each mode's own value.</li>
             <li><b>Few games.</b> A part from only a few games sits near average until more games come in. In Ranked OVR, a mode with 10 games counts half and one with 30 counts three quarters.</li>
             <li><b>Where games come from.</b> Every ranked game since Nov 17, from FRSim's match feed. Before Dec 1 the feed doesn't mark ranked games, so a game counts unless the same players met again within 8 minutes (a private room).</li>
-            <li><b>Tournament OVR.</b> Worked out the same way from qualification and playoff games. Every official tournament counts, and a tournament's weight halves every 21 days before the latest one. It's 30% of Overall. With few tournament games it counts less and Ranked OVR counts more.</li>
+            <li><b>Tournament OVR.</b> From qualification and playoff games: half the points you add and stop, worked out as above, and half who wins, with opponents and alliance partners taken into account. Every official tournament counts, and a tournament's weight halves every 21 days before the latest one. It's 30% of Overall. With few tournament games it counts less and Ranked OVR counts more.</li>
             <li><b>Seasons.</b> All seasons count as one ranking. Records add up across seasons.</li>
             <li><b>Tuning.</b> The settings were picked to agree with top drivers' own ranking, as long as game predictions got no worse.</li>
           </ul>
@@ -2672,7 +2672,7 @@ FS.HELP_LIST = [
   ['Overall', 'Overall rank', 'Your place among ranked drivers. You need 100+ ranked games to get a rank.', ['#']],
   ['Overall', 'Ranked', 'Your three mode OVRs mixed equally. They are three different games, so none counts more than another. A mode with few games counts closer to average: 10 games count half. 70% of Overall.', ['Ranked OVR', 'Ranked skill']],
   ['Overall', 'Scoring OVR', 'Your scoring (Active) across the three modes, mixed equally.', ['Scoring overall']],
-  ['Overall', 'Tournaments', 'OVR from official tournament games, worked out the same way as ranked. Newer tournaments count more. 30% of Overall, less with few tournament games.', ['Tournament OVR', 'Event score']],
+  ['Overall', 'Tournaments', 'OVR from official tournament games: half the points you add and stop, half who wins, with opponents and partners taken into account. Newer tournaments count more. 30% of Overall, less with few tournament games.', ['Tournament OVR', 'Event score']],
   ['Overall', '1v1 / 2v2 / 3v3', 'Your OVR in that mode, from your last 75 games in 1v1 or your last 150 in 2v2 and 3v3.', ['1v1', '2v2', '3v3', '1v1 OVR', '2v2 OVR', '3v3 OVR', 'Skill', 'Mode OVR', 'Average Mode OVR']],
   ['Overall', 'This week', 'How much your Overall OVR moved in the last 7 days.', ['7 days', 'Change in 7 days']],
   ['Overall', 'Last played', 'The date of your last ranked game.', ['Days since played']],
@@ -2782,7 +2782,8 @@ FS.deepText = () => {
       ['What it shows', 'Who puts up the most points across all three modes, with robots and opponents taken out. Defense, results and win strength are left out.']
     ],
     'Tournaments': [
-      ['How it\'s worked out', 'Official tournament games are scored the same way as ranked games: the points you add and stop, with robots and opponents taken out, then results against what was expected.'],
+      ['How it\'s worked out', 'Two halves, from every official qualification and playoff game. Points: the points you add and stop, with robots and opponents taken out, then results against what was expected, as in ranked. Wins: who wins, against those opponents with those alliance partners, so winning tournaments counts and not only scoring.'],
+      ['Why half wins', 'Points alone predicted tournament games about as well, but rated drivers who score a lot and rarely win above title winners. Half wins predicts games just as well and puts winners where they belong.'],
       ['Newer tournaments count more', 'Every tournament counts, but its weight halves every ' + tHalf + ' days. The clock starts at the latest tournament, not today, so a quiet week between events doesn\'t fade them.'],
       ['Share of Overall', tPct + '% when you have enough tournament games, less with few: ' + tPct + '% x games / (games + ' + tPull + '). The rest goes to Ranked OVR.'],
       ['Tournament board', 'A rank needs ' + (O.TOURNAMENT_MIN_GAMES ?? 8) + ' recent tournament games, counted with the same fading: a game ' + tHalf + ' days older than the latest tournament counts half. A driver whose only tournaments are old keeps their Tournament OVR but has no rank until they play another.']
@@ -2927,7 +2928,7 @@ FS.deepText = () => {
     'Head-to-head record': [['What it is', 'Wins and losses against other top drivers in recent ranked games.']],
 
     'Tournament power': [['What it is', 'Tournament OVR. Earlier seasons used a different formula, so old seasons show that instead.']],
-    'Points': [['How it works', 'Tournament points are a tally of results. Each win earns points, more against stronger alliances and in stronger events, and a top-4 finish adds a bonus. On an alliance, the captain gets the biggest share, then the 1st pick, then the 2nd. Tournament OVR is worked out from the games themselves.']],
+    'Points': [['How it works', 'Tournament points are a tally of results. Each win earns points, more against stronger alliances and in stronger events, and a top-4 finish adds a bonus. On an alliance, the captain gets the biggest share, then the 1st pick, then the 2nd. Tournament OVR is worked out from the games themselves: points added and stopped, and who wins.']],
     'Events': [['What it is', 'How many official tournaments you played.']],
     'Titles': [['What it is', 'Tournaments won. Winning the super finals of a split event counts as its own title, as on FRSim. Finals: lost in the final. Top 4: finished in the top 4. Role titles split your wins by role: captain, 1st pick or 2nd pick.']],
     'Roles': [['What it is', 'How often you were captain, 1st pick or 2nd pick. Being picked early means other captains rated you highly.']],

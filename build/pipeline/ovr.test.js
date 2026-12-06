@@ -1029,6 +1029,29 @@ test('model 42: tournament OVR scores every tournament day, newer ones counting 
   assert.deepEqual([...days].sort().reverse().slice(0, OVR.TOURNAMENT_RECENT).length, 4);
 });
 
+test('model 43: tournament OVR is half win strength, on the points part\'s own scale', () => {
+  assert.equal(OVR.TOURNAMENT_WIN_WEIGHT, 0.5);
+  const names = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'], others = names.slice(1);
+  // A scores the least but wins every game, with a different partner each time; the others split their games evenly
+  const drivers = names.map((name, i) => ({ name, ref: true, actions: { points: { avg: 400 + 20 * i, n: 20 } } }));
+  const games = [];
+  for (let i = 0; i < 28; i++) games.push({ id: 'a' + i, mode: '2v2', A: ['A', others[i % 7]], B: [others[(i + 2) % 7], others[(i + 4) % 7]], y: 1, at: 1000 + i });
+  for (let i = 0; i < 42; i++) { const [p1, p2, p3, p4] = [0, 1, 3, 5].map((s) => others[(i + s) % 7]); games.push({ id: 'o' + i, mode: '2v2', A: [p1, p2], B: [p3, p4], y: i % 2, at: 2000 + i }); }
+  const rate = (share) => OVR.rateMode('2v2', drivers, games, { asOf: 3000, halfLife: 21, reference: (d) => d.ref, winMatch: true, winShare: share,
+    win: share > 0 ? OVR.winStrength(games, '2v2', null) : null });
+  const pointsOnly = rate(0), mixed = rate(OVR.TOURNAMENT_WIN_WEIGHT);
+  // Winning lifts A, the lowest scorer, well up; the points part alone leaves A last
+  assert.ok(pointsOnly.get('a').ovr < pointsOnly.get('h').ovr);
+  assert.ok(mixed.get('a').ovr > pointsOnly.get('a').ovr + 3, pointsOnly.get('a').ovr + ' -> ' + mixed.get('a').ovr);
+  // On the points part's scale: the win part's spread over the drivers matches the points part's, so half counts as half
+  const sd = (v) => { const m = v.reduce((s, x) => s + x, 0) / v.length; return Math.sqrt(v.reduce((s, x) => s + (x - m) ** 2, 0) / v.length); };
+  const wins = names.map((n) => mixed.get(n.toLowerCase()).winOvr), pts = names.map((n) => { const r = pointsOnly.get(n.toLowerCase()); return r.startingOvr + (r.adjustment ?? 0); });
+  assert.ok(Math.abs(sd(wins) - sd(pts)) < 0.2, sd(wins) + ' vs ' + sd(pts));
+  // Ranked team modes keep the plain scale (75 average, 10 one spread)
+  const ranked = OVR.rateMode('2v2', drivers, games, { asOf: 3000, reference: (d) => d.ref, win: OVR.winStrength(games, '2v2', null) });
+  assert.ok(Math.abs(sd(names.map((n) => ranked.get(n.toLowerCase()).winOvr)) - 10) < 0.2);
+});
+
 test('upsets of the week: the lower-OVR side beat a strong one, within 7 days, one row per lineup', () => {
   const players = [{ player: 'Low', m1_skill: 70 }, { player: 'Giant', m1_skill: 92 }, { player: 'Mid', m1_skill: 79 }];
   const at = 10 * 864e5, g = (id, A, B, y, t = at) => ({ id, mode: '1v1', A: [A], B: [B], y, at: t, score: [500, 490] });

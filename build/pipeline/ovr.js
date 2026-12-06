@@ -41,7 +41,9 @@
   // came from team-mode points and defense, while BossCamp and EinSteiner3 win more often against the same lineups.
   // 42 (the owner: tournaments "doesnt seem to be the best way"): Tournament OVR counts every official tournament with its
   // weight halving every 21 days, like ranked games, instead of the latest 3 at 7 days (TOURNAMENT_HALF_LIFE, TOURNAMENT_RECENT).
-  const VERSION = 42;
+  // 43 (the owner: a driver with 2 events and 0 titles "cannot be ... better than people who have won"): Tournament OVR is
+  // half win strength, who wins tournament games against those opponents with those partners (TOURNAMENT_WIN_WEIGHT).
+  const VERSION = 43;
   const MODES = [['1v1', 'm1_'], ['2v2', 'm2_'], ['3v3', 'm3_']];
   const rankedModeWeights = { '1v1': 1 / 3, '2v2': 1 / 3, '3v3': 1 / 3 };
   // Ranked share of Overall; tournaments get the rest. 0.70 until model 26, 1 (no tournaments) in models 26-36, 0.70 again
@@ -56,7 +58,7 @@
   // Lab (Dec 6): each of the 5 tournaments after the first predicted from the ones before it, 1,407 games: the latest 3
   // at 7 days got 59.7% right (log loss 0.6578), every tournament at 21 days 61.3% (0.6552; better in 100% of 2000
   // bootstrap resamples), 14 days the same, no fading 61.8% but 0.6564. A wins-only Tournament OVR (Bradley-Terry on who
-  // won, playoffs x1 or x2) did worse (best 0.6591), and mixing it in at 25-75% gained nothing reliable (71% of resamples).
+  // won, playoffs x1 or x2) did worse (best 0.6591); mixed in at half it ties or does better (model 43, TOURNAMENT_WIN_WEIGHT).
   const TOURNAMENT_HALF_LIFE = 21;
   // How many of the latest tournament days are scored: all of them since model 42 (3 from Dec 4 to model 41)
   const TOURNAMENT_RECENT = Infinity;
@@ -144,6 +146,13 @@
   // the owner chose more than 15%). Holdout (10 days) error 0.5691 -> 0.5696, team right 77.3% -> 77.2% (15%: 0.5693,
   // 78.0%; 35%: 0.5703, 76.6%); backtest 15 of 17 for all. At 0 the fit doesn't run.
   const WIN_WEIGHT = { '1v1': 0, '2v2': 0.25, '3v3': 0.25 };
+  // Tournament OVR's share from win strength (model 43): who wins tournament games, quals and playoffs, adjusted for
+  // opponents and alliance partners and aged like the points (TOURNAMENT_HALF_LIFE), on the points part's own scale
+  // (winMatch in rateMode). 0 in models 17-42 (points only). Lab (Dec 6, same 1,407 games as model 42): log loss
+  // points only 0.6552, 25% 0.6532 (better in 100% of resamples), 50% 0.6533 (77%), 75% 0.6552, 100% 0.6583; right
+  // 61.3% / 60.8% / 60.8% / 60.5% / 60.1%. 50% is the owner's call: as good as 25% for predictions, and title winners
+  // move above drivers like Adwaito1796 (2 events, 0 titles: 85.9 -> 81.8 in the lab; Kaiju_Jones 82.4 -> 86.4).
+  const TOURNAMENT_WIN_WEIGHT = 0.5;
   // How hard the win-strength fit pulls a driver toward average (as a prior on the logit scale), so few games stay modest
   const WIN_PRIOR = 1;
   // How sharply the expected result of a game follows the gap between the lineups (1: as the scoring fit predicts). Above 1
@@ -629,11 +638,22 @@
       row.startingOvr = round(row.startingOvr);
     }
     // Team modes: mix in win strength, on the OVR scale over the drivers rated here
-    const share = timing.win ? WIN_WEIGHT[mode] || 0 : 0;
+    const share = timing.win ? timing.winShare ?? (WIN_WEIGHT[mode] || 0) : 0;
     if (share > 0) {
       const named = drivers.map((d) => [key(d.name), timing.win.get(key(d.name)), d]).filter(([, w]) => w);
       const refNamed = timing.reference ? named.filter(([, , d]) => timing.reference(d)) : named;
-      const scale = standardize((refNamed.length >= 5 ? refNamed : named).map(([, w]) => w.theta), 0.05);
+      const ref = refNamed.length >= 5 ? refNamed : named;
+      let scale = standardize(ref.map(([, w]) => w.theta), 0.05);
+      // Tournaments (timing.winMatch): win strength takes the points part's own mean and spread over the same drivers.
+      // The points part shrinks few-game drivers after putting them on the scale, win strength before, so on the plain
+      // scale its spread is far wider (title winners 98-108) and a 50% share would count for much more than half.
+      const both = timing.winMatch ? ref.map(([name, w]) => [w.theta, rows.get(name)]).filter(([, r]) => r?.ovr != null) : [];
+      if (both.length >= 5) {
+        const t = both.map(([x]) => x), p = both.map(([, r]) => r.startingOvr + (r.adjustment ?? 0));
+        const sd = (v) => { const m = mean(v); return Math.sqrt(mean(v.map((x) => (x - m) ** 2))); };
+        const mt = mean(t), st = Math.max(sd(t), 1e-6), mp = mean(p), sp = sd(p);
+        scale = (x) => mp + (x - mt) * sp / st;
+      }
       for (const [name, w] of named) {
         const row = rows.get(name);
         row.winOvr = round(scale(w.theta));
@@ -1048,7 +1068,7 @@
   const api = { VERSION, MODES, rankedModeWeights, MISSING_KEEP, MODE_PULL, BORROW, LOW_TARGET, AGE_PENALTY, AGE_CAP, ageAdjustment, rankedWeight, TOURNAMENT_PRIOR, TOURNAMENT_PULL, tournamentShare, RANKED_HALF_LIFE, TOURNAMENT_HALF_LIFE, TOURNAMENT_RECENT, RANKED_WINDOW,
     PART_PULL, FEED_PULL, RESULT_PULL, CLIP, MODE_MIN_GAMES, modeGames, OVERALL_MIN_GAMES, TOURNAMENT_MIN_GAMES, scoredGames, recentWindows, scoringOverall,
     actionShares, inactiveSplit, actionWeights, observed, validScore, completeGame, archiveGame, feedGame, fillScore, attachFeedStats, likelyRanked, REMATCH_MINUTES, robotId, scoreRows, scoringModel,
-    feedingModel, rateMode, applyRanked, carriedDrivers, discoveredDrivers, DISCOVER_GAMES, gamesInHand, peopleFromGames, handRecords, weeklyUpsets, UPSET_LOGIT, dropStaleRenames, aliasMap, WIN_WEIGHT, EXPECT_SHARP, sharpen, XDEF_RHO, XDEF_PULL, ELITE_DEF, eliteInactive,
+    feedingModel, rateMode, applyRanked, carriedDrivers, discoveredDrivers, DISCOVER_GAMES, gamesInHand, peopleFromGames, handRecords, weeklyUpsets, UPSET_LOGIT, dropStaleRenames, aliasMap, WIN_WEIGHT, TOURNAMENT_WIN_WEIGHT, winStrength, EXPECT_SHARP, sharpen, XDEF_RHO, XDEF_PULL, ELITE_DEF, eliteInactive,
     rankPositions, rankedOverall, modeCounts, playedLevel, overall, tournamentBlend, archivedScale, weighted, round, recency };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else globalThis.FP_OVR = api;
