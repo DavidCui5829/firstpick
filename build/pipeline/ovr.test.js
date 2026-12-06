@@ -1029,8 +1029,8 @@ test('model 42: tournament OVR scores every tournament day, newer ones counting 
   assert.deepEqual([...days].sort().reverse().slice(0, OVR.TOURNAMENT_RECENT).length, 4);
 });
 
-test('model 43: tournament OVR is half win strength, on the points part\'s own scale', () => {
-  assert.equal(OVR.TOURNAMENT_WIN_WEIGHT, 0.5);
+test('model 43: tournament OVR mixes in win strength (35% since model 44), on the points part\'s own scale', () => {
+  assert.equal(OVR.TOURNAMENT_WIN_WEIGHT, 0.35);
   const names = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'], others = names.slice(1);
   // A scores the least but wins every game, with a different partner each time; the others split their games evenly
   const drivers = names.map((name, i) => ({ name, ref: true, actions: { points: { avg: 400 + 20 * i, n: 20 } } }));

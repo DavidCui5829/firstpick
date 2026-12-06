@@ -43,7 +43,8 @@
   // weight halving every 21 days, like ranked games, instead of the latest 3 at 7 days (TOURNAMENT_HALF_LIFE, TOURNAMENT_RECENT).
   // 43 (the owner: a driver with 2 events and 0 titles "cannot be ... better than people who have won"): Tournament OVR is
   // half win strength, who wins tournament games against those opponents with those partners (TOURNAMENT_WIN_WEIGHT).
-  const VERSION = 43;
+  // 44 (the owner: "do like 35% titles the rest pts"): the win-strength share of Tournament OVR is 35%, points 65%.
+  const VERSION = 44;
   const MODES = [['1v1', 'm1_'], ['2v2', 'm2_'], ['3v3', 'm3_']];
   const rankedModeWeights = { '1v1': 1 / 3, '2v2': 1 / 3, '3v3': 1 / 3 };
   // Ranked share of Overall; tournaments get the rest. 0.70 until model 26, 1 (no tournaments) in models 26-36, 0.70 again
@@ -149,10 +150,10 @@
   // Tournament OVR's share from win strength (model 43): who wins tournament games, quals and playoffs, adjusted for
   // opponents and alliance partners and aged like the points (TOURNAMENT_HALF_LIFE), on the points part's own scale
   // (winMatch in rateMode). 0 in models 17-42 (points only). Lab (Dec 6, same 1,407 games as model 42): log loss
-  // points only 0.6552, 25% 0.6532 (better in 100% of resamples), 50% 0.6533 (77%), 75% 0.6552, 100% 0.6583; right
-  // 61.3% / 60.8% / 60.8% / 60.5% / 60.1%. 50% is the owner's call: as good as 25% for predictions, and title winners
-  // move above drivers like Adwaito1796 (2 events, 0 titles: 85.9 -> 81.8 in the lab; Kaiju_Jones 82.4 -> 86.4).
-  const TOURNAMENT_WIN_WEIGHT = 0.5;
+  // points only 0.6552, 25% 0.6532 (better in 100% of resamples), 35% 0.6529 (93%), 50% 0.6533 (77%), 75% 0.6552, 100% 0.6583; right
+  // 61.3% / 60.8% / 60.8% / 60.5% / 60.1%. 50% in model 43; 35% since model 44 (the owner's call: "35% titles the rest
+  // pts"). Title winners move above drivers like Adwaito1796 (2 events, 0 titles: 85.9 -> 81.8 in the lab at 50%).
+  const TOURNAMENT_WIN_WEIGHT = 0.35;
   // How hard the win-strength fit pulls a driver toward average (as a prior on the logit scale), so few games stay modest
   const WIN_PRIOR = 1;
   // How sharply the expected result of a game follows the gap between the lineups (1: as the scoring fit predicts). Above 1
