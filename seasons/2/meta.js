@@ -1,6 +1,6 @@
 ((window.FP_S = window.FP_S || {})['2'] = window.FP_S['2'] || {}).meta = {
-    "lightAt":  "2026-12-06T03:46:15.188Z",
-    "fullAt":  "2026-12-06T03:46:15.188Z",
+    "lightAt":  "2026-12-06T04:16:20.399Z",
+    "fullAt":  "2026-12-06T04:16:20.399Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -21,8 +21,8 @@
                                       "caseworth_1833",
                                       "BossCamp"
                                   ],
-                       "winOvr":  73.6,
-                       "loseOvr":  94.3,
+                       "winOvr":  73.7,
+                       "loseOvr":  94.4,
                        "chance":  0.003,
                        "score":  [
                                      1335,
@@ -30,7 +30,7 @@
                                  ]
                    },
                    {
-                       "at":  1796354509094,
+                       "at":  1796354509113,
                        "mode":  "2v2",
                        "winners":  [
                                        "Da_Muzzzz",
@@ -41,7 +41,7 @@
                                       "Matt"
                                   ],
                        "winOvr":  68.5,
-                       "loseOvr":  86.4,
+                       "loseOvr":  86.6,
                        "chance":  0.006,
                        "score":  [
                                      1263,
@@ -78,7 +78,7 @@
                                       "caseworth_1833",
                                       "Firebolt13"
                                   ],
-                       "winOvr":  75.4,
+                       "winOvr":  75.5,
                        "loseOvr":  91.1,
                        "chance":  0.011,
                        "score":  [
@@ -97,7 +97,7 @@
                                       "Somebody_1261",
                                       "Vinny1261"
                                   ],
-                       "winOvr":  65.4,
+                       "winOvr":  65.5,
                        "loseOvr":  80.6,
                        "chance":  0.013,
                        "score":  [
@@ -116,8 +116,8 @@
                                       "Chromey1714",
                                       "David"
                                   ],
-                       "winOvr":  78.1,
-                       "loseOvr":  92.6,
+                       "winOvr":  78.2,
+                       "loseOvr":  92.7,
                        "chance":  0.016,
                        "score":  [
                                      1155,
@@ -171,7 +171,7 @@
                                       "ForbiddenWaffle",
                                       "next"
                                   ],
-                       "winOvr":  72.6,
+                       "winOvr":  72.7,
                        "loseOvr":  84.4,
                        "chance":  0.034,
                        "score":  [
@@ -180,22 +180,20 @@
                                  ]
                    },
                    {
-                       "at":  1796348031262,
-                       "mode":  "2v2",
+                       "at":  1796027984487,
+                       "mode":  "1v1",
                        "winners":  [
-                                       "Boogy23",
-                                       "sema7160"
+                                       "LaundryMachine"
                                    ],
                        "losers":  [
-                                      "Matt",
-                                      "jpg"
+                                      "Jorgeous"
                                   ],
-                       "winOvr":  71.5,
-                       "loseOvr":  83,
-                       "chance":  0.036,
+                       "winOvr":  71.6,
+                       "loseOvr":  89,
+                       "chance":  0.035,
                        "score":  [
-                                     1346,
-                                     1287
+                                     851,
+                                     776
                                  ]
                    }
                ],
@@ -204,8 +202,8 @@
                  "name":  "FRS PRESENTS: SUBZERO SHOWDOWN",
                  "size":  3,
                  "startsAt":  1796515200000,
-                 "at":  1796528775187,
-                 "phase":  "divisions",
+                 "at":  1796530580398,
+                 "phase":  "playoffs",
                  "divisions":  [
                                    {
                                        "id":  "3heSUcc",
