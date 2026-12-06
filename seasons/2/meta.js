@@ -1,6 +1,6 @@
 ((window.FP_S = window.FP_S || {})['2'] = window.FP_S['2'] || {}).meta = {
-    "lightAt":  "2026-12-06T03:11:16.793Z",
-    "fullAt":  "2026-12-06T03:11:16.793Z",
+    "lightAt":  "2026-12-06T03:15:35.367Z",
+    "fullAt":  "2026-12-06T03:15:35.367Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -58,7 +58,7 @@
                                       "dowookie"
                                   ],
                        "winOvr":  60.3,
-                       "loseOvr":  84.3,
+                       "loseOvr":  84.4,
                        "chance":  0.01,
                        "score":  [
                                      856,
@@ -134,7 +134,7 @@
                                       "Chromey1714"
                                   ],
                        "winOvr":  74.1,
-                       "loseOvr":  95.4,
+                       "loseOvr":  95.3,
                        "chance":  0.017,
                        "score":  [
                                      718,
@@ -202,7 +202,7 @@
                  "name":  "FRS PRESENTS: SUBZERO SHOWDOWN",
                  "size":  3,
                  "startsAt":  1796515200000,
-                 "at":  1796526676792,
+                 "at":  1796526935367,
                  "phase":  "divisions",
                  "divisions":  [
                                    {
