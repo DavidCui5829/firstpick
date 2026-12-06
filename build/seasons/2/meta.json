@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-06T19:38:31.798Z",
-    "fullAt":  "2026-12-06T19:38:31.798Z",
+    "lightAt":  "2026-12-06T20:08:30.768Z",
+    "fullAt":  "2026-12-06T20:08:30.768Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -14,15 +14,15 @@
                  ],
     "upsets":  [
                    {
-                       "at":  1796428279004,
+                       "at":  1796428279008,
                        "mode":  "2v2",
                        "winners":  [
                                        "Gl1tch",
                                        "Matthieu_gabriel"
                                    ],
                        "losers":  [
-                                      "caseworth_1833",
-                                      "BossCamp"
+                                      "BossCamp",
+                                      "caseworth_1833"
                                   ],
                        "winOvr":  74.2,
                        "loseOvr":  94.2,
@@ -30,25 +30,6 @@
                        "score":  [
                                      1335,
                                      1322
-                                 ]
-                   },
-                   {
-                       "at":  1795988320500,
-                       "mode":  "2v2",
-                       "winners":  [
-                                       "RyanZ",
-                                       "That1Turnip"
-                                   ],
-                       "losers":  [
-                                      "Adwaito1796",
-                                      "j02h1601"
-                                  ],
-                       "winOvr":  61,
-                       "loseOvr":  80,
-                       "chance":  0.004,
-                       "score":  [
-                                     1423,
-                                     1376
                                  ]
                    },
                    {
@@ -121,8 +102,8 @@
                                       "Catzufatzu",
                                       "SubTomic_1833"
                                   ],
-                       "winOvr":  71.2,
-                       "loseOvr":  85.1,
+                       "winOvr":  71.3,
+                       "loseOvr":  85,
                        "chance":  0.019,
                        "score":  [
                                      1369,
@@ -141,8 +122,8 @@
                                       "Jz4real"
                                   ],
                        "winOvr":  68.2,
-                       "loseOvr":  81.1,
-                       "chance":  0.025,
+                       "loseOvr":  81,
+                       "chance":  0.026,
                        "score":  [
                                      1243,
                                      1203
@@ -199,6 +180,23 @@
                        "score":  [
                                      1223,
                                      1214
+                                 ]
+                   },
+                   {
+                       "at":  1796050560850,
+                       "mode":  "1v1",
+                       "winners":  [
+                                       "Gl1tch"
+                                   ],
+                       "losers":  [
+                                      "NV_"
+                                  ],
+                       "winOvr":  69.1,
+                       "loseOvr":  86.4,
+                       "chance":  0.036,
+                       "score":  [
+                                     883,
+                                     826
                                  ]
                    }
                ],
