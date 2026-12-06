@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-06T04:46:14.335Z",
-    "fullAt":  "2026-12-06T04:46:14.335Z",
+    "lightAt":  "2026-12-06T05:11:21.859Z",
+    "fullAt":  "2026-12-06T05:11:21.859Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -44,7 +44,7 @@
                                       "Matt"
                                   ],
                        "winOvr":  68.6,
-                       "loseOvr":  86.6,
+                       "loseOvr":  86.5,
                        "chance":  0.006,
                        "score":  [
                                      1263,
@@ -61,8 +61,8 @@
                                       "dowookie"
                                   ],
                        "winOvr":  60.3,
-                       "loseOvr":  84.4,
-                       "chance":  0.01,
+                       "loseOvr":  84.8,
+                       "chance":  0.009,
                        "score":  [
                                      856,
                                      842
@@ -81,8 +81,8 @@
                                       "caseworth_1833",
                                       "Firebolt13"
                                   ],
-                       "winOvr":  75.5,
-                       "loseOvr":  91.1,
+                       "winOvr":  75.4,
+                       "loseOvr":  91,
                        "chance":  0.011,
                        "score":  [
                                      1746,
@@ -100,9 +100,9 @@
                                       "Somebody_1261",
                                       "Vinny1261"
                                   ],
-                       "winOvr":  65.6,
-                       "loseOvr":  80.6,
-                       "chance":  0.014,
+                       "winOvr":  65.5,
+                       "loseOvr":  80.5,
+                       "chance":  0.013,
                        "score":  [
                                      1600,
                                      831
@@ -139,8 +139,8 @@
                                       "SubTomic_1833"
                                   ],
                        "winOvr":  72.3,
-                       "loseOvr":  85.4,
-                       "chance":  0.023,
+                       "loseOvr":  85.2,
+                       "chance":  0.024,
                        "score":  [
                                      1369,
                                      1344
@@ -156,30 +156,11 @@
                                       "r4ngerx"
                                   ],
                        "winOvr":  62.7,
-                       "loseOvr":  80.6,
-                       "chance":  0.032,
-                       "score":  [
-                                     697,
-                                     677
-                                 ]
-                   },
-                   {
-                       "at":  1796094400391,
-                       "mode":  "2v2",
-                       "winners":  [
-                                       "Da_Muzzzz",
-                                       "HXL"
-                                   ],
-                       "losers":  [
-                                      "Memsae",
-                                      "Jz4real"
-                                  ],
-                       "winOvr":  68.6,
                        "loseOvr":  80.5,
                        "chance":  0.033,
                        "score":  [
-                                     1243,
-                                     1203
+                                     697,
+                                     677
                                  ]
                    },
                    {
@@ -197,6 +178,23 @@
                        "score":  [
                                      851,
                                      776
+                                 ]
+                   },
+                   {
+                       "at":  1796053215447,
+                       "mode":  "1v1",
+                       "winners":  [
+                                       "Sina_4253"
+                                   ],
+                       "losers":  [
+                                      "SubTomic_1833"
+                                  ],
+                       "winOvr":  67.5,
+                       "loseOvr":  85,
+                       "chance":  0.034,
+                       "score":  [
+                                     849,
+                                     800
                                  ]
                    }
                ],

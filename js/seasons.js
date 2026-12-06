@@ -348,6 +348,13 @@
       return [day, scores];
     }));
   }
-  D.meta = Object.assign({}, last.meta || {}, { lastEvents: parts.flatMap((p) => (p.meta || {}).lastEvents || []) });
+  // The newest 3 official events over every season, newest first: each season lists its own latest 3, so gluing the
+  // lists put a new season's first tournament after the last season's three (Dec 6: "Last 3 official events" showed 4,
+  // with SUBZERO SHOWDOWN last)
+  const seen = new Set();
+  const lastEvents = parts.flatMap((p) => (p.meta || {}).lastEvents || [])
+    .filter((e) => { const k = e.name + '|' + e.date; if (seen.has(k)) return false; seen.add(k); return true; })
+    .sort((a, b) => String(b.date || '').localeCompare(String(a.date || ''))).slice(0, 3);
+  D.meta = Object.assign({}, last.meta || {}, { lastEvents });
   window.FP_DATA = D;
 })();
