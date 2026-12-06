@@ -1374,5 +1374,19 @@ body { background: var(--field); }
 .fp-crossclear { justify-self: start; border: 1px solid rgba(255, 255, 255, .25); border-radius: 999px; padding: 6px 12px; background: none; color: inherit; font: inherit; cursor: pointer; }
 .fp-crossclear[hidden] { display: none; }
 @media (min-width: 1100px) { .fp-crossclear { grid-column: 1 / -1; } }
+/* A narrow division (phones, or two side by side): five columns, the rest in a line under the name, sorted with the
+   menu (no sideways scrolling) */
+.fp-livediv { container-type: inline-size; }
+.fp-lv-sub, .fp-livesort { display: none; }
+@container (max-width: 760px) {
+  .fp-livediv .fp-lv-x { display: none; }
+  .fp-lv-sub { display: block; margin-top: 2px; font-size: 12px; color: var(--muted); white-space: normal; }
+  .fp-livediv .fs-table th, .fp-livediv .fs-table td { padding: 8px 6px; }
+  .fp-livediv .fs-table th { white-space: normal; line-height: 1.2; }
+  .fp-livediv .fp-lv-who { white-space: normal; overflow-wrap: anywhere; width: 100%; }
+  .fp-livesort { display: flex; gap: 8px; align-items: center; margin: 0 0 8px; font-size: 14px; }
+  .fp-livesort select { font: inherit; color: inherit; background: var(--tile); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; }
+}
+
 .fp-sortbtn { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; white-space: nowrap; }
 .fp-sortbtn:hover, .fp-sortbtn:focus-visible { text-decoration: underline; }
