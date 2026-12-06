@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-06T03:15:35.367Z",
-    "fullAt":  "2026-12-06T03:15:35.367Z",
+    "lightAt":  "2026-12-06T03:46:15.188Z",
+    "fullAt":  "2026-12-06T03:46:15.188Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -21,8 +21,8 @@
                                       "caseworth_1833",
                                       "BossCamp"
                                   ],
-                       "winOvr":  73.7,
-                       "loseOvr":  94.4,
+                       "winOvr":  73.6,
+                       "loseOvr":  94.3,
                        "chance":  0.003,
                        "score":  [
                                      1335,
@@ -41,7 +41,7 @@
                                       "Matt"
                                   ],
                        "winOvr":  68.5,
-                       "loseOvr":  86.5,
+                       "loseOvr":  86.4,
                        "chance":  0.006,
                        "score":  [
                                      1263,
@@ -57,8 +57,8 @@
                        "losers":  [
                                       "dowookie"
                                   ],
-                       "winOvr":  60.3,
-                       "loseOvr":  84.4,
+                       "winOvr":  60.2,
+                       "loseOvr":  84.3,
                        "chance":  0.01,
                        "score":  [
                                      856,
@@ -97,9 +97,9 @@
                                       "Somebody_1261",
                                       "Vinny1261"
                                   ],
-                       "winOvr":  65.3,
+                       "winOvr":  65.4,
                        "loseOvr":  80.6,
-                       "chance":  0.012,
+                       "chance":  0.013,
                        "score":  [
                                      1600,
                                      831
@@ -116,29 +116,12 @@
                                       "Chromey1714",
                                       "David"
                                   ],
-                       "winOvr":  78.2,
+                       "winOvr":  78.1,
                        "loseOvr":  92.6,
                        "chance":  0.016,
                        "score":  [
                                      1155,
                                      993
-                                 ]
-                   },
-                   {
-                       "at":  1795923012341,
-                       "mode":  "1v1",
-                       "winners":  [
-                                       "bowlingball"
-                                   ],
-                       "losers":  [
-                                      "Chromey1714"
-                                  ],
-                       "winOvr":  74.1,
-                       "loseOvr":  95.3,
-                       "chance":  0.017,
-                       "score":  [
-                                     718,
-                                     711
                                  ]
                    },
                    {
@@ -188,12 +171,31 @@
                                       "ForbiddenWaffle",
                                       "next"
                                   ],
-                       "winOvr":  72.8,
+                       "winOvr":  72.6,
                        "loseOvr":  84.4,
-                       "chance":  0.035,
+                       "chance":  0.034,
                        "score":  [
                                      1223,
                                      1214
+                                 ]
+                   },
+                   {
+                       "at":  1796348031262,
+                       "mode":  "2v2",
+                       "winners":  [
+                                       "Boogy23",
+                                       "sema7160"
+                                   ],
+                       "losers":  [
+                                      "Matt",
+                                      "jpg"
+                                  ],
+                       "winOvr":  71.5,
+                       "loseOvr":  83,
+                       "chance":  0.036,
+                       "score":  [
+                                     1346,
+                                     1287
                                  ]
                    }
                ],
@@ -202,7 +204,7 @@
                  "name":  "FRS PRESENTS: SUBZERO SHOWDOWN",
                  "size":  3,
                  "startsAt":  1796515200000,
-                 "at":  1796526935367,
+                 "at":  1796528775187,
                  "phase":  "divisions",
                  "divisions":  [
                                    {
