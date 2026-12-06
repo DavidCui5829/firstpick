@@ -22,9 +22,15 @@ async function readLive() {
   const list = (await get('/events')).events || [];
   const now = Date.now();
   soon = list.some((x) => x.official && x.game === 'rebuilt' && !['done', 'cancelled'].includes(x.status) && x.startsAt && x.startsAt > now && x.startsAt <= now + SOON * 60e3);
-  for (const e of list.filter((x) => x.official && x.game === 'rebuilt' && !['done', 'cancelled'].includes(x.status) && x.startsAt && x.startsAt <= now + 15 * 60e3).sort((x, y) => y.startsAt - x.startsAt)) {
+  for (const e of list.filter((x) => x.official && x.game === 'rebuilt' && !['done', 'cancelled'].includes(x.status) && x.startsAt && (x.status === 'checkin' || x.startsAt <= now + SOON * 60e3)).sort((x, y) => y.startsAt - x.startsAt)) {
     const d = (await get('/events/' + encodeURIComponent(e.id))).event;
-    if (!d || !d.started || d.ended) continue;
+    if (!d || d.ended) continue;
+    // Before it starts (check-in): everyone signed up, as one list, until FRSim makes the divisions
+    if (!d.started) {
+      const drivers = [];
+      for (const t of d.teams || []) for (const m of t.members || []) if (m && !m.bot && m.name) drivers.push({ name: m.name, rank: null, played: 0, wins: 0, losses: 0, ties: 0, avgScore: null, avgOwn: null, checkedIn: !!t.checkedIn });
+      return { id: e.id, name: e.name, size: e.size || 3, startsAt: e.startsAt, at: Date.now(), phase: 'signup', status: d.status || e.status, divisions: [{ id: e.id, name: 'Signed up', phase: 'signup', round: null, rounds: null, drivers }] };
+    }
     const divs = (d.divisions || []).length ? d.divisions : [{ id: e.id }], divisions = [];
     for (const dv of divs) {
       const x = dv.id === e.id ? d : (await get('/events/' + encodeURIComponent(dv.id)).catch(() => ({}))).event;

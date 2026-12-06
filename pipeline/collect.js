@@ -176,8 +176,15 @@ window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [
     // with their current OVR and moves them a little by how they are playing (FS.liveRank). FRSim doesn't let other
     // sites read events from the browser, so this updates with each collection (every 30 minutes on the live site).
     let live = null;
-    for (const e of list.filter((x) => x.official && x.game === 'rebuilt' && !['done', 'cancelled'].includes(x.status) && x.startsAt && x.startsAt <= Date.now() + 15 * 60e3).sort((x, y) => y.startsAt - x.startsAt)) {
-      const d = await getEv(e.id).catch(() => null); if (!d || !d.started || d.ended) continue;
+    for (const e of list.filter((x) => x.official && x.game === 'rebuilt' && !['done', 'cancelled'].includes(x.status) && x.startsAt && (x.status === 'checkin' || x.startsAt <= Date.now() + 30 * 60e3)).sort((x, y) => y.startsAt - x.startsAt)) {
+      const d = await getEv(e.id).catch(() => null); if (!d || d.ended) continue;
+      // Before it starts (check-in): everyone signed up, as one list, until FRSim makes the divisions (as live.mjs)
+      if (!d.started) {
+        const drivers = [];
+        for (const t of d.teams || []) for (const m of t.members || []) if (m && !m.bot && m.name) drivers.push({ name: m.name, rank: null, played: 0, wins: 0, losses: 0, ties: 0, avgScore: null, avgOwn: null, checkedIn: !!t.checkedIn });
+        live = { id: e.id, name: e.name, size: e.size || 3, startsAt: e.startsAt, at: Date.now(), phase: 'signup', status: d.status || e.status, divisions: [{ id: e.id, name: 'Signed up', phase: 'signup', round: null, rounds: null, drivers }] };
+        break;
+      }
       const divs = (d.divisions || []).length ? d.divisions : [{ id: e.id }], divisions = [];
       const r1 = (x) => (Number.isFinite(x) ? Math.round(x) : null);
       for (const dv of divs) {

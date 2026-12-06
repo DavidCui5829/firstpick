@@ -2578,7 +2578,7 @@ FS.liveEvent = () => {
 FS.liveFetch = async () => {
   try {
     const r = await fetch(FS.LIVE_URL + '?t=' + Math.floor(Date.now() / 60e3), { cache: 'no-store' });
-    if (r.ok) { const j = await r.json(); const was = FS.liveData && FS.liveData.at; FS.liveData = (j && j.live) || null; if ((FS.liveData && FS.liveData.at) !== was) { FS.liveMark(); FS.drawIfSeen('live'); } }
+    if (r.ok) { const j = await r.json(); const was = FS.liveData && FS.liveData.at; FS.liveData = (j && j.live) || null; if ((FS.liveData && FS.liveData.at) !== was) { FS.liveMark(); FS.drawIfSeen('live'); FS.drawIfSeen('home-live'); } }
   } catch (e) { /* no network or no file yet: the collection's copy still counts */ }
   setTimeout(FS.liveFetch, FS.liveEvent() ? 120e3 : 600e3);
 };
@@ -2598,6 +2598,20 @@ FS.liveRank = (div, size) => {
   return rows.sort((a, b) => b.live - a.live || (a.rank ?? 999) - (b.rank ?? 999) || a.name.localeCompare(b.name));
 };
 FS.liveMark = () => { const on = !!FS.liveEvent(); document.querySelectorAll('.fp-livebtn').forEach((b) => { b.hidden = !on; }); if (on) FS.thumbs(); };
+// Home: a card at the top while a tournament is on, with the top drivers so far and a link to the Live view
+dash.draw('home-live', (el) => {
+  const L = FS.liveEvent(); el.hidden = !L; el.textContent = ''; if (!L) return;
+  const size = L.size || 3, all = L.divisions.flatMap((d) => FS.liveRank(d, size)).sort((a, b) => b.live - a.live).slice(0, 3);
+  const dot = document.createElement('i'); dot.setAttribute('aria-hidden', 'true');
+  const t = document.createElement('div'); t.className = 'fp-hl-text';
+  const h = document.createElement('strong'); h.textContent = 'Live now: ' + L.name;
+  const p = document.createElement('span');
+  p.textContent = (L.phase === 'signup' ? L.divisions[0].drivers.length + ' drivers signed up. ' : L.divisions.length + (L.divisions.length === 1 ? ' division. ' : ' divisions. ')) + (L.phase === 'signup' ? 'Top by OVR: ' : 'Top so far: ') + all.map((r) => (r.p ? r.p.player : r.name)).join(', ') + '.';
+  t.append(h, p);
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'fp-hl-go'; b.textContent = L.phase === 'signup' ? 'See who signed up' : 'See each division';
+  b.addEventListener('click', () => FS.show('live'));
+  el.append(dot, t, b);
+});
 dash.draw('live', (el) => {
   FS.liveMark();
   el.classList.remove('dash-skeleton'); el.textContent = '';
@@ -2609,25 +2623,31 @@ dash.draw('live', (el) => {
   }
   const size = L.size || 3, at = new Date(L.at);
   if (title) title.textContent = L.name;
-  if (note) note.textContent = 'Live OVR: each driver\'s ' + size + 'v' + size + ' OVR, moved a little (up to about 2) by how they play here. Updated ' + at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + ', about every 2 minutes.';
+  const signup = L.phase === 'signup';
+  if (note) note.textContent = (signup ? 'Everyone signed up, ranked by ' + size + 'v' + size + ' OVR. Once matches start, each division gets its own list and play here moves drivers a little.'
+    : 'Live OVR: each driver\'s ' + size + 'v' + size + ' OVR, moved a little (up to about 2) by how they play here.') +
+    ' Updated ' + at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '. This page updates by itself about every 2 minutes, no need to reload.';
   for (const div of L.divisions) {
     const box = document.createElement('section'); box.className = 'fs-head fp-livediv';
     const h = document.createElement('h3'); h.textContent = div.name || 'Division';
     const st = document.createElement('span'); st.className = 'fs-muted';
-    st.textContent = div.phase === 'playoffs' ? 'Playoffs' : div.round ? 'Qualification ' + div.round + ' of ' + (div.rounds || '?') : div.phase === 'selection' ? 'Alliance selection' : 'Starting';
+    const ins = div.drivers.filter((d) => d.checkedIn).length;
+    st.textContent = div.phase === 'signup' ? div.drivers.length + ' drivers · ' + ins + ' checked in' : div.phase === 'playoffs' ? 'Playoffs' : div.round ? 'Qualification ' + div.round + ' of ' + (div.rounds || '?') : div.phase === 'selection' ? 'Alliance selection' : 'Starting';
     h.append(' ', st); box.append(h);
     const rows = FS.liveRank(div, size);
     if (!rows.length) { const e = document.createElement('p'); e.className = 'fs-muted'; e.textContent = 'No drivers listed yet.'; box.append(e); el.append(box); continue; }
     const wrap = document.createElement('div'); wrap.className = 'fs-scroll';
     const t = document.createElement('table'); t.className = 'fs-table';
     const head = document.createElement('tr');
-    for (const [label, n] of [['#', 1], ['Driver', 0], ['Live OVR', 1], ['OVR', 1], ['Here', 1], ['Record', 1], ['Own pts', 1], ['Qual rank', 1]]) { const th = document.createElement('th'); th.textContent = label; if (n) th.className = 'n'; head.append(th); }
+    const pre = div.phase === 'signup';
+    for (const [label, n] of pre ? [['#', 1], ['Driver', 0], ['OVR', 1], ['Checked in', 1]] : [['#', 1], ['Driver', 0], ['Live OVR', 1], ['OVR', 1], ['Here', 1], ['Record', 1], ['Own pts', 1], ['Qual rank', 1]]) { const th = document.createElement('th'); th.textContent = label; if (n) th.className = 'n'; head.append(th); }
     const thead = document.createElement('thead'); thead.append(head); const tb = document.createElement('tbody');
     rows.forEach((r, i) => {
       const tr = document.createElement('tr'); if (r.p && r.p.player === FS.me) tr.classList.add('me');
       const td = (v, n) => { const c = document.createElement('td'); if (v instanceof Node) c.append(v); else c.textContent = v == null || v === '' ? '—' : v; if (n) c.className = 'n'; tr.append(c); return c; };
       td(i + 1, 1);
       if (r.p) { const b = document.createElement('button'); b.type = 'button'; b.className = 'fp-linkbtn'; b.textContent = r.p.player; b.addEventListener('click', () => FS.openInRankings(r.p.player)); td(b); } else td(r.name);
+      if (pre) { const o = td(r.base == null ? 'new' : r.base, 1); if (r.base != null) { o.style.color = FS.tierText(r.base); o.style.fontWeight = '700'; } td(r.checkedIn ? '✓' : '—', 1); tb.append(tr); return; }
       const lv = td(r.live.toFixed(1), 1); lv.style.color = FS.tierText(r.live); lv.style.fontWeight = '700';
       td(r.base == null ? 'new' : r.base, 1);
       td(r.played ? (r.adj > 0 ? '+' : '') + r.adj.toFixed(1) : '—', 1);
