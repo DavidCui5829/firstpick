@@ -238,18 +238,27 @@
         const rating = ratingOf ? ratingOf(name, mode) : null;
         return { name, playsRanked: OVR.observed(rating), actions };
       });
+      // Model 43: part of the OVR is win strength, who wins qualification and playoff games against those opponents with
+      // those partners (a Bradley-Terry fit, aged like the points), so winning tournaments counts and not only scoring
+      const winShare = OVR.TOURNAMENT_WIN_WEIGHT ?? 0;
+      const win = winShare > 0 ? OVR.winStrength(bucket.games, mode, null, (g) => OVR.recency(g.at, clock, halfLife)) : null;
       const rows = OVR.rateMode(mode, drivers, bucket.games, {
         asOf: clock, halfLife, expected: model ? (g) => model.winChance(g) : null,
-        reference: (d) => d.playsRanked
+        reference: (d) => d.playsRanked, win, winShare, winMatch: true
       });
       for (const [key, row] of rows) {
         if (row.ovr == null) continue;
         if (!byDriver.has(key)) byDriver.set(key, []);
-        byDriver.get(key).push({ ...row, recencyWeight: row.weight, weight: OVR.rankedModeWeights[mode] });
+        byDriver.get(key).push({ ...row, recencyWeight: row.weight, weight: OVR.rankedModeWeights[mode],
+          pointsOvr: row.startingOvr + (row.adjustment ?? 0) });
       }
     }
+    const part = (rows, field) => { const have = rows.filter((r) => Number.isFinite(r[field])); return have.length ? OVR.round(OVR.weighted(have.map((r) => [r[field], r.weight]))) : null; };
     const ratings = new Map([...byDriver].map(([key, rows]) => [key, {
       ovr: OVR.round(OVR.weighted(rows.map((r) => [r.ovr, r.weight]))),
+      // The two parts: points added and stopped (with the result adjustment), and win strength
+      ovrPoints: part(rows, 'pointsOvr'),
+      ovrWins: part(rows, 'winOvr'),
       ovrGames: sum(rows.map((r) => r.games)),
       ovrScoringGames: sum(rows.map((r) => r.actions.points?.n || 0)),
       // Games weighted by recency (a game 21 days before the latest tournament counts half): how much recent tournament
