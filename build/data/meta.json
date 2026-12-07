@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-07T13:05:20.303Z",
-    "fullAt":  "2026-12-07T13:05:20.303Z",
+    "lightAt":  "2026-12-07T13:35:27.119Z",
+    "fullAt":  "2026-12-07T13:35:27.119Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -176,16 +176,16 @@
                        "losers":  [
                                       "Chromey1714"
                                   ],
-                       "winOvr":  76.7,
+                       "winOvr":  76.8,
                        "loseOvr":  94.9,
-                       "chance":  0.03,
+                       "chance":  0.031,
                        "score":  [
                                      591,
                                      567
                                  ]
                    },
                    {
-                       "at":  1796109444592,
+                       "at":  1796109444588,
                        "mode":  "1v1",
                        "winners":  [
                                        "yoshiboy"
