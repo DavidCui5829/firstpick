@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-07T10:35:14.507Z",
-    "fullAt":  "2026-12-07T10:35:14.507Z",
+    "lightAt":  "2026-12-07T11:05:11.205Z",
+    "fullAt":  "2026-12-07T11:05:11.205Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -25,7 +25,7 @@
                                       "BossCamp"
                                   ],
                        "winOvr":  74.8,
-                       "loseOvr":  94,
+                       "loseOvr":  94.1,
                        "chance":  0.004,
                        "score":  [
                                      1335,
@@ -33,7 +33,7 @@
                                  ]
                    },
                    {
-                       "at":  1796354509094,
+                       "at":  1796354509113,
                        "mode":  "2v2",
                        "winners":  [
                                        "Da_Muzzzz",
@@ -83,7 +83,7 @@
                                       "Chromey1714",
                                       "Burgers"
                                   ],
-                       "winOvr":  75.9,
+                       "winOvr":  75.8,
                        "loseOvr":  91.9,
                        "chance":  0.01,
                        "score":  [
@@ -123,7 +123,7 @@
                                       "Catzufatzu",
                                       "SubTomic_1833"
                                   ],
-                       "winOvr":  70.4,
+                       "winOvr":  70.3,
                        "loseOvr":  84.6,
                        "chance":  0.017,
                        "score":  [
@@ -177,8 +177,8 @@
                                       "Chromey1714"
                                   ],
                        "winOvr":  76.7,
-                       "loseOvr":  94.8,
-                       "chance":  0.031,
+                       "loseOvr":  94.9,
+                       "chance":  0.03,
                        "score":  [
                                      591,
                                      567
@@ -193,7 +193,7 @@
                        "losers":  [
                                       "elixtion"
                                   ],
-                       "winOvr":  64.6,
+                       "winOvr":  64.7,
                        "loseOvr":  82.4,
                        "chance":  0.033,
                        "score":  [
