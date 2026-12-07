@@ -1991,5 +1991,6 @@
 {"id":"ac602bf80da72ac3","at":1796640562299,"m":"1v1","r":"win","s":[831,725],"a":["rickety"],"b":["Gl1tch"],"ra":[6329],"rb":[6329],"mvp":"rickety"},
 {"id":"734ffa41f00b0c37","at":1796640940393,"m":"1v1","r":"win","s":[1010,861],"a":["rickety"],"b":["hou_lun"],"ra":[254],"rb":[254],"mvp":"rickety"},
 {"id":"4dbb38850f98b94a","at":1796641206854,"m":"1v1","r":"win","s":[1021,936],"a":["Gl1tch"],"b":["hou_lun"],"ra":[1678],"rb":[1678],"mvp":"Gl1tch"},
-{"id":"de8ccf224a0a72a7","at":1796642103891,"m":"1v1","r":"win","s":[847,294],"a":["rickety"],"b":["serhazilla"],"ra":[1690],"rb":[1690],"mvp":"rickety"}
+{"id":"de8ccf224a0a72a7","at":1796642103891,"m":"1v1","r":"win","s":[847,294],"a":["rickety"],"b":["serhazilla"],"ra":[1690],"rb":[1690],"mvp":"rickety"},
+{"id":"1c985cf569e996d6","at":1796643379330,"m":"1v1","r":"win","s":[804,738],"a":["Marginofsafety"],"b":["Gl1tch"],"ra":[2056],"rb":[2056],"mvp":"Marginofsafety"}
 ]
