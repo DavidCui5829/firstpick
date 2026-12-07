@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-07T08:09:34.002Z",
-    "fullAt":  "2026-12-07T08:09:34.002Z",
+    "lightAt":  "2026-12-07T11:09:32.839Z",
+    "fullAt":  "2026-12-07T11:09:32.839Z",
     "lightEveryMinutes":  180,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -24,7 +24,7 @@
                                       "caseworth_1833",
                                       "BossCamp"
                                   ],
-                       "winOvr":  75.5,
+                       "winOvr":  75.4,
                        "loseOvr":  91.3,
                        "chance":  0.011,
                        "score":  [
@@ -33,7 +33,7 @@
                                  ]
                    },
                    {
-                       "at":  1796354509094,
+                       "at":  1796354509113,
                        "mode":  "2v2",
                        "winners":  [
                                        "Da_Muzzzz",
@@ -44,8 +44,8 @@
                                       "Matt"
                                   ],
                        "winOvr":  68.9,
-                       "loseOvr":  84.1,
-                       "chance":  0.013,
+                       "loseOvr":  84.2,
+                       "chance":  0.012,
                        "score":  [
                                      1263,
                                      1218
@@ -83,7 +83,7 @@
                                       "Chromey1714",
                                       "Burgers"
                                   ],
-                       "winOvr":  76,
+                       "winOvr":  75.9,
                        "loseOvr":  89.9,
                        "chance":  0.018,
                        "score":  [
@@ -168,7 +168,7 @@
                                  ]
                    },
                    {
-                       "at":  1796109444592,
+                       "at":  1796109444588,
                        "mode":  "1v1",
                        "winners":  [
                                        "yoshiboy"
@@ -194,7 +194,7 @@
                                       "Chromey1714"
                                   ],
                        "winOvr":  76.9,
-                       "loseOvr":  94.1,
+                       "loseOvr":  94.2,
                        "chance":  0.036,
                        "score":  [
                                      591,
