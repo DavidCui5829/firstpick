@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-07T07:34:26.510Z",
-    "fullAt":  "2026-12-07T07:34:26.510Z",
+    "lightAt":  "2026-12-07T08:04:23.976Z",
+    "fullAt":  "2026-12-07T08:04:23.976Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -176,29 +176,29 @@
                        "losers":  [
                                       "Chromey1714"
                                   ],
-                       "winOvr":  76.7,
+                       "winOvr":  76.8,
                        "loseOvr":  94.9,
-                       "chance":  0.03,
+                       "chance":  0.031,
                        "score":  [
                                      591,
                                      567
                                  ]
                    },
                    {
-                       "at":  1796053215447,
+                       "at":  1796109444588,
                        "mode":  "1v1",
                        "winners":  [
-                                       "Sina_4253"
+                                       "yoshiboy"
                                    ],
                        "losers":  [
-                                      "SubTomic_1833"
+                                      "elixtion"
                                   ],
-                       "winOvr":  66.6,
-                       "loseOvr":  84.1,
-                       "chance":  0.034,
+                       "winOvr":  64.7,
+                       "loseOvr":  82.4,
+                       "chance":  0.033,
                        "score":  [
-                                     849,
-                                     800
+                                     628,
+                                     601
                                  ]
                    }
                ],
