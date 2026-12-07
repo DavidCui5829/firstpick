@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-07T10:05:14.406Z",
-    "fullAt":  "2026-12-07T10:05:14.406Z",
+    "lightAt":  "2026-12-07T10:35:14.507Z",
+    "fullAt":  "2026-12-07T10:35:14.507Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -193,7 +193,7 @@
                        "losers":  [
                                       "elixtion"
                                   ],
-                       "winOvr":  64.7,
+                       "winOvr":  64.6,
                        "loseOvr":  82.4,
                        "chance":  0.033,
                        "score":  [
