@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-07T15:36:13.231Z",
-    "fullAt":  "2026-12-07T15:36:13.231Z",
+    "lightAt":  "2026-12-07T16:06:17.043Z",
+    "fullAt":  "2026-12-07T16:06:17.043Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -25,7 +25,7 @@
                                       "BossCamp"
                                   ],
                        "winOvr":  74.9,
-                       "loseOvr":  94.1,
+                       "loseOvr":  94,
                        "chance":  0.004,
                        "score":  [
                                      1335,
@@ -83,8 +83,8 @@
                                       "Chromey1714",
                                       "Burgers"
                                   ],
-                       "winOvr":  75.9,
-                       "loseOvr":  92,
+                       "winOvr":  75.8,
+                       "loseOvr":  91.9,
                        "chance":  0.01,
                        "score":  [
                                      1448,
@@ -151,23 +151,6 @@
                                  ]
                    },
                    {
-                       "at":  1796355782540,
-                       "mode":  "1v1",
-                       "winners":  [
-                                       "RuudraPatel"
-                                   ],
-                       "losers":  [
-                                      "r4ngerx"
-                                  ],
-                       "winOvr":  61.5,
-                       "loseOvr":  80,
-                       "chance":  0.029,
-                       "score":  [
-                                     697,
-                                     677
-                                 ]
-                   },
-                   {
                        "at":  1796584881037,
                        "mode":  "1v1",
                        "winners":  [
@@ -199,6 +182,23 @@
                        "score":  [
                                      628,
                                      601
+                                 ]
+                   },
+                   {
+                       "at":  1796097143311,
+                       "mode":  "1v1",
+                       "winners":  [
+                                       "Chipotle"
+                                   ],
+                       "losers":  [
+                                      "Cube422"
+                                  ],
+                       "winOvr":  67.4,
+                       "loseOvr":  84.9,
+                       "chance":  0.034,
+                       "score":  [
+                                     844,
+                                     812
                                  ]
                    }
                ],
