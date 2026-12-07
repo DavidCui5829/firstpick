@@ -44,7 +44,9 @@
   // 43 (the owner: a driver with 2 events and 0 titles "cannot be ... better than people who have won"): Tournament OVR is
   // half win strength, who wins tournament games against those opponents with those partners (TOURNAMENT_WIN_WEIGHT).
   // 44 (the owner: "do like 35% titles the rest pts"): the win-strength share of Tournament OVR is 35%, points 65%.
-  const VERSION = 44;
+  // 45 (David: "are we over inflating win strength", "try 15%"): ranked win strength is 15% of the 2v2 and 3v3 Mode OVR
+  // and sits on the same scale as the rest of it (winMatch), like tournaments.
+  const VERSION = 45;
   const MODES = [['1v1', 'm1_'], ['2v2', 'm2_'], ['3v3', 'm3_']];
   const rankedModeWeights = { '1v1': 1 / 3, '2v2': 1 / 3, '3v3': 1 / 3 };
   // Ranked share of Overall; tournaments get the rest. 0.70 until model 26, 1 (no tournaments) in models 26-36, 0.70 again
@@ -141,12 +143,15 @@
   };
   // Win strength (team modes only, model 21): who wins, adjusted for opponents and teammates. Each driver gets one strength,
   // a team's is its drivers' average, and the gap sets the chance of winning (Bradley-Terry), fit over the games in the
-  // drivers' windows. It is put on the OVR scale (75 average, 10 one spread) and mixed into the mode's OVR with this weight.
+  // drivers' windows. It is put on the scale of the mode's action part (scoring + defense + results; winMatch, model 45;
+  // until then 75 average, 10 one spread, which put top winners at 95-129) and mixed into the mode's OVR with this weight.
   // 1v1 keeps its result adjustment alone: there the opponent is the only other driver, which that adjustment already uses.
-  // 0.15 in models 23-36, off in model 37 (it tied on every test). 0.25 since model 38 (the owner: David shouldn't be #1;
-  // the owner chose more than 15%). Holdout (10 days) error 0.5691 -> 0.5696, team right 77.3% -> 77.2% (15%: 0.5693,
-  // 78.0%; 35%: 0.5703, 76.6%); backtest 15 of 17 for all. At 0 the fit doesn't run.
-  const WIN_WEIGHT = { '1v1': 0, '2v2': 0.25, '3v3': 0.25 };
+  // 0.15 in models 23-36, off in model 37 (it tied on every test). 0.25 in models 38-44 (the owner: David shouldn't be #1;
+  // the owner chose more than 15%). 0.15 since model 45 (David: "are we over inflating win strength ... try 15%"). Holdout
+  // (Dec 6, 10 days, 8,449 team games, scale fit leaving the test day out): team error, old scale 25% 0.5799, 15% 0.5796,
+  // off 0.5803; matched scale 15% 0.5787 (better than old 25% in 98% of day resamples), 25% 0.5778, 35% 0.5772. At 0 the
+  // fit doesn't run.
+  const WIN_WEIGHT = { '1v1': 0, '2v2': 0.15, '3v3': 0.15 };
   // Tournament OVR's share from win strength (model 43): who wins tournament games, quals and playoffs, adjusted for
   // opponents and alliance partners and aged like the points (TOURNAMENT_HALF_LIFE), on the points part's own scale
   // (winMatch in rateMode). 0 in models 17-42 (points only). Lab (Dec 6, same 1,407 games as model 42): log loss
@@ -645,9 +650,10 @@
       const refNamed = timing.reference ? named.filter(([, , d]) => timing.reference(d)) : named;
       const ref = refNamed.length >= 5 ? refNamed : named;
       let scale = standardize(ref.map(([, w]) => w.theta), 0.05);
-      // Tournaments (timing.winMatch): win strength takes the points part's own mean and spread over the same drivers.
-      // The points part shrinks few-game drivers after putting them on the scale, win strength before, so on the plain
-      // scale its spread is far wider (title winners 98-108) and a 50% share would count for much more than half.
+      // timing.winMatch (tournaments since model 43, ranked since model 45): win strength takes the action part's own mean
+      // and spread over the same drivers. The action part shrinks few-game drivers after putting them on the scale, win
+      // strength before, so on the plain scale its spread is far wider (title winners 98-108; ranked 3v3 up to 129) and
+      // a share counts for much more than its size.
       const both = timing.winMatch ? ref.map(([name, w]) => [w.theta, rows.get(name)]).filter(([, r]) => r?.ovr != null) : [];
       if (both.length >= 5) {
         const t = both.map(([x]) => x), p = both.map(([, r]) => r.startingOvr + (r.adjustment ?? 0));
@@ -702,7 +708,7 @@
       return [k, { model, feeding, rated: rateMode(mode, drivers, modeGames, {
         asOf, halfLife: RANKED_HALF_LIFE, windows, reference: (d) => d.ref,
         expected: model ? (g) => sharpen(model.winChance(g)) : null,
-        win: WIN_WEIGHT[mode] > 0 ? winStrength(modeGames, mode, windows, weightOf) : null
+        win: WIN_WEIGHT[mode] > 0 ? winStrength(modeGames, mode, windows, weightOf) : null, winMatch: true
       }) }];
     }));
   }

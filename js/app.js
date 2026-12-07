@@ -498,7 +498,7 @@ FS.parts = (p, k, color) => {
       return box;
     }
     // The parts at their share of the mode OVR: active (scoring) and inactive (defense, which is points prevented, and
-    // feeding, which is passing from FRSim's match feed), and in 2v2 and 3v3 win strength (25% since model 38), which
+    // feeding, which is passing from FRSim's match feed), and in 2v2 and 3v3 win strength (15% since model 45), which
     // takes its share from the other two
     const w = p[k + 'shares'] || {}, ws = FS.modeRankingShares(p, k)[k + 'winOvr'] || 0, keep = 1 - ws;
     const head = document.createElement('div'); head.className = 'fs-part head'; head.setAttribute('aria-hidden', 'true');
@@ -1084,7 +1084,7 @@ FS.setupRankingColumns = () => {
       columns.push([prefix + 'skill', FS.modern ? 'Mode OVR' : 'Archived OVR', 'skill']);
       if (FS.modern) {
         // Exactly what the Mode OVR is built from: active (scoring) and inactive (defense and feeding), each with its
-        // weight for that driver, then the result adjustment (and win strength in 2v2 and 3v3: off in model 37, 25% since model 38)
+        // weight for that driver, then the result adjustment (and win strength in 2v2 and 3v3: off in model 37, 25% in 38-44, 15% since model 45)
         columns.push([prefix + 'pointsScore', 'Active', 'ovr'], [prefix + 'inactiveScore', 'Inactive', 'ovr'],
           [prefix + 'resultAdjustment', 'Results', 'adjustment'], ...(window.FP_OVR.WIN_WEIGHT[mode] ? [[prefix + 'winOvr', 'Win strength', 'ovr']] : []),
           [prefix + 'ageAdjustment', 'Age', 'adjustment'], [prefix + 'borrowAdjustment', 'Other modes', 'adjustment']);
@@ -1905,7 +1905,7 @@ document.addEventListener('click', (e) => {
 
 /* ===== How it works, drawn: each idea is a picture with a short title instead of a paragraph ===== */
 // What a mode OVR is made of: the shares, as recipe bars (60/40 is the owner's spec). Team modes mix in win strength (25%
-// since model 38); with it off every mode has the same recipe, so one row shows it.
+// in models 38-44, 15% since model 45); with it off every mode has the same recipe, so one row shows it.
 dash.draw('howmix', (el) => {
   el.replaceChildren();
   const O = window.FP_OVR, ws = O.WIN_WEIGHT['2v2'] || 0, inNote = O.inactiveSplit('1v1').feeds ? 'defense + feeding' : 'defense';
@@ -2045,7 +2045,7 @@ FS.HELP_LIST = [
   ['Mode stats', 'Average driver', 'Every mode OVR starts at 75, the average top-100 driver. Each step moves it up or down.', []],
   ['Mode stats', 'Capped', 'OVR stays between 40 and 99, so a little was cut off here.', []],
   ['Mode stats', 'Results', 'OVR gained or lost for winning more or less than expected. Beating a stronger side earns more. A few games count little.', ['Result adjustment']],
-  ['Mode stats', 'Win strength', '2v2 and 3v3 only. Who wins, adjusted for teammates and opponents. 75 is average. Winning with a strong teammate counts less. 25% of the mode OVR.', []],
+  ['Mode stats', 'Win strength', '2v2 and 3v3 only. Who wins, adjusted for teammates and opponents. On the same scale as the rest of the mode OVR. Winning with a strong teammate counts less. 15% of the mode OVR.', []],
   ['Mode stats', 'Age', 'OVR lost when your games in this mode are older than usual, or gained when they\'re newer: 0.5 a day, up to 30 days. Players keep improving, so old games say less.', []],
   ['Mode stats', 'Other modes', 'OVR added or taken off to move this mode part way toward your level in the modes you play: 40% in 1v1, 60% in 2v2 and 3v3. Good drivers are good in every mode. Overall doesn\'t use this.', []],
   ['Mode stats', 'This mode alone', 'This mode\'s OVR before your other modes are mixed in.', ['Own mode OVR']],
@@ -2207,7 +2207,7 @@ FS.deepText = () => {
     ],
     'Win strength': [
       ['How it\'s worked out', '2v2 and 3v3 only. One strength number per driver, fit over every game from who won. A team\'s strength is its drivers\' average, so teammates and opponents are taken into account: winning with a strong teammate counts less, winning with weak teammates counts more.'],
-      ['Share', 'It is put on the OVR scale and makes up ' + win + '% of the 2v2 and 3v3 mode OVR. 1v1 doesn\'t use it.'],
+      ['Share', 'It is put on the same scale as the rest of the mode OVR, so a big win streak can\'t outweigh points and defense. It makes up ' + win + '% of the 2v2 and 3v3 mode OVR. 1v1 doesn\'t use it.'],
       ['Why', 'Some drivers win more than their points and defense show: positioning, timing, calls. This catches that.']
     ],
     'Age': [
