@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-07T05:03:22.645Z",
-    "fullAt":  "2026-12-07T05:03:22.645Z",
+    "lightAt":  "2026-12-07T05:33:37.591Z",
+    "fullAt":  "2026-12-07T05:33:37.591Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -33,11 +33,11 @@
                                  ]
                    },
                    {
-                       "at":  1796354509113,
+                       "at":  1796354509119,
                        "mode":  "2v2",
                        "winners":  [
-                                       "Da_Muzzzz",
-                                       "HXL"
+                                       "HXL",
+                                       "Da_Muzzzz"
                                    ],
                        "losers":  [
                                       "NV_",
@@ -83,7 +83,7 @@
                                       "Chromey1714",
                                       "Burgers"
                                   ],
-                       "winOvr":  75.7,
+                       "winOvr":  75.8,
                        "loseOvr":  91.9,
                        "chance":  0.01,
                        "score":  [
@@ -104,8 +104,8 @@
                                       "Firebolt13",
                                       "BossCamp"
                                   ],
-                       "winOvr":  71.5,
-                       "loseOvr":  87.4,
+                       "winOvr":  71.6,
+                       "loseOvr":  87.3,
                        "chance":  0.011,
                        "score":  [
                                      1515,
@@ -160,8 +160,8 @@
                                       "Chromey1714"
                                   ],
                        "winOvr":  76.7,
-                       "loseOvr":  94.9,
-                       "chance":  0.03,
+                       "loseOvr":  94.8,
+                       "chance":  0.031,
                        "score":  [
                                      591,
                                      567
