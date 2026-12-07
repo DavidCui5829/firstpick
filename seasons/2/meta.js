@@ -1,6 +1,6 @@
 ((window.FP_S = window.FP_S || {})['2'] = window.FP_S['2'] || {}).meta = {
-    "lightAt":  "2026-12-07T17:36:21.015Z",
-    "fullAt":  "2026-12-07T17:36:21.015Z",
+    "lightAt":  "2026-12-07T18:06:38.715Z",
+    "fullAt":  "2026-12-07T18:06:38.715Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -33,18 +33,18 @@
                                  ]
                    },
                    {
-                       "at":  1796354509119,
+                       "at":  1796354509094,
                        "mode":  "2v2",
                        "winners":  [
-                                       "HXL",
-                                       "Da_Muzzzz"
+                                       "Da_Muzzzz",
+                                       "HXL"
                                    ],
                        "losers":  [
                                       "NV_",
                                       "Matt"
                                   ],
                        "winOvr":  67.7,
-                       "loseOvr":  85.6,
+                       "loseOvr":  85.7,
                        "chance":  0.006,
                        "score":  [
                                      1263,
@@ -64,8 +64,8 @@
                                       "BossCamp",
                                       "Firebolt13"
                                   ],
-                       "winOvr":  74.7,
-                       "loseOvr":  91.2,
+                       "winOvr":  74.8,
+                       "loseOvr":  91.1,
                        "chance":  0.009,
                        "score":  [
                                      1746,
@@ -83,7 +83,7 @@
                                       "Chromey1714",
                                       "Burgers"
                                   ],
-                       "winOvr":  75.8,
+                       "winOvr":  75.9,
                        "loseOvr":  91.9,
                        "chance":  0.01,
                        "score":  [
@@ -105,8 +105,8 @@
                                       "BossCamp"
                                   ],
                        "winOvr":  71.5,
-                       "loseOvr":  87.5,
-                       "chance":  0.01,
+                       "loseOvr":  87.4,
+                       "chance":  0.011,
                        "score":  [
                                      1515,
                                      1514
@@ -185,20 +185,20 @@
                                  ]
                    },
                    {
-                       "at":  1796109444588,
+                       "at":  1796097143311,
                        "mode":  "1v1",
                        "winners":  [
-                                       "yoshiboy"
+                                       "Chipotle"
                                    ],
                        "losers":  [
-                                      "elixtion"
+                                      "Cube422"
                                   ],
-                       "winOvr":  64.6,
-                       "loseOvr":  82.3,
-                       "chance":  0.033,
+                       "winOvr":  67.4,
+                       "loseOvr":  84.9,
+                       "chance":  0.034,
                        "score":  [
-                                     628,
-                                     601
+                                     844,
+                                     812
                                  ]
                    }
                ],
