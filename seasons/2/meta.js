@@ -1,6 +1,6 @@
 ((window.FP_S = window.FP_S || {})['2'] = window.FP_S['2'] || {}).meta = {
-    "lightAt":  "2026-12-07T09:05:07.530Z",
-    "fullAt":  "2026-12-07T09:05:07.530Z",
+    "lightAt":  "2026-12-07T09:35:11.944Z",
+    "fullAt":  "2026-12-07T09:35:11.944Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -25,7 +25,7 @@
                                       "BossCamp"
                                   ],
                        "winOvr":  74.8,
-                       "loseOvr":  94.1,
+                       "loseOvr":  94,
                        "chance":  0.004,
                        "score":  [
                                      1335,
@@ -43,7 +43,7 @@
                                       "NV_",
                                       "Matt"
                                   ],
-                       "winOvr":  67.7,
+                       "winOvr":  67.6,
                        "loseOvr":  85.6,
                        "chance":  0.006,
                        "score":  [
@@ -83,8 +83,8 @@
                                       "Chromey1714",
                                       "Burgers"
                                   ],
-                       "winOvr":  75.9,
-                       "loseOvr":  91.9,
+                       "winOvr":  75.8,
+                       "loseOvr":  92,
                        "chance":  0.01,
                        "score":  [
                                      1448,
@@ -104,8 +104,8 @@
                                       "Firebolt13",
                                       "BossCamp"
                                   ],
-                       "winOvr":  71.6,
-                       "loseOvr":  87.4,
+                       "winOvr":  71.5,
+                       "loseOvr":  87.3,
                        "chance":  0.011,
                        "score":  [
                                      1515,
@@ -142,7 +142,7 @@
                                       "Memsae",
                                       "Jz4real"
                                   ],
-                       "winOvr":  67.7,
+                       "winOvr":  67.6,
                        "loseOvr":  81.9,
                        "chance":  0.017,
                        "score":  [
@@ -159,7 +159,7 @@
                        "losers":  [
                                       "r4ngerx"
                                   ],
-                       "winOvr":  61.4,
+                       "winOvr":  61.3,
                        "loseOvr":  80,
                        "chance":  0.028,
                        "score":  [
@@ -176,29 +176,29 @@
                        "losers":  [
                                       "Chromey1714"
                                   ],
-                       "winOvr":  76.8,
-                       "loseOvr":  94.9,
-                       "chance":  0.031,
+                       "winOvr":  76.7,
+                       "loseOvr":  95,
+                       "chance":  0.03,
                        "score":  [
                                      591,
                                      567
                                  ]
                    },
                    {
-                       "at":  1796109444588,
+                       "at":  1796053215447,
                        "mode":  "1v1",
                        "winners":  [
-                                       "yoshiboy"
+                                       "Sina_4253"
                                    ],
                        "losers":  [
-                                      "elixtion"
+                                      "SubTomic_1833"
                                   ],
-                       "winOvr":  64.7,
-                       "loseOvr":  82.4,
+                       "winOvr":  66.4,
+                       "loseOvr":  84.1,
                        "chance":  0.033,
                        "score":  [
-                                     628,
-                                     601
+                                     849,
+                                     800
                                  ]
                    }
                ],
