@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-07T17:06:19.295Z",
-    "fullAt":  "2026-12-07T17:06:19.295Z",
+    "lightAt":  "2026-12-07T17:36:21.015Z",
+    "fullAt":  "2026-12-07T17:36:21.015Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -33,18 +33,18 @@
                                  ]
                    },
                    {
-                       "at":  1796354509113,
+                       "at":  1796354509119,
                        "mode":  "2v2",
                        "winners":  [
-                                       "Da_Muzzzz",
-                                       "HXL"
+                                       "HXL",
+                                       "Da_Muzzzz"
                                    ],
                        "losers":  [
                                       "NV_",
                                       "Matt"
                                   ],
                        "winOvr":  67.7,
-                       "loseOvr":  85.7,
+                       "loseOvr":  85.6,
                        "chance":  0.006,
                        "score":  [
                                      1263,
@@ -64,8 +64,8 @@
                                       "BossCamp",
                                       "Firebolt13"
                                   ],
-                       "winOvr":  74.8,
-                       "loseOvr":  91.1,
+                       "winOvr":  74.7,
+                       "loseOvr":  91.2,
                        "chance":  0.009,
                        "score":  [
                                      1746,
@@ -84,7 +84,7 @@
                                       "Burgers"
                                   ],
                        "winOvr":  75.8,
-                       "loseOvr":  92,
+                       "loseOvr":  91.9,
                        "chance":  0.01,
                        "score":  [
                                      1448,
@@ -104,9 +104,9 @@
                                       "Firebolt13",
                                       "BossCamp"
                                   ],
-                       "winOvr":  71.6,
-                       "loseOvr":  87.4,
-                       "chance":  0.011,
+                       "winOvr":  71.5,
+                       "loseOvr":  87.5,
+                       "chance":  0.01,
                        "score":  [
                                      1515,
                                      1514
@@ -123,8 +123,8 @@
                                       "Catzufatzu",
                                       "SubTomic_1833"
                                   ],
-                       "winOvr":  70.4,
-                       "loseOvr":  84.7,
+                       "winOvr":  70.3,
+                       "loseOvr":  84.6,
                        "chance":  0.017,
                        "score":  [
                                      1369,
@@ -176,8 +176,8 @@
                        "losers":  [
                                       "Chromey1714"
                                   ],
-                       "winOvr":  76.8,
-                       "loseOvr":  94.9,
+                       "winOvr":  76.7,
+                       "loseOvr":  94.8,
                        "chance":  0.031,
                        "score":  [
                                      591,
@@ -194,7 +194,7 @@
                                       "elixtion"
                                   ],
                        "winOvr":  64.6,
-                       "loseOvr":  82.4,
+                       "loseOvr":  82.3,
                        "chance":  0.033,
                        "score":  [
                                      628,
