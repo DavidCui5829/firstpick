@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-07T05:33:37.591Z",
-    "fullAt":  "2026-12-07T05:33:37.591Z",
+    "lightAt":  "2026-12-07T06:03:38.817Z",
+    "fullAt":  "2026-12-07T06:03:38.817Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -24,8 +24,8 @@
                                       "caseworth_1833",
                                       "BossCamp"
                                   ],
-                       "winOvr":  74.9,
-                       "loseOvr":  94.1,
+                       "winOvr":  74.8,
+                       "loseOvr":  94,
                        "chance":  0.004,
                        "score":  [
                                      1335,
@@ -33,11 +33,11 @@
                                  ]
                    },
                    {
-                       "at":  1796354509119,
+                       "at":  1796354509094,
                        "mode":  "2v2",
                        "winners":  [
-                                       "HXL",
-                                       "Da_Muzzzz"
+                                       "Da_Muzzzz",
+                                       "HXL"
                                    ],
                        "losers":  [
                                       "NV_",
@@ -84,7 +84,7 @@
                                       "Burgers"
                                   ],
                        "winOvr":  75.8,
-                       "loseOvr":  91.9,
+                       "loseOvr":  92,
                        "chance":  0.01,
                        "score":  [
                                      1448,
@@ -104,7 +104,7 @@
                                       "Firebolt13",
                                       "BossCamp"
                                   ],
-                       "winOvr":  71.6,
+                       "winOvr":  71.5,
                        "loseOvr":  87.3,
                        "chance":  0.011,
                        "score":  [
@@ -123,7 +123,7 @@
                                       "Catzufatzu",
                                       "SubTomic_1833"
                                   ],
-                       "winOvr":  70.5,
+                       "winOvr":  70.4,
                        "loseOvr":  84.6,
                        "chance":  0.017,
                        "score":  [
@@ -176,9 +176,9 @@
                        "losers":  [
                                       "elixtion"
                                   ],
-                       "winOvr":  64.8,
+                       "winOvr":  64.7,
                        "loseOvr":  82.4,
-                       "chance":  0.034,
+                       "chance":  0.033,
                        "score":  [
                                      628,
                                      601
