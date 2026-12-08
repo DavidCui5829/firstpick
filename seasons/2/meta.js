@@ -1,6 +1,6 @@
 ((window.FP_S = window.FP_S || {})['2'] = window.FP_S['2'] || {}).meta = {
-    "lightAt":  "2026-12-08T10:31:33.846Z",
-    "fullAt":  "2026-12-08T10:31:33.846Z",
+    "lightAt":  "2026-12-08T13:43:34.404Z",
+    "fullAt":  "2026-12-08T13:43:34.404Z",
     "lightEveryMinutes":  180,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -24,8 +24,8 @@
                                       "caseworth_1833",
                                       "BossCamp"
                                   ],
-                       "winOvr":  75.6,
-                       "loseOvr":  91.5,
+                       "winOvr":  75.5,
+                       "loseOvr":  91.4,
                        "chance":  0.011,
                        "score":  [
                                      1335,
@@ -64,9 +64,9 @@
                                       "Firebolt13",
                                       "BossCamp"
                                   ],
-                       "winOvr":  70.9,
+                       "winOvr":  71,
                        "loseOvr":  85.7,
-                       "chance":  0.014,
+                       "chance":  0.015,
                        "score":  [
                                      1515,
                                      1514
@@ -86,7 +86,7 @@
                                       "Firebolt13"
                                   ],
                        "winOvr":  74.5,
-                       "loseOvr":  88.7,
+                       "loseOvr":  88.8,
                        "chance":  0.017,
                        "score":  [
                                      1746,
@@ -105,7 +105,7 @@
                                       "Burgers"
                                   ],
                        "winOvr":  75.6,
-                       "loseOvr":  89.4,
+                       "loseOvr":  89.5,
                        "chance":  0.019,
                        "score":  [
                                      1448,
@@ -174,9 +174,9 @@
                        "losers":  [
                                       "Jorgeous"
                                   ],
-                       "winOvr":  72.7,
+                       "winOvr":  72.8,
                        "loseOvr":  86.8,
-                       "chance":  0.064,
+                       "chance":  0.065,
                        "score":  [
                                      877,
                                      827
