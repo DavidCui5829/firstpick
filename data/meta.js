@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-08T04:56:09.036Z",
-    "fullAt":  "2026-12-08T04:56:09.036Z",
+    "lightAt":  "2026-12-08T05:25:37.947Z",
+    "fullAt":  "2026-12-08T05:25:37.947Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -25,7 +25,7 @@
                                       "BossCamp"
                                   ],
                        "winOvr":  75.6,
-                       "loseOvr":  91.4,
+                       "loseOvr":  91.5,
                        "chance":  0.011,
                        "score":  [
                                      1335,
@@ -33,7 +33,7 @@
                                  ]
                    },
                    {
-                       "at":  1796354509094,
+                       "at":  1796354509113,
                        "mode":  "2v2",
                        "winners":  [
                                        "Da_Muzzzz",
@@ -43,9 +43,9 @@
                                       "NV_",
                                       "Matt"
                                   ],
-                       "winOvr":  68.7,
+                       "winOvr":  68.6,
                        "loseOvr":  83.9,
-                       "chance":  0.013,
+                       "chance":  0.012,
                        "score":  [
                                      1263,
                                      1218
@@ -73,27 +73,6 @@
                                  ]
                    },
                    {
-                       "at":  1796352941461,
-                       "mode":  "3v3",
-                       "winners":  [
-                                       "ZZZ1601",
-                                       "taco1601",
-                                       "j02h1601"
-                                   ],
-                       "losers":  [
-                                      "caseworth_1833",
-                                      "BossCamp",
-                                      "Firebolt13"
-                                  ],
-                       "winOvr":  74.7,
-                       "loseOvr":  88.9,
-                       "chance":  0.017,
-                       "score":  [
-                                     1746,
-                                     1720
-                                 ]
-                   },
-                   {
                        "at":  1796601991957,
                        "mode":  "2v2",
                        "winners":  [
@@ -110,6 +89,27 @@
                        "score":  [
                                      1448,
                                      1446
+                                 ]
+                   },
+                   {
+                       "at":  1796352941461,
+                       "mode":  "3v3",
+                       "winners":  [
+                                       "ZZZ1601",
+                                       "taco1601",
+                                       "j02h1601"
+                                   ],
+                       "losers":  [
+                                      "caseworth_1833",
+                                      "BossCamp",
+                                      "Firebolt13"
+                                  ],
+                       "winOvr":  74.7,
+                       "loseOvr":  88.7,
+                       "chance":  0.018,
+                       "score":  [
+                                     1746,
+                                     1720
                                  ]
                    },
                    {
@@ -158,15 +158,15 @@
                                       "Jz4real"
                                   ],
                        "winOvr":  68.1,
-                       "loseOvr":  84.3,
-                       "chance":  0.044,
+                       "loseOvr":  84.5,
+                       "chance":  0.042,
                        "score":  [
                                      710,
                                      709
                                  ]
                    },
                    {
-                       "at":  1796579466925,
+                       "at":  1796579466930,
                        "mode":  "1v1",
                        "winners":  [
                                        "hilol04663"
