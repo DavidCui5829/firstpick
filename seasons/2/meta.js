@@ -1,6 +1,6 @@
 ((window.FP_S = window.FP_S || {})['2'] = window.FP_S['2'] || {}).meta = {
-    "lightAt":  "2026-12-08T11:57:37.829Z",
-    "fullAt":  "2026-12-08T11:57:37.829Z",
+    "lightAt":  "2026-12-08T12:27:37.549Z",
+    "fullAt":  "2026-12-08T12:27:37.549Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -166,6 +166,23 @@
                                  ]
                    },
                    {
+                       "at":  1796537448602,
+                       "mode":  "1v1",
+                       "winners":  [
+                                       "NadoCannon"
+                                   ],
+                       "losers":  [
+                                      "tomiokay"
+                                  ],
+                       "winOvr":  66,
+                       "loseOvr":  80,
+                       "chance":  0.065,
+                       "score":  [
+                                     857,
+                                     783
+                                 ]
+                   },
+                   {
                        "at":  1796359399366,
                        "mode":  "2v2",
                        "winners":  [
@@ -182,25 +199,6 @@
                        "score":  [
                                      1330,
                                      1242
-                                 ]
-                   },
-                   {
-                       "at":  1796348031233,
-                       "mode":  "2v2",
-                       "winners":  [
-                                       "Boogy23",
-                                       "sema7160"
-                                   ],
-                       "losers":  [
-                                      "Matt",
-                                      "jpg"
-                                  ],
-                       "winOvr":  71.6,
-                       "loseOvr":  80.9,
-                       "chance":  0.066,
-                       "score":  [
-                                     1346,
-                                     1287
                                  ]
                    }
                ],
