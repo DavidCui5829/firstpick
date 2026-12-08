@@ -46,7 +46,9 @@
   // 44 (the owner: "do like 35% titles the rest pts"): the win-strength share of Tournament OVR is 35%, points 65%.
   // 45 (David: "are we over inflating win strength", "try 15%"): ranked win strength is 15% of the 2v2 and 3v3 Mode OVR
   // and sits on the same scale as the rest of it (winMatch), like tournaments.
-  const VERSION = 45;
+  // 46 (the owner: why is Kaiju_Jones's tournament OVR low): the tournament points fit splits each game's alliance total by
+  // the drivers' own qualification averages that day (TOURNAMENT_OWN_SPLIT, event-ovr.js); it saw alliance totals only.
+  const VERSION = 46;
   const MODES = [['1v1', 'm1_'], ['2v2', 'm2_'], ['3v3', 'm3_']];
   const rankedModeWeights = { '1v1': 1 / 3, '2v2': 1 / 3, '3v3': 1 / 3 };
   // Ranked share of Overall; tournaments get the rest. 0.70 until model 26, 1 (no tournaments) in models 26-36, 0.70 again
@@ -159,6 +161,8 @@
   // 61.3% / 60.8% / 60.8% / 60.5% / 60.1%. 50% in model 43; 35% since model 44 (the owner's call: "35% titles the rest
   // pts"). Title winners move above drivers like Adwaito1796 (2 events, 0 titles: 85.9 -> 81.8 in the lab at 50%).
   const TOURNAMENT_WIN_WEIGHT = 0.35;
+  // Model 46: split tournament alliance totals by each driver's qualification average that day (FRSim's avgOwn)
+  const TOURNAMENT_OWN_SPLIT = true;
   // How hard the win-strength fit pulls a driver toward average (as a prior on the logit scale), so few games stay modest
   const WIN_PRIOR = 1;
   // How sharply the expected result of a game follows the gap between the lineups (1: as the scoring fit predicts). Above 1
@@ -1075,7 +1079,7 @@
   const api = { VERSION, MODES, rankedModeWeights, MISSING_KEEP, MODE_PULL, BORROW, LOW_TARGET, AGE_PENALTY, AGE_CAP, ageAdjustment, rankedWeight, TOURNAMENT_PRIOR, TOURNAMENT_PULL, tournamentShare, RANKED_HALF_LIFE, TOURNAMENT_HALF_LIFE, TOURNAMENT_RECENT, RANKED_WINDOW,
     PART_PULL, FEED_PULL, RESULT_PULL, CLIP, MODE_MIN_GAMES, modeGames, OVERALL_MIN_GAMES, TOURNAMENT_MIN_GAMES, scoredGames, recentWindows, scoringOverall,
     actionShares, inactiveSplit, actionWeights, observed, validScore, completeGame, archiveGame, feedGame, fillScore, attachFeedStats, likelyRanked, REMATCH_MINUTES, robotId, scoreRows, scoringModel,
-    feedingModel, rateMode, applyRanked, carriedDrivers, discoveredDrivers, DISCOVER_GAMES, gamesInHand, peopleFromGames, handRecords, weeklyUpsets, UPSET_LOGIT, dropStaleRenames, aliasMap, WIN_WEIGHT, TOURNAMENT_WIN_WEIGHT, winStrength, EXPECT_SHARP, sharpen, XDEF_RHO, XDEF_PULL, ELITE_DEF, eliteInactive,
+    feedingModel, rateMode, applyRanked, carriedDrivers, discoveredDrivers, DISCOVER_GAMES, gamesInHand, peopleFromGames, handRecords, weeklyUpsets, UPSET_LOGIT, dropStaleRenames, aliasMap, WIN_WEIGHT, TOURNAMENT_WIN_WEIGHT, TOURNAMENT_OWN_SPLIT, winStrength, EXPECT_SHARP, sharpen, XDEF_RHO, XDEF_PULL, ELITE_DEF, eliteInactive,
     rankPositions, rankedOverall, modeCounts, playedLevel, overall, tournamentBlend, archivedScale, weighted, round, recency };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else globalThis.FP_OVR = api;
