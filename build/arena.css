@@ -511,6 +511,11 @@ label.fp-chip:hover { background: var(--field); }
 #view-about .fs-key.fp-how { display: block; padding: 4px 24px; font-size: 14px; color: var(--ink-2); }
 .fp-how-row { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 10px 32px; padding: 22px 0; border-top: 1px solid var(--line); }
 .fp-how-row:first-child { border-top: 0; }
+.fp-api p { margin: 0 0 10px; max-width: 70ch; }
+.fp-api ul { margin: 0 0 10px; padding-left: 18px; display: grid; gap: 6px; }
+.fp-api code { font-size: 13px; padding: 1px 6px; border-radius: 4px; background: var(--tile); border: 1px solid var(--line); overflow-wrap: anywhere; }
+.fp-api a { color: inherit; text-decoration: none; margin-right: 6px; }
+.fp-api a:hover code, .fp-api a:focus-visible code { border-color: var(--line-hi); }
 .fs .fp-how-row > h3 { margin: 0; font-size: 15px; line-height: 1.3; }
 .fp-how-row > h3 small { display: block; margin-top: 5px; font-size: 12.5px; font-weight: 500; line-height: 1.4; color: var(--muted); }
 .fp-how > .fp-built { padding: 16px 0 18px; border-top: 1px solid var(--line); }
