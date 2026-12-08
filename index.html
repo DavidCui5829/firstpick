@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=e054f0a343">
+  <link rel="stylesheet" href="css/style.css?v=5b0b040241">
 </head>
 <body>
 <div class="fs">
@@ -62,9 +62,10 @@
           </div>
         </div>
         <div class="fp-dd">
-          <button type="button" class="fp-ddbtn" data-view="about" data-views="about suggestions" aria-pressed="false" aria-haspopup="true" aria-expanded="false">More<i aria-hidden="true"></i></button>
+          <button type="button" class="fp-ddbtn" data-view="about" data-views="about api suggestions" aria-pressed="false" aria-haspopup="true" aria-expanded="false">More<i aria-hidden="true"></i></button>
           <div class="fp-ddmenu right" role="menu">
             <button type="button" role="menuitem" data-go="about"><b>How it works</b><span>Every score explained</span></button>
+            <button type="button" role="menuitem" data-go="api"><b>API</b><span>Data for Discord bots</span></button>
             <button type="button" role="menuitem" data-go="suggestions"><b>Suggestions</b><span>Send an idea or report a bug</span></button>
           </div>
         </div>
@@ -435,14 +436,8 @@
         <div class="fp-how-row"><h3>To get a rank<a href="#about" class="fp-deeplink" data-deep="Overall rank">Go more in depth</a></h3><div data-draw="howgates" data-source="meta"></div></div>
         <div class="fp-how-row"><h3>Does it pick winners?</h3><div data-draw="howcheck" data-source="players eventQuals eventPlayoffs"></div></div>
         <div class="fp-how-row" id="about-api"><h3>API<small>For bots and other sites.</small></h3><div class="fp-api">
-          <p>First Pick's numbers are free to read as JSON. They are the same numbers this site shows, and they update with the site. No key needed.</p>
-          <ul>
-            <li><a href="api/v1/rankings.json" target="_blank" rel="noopener"><code>api/v1/rankings.json</code></a> The overall board, in order.</li>
-            <li><a href="api/v1/tournament.json" target="_blank" rel="noopener"><code>api/v1/tournament.json</code></a> The tournament board.</li>
-            <li><a href="api/v1/players/kaiju_jones.json" target="_blank" rel="noopener"><code>api/v1/players/<i>name</i>.json</code></a> One driver: OVR in each mode and its parts. Use the name in lower case.</li>
-            <li><a href="api/v1/index.json" target="_blank" rel="noopener"><code>api/v1/index.json</code></a> When it was updated, and the model version.</li>
-          </ul>
-          <p class="fs-muted">FRSim ratings, ranks and records aren't in it. Get those from FRSim. Please credit First Pick.</p>
+          <p>First Pick's numbers are free to read as JSON, with no key. They are the same numbers this site shows.</p>
+          <p><a class="fp-linkbtn fp-apilink" href="#api">See the API page: every file, every field, and Discord bot examples</a></p>
         </div></div>
         <details class="fp-built">
           <summary>The full details</summary>
@@ -478,6 +473,165 @@
     </section>
   </div>
 
+  <div class="fs-view" id="view-api" data-view-panel="api" hidden>
+    <section class="fp-pagehead"><div><h2>API</h2><p class="fs-muted">First Pick's numbers as JSON, for Discord bots and other sites. Free, no key needed.</p></div></section>
+    <section class="fs-card fp-apidoc">
+      <h3>Quick start</h3>
+      <p>Every file is under <code>https://firstpicks.github.io/api/v1/</code>. It updates with the site, about every 30 minutes. The numbers are the ones the site shows.</p>
+      <div class="fs-scroll short"><table class="fs-table fp-apitable"><thead><tr><th>File</th><th>What's in it</th></tr></thead><tbody><tr><td><code>rankings.json</code></td><td>The overall board, in order. Every ranked driver.</td></tr><tr><td><code>tournament.json</code></td><td>The tournament board, in order.</td></tr><tr><td><code>players/{name}.json</code></td><td>One driver, ranked or not. The name in lower case.</td></tr><tr><td><code>index.json</code></td><td>When the data was updated, and the model version.</td></tr></tbody></table></div>
+      <ul class="fp-apirules">
+        <li>Driver files use the current FRSim name in lower case. Put it through <code>encodeURIComponent</code> first.</li>
+        <li>A name with no file answers 404. Tell the user the driver wasn't found.</li>
+        <li>Keep answers for a few minutes. The data changes only every 30.</li>
+        <li>Please show "Data: First Pick" in your bot.</li>
+        <li>FRSim ratings, ranks and records aren't in it. Get those from FRSim.</li>
+      </ul>
+    </section>
+    <section class="fs-card fp-apidoc">
+      <h3>Try it</h3>
+      <form class="fp-apitry" id="api-try" data-suggest-anchor>
+        <label for="api-name" class="fp-sr">Driver name</label>
+        <input id="api-name" type="search" list="fs-names" placeholder="Driver name" autocomplete="off" spellcheck="false">
+        <button type="submit" class="fs-submit">Get JSON</button>
+      </form>
+      <p class="fs-muted" id="api-url"></p>
+      <div class="fp-codebox" id="api-outbox" hidden><button type="button" class="fp-copy">Copy</button><pre class="fp-code"><code id="api-out"></code></pre></div>
+    </section>
+    <section class="fs-card fp-apidoc">
+      <h3>Discord bot in JavaScript</h3>
+      <p>Two slash commands: <code>/ovr driver</code> shows a driver's OVR, and <code>/top</code> shows the top 10. Uses discord.js 14.</p>
+      <div class="fp-codebox"><button type="button" class="fp-copy">Copy</button><pre class="fp-code" data-lang="js"><code>// First Pick bot for Discord (discord.js 14, Node 18 or newer)
+// npm install discord.js      then run: DISCORD_TOKEN=your-token node bot.js
+const { Client, GatewayIntentBits, SlashCommandBuilder, EmbedBuilder, MessageFlags, escapeMarkdown } = require(&#x27;discord.js&#x27;);
+
+const API = &#x27;https://firstpicks.github.io/api/v1&#x27;;
+const cache = new Map();   // the data changes about every 30 minutes, so keep answers for 5
+
+async function get(path) {
+  const hit = cache.get(path);
+  if (hit &amp;&amp; Date.now() - hit.at &lt; 5 * 60e3) return hit.data;
+  const res = await fetch(`${API}/${path}`);
+  const data = res.ok ? await res.json() : null;
+  cache.set(path, { at: Date.now(), data });
+  return data;
+}
+
+const commands = [
+  new SlashCommandBuilder().setName(&#x27;ovr&#x27;).setDescription(&quot;A driver&#x27;s First Pick OVR&quot;)
+    .addStringOption((o) =&gt; o.setName(&#x27;driver&#x27;).setDescription(&#x27;FRSim name&#x27;).setRequired(true)),
+  new SlashCommandBuilder().setName(&#x27;top&#x27;).setDescription(&#x27;The First Pick top 10&#x27;),
+];
+
+const client = new Client({ intents: [GatewayIntentBits.Guilds] });
+
+client.once(&#x27;ready&#x27;, async () =&gt; {
+  await client.application.commands.set(commands.map((c) =&gt; c.toJSON()));
+  console.log(`Logged in as ${client.user.tag}`);
+});
+
+client.on(&#x27;interactionCreate&#x27;, async (interaction) =&gt; {
+  if (!interaction.isChatInputCommand()) return;
+
+  if (interaction.commandName === &#x27;ovr&#x27;) {
+    const name = interaction.options.getString(&#x27;driver&#x27;);
+    const p = await get(`players/${encodeURIComponent(name.toLowerCase())}.json`);
+    if (!p) return interaction.reply({ content: `No driver called ${name}.`, flags: MessageFlags.Ephemeral });
+    const modes = Object.entries(p.modes).filter(([, m]) =&gt; m)
+      .map(([mode, m]) =&gt; `${mode}: **${m.ovr}**${m.rank ? ` (#${m.rank})` : &#x27;&#x27;}`).join(&#x27;\n&#x27;);
+    const embed = new EmbedBuilder()
+      .setTitle(p.player)
+      .setURL(&#x27;https://firstpicks.github.io/&#x27;)
+      .addFields(
+        { name: &#x27;Overall&#x27;, value: p.rank ? `${p.overall} (#${p.rank})` : `${p.overall ?? &#x27;—&#x27;} (not ranked)`, inline: true },
+        { name: &#x27;Tournament&#x27;, value: p.tournament ? String(p.tournament.ovr) : &#x27;—&#x27;, inline: true },
+        { name: &#x27;Modes&#x27;, value: modes || &#x27;—&#x27; },
+      )
+      .setFooter({ text: &#x27;Data: First Pick&#x27; });
+    return interaction.reply({ embeds: [embed] });
+  }
+
+  if (interaction.commandName === &#x27;top&#x27;) {
+    const board = await get(&#x27;rankings.json&#x27;);
+    if (!board) return interaction.reply({ content: &#x27;First Pick did not answer. Try again soon.&#x27;, flags: MessageFlags.Ephemeral });
+    const lines = board.drivers.slice(0, 10).map((d) =&gt; `${d.rank}. ${escapeMarkdown(d.player)} **${d.overall}**`);
+    return interaction.reply(`**First Pick top 10**\n${lines.join(&#x27;\n&#x27;)}`);
+  }
+});
+
+client.login(process.env.DISCORD_TOKEN);</code></pre></div>
+    </section>
+    <section class="fs-card fp-apidoc">
+      <h3>Discord bot in Python</h3>
+      <p>The same two commands with discord.py 2.</p>
+      <div class="fp-codebox"><button type="button" class="fp-copy">Copy</button><pre class="fp-code" data-lang="py"><code># First Pick bot for Discord (discord.py 2, Python 3.9 or newer)
+# pip install discord.py      then run: DISCORD_TOKEN=your-token python bot.py
+import os, time, urllib.parse
+import aiohttp, discord
+from discord import app_commands
+
+API = &quot;https://firstpicks.github.io/api/v1&quot;
+cache = {}  # the data changes about every 30 minutes, so keep answers for 5
+
+async def get(path):
+    hit = cache.get(path)
+    if hit and time.time() - hit[0] &lt; 300:
+        return hit[1]
+    async with aiohttp.ClientSession() as session:
+        async with session.get(f&quot;{API}/{path}&quot;) as res:
+            data = await res.json() if res.status == 200 else None
+    cache[path] = (time.time(), data)
+    return data
+
+client = discord.Client(intents=discord.Intents.default())
+tree = app_commands.CommandTree(client)
+
+@tree.command(name=&quot;ovr&quot;, description=&quot;A driver&#x27;s First Pick OVR&quot;)
+@app_commands.describe(driver=&quot;FRSim name&quot;)
+async def ovr(interaction: discord.Interaction, driver: str):
+    p = await get(f&quot;players/{urllib.parse.quote(driver.lower(), safe=&#x27;&#x27;)}.json&quot;)
+    if p is None:
+        await interaction.response.send_message(f&quot;No driver called {driver}.&quot;, ephemeral=True)
+        return
+    overall = f&quot;{p[&#x27;overall&#x27;]} (#{p[&#x27;rank&#x27;]})&quot; if p[&quot;rank&quot;] else f&quot;{p[&#x27;overall&#x27;] or &#x27;—&#x27;} (not ranked)&quot;
+    modes = &quot;\n&quot;.join(f&quot;{mode}: **{m[&#x27;ovr&#x27;]}**&quot; + (f&quot; (#{m[&#x27;rank&#x27;]})&quot; if m[&quot;rank&quot;] else &quot;&quot;)
+                      for mode, m in p[&quot;modes&quot;].items() if m) or &quot;—&quot;
+    embed = discord.Embed(title=p[&quot;player&quot;], url=&quot;https://firstpicks.github.io/&quot;)
+    embed.add_field(name=&quot;Overall&quot;, value=overall)
+    embed.add_field(name=&quot;Tournament&quot;, value=str(p[&quot;tournament&quot;][&quot;ovr&quot;]) if p[&quot;tournament&quot;] else &quot;—&quot;)
+    embed.add_field(name=&quot;Modes&quot;, value=modes, inline=False)
+    embed.set_footer(text=&quot;Data: First Pick&quot;)
+    await interaction.response.send_message(embed=embed)
+
+@tree.command(name=&quot;top&quot;, description=&quot;The First Pick top 10&quot;)
+async def top(interaction: discord.Interaction):
+    board = await get(&quot;rankings.json&quot;)
+    if board is None:
+        await interaction.response.send_message(&quot;First Pick did not answer. Try again soon.&quot;, ephemeral=True)
+        return
+    lines = [f&quot;{d[&#x27;rank&#x27;]}. {discord.utils.escape_markdown(d[&#x27;player&#x27;])} **{d[&#x27;overall&#x27;]}**&quot; for d in board[&quot;drivers&quot;][:10]]
+    await interaction.response.send_message(&quot;**First Pick top 10**\n&quot; + &quot;\n&quot;.join(lines))
+
+@client.event
+async def on_ready():
+    await tree.sync()
+    print(f&quot;Logged in as {client.user}&quot;)
+
+client.run(os.environ[&quot;DISCORD_TOKEN&quot;])</code></pre></div>
+    </section>
+    <section class="fs-card fp-apidoc">
+      <h3>Just the data</h3>
+      <p>In a browser, Node 18 or newer, or any other site:</p>
+      <div class="fp-codebox"><button type="button" class="fp-copy">Copy</button><pre class="fp-code" data-lang="js"><code>const p = await (await fetch(&#x27;https://firstpicks.github.io/api/v1/players/kaiju_jones.json&#x27;)).json();
+console.log(p.overall, p.rank, p.modes[&#x27;3v3&#x27;].ovr);</code></pre></div>
+      <p>From a terminal:</p>
+      <div class="fp-codebox"><button type="button" class="fp-copy">Copy</button><pre class="fp-code" data-lang="sh"><code>curl https://firstpicks.github.io/api/v1/rankings.json</code></pre></div>
+    </section>
+    <section class="fs-card fp-apidoc">
+      <h3>Driver file fields</h3>
+      <p><code>rankings.json</code> has the same fields for each driver, with only <code>ovr</code>, <code>rank</code> and <code>games</code> in each mode. <code>tournament.json</code> has the <code>tournament</code> fields plus <code>player</code>.</p>
+      <div class="fs-scroll short"><table class="fs-table fp-apitable"><thead><tr><th>Field</th><th>Meaning</th></tr></thead><tbody><tr><td><code>player</code></td><td>Name as FRSim shows it now.</td></tr><tr><td><code>rank</code></td><td>Place on the overall board. null if not ranked.</td></tr><tr><td><code>overall</code></td><td>Overall OVR: ranked play and tournaments together.</td></tr><tr><td><code>rankedOvr</code></td><td>Ranked OVR: the three modes together.</td></tr><tr><td><code>tournamentOvr</code></td><td>Tournament OVR. null if no tournaments.</td></tr><tr><td><code>scoringOvr</code></td><td>Scoring only, across the modes.</td></tr><tr><td><code>notRanked</code></td><td>Why there is no rank, like "45 of 60 scored games". null when ranked.</td></tr><tr><td><code>was</code></td><td>An earlier FRSim name, if known.</td></tr><tr><td><code>lastPlayed</code></td><td>Date of the last ranked game (YYYY-MM-DD).</td></tr><tr><td><code>modes[&quot;1v1&quot;|&quot;2v2&quot;|&quot;3v3&quot;]</code></td><td>null if no OVR in that mode. Otherwise <code>ovr</code>, <code>rank</code> (null under 20 games), <code>games</code> (games counted), <code>scoring</code>, <code>defense</code>, <code>winStrength</code> (team modes), and <code>results</code>, <code>age</code>, <code>otherModes</code> (adjustments, in OVR points).</td></tr><tr><td><code>tournament</code></td><td>null if none. Otherwise <code>ovr</code>, <code>rank</code> (null under 8 recent games), <code>points</code>, <code>wins</code>, <code>recentGames</code>, <code>events</code>, <code>titles</code>.</td></tr><tr><td><code>updated</code>, <code>model</code></td><td>When the data was made, and the model version. On every file.</td></tr></tbody></table></div>
+    </section>
+  </div>
   <div class="fs-view" id="view-suggestions" data-view-panel="suggestions" hidden>
     <section class="fp-pagehead"><div><h2>Suggestions</h2><p class="fs-muted">Spot a wrong number, want a new stat, or have an idea? Send it here. Every suggestion gets read.</p></div></section>
     <section class="fs-card fs-suggest" id="suggest">
@@ -496,15 +650,15 @@
     window.FP_SEASON_SEL = { id: 'all', ids: C.withData, prev: null };
   })();
   </script>
-  <script src="js/config.js?v=e0d36c7e4a"></script>
-  <script src="js/data.js?v=afcf6ea460"></script>
-  <script src="js/aliases.js?v=18e92f840d"></script>
-  <script src="pipeline/ovr.js?v=604ae3b6be"></script>
-  <script src="js/seasons.js?v=99cd775673"></script>
+  <script src="js/config.js?v=4253063389"></script>
+  <script src="js/data.js?v=257cfbc5fc"></script>
+  <script src="js/aliases.js?v=2a54838446"></script>
+  <script src="pipeline/ovr.js?v=761bee1abb"></script>
+  <script src="js/seasons.js?v=974e4547a2"></script>
   <script src="js/predictions.js?v=ff4a4d1cd8"></script>
   <script src="js/feed-stats.js?v=f2feae7cb4"></script>
-  <script src="js/runtime.js?v=7766702bf3"></script>
-  <script src="js/app.js?v=abfbeb565f"></script>
+  <script src="js/runtime.js?v=a472238aa0"></script>
+  <script src="js/app.js?v=794a008b69"></script>
   <script>FP_START();</script>
 </body>
 </html>

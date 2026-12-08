@@ -3753,6 +3753,24 @@ document.querySelectorAll('#fs-nav .fp-ddbtn').forEach((btn) => btn.addEventList
   if (open) { const first = dd.querySelector('[data-go]'); if (first) first.focus(); }
 }));
 document.querySelectorAll('#fs-nav [data-go]').forEach((b) => b.addEventListener('click', () => FS.go(b.getAttribute('data-go'))));
+/* API page (Dec 8): a copy button on each code sample, and a box that shows one driver's file from api/v1 */
+document.querySelectorAll('#view-api .fp-copy').forEach((b) => b.addEventListener('click', async () => {
+  const text = b.parentElement.querySelector('code').textContent;
+  try { await navigator.clipboard.writeText(text); b.textContent = 'Copied'; } catch (e) { b.textContent = 'Select and copy'; }
+  setTimeout(() => { b.textContent = 'Copy'; }, 1500);
+}));
+document.getElementById('api-try')?.addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const name = document.getElementById('api-name').value.trim(), out = document.getElementById('api-out'), box = document.getElementById('api-outbox'), url = document.getElementById('api-url');
+  if (!name) return;
+  const path = 'api/v1/players/' + encodeURIComponent(name.toLowerCase()) + '.json';
+  url.textContent = 'GET https://firstpicks.github.io/' + path;
+  try {
+    const res = await fetch(path, { cache: 'no-cache' });
+    out.textContent = res.ok ? JSON.stringify(await res.json(), null, 2) : res.status + ': no driver called ' + name + '. Use their FRSim name.';
+  } catch (e) { out.textContent = 'Could not load it. Try again.'; }
+  box.hidden = false;
+});
 document.addEventListener('click', (e) => { if (!e.target.closest('.fp-dd')) FS.closeMenus(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') FS.closeMenus(); });
 document.querySelectorAll('#fs-tsub button').forEach((b) => b.addEventListener('click', () => FS.tshow(b.getAttribute('data-tsub'))));
