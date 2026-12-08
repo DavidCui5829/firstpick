@@ -48,7 +48,11 @@
   // and sits on the same scale as the rest of it (winMatch), like tournaments.
   // 46 (the owner: why is Kaiju_Jones's tournament OVR low): the tournament points fit splits each game's alliance total by
   // the drivers' own qualification averages that day (TOURNAMENT_OWN_SPLIT, event-ovr.js); it saw alliance totals only.
-  const VERSION = 46;
+  // 47 (the owner: "why is chromey #1", "make sure our logic for our algo is sound"): the 1v1 rule that counted Inactive
+  // above 95 double (ELITE_DEF, model 34) is off. On 10 held-out days Chromey1714 won 146 of 191 1v1 games against 171.7
+  // expected with it (142.8 without it); it gave Chromey about 9 points of 1v1 OVR. 1v1 error 0.5146 -> 0.5136, team
+  // modes about the same.
+  const VERSION = 47;
   const MODES = [['1v1', 'm1_'], ['2v2', 'm2_'], ['3v3', 'm3_']];
   const rankedModeWeights = { '1v1': 1 / 3, '2v2': 1 / 3, '3v3': 1 / 3 };
   // Ranked share of Overall; tournaments get the rest. 0.70 until model 26, 1 (no tournaments) in models 26-36, 0.70 again
@@ -136,7 +140,8 @@
   // Feeding is off since model 37 (the owner's call): passing data only starts Dec 1, so no test can see it yet, and with
   // it off the 10-day holdout is unchanged. Defense is all of inactive. Feeding is still measured and shown. To bring it
   // back: { stops: 35 / 55, feeds: 20 / 55 } in 1v1 and { stops: 30 / 50, feeds: 20 / 50 } in team modes.
-  const ELITE_DEF = { '1v1': [95, 1], '2v2': [90, 0], '3v3': [90, 0] };
+  // Off since model 47 (1v1 was [95, 1]): it over-predicted the one driver it moved most
+  const ELITE_DEF = { '1v1': [95, 0], '2v2': [90, 0], '3v3': [90, 0] };
   const eliteInactive = (mode, v) => v == null ? v : v + ELITE_DEF[mode][1] * Math.max(0, v - ELITE_DEF[mode][0]);
   const inactiveSplit = () => ({ stops: 1, feeds: 0 });
   const actionWeights = (mode) => {
