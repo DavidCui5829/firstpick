@@ -1,5 +1,5 @@
 (window.FP_DATA = window.FP_DATA || {}).events = [
-{"event":"FRS PRESENTS: SUBZERO SHOWDOWN · Glacier","eventId":"3heSUcc","date":"2026-12-06","game":"rebuilt","mode":"3v3","official":true,"teams":8,"quals":130,"fieldStrength":1216,"weight":1.4,"champion":"caseworth_1833, BossCamp, Pancake","championFromLower":false},
-{"event":"FRS PRESENTS: SUBZERO SHOWDOWN · Avalanche","eventId":"ZWCrBc8","date":"2026-12-06","game":"rebuilt","mode":"3v3","official":true,"teams":8,"quals":130,"fieldStrength":1047,"weight":1.21,"champion":"Kaiju_Jones, EinSteiner3, Connor1","championFromLower":false},
-{"event":"FRS PRESENTS: SUBZERO SHOWDOWN · Super finals","eventId":"s8loZnU","date":"2026-12-06","game":"rebuilt","mode":"3v3","official":true,"teams":4,"quals":0,"fieldStrength":1400,"weight":1.62,"champion":"Kaiju_Jones, EinSteiner3, Connor1","championFromLower":false}
+{"event":"FRS PRESENTS: SUBZERO SHOWDOWN · Glacier","eventId":"3heSUcc","date":"2026-12-06","game":"rebuilt","mode":"3v3","official":true,"teams":8,"quals":130,"fieldStrength":1233,"weight":1.42,"champion":"caseworth_1833, BossCamp, Pancake","championFromLower":false},
+{"event":"FRS PRESENTS: SUBZERO SHOWDOWN · Avalanche","eventId":"ZWCrBc8","date":"2026-12-06","game":"rebuilt","mode":"3v3","official":true,"teams":8,"quals":130,"fieldStrength":1037,"weight":1.2,"champion":"Kaiju_Jones, EinSteiner3, Connor1","championFromLower":false},
+{"event":"FRS PRESENTS: SUBZERO SHOWDOWN · Super finals","eventId":"s8loZnU","date":"2026-12-06","game":"rebuilt","mode":"3v3","official":true,"teams":4,"quals":0,"fieldStrength":1405,"weight":1.62,"champion":"Kaiju_Jones, EinSteiner3, Connor1","championFromLower":false}
 ];
