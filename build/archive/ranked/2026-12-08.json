@@ -1833,5 +1833,14 @@
 {"id":"c06d955af12e7a3b","at":1796729393117,"m":"1v1","r":"loss","s":[562,604],"a":["Fuel"],"b":["Rama"],"ra":[5460],"rb":[9496],"mvp":null},
 {"id":"d035351c4095829c","at":1796730667256,"m":"1v1","r":"win","s":[727,695],"a":["LaggCom"],"b":["Rama"],"ra":[5460],"rb":[9496],"mvp":"LaggCom"},
 {"id":"5fac7c3fa62b4ce6","at":1796730826229,"m":"1v1","r":"win","s":[773,771],"a":["Sina_4253"],"b":["Jacky"],"ra":[6329],"rb":[6329],"mvp":"Sina_4253"},
-{"id":"a4335fcc3c150acb","at":1796732640715,"m":"1v1","r":"win","s":[755,642],"a":["dan_usatowers"],"b":["Rama"],"ra":[5460],"rb":[5460],"mvp":"dan_usatowers"}
+{"id":"e9d9e859f633815d","at":1796731061626,"m":"1v1","r":"win","s":[798,728],"a":["LaggCom"],"b":["Sina_4253"],"ra":[2910],"rb":[2910],"mvp":"LaggCom"},
+{"id":"ef14670645a0ba47","at":1796731738591,"m":"1v1","r":"loss","s":[734,765],"a":["LaggCom"],"b":["Sina_4253"],"ra":[2056],"rb":[2056],"mvp":null},
+{"id":"a6766b9ec41bfeb8","at":1796731942379,"m":"1v1","r":"win","s":[748,608],"a":["Sina_4253"],"b":["Rama"],"ra":[7558],"rb":[1114],"mvp":"Sina_4253"},
+{"id":"297a44889e349814","at":1796732078850,"m":"1v1","r":"win","s":[1015,686],"a":["LaggCom"],"b":["Akac"],"ra":[1678],"rb":[1678],"mvp":"LaggCom"},
+{"id":"a4335fcc3c150acb","at":1796732640715,"m":"1v1","r":"win","s":[755,642],"a":["dan_usatowers"],"b":["Rama"],"ra":[5460],"rb":[5460],"mvp":"dan_usatowers"},
+{"id":"9887e9a6d6d441ed","at":1796733300417,"m":"1v1","r":"win","s":[599,505],"a":["Marginofsafety"],"b":["jboynton6329"],"ra":[1833],"rb":[1833],"mvp":"Marginofsafety"},
+{"id":"ddbb005d4416ddc4","at":1796733551354,"m":"1v1","r":"win","s":[824,685],"a":["Marginofsafety"],"b":["dan_usatowers"],"ra":[2910],"rb":[2910],"mvp":"Marginofsafety"},
+{"id":"9a8dd6b840507d9d","at":1796733556257,"m":"1v1","r":"win","s":[794,689],"a":["jboynton6329"],"b":["Corphic"],"ra":[254],"rb":[254],"mvp":"jboynton6329"},
+{"id":"2280116d5c9b3819","at":1796734137244,"m":"1v1","r":"win","s":[815,491],"a":["Marginofsafety"],"b":["LLouze"],"ra":[1690],"rb":[1690],"mvp":"Marginofsafety"},
+{"id":"b870357d413a7c76","at":1796734516578,"m":"1v1","r":"loss","s":[618,652],"a":["John"],"b":["Ducky610"],"ra":[9785],"rb":[9785],"mvp":null}
 ]
