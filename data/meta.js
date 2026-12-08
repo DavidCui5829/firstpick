@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-08T13:38:19.141Z",
-    "fullAt":  "2026-12-08T13:38:19.141Z",
+    "lightAt":  "2026-12-08T14:08:18.950Z",
+    "fullAt":  "2026-12-08T14:08:18.950Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -24,9 +24,9 @@
                                       "caseworth_1833",
                                       "BossCamp"
                                   ],
-                       "winOvr":  75.6,
+                       "winOvr":  75.5,
                        "loseOvr":  91.4,
-                       "chance":  0.011,
+                       "chance":  0.01,
                        "score":  [
                                      1335,
                                      1322
@@ -85,7 +85,7 @@
                                       "BossCamp",
                                       "Firebolt13"
                                   ],
-                       "winOvr":  74.6,
+                       "winOvr":  74.5,
                        "loseOvr":  88.8,
                        "chance":  0.017,
                        "score":  [
@@ -124,8 +124,8 @@
                                       "SubTomic_1833"
                                   ],
                        "winOvr":  70.7,
-                       "loseOvr":  83.4,
-                       "chance":  0.026,
+                       "loseOvr":  83.3,
+                       "chance":  0.027,
                        "score":  [
                                      1369,
                                      1344
@@ -141,8 +141,8 @@
                                       "Jz4real"
                                   ],
                        "winOvr":  68.1,
-                       "loseOvr":  84.8,
-                       "chance":  0.04,
+                       "loseOvr":  84.7,
+                       "chance":  0.041,
                        "score":  [
                                      710,
                                      709
@@ -158,11 +158,28 @@
                                       "Mathew1899"
                                   ],
                        "winOvr":  65.9,
-                       "loseOvr":  80.6,
-                       "chance":  0.057,
+                       "loseOvr":  80.5,
+                       "chance":  0.058,
                        "score":  [
                                      909,
                                      714
+                                 ]
+                   },
+                   {
+                       "at":  1796537448602,
+                       "mode":  "1v1",
+                       "winners":  [
+                                       "NadoCannon"
+                                   ],
+                       "losers":  [
+                                      "tomiokay"
+                                  ],
+                       "winOvr":  66,
+                       "loseOvr":  80,
+                       "chance":  0.065,
+                       "score":  [
+                                     857,
+                                     783
                                  ]
                    },
                    {
@@ -182,25 +199,6 @@
                        "score":  [
                                      1558,
                                      1522
-                                 ]
-                   },
-                   {
-                       "at":  1796359399366,
-                       "mode":  "2v2",
-                       "winners":  [
-                                       "gripen_",
-                                       "boos"
-                                   ],
-                       "losers":  [
-                                      "yippe_",
-                                      "Matt"
-                                  ],
-                       "winOvr":  72.3,
-                       "loseOvr":  81.5,
-                       "chance":  0.066,
-                       "score":  [
-                                     1330,
-                                     1242
                                  ]
                    }
                ],
