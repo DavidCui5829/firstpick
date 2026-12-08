@@ -107,6 +107,8 @@ if (Get-Command node -ErrorAction SilentlyContinue) {
   & node "$b\combine.js" "$root" ($withData -join ',')
   $combined = $LASTEXITCODE -eq 0
 }
+# The First Pick API (build/api.js): JSON files in api/v1 with the numbers the site shows, written from the joined data
+if ($combined) { & node "$b\api.js" "$root"; if ($LASTEXITCODE) { 'The API was not written.' } }
 if (-not $combined -and (Test-Path "$root\js\data.js")) { Remove-Item "$root\js\data.js" }
 $seasonLoad = if ($combined) { "  <script src=`"js/data.js?v=$(Ver 'js\data.js')`"></script>" } else { @"
   <script>

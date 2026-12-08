@@ -235,7 +235,7 @@ FS.unrankedText = (p) => FS.shortText(p) ? 'Not ranked: ' + FS.shortText(p) : 'n
    75 keeps every gap ratio; the predictor's OVR scale and the Live OVR shift grow by the same factor, so predictions don't
    change. Anything worked out from these fields later (Ranked OVR in the why-box, Overall) stays a straight stretch, since
    each is a weighted average around 75. */
-FS.OVR_STRETCH = 1.15;
+FS.OVR_STRETCH = (window.FP_OVR && window.FP_OVR.DISPLAY_STRETCH) || 1.15;   // shared with build/api.js
 FS.stretch = (v) => (Number.isFinite(v) ? Math.round(10 * (75 + (v - 75) * FS.OVR_STRETCH)) / 10 : v);
 FS.stretchGap = (v) => (Number.isFinite(v) ? Math.round(10 * v * FS.OVR_STRETCH) / 10 : v);
 FS.stretchRows = (P, T) => {

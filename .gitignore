@@ -4,6 +4,7 @@
 /js/
 /data/
 /seasons/
+/api/
 /pipeline/*
 !/pipeline/ovr.js
 !/pipeline/replay-stats.js

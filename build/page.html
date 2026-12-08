@@ -590,13 +590,22 @@ section[id], [data-lb] { scroll-margin-top: 110px; }
         <div class="fp-how-row"><h3>Not counted<a href="#about" class="fp-deeplink" data-deep="Rating">Go more in depth</a></h3><div class="fp-nots"><span><s>FRSim rating</s><small>shown, not used</small></span><span><s>Feeding</s><small>shown, not used yet</small></span><span><s>Blocks</s><small>points stopped count instead</small></span></div></div>
         <div class="fp-how-row"><h3>To get a rank<a href="#about" class="fp-deeplink" data-deep="Overall rank">Go more in depth</a></h3><div data-draw="howgates" data-source="meta"></div></div>
         <div class="fp-how-row"><h3>Does it pick winners?</h3><div data-draw="howcheck" data-source="players eventQuals eventPlayoffs"></div></div>
+        <div class="fp-how-row" id="about-api"><h3>API<small>For bots and other sites.</small></h3><div class="fp-api">
+          <p>First Pick's numbers are free to read as JSON. They are the same numbers this site shows, and they update with the site. No key needed.</p>
+          <ul>
+            <li><a href="api/v1/rankings.json" target="_blank" rel="noopener"><code>api/v1/rankings.json</code></a> The overall board, in order.</li>
+            <li><a href="api/v1/tournament.json" target="_blank" rel="noopener"><code>api/v1/tournament.json</code></a> The tournament board.</li>
+            <li><a href="api/v1/players/kaiju_jones.json" target="_blank" rel="noopener"><code>api/v1/players/<i>name</i>.json</code></a> One driver: OVR in each mode and its parts. Use the name in lower case.</li>
+            <li><a href="api/v1/index.json" target="_blank" rel="noopener"><code>api/v1/index.json</code></a> When it was updated, and the model version.</li>
+          </ul>
+          <p class="fs-muted">FRSim ratings, ranks and records aren't in it. Get those from FRSim. Please credit First Pick.</p>
+        </div></div>
         <details class="fp-built">
           <summary>The full details</summary>
           <ul class="fp-howlist">
             <li><b>Scoring.</b> All games are fitted together. A side's points come from each driver's scoring, their robots and the other side's defense. In 2v2 and 3v3, FRSim's match feed gives each driver's own points, so no one gets credit for a partner's points.</li>
             <li><b>Defense.</b> How far below their usual your opponents score. FRSim doesn't say which teammate stopped the points, so in 2v2 and 3v3 your defense starts from your defense in other modes. One freak game, like a disconnect, can't add hundreds of points. New players count as weak defenders until their games say otherwise.</li>
             <li><b>Feeding.</b> Fuel passed per game, from the match feed, which tracks passing since Dec 1. It's shown but doesn't count yet, so defense is all of Inactive.</li>
-            <li><b>Elite defense.</b> In 1v1, the part of Inactive above 95 counts double. Elite defenders win more than a straight line gives them.</li>
             <li><b>Results.</b> Each game has an expected result from both sides' scoring, defense and robots. Beating a stronger side earns more than beating a weaker one. A short run counts little: results reach half their size after about 40 games.</li>
             <li><b>Game age.</b> A game's weight halves every 21 days. A mode also loses 0.5 OVR for each day its games are older than usual, up to 30 days, and gains the same when they're newer. Players keep improving, so old wins say less.</li>
             <li><b>Other modes.</b> Good drivers are good in every mode. Each mode OVR moves part way toward your level in the modes you play: 40% in 1v1, 60% in 2v2 and 3v3. A mode you never play doesn't count. Overall uses each mode's own value.</li>
@@ -875,7 +884,7 @@ FS.unrankedText = (p) => FS.shortText(p) ? 'Not ranked: ' + FS.shortText(p) : 'n
    75 keeps every gap ratio; the predictor's OVR scale and the Live OVR shift grow by the same factor, so predictions don't
    change. Anything worked out from these fields later (Ranked OVR in the why-box, Overall) stays a straight stretch, since
    each is a weighted average around 75. */
-FS.OVR_STRETCH = 1.15;
+FS.OVR_STRETCH = (window.FP_OVR && window.FP_OVR.DISPLAY_STRETCH) || 1.15;   // shared with build/api.js
 FS.stretch = (v) => (Number.isFinite(v) ? Math.round(10 * (75 + (v - 75) * FS.OVR_STRETCH)) / 10 : v);
 FS.stretchGap = (v) => (Number.isFinite(v) ? Math.round(10 * v * FS.OVR_STRETCH) / 10 : v);
 FS.stretchRows = (P, T) => {
