@@ -922,11 +922,11 @@ test('unmarked feed matches count as ranked unless the lineup plays again within
   assert.deepEqual([...OVR.likelyRanked(feed)].sort(), ['c', 'd', 'e']);
 });
 
-test('model 34: 1v1 Inactive above 95 counts double; team modes and lower scores are unchanged', () => {
-  assert.deepEqual(OVR.ELITE_DEF['1v1'], [95, 1]);
+test('model 47: the 1v1 elite-defense boost (model 34) is off, so Inactive counts as it is in every mode', () => {
+  assert.deepEqual(OVR.ELITE_DEF['1v1'], [95, 0]);
   assert.equal(OVR.eliteInactive('1v1', 90), 90);
   assert.equal(OVR.eliteInactive('1v1', 95), 95);
-  assert.equal(OVR.eliteInactive('1v1', 105), 115);
+  assert.equal(OVR.eliteInactive('1v1', 105), 105);
   assert.equal(OVR.eliteInactive('1v1', null), null);
   assert.equal(OVR.eliteInactive('2v2', 105), 105);
   assert.equal(OVR.eliteInactive('3v3', 105), 105);
