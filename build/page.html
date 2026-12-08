@@ -869,6 +869,30 @@ FS.rankText = (p) => (p.overallRank ? '#' + p.overallRank : 'not ranked');
 FS.shortText = (p) => (p.careerGames || 0) < FS.MIN_GAMES ? FS.fmt(p.careerGames || 0) + ' of ' + FS.MIN_GAMES + ' ranked games'
   : p.scoredGames != null && p.scoredGames < window.FP_OVR.OVERALL_MIN_GAMES ? FS.fmt(p.scoredGames) + ' of ' + window.FP_OVR.OVERALL_MIN_GAMES + ' scored games' : '';
 FS.unrankedText = (p) => FS.shortText(p) ? 'Not ranked: ' + FS.shortText(p) : 'not ranked';
+/* Display stretch (Dec 8, the owner: "stretch the scale so top numbers read higher"). Model 45 put ranked win strength on
+   the same scale as the rest and the top drivers' OVRs fell 1.5-2.5. Every OVR the page shows is 75 + (OVR - 75) x
+   OVR_STRETCH; the saved scores stay as computed. It runs after FS.prep has set every rank, and a straight stretch around
+   75 keeps every gap ratio; the predictor's OVR scale and the Live OVR shift grow by the same factor, so predictions don't
+   change. Anything worked out from these fields later (Ranked OVR in the why-box, Overall) stays a straight stretch, since
+   each is a weighted average around 75. */
+FS.OVR_STRETCH = 1.15;
+FS.stretch = (v) => (Number.isFinite(v) ? Math.round(10 * (75 + (v - 75) * FS.OVR_STRETCH)) / 10 : v);
+FS.stretchGap = (v) => (Number.isFinite(v) ? Math.round(10 * v * FS.OVR_STRETCH) / 10 : v);
+FS.stretchRows = (P, T) => {
+  const LEVEL = ['skill', 'startingOvr', 'action', 'pointsScore', 'inactiveScore', 'defenseScore', 'stopsScore', 'feedsScore', 'winOvr', 'ownSkill', 'oppExp'];
+  const GAP = ['ageAdjustment', 'resultAdjustment', 'borrowAdjustment'];
+  for (const p of P) {
+    if (p.__stretched) continue;
+    Object.defineProperty(p, '__stretched', { value: true });
+    for (const k of ['m1_', 'm2_', 'm3_']) { for (const f of LEVEL) p[k + f] = FS.stretch(p[k + f]); for (const f of GAP) p[k + f] = FS.stretchGap(p[k + f]); }
+    for (const f of ['scoringOverall', 'rankedOverall', 'raw_rankedOverall', 'overall', 'raw_overall', 'tourneyScore']) p[f] = FS.stretch(p[f]);
+  }
+  for (const t of T) {
+    if (t.__stretched) continue;
+    Object.defineProperty(t, '__stretched', { value: true });
+    for (const f of ['ovr', 'ovrPoints', 'ovrWins', 'eventScore', 'tournamentPower', 'overall']) t[f] = FS.stretch(t[f]);
+  }
+};
 FS.raw =(id) => (dash.data(id).status === 'ok' ? dash.data(id).data : []);
 FS.rows = (id) => { FS.prep(); return FS.raw(id); };
 /* Prepare standings once. Earlier season views keep their archived scoring. */
@@ -988,6 +1012,8 @@ FS.prep = () => {
   P.filter((p) => p.overall != null && p.rankable && (p.scoredGames == null || p.scoredGames >= OVR.OVERALL_MIN_GAMES)).sort((a, b) => b.raw_overall - a.raw_overall ||
     (modern ? b.rankedOverall - a.rankedOverall || a.player.localeCompare(b.player) : 0)).forEach((p, i) => { p.overallRank = i + 1; });
   FS.count = P.filter((p) => p.overallRank).length;
+  // After every rank is set from the saved scale, so a stretch can't reorder drivers tied at one decimal
+  if (modern) FS.stretchRows(P, T);
   FS.modeCount = Object.fromEntries(MK.map((k) => [k, P.filter((p) => p[k + 'rank']).length]));
   /* Total record across 1v1, 2v2 and 3v3; win % counts games with a result (draws as half a win) */
   for (const p of P) {
@@ -1017,9 +1043,9 @@ FS.prep = () => {
       for (const [n, row] of Object.entries(snap)) {
         const p = byName[(window.FP_ALIASES || {})[n] || n];
         // Tournament weight: index 12 in a day's saved snapshot (index 9 there is 1v1 games), 9 in the all-seasons view
-        if (p && row[7] === OVR.VERSION && row[0] != null) p.ovrHist.push([d, OVR.overall(row[0], row[8], row.length > 12 ? row[12] : row[9])]);
+        if (p && row[7] === OVR.VERSION && row[0] != null) p.ovrHist.push([d, OVR.overall(FS.stretch(row[0]), FS.stretch(row[8]), row.length > 12 ? row[12] : row[9])]);
         // Each mode's OVR that day (indexes 1-3), for the profile's OVR-over-time chart
-        if (p && row[7] === OVR.VERSION) ['m1_', 'm2_', 'm3_'].forEach((k, i) => { if (row[i + 1] != null) p.modeHist[k].push([d, row[i + 1]]); });
+        if (p && row[7] === OVR.VERSION) ['m1_', 'm2_', 'm3_'].forEach((k, i) => { if (row[i + 1] != null) p.modeHist[k].push([d, FS.stretch(row[i + 1])]); });
       }
       continue;
     }
@@ -3212,7 +3238,7 @@ FS.recStr = (w, l, d) => (w || l || d ? (w || 0) + '-' + (l || 0) + (d ? '-' + d
 FS.LIVE_STALE = 90 * 60e3;
 // How far event form can move Live OVR: SHIFT x form (capped at 2 spreads) x games / (games + 3). The owner asked for more
 // than the first 2 / (games + 4), within reason: about 4.6 at most after 10 quals, 2 after 2 games for a standout.
-FS.LIVE_SHIFT = 3;
+FS.LIVE_SHIFT = 3 * FS.OVR_STRETCH;   // 3 on the saved scale, times the display stretch
 /* Fast refresh (the owner: refresh only the event, faster): during an event the workflow live.yml reads just the event
    every 90 seconds and pushes live.json to the live-data branch; the page reads it from GitHub's raw file host (which
    other sites may read) every 2 minutes while an event is on, every 10 minutes otherwise. The newer of that file and
@@ -3599,7 +3625,8 @@ FS.versus = (a, b) => {
    after the scoring time this called 72 right; the old blend (rating 45%, head-to-head strength 35%, OVR 20%) 62. The
    head-to-head strength from sampled profile games added nothing (61 right on its own) and is left out. */
 FS.PRED_W = { rating: 0.1, ovr: 0.9 };
-FS.OVR_LOGIT = { 1: 5.25, 2: 3.5, 3: 3.5 };
+// Fitted on the saved OVR scale; times the display stretch, since the page's OVRs are stretched (FS.OVR_STRETCH)
+FS.OVR_LOGIT = { 1: 5.25 * FS.OVR_STRETCH, 2: 3.5 * FS.OVR_STRETCH, 3: 3.5 * FS.OVR_STRETCH };
 FS.predictP = (dRating, dOvr, size) => 1 / (1 + Math.exp(-(FS.PRED_W.rating * dRating * Math.LN10 / 400 + FS.PRED_W.ovr * dOvr / FS.OVR_LOGIT[size])));
 /* One driver against one driver in a mode: same blend as the match predictor */
 FS.duel = (a, b, k) => {

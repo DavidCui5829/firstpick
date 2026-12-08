@@ -1,7 +1,7 @@
 ((window.FP_S = window.FP_S || {})['2'] = window.FP_S['2'] || {}).meta = {
-    "lightAt":  "2026-12-08T02:24:23.929Z",
-    "fullAt":  "2026-12-08T02:24:23.929Z",
-    "lightEveryMinutes":  30,
+    "lightAt":  "2026-12-08T02:32:17.361Z",
+    "fullAt":  "2026-12-08T02:32:17.361Z",
+    "lightEveryMinutes":  180,
     "fullDailyAtHour":  4,
     "lastEvents":  [
                        {
@@ -44,8 +44,8 @@
                                       "Matt"
                                   ],
                        "winOvr":  68.8,
-                       "loseOvr":  84,
-                       "chance":  0.013,
+                       "loseOvr":  84.1,
+                       "chance":  0.012,
                        "score":  [
                                      1263,
                                      1218
@@ -84,7 +84,7 @@
                                       "BossCamp"
                                   ],
                        "winOvr":  71.3,
-                       "loseOvr":  85.8,
+                       "loseOvr":  85.9,
                        "chance":  0.015,
                        "score":  [
                                      1515,
@@ -104,9 +104,9 @@
                                       "BossCamp",
                                       "Firebolt13"
                                   ],
-                       "winOvr":  75,
-                       "loseOvr":  88.7,
-                       "chance":  0.019,
+                       "winOvr":  74.8,
+                       "loseOvr":  88.8,
+                       "chance":  0.018,
                        "score":  [
                                      1746,
                                      1720
@@ -140,7 +140,7 @@
                        "losers":  [
                                       "Chromey1714"
                                   ],
-                       "winOvr":  76.5,
+                       "winOvr":  76.4,
                        "loseOvr":  95.7,
                        "chance":  0.025,
                        "score":  [
