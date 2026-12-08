@@ -1,6 +1,6 @@
 ((window.FP_S = window.FP_S || {})['2'] = window.FP_S['2'] || {}).meta = {
-    "lightAt":  "2026-12-08T18:09:36.155Z",
-    "fullAt":  "2026-12-08T18:09:36.155Z",
+    "lightAt":  "2026-12-08T18:40:10.975Z",
+    "fullAt":  "2026-12-08T18:40:10.975Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -26,7 +26,7 @@
                                   ],
                        "winOvr":  75.5,
                        "loseOvr":  91.4,
-                       "chance":  0.011,
+                       "chance":  0.01,
                        "score":  [
                                      1335,
                                      1322
@@ -65,7 +65,7 @@
                                       "BossCamp"
                                   ],
                        "winOvr":  71,
-                       "loseOvr":  85.8,
+                       "loseOvr":  85.7,
                        "chance":  0.014,
                        "score":  [
                                      1515,
@@ -104,9 +104,9 @@
                                       "Chromey1714",
                                       "Burgers"
                                   ],
-                       "winOvr":  75.5,
+                       "winOvr":  75.6,
                        "loseOvr":  89.4,
-                       "chance":  0.018,
+                       "chance":  0.019,
                        "score":  [
                                      1448,
                                      1446
@@ -123,9 +123,9 @@
                                       "Catzufatzu",
                                       "SubTomic_1833"
                                   ],
-                       "winOvr":  70.8,
-                       "loseOvr":  83.7,
-                       "chance":  0.024,
+                       "winOvr":  70.7,
+                       "loseOvr":  83.8,
+                       "chance":  0.023,
                        "score":  [
                                      1369,
                                      1344
@@ -183,20 +183,22 @@
                                  ]
                    },
                    {
-                       "at":  1796537448602,
-                       "mode":  "1v1",
+                       "at":  1796359399366,
+                       "mode":  "2v2",
                        "winners":  [
-                                       "NadoCannon"
+                                       "gripen_",
+                                       "boos"
                                    ],
                        "losers":  [
-                                      "tomiokay"
+                                      "yippe_",
+                                      "Matt"
                                   ],
-                       "winOvr":  66,
-                       "loseOvr":  80,
-                       "chance":  0.065,
+                       "winOvr":  72.2,
+                       "loseOvr":  81.5,
+                       "chance":  0.066,
                        "score":  [
-                                     857,
-                                     783
+                                     1330,
+                                     1242
                                  ]
                    }
                ],
