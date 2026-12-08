@@ -78,7 +78,7 @@ jobs:
           if ($LASTEXITCODE) { throw 'The preview branch did not build.' }
           $p = "$env:RUNNER_TEMP\preview-site"; New-Item -ItemType Directory -Force $p | Out-Null
           foreach ($f in 'index.html', 'favicon.svg', 'og.png') { if (Test-Path $f) { Copy-Item $f $p } }
-          foreach ($d in 'css', 'js', 'data', 'pipeline', 'seasons') { if (Test-Path $d) { Copy-Item $d $p -Recurse } }
+          foreach ($d in 'css', 'js', 'data', 'pipeline', 'seasons', 'api') { if (Test-Path $d) { Copy-Item $d $p -Recurse } }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: steps.branch.outputs.exists == 'true'
         with:
@@ -190,7 +190,7 @@ jobs:
         run: |
           $s = "$env:RUNNER_TEMP\site"; New-Item -ItemType Directory -Force $s | Out-Null
           foreach ($f in 'index.html', 'favicon.svg', 'og.png') { if (Test-Path $f) { Copy-Item $f $s } }
-          foreach ($d in 'css', 'js', 'data', 'pipeline', 'seasons') { if (Test-Path $d) { Copy-Item $d $s -Recurse } }
+          foreach ($d in 'css', 'js', 'data', 'pipeline', 'seasons', 'api') { if (Test-Path $d) { Copy-Item $d $s -Recurse } }
           New-Item -ItemType File "$s\.nojekyll" -Force | Out-Null
           "User-agent: *`nDisallow: /preview/" | Set-Content -Encoding utf8NoBOM "$s\robots.txt"
       # The preview pages come from the preview job above. This job only copies them into /preview/ and marks them.
