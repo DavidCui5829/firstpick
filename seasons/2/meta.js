@@ -1,6 +1,6 @@
 ((window.FP_S = window.FP_S || {})['2'] = window.FP_S['2'] || {}).meta = {
-    "lightAt":  "2026-12-08T07:56:27.543Z",
-    "fullAt":  "2026-12-08T07:56:27.543Z",
+    "lightAt":  "2026-12-08T08:26:33.573Z",
+    "fullAt":  "2026-12-08T08:26:33.573Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -24,7 +24,7 @@
                                       "caseworth_1833",
                                       "BossCamp"
                                   ],
-                       "winOvr":  75.6,
+                       "winOvr":  75.5,
                        "loseOvr":  91.4,
                        "chance":  0.011,
                        "score":  [
@@ -44,7 +44,7 @@
                                       "Matt"
                                   ],
                        "winOvr":  68.6,
-                       "loseOvr":  83.8,
+                       "loseOvr":  83.7,
                        "chance":  0.013,
                        "score":  [
                                      1263,
@@ -64,9 +64,9 @@
                                       "Firebolt13",
                                       "BossCamp"
                                   ],
-                       "winOvr":  71,
+                       "winOvr":  70.9,
                        "loseOvr":  85.7,
-                       "chance":  0.015,
+                       "chance":  0.014,
                        "score":  [
                                      1515,
                                      1514
@@ -85,8 +85,8 @@
                                       "BossCamp",
                                       "Firebolt13"
                                   ],
-                       "winOvr":  74.6,
-                       "loseOvr":  88.8,
+                       "winOvr":  74.5,
+                       "loseOvr":  88.7,
                        "chance":  0.017,
                        "score":  [
                                      1746,
@@ -104,7 +104,7 @@
                                       "Chromey1714",
                                       "Burgers"
                                   ],
-                       "winOvr":  75.6,
+                       "winOvr":  75.5,
                        "loseOvr":  89.5,
                        "chance":  0.018,
                        "score":  [
@@ -124,7 +124,7 @@
                                       "SubTomic_1833"
                                   ],
                        "winOvr":  70.7,
-                       "loseOvr":  83.4,
+                       "loseOvr":  83.3,
                        "chance":  0.026,
                        "score":  [
                                      1369,
@@ -166,6 +166,25 @@
                                  ]
                    },
                    {
+                       "at":  1796368399812,
+                       "mode":  "2v2",
+                       "winners":  [
+                                       "pineapplethree1",
+                                       "rex_kb_is_a_goon"
+                                   ],
+                       "losers":  [
+                                      "Kaiju_Jones",
+                                      "eback09005"
+                                  ],
+                       "winOvr":  77.8,
+                       "loseOvr":  87.1,
+                       "chance":  0.066,
+                       "score":  [
+                                     1558,
+                                     1522
+                                 ]
+                   },
+                   {
                        "at":  1796359399366,
                        "mode":  "2v2",
                        "winners":  [
@@ -182,23 +201,6 @@
                        "score":  [
                                      1330,
                                      1242
-                                 ]
-                   },
-                   {
-                       "at":  1796537448602,
-                       "mode":  "1v1",
-                       "winners":  [
-                                       "NadoCannon"
-                                   ],
-                       "losers":  [
-                                      "tomiokay"
-                                  ],
-                       "winOvr":  66.1,
-                       "loseOvr":  80,
-                       "chance":  0.066,
-                       "score":  [
-                                     857,
-                                     783
                                  ]
                    }
                ],
