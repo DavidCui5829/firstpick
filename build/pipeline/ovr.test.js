@@ -800,8 +800,8 @@ test('tournament OVRs rated apart are joined by recency-weighted games, aged to 
   assert.equal(OVR.tournamentBlend([{ ovr: null }], t0), null);
 });
 
-test('model 38: team modes mix in 25% win strength, adjusted for opponents and teammates; 1v1 does not', () => {
-  assert.deepEqual(OVR.WIN_WEIGHT, { '1v1': 0, '2v2': 0.25, '3v3': 0.25 });
+test('model 38: team modes mix in win strength (15% since model 45), adjusted for opponents and teammates; 1v1 does not', () => {
+  assert.deepEqual(OVR.WIN_WEIGHT, { '1v1': 0, '2v2': 0.15, '3v3': 0.15 });
   const names = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
   const others = names.slice(1);
   const games = [];
@@ -819,7 +819,8 @@ test('model 38: team modes mix in 25% win strength, adjusted for opponents and t
   OVR.applyRanked(players, games, 5000);
   const by = Object.fromEntries(players.map((p) => [p.player, p]));
   // A wins every game with every teammate, so A's win strength is well above everyone's
-  assert.ok(by.A.m2_winOvr > 85, 'A wins every game: ' + by.A.m2_winOvr);
+  // (on the action part's scale since model 45: here the results put A 8 above the rest, so win strength does too)
+  assert.ok(by.A.m2_winOvr > Math.max(...others.map((n) => by[n].m2_winOvr)) + 5, 'A wins every game: ' + by.A.m2_winOvr);
   for (const n of others) assert.ok(by[n].m2_winOvr < 78 && by[n].m2_winOvr > 68, n + ' ' + by[n].m2_winOvr);
   // 1v1 has no win strength (its result adjustment already sees the only opponent)
   for (const n of names) assert.equal(by[n].m1_winOvr, null, n);
@@ -1027,6 +1028,49 @@ test('model 42: tournament OVR scores every tournament day, newer ones counting 
   assert.equal(OVR.TOURNAMENT_RECENT, Infinity);
   const days = ['2026-10-18', '2026-11-21', '2026-12-06', '2026-11-15'];
   assert.deepEqual([...days].sort().reverse().slice(0, OVR.TOURNAMENT_RECENT).length, 4);
+});
+
+test('model 43: tournament OVR mixes in win strength (35% since model 44), on the points part\'s own scale', () => {
+  assert.equal(OVR.TOURNAMENT_WIN_WEIGHT, 0.35);
+  const names = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'], others = names.slice(1);
+  // A scores the least but wins every game, with a different partner each time; the others split their games evenly
+  const drivers = names.map((name, i) => ({ name, ref: true, actions: { points: { avg: 400 + 20 * i, n: 20 } } }));
+  const games = [];
+  for (let i = 0; i < 28; i++) games.push({ id: 'a' + i, mode: '2v2', A: ['A', others[i % 7]], B: [others[(i + 2) % 7], others[(i + 4) % 7]], y: 1, at: 1000 + i });
+  for (let i = 0; i < 42; i++) { const [p1, p2, p3, p4] = [0, 1, 3, 5].map((s) => others[(i + s) % 7]); games.push({ id: 'o' + i, mode: '2v2', A: [p1, p2], B: [p3, p4], y: i % 2, at: 2000 + i }); }
+  const rate = (share) => OVR.rateMode('2v2', drivers, games, { asOf: 3000, halfLife: 21, reference: (d) => d.ref, winMatch: true, winShare: share,
+    win: share > 0 ? OVR.winStrength(games, '2v2', null) : null });
+  const pointsOnly = rate(0), mixed = rate(OVR.TOURNAMENT_WIN_WEIGHT);
+  // Winning lifts A, the lowest scorer, well up; the points part alone leaves A last
+  assert.ok(pointsOnly.get('a').ovr < pointsOnly.get('h').ovr);
+  assert.ok(mixed.get('a').ovr > pointsOnly.get('a').ovr + 3, pointsOnly.get('a').ovr + ' -> ' + mixed.get('a').ovr);
+  // On the points part's scale: the win part's spread over the drivers matches the points part's, so half counts as half
+  const sd = (v) => { const m = v.reduce((s, x) => s + x, 0) / v.length; return Math.sqrt(v.reduce((s, x) => s + (x - m) ** 2, 0) / v.length); };
+  const wins = names.map((n) => mixed.get(n.toLowerCase()).winOvr), pts = names.map((n) => { const r = pointsOnly.get(n.toLowerCase()); return r.startingOvr + (r.adjustment ?? 0); });
+  assert.ok(Math.abs(sd(wins) - sd(pts)) < 0.2, sd(wins) + ' vs ' + sd(pts));
+  // Without winMatch the plain scale is used (75 average, 10 one spread); ranked used it until model 45
+  const plain = OVR.rateMode('2v2', drivers, games, { asOf: 3000, reference: (d) => d.ref, win: OVR.winStrength(games, '2v2', null) });
+  assert.ok(Math.abs(sd(names.map((n) => plain.get(n.toLowerCase()).winOvr)) - 10) < 0.2);
+});
+
+test('model 45: ranked win strength sits on the action part\'s scale, not 75 / 10', () => {
+  const names = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'], others = names.slice(1), now = Date.UTC(2026, 11, 6), hr = 36e5;
+  const games = []; let t = now - 200 * hr;
+  // A wins every game with a different partner; the others split their games without A evenly, by close scores
+  for (let i = 0; i < 28; i++) games.push({ id: 'a' + i, mode: '2v2', A: ['A', others[i % 7]], B: [others[(i + 2) % 7], others[(i + 4) % 7]],
+    y: 1, at: t += hr, score: [600 + (i % 5) * 10, 560 + (i % 3) * 10] });
+  for (let i = 0; i < 42; i++) { const [p1, p2, p3, p4] = [0, 1, 3, 5].map((s) => others[(i + s) % 7]), y = i % 2;
+    games.push({ id: 'o' + i, mode: '2v2', A: [p1, p2], B: [p3, p4], y, at: t += hr, score: y ? [590 + (i % 4) * 5, 570] : [570, 590 + (i % 4) * 5] }); }
+  const players = names.map((player) => ({ player, m1_games: 0, m2_games: 30, m3_games: 0 }));
+  OVR.applyRanked(players, games, now);
+  const sd = (v) => { const m = v.reduce((s, x) => s + x, 0) / v.length; return Math.sqrt(v.reduce((s, x) => s + (x - m) ** 2, 0) / v.length); };
+  const avg = (v) => v.reduce((s, x) => s + x, 0) / v.length;
+  const wins = players.map((p) => p.m2_winOvr), acts = players.map((p) => p.m2_startingOvr + (p.m2_resultAdjustment ?? 0));
+  assert.ok(wins.every(Number.isFinite) && acts.every(Number.isFinite), wins + ' / ' + acts);
+  // Same mean and spread as the action part over the same drivers; on the old scale A's 28-0 put it far above the rest
+  assert.ok(Math.abs(sd(wins) - sd(acts)) < 0.3, sd(wins) + ' vs ' + sd(acts));
+  assert.ok(Math.abs(avg(wins) - avg(acts)) < 0.3, avg(wins) + ' vs ' + avg(acts));
+  assert.equal(Math.max(...wins), players.find((p) => p.player === 'A').m2_winOvr);
 });
 
 test('upsets of the week: the lower-OVR side beat a strong one, within 7 days, one row per lineup', () => {

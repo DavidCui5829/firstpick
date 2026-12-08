@@ -75,6 +75,22 @@
       }
     }));
 
+    // Own points (Dec 8, model 46): FRSim gives each driver one average over their qualification games (avgOwn), not points
+    // per game. A tournament day's averages (its divisions together, weighted by games) split every scored game's alliance
+    // total among its drivers, as feed points do in ranked, so the points fit knows who scored. Before, it saw alliance totals
+    // only, and a fixed playoff alliance shared its scoring: Kaiju_Jones averaged 660 at Subzero, more than EinSteiner3
+    // (614), ambro (620) and NV_ (643), yet had the lowest points part of them (81.3 vs 85.7-87).
+    const ownByDay = new Map();
+    if (OVR.TOURNAMENT_OWN_SPLIT) for (const entry of distinct.values()) {
+      const day = dayOf(entry), m = ownByDay.get(day) ?? new Map();
+      ownByDay.set(day, m);
+      for (const row of entry.event?.rankings || []) {
+        if (!row.name || row.bot || !OVR.observed(row.avgOwn) || !(row.played > 0)) continue;
+        const k = row.name.toLowerCase(), c = m.get(k) ?? { total: 0, n: 0 };
+        m.set(k, { total: c.total + row.avgOwn * row.played, n: c.n + row.played });
+      }
+    }
+
     const qualifications = new Map(), playerEvents = new Map(), playoffs = new Map();
     const rated = new Map(), replayGroups = [], eventAt = new Map();
     for (const { id, mode, event } of distinct.values()) {
@@ -89,9 +105,12 @@
         if (!eventPlayers.has(key)) eventPlayers.set(key, { name, samples: {}, qual: {}, playoff: {} });
         return eventPlayers.get(key);
       };
-      const scored = recentDays.has(dayOf({ event }));
+      const scored = recentDays.has(dayOf({ event })), own = ownByDay.get(dayOf({ event }));
       const record = (game) => {
         if (!OVR.completeGame(game, size)) return;
+        // scoreRows splits a side by these only when every driver on it has one; otherwise that side stays one total
+        const split = own ? [...game.A, ...game.B].map((n) => [n, own.get(n.toLowerCase())]).filter(([, c]) => c).map(([n, c]) => [n, c.total / c.n]) : [];
+        if (split.length) game.playerPoints = split;
         if (scored) bucket.games.push(game);
         if (game.at && Array.isArray(game.score) && game.score.length === 2 && game.score.every(OVR.observed)) matches.push(game);
         for (const name of [...game.A, ...game.B]) named(name);
@@ -238,18 +257,27 @@
         const rating = ratingOf ? ratingOf(name, mode) : null;
         return { name, playsRanked: OVR.observed(rating), actions };
       });
+      // Model 43: part of the OVR is win strength, who wins qualification and playoff games against those opponents with
+      // those partners (a Bradley-Terry fit, aged like the points), so winning tournaments counts and not only scoring
+      const winShare = OVR.TOURNAMENT_WIN_WEIGHT ?? 0;
+      const win = winShare > 0 ? OVR.winStrength(bucket.games, mode, null, (g) => OVR.recency(g.at, clock, halfLife)) : null;
       const rows = OVR.rateMode(mode, drivers, bucket.games, {
         asOf: clock, halfLife, expected: model ? (g) => model.winChance(g) : null,
-        reference: (d) => d.playsRanked
+        reference: (d) => d.playsRanked, win, winShare, winMatch: true
       });
       for (const [key, row] of rows) {
         if (row.ovr == null) continue;
         if (!byDriver.has(key)) byDriver.set(key, []);
-        byDriver.get(key).push({ ...row, recencyWeight: row.weight, weight: OVR.rankedModeWeights[mode] });
+        byDriver.get(key).push({ ...row, recencyWeight: row.weight, weight: OVR.rankedModeWeights[mode],
+          pointsOvr: row.startingOvr + (row.adjustment ?? 0) });
       }
     }
+    const part = (rows, field) => { const have = rows.filter((r) => Number.isFinite(r[field])); return have.length ? OVR.round(OVR.weighted(have.map((r) => [r[field], r.weight]))) : null; };
     const ratings = new Map([...byDriver].map(([key, rows]) => [key, {
       ovr: OVR.round(OVR.weighted(rows.map((r) => [r.ovr, r.weight]))),
+      // The two parts: points added and stopped (with the result adjustment), and win strength
+      ovrPoints: part(rows, 'pointsOvr'),
+      ovrWins: part(rows, 'winOvr'),
       ovrGames: sum(rows.map((r) => r.games)),
       ovrScoringGames: sum(rows.map((r) => r.actions.points?.n || 0)),
       // Games weighted by recency (a game 21 days before the latest tournament counts half): how much recent tournament

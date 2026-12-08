@@ -498,7 +498,7 @@ FS.parts = (p, k, color) => {
       return box;
     }
     // The parts at their share of the mode OVR: active (scoring) and inactive (defense, which is points prevented, and
-    // feeding, which is passing from FRSim's match feed), and in 2v2 and 3v3 win strength (25% since model 38), which
+    // feeding, which is passing from FRSim's match feed), and in 2v2 and 3v3 win strength (15% since model 45), which
     // takes its share from the other two
     const w = p[k + 'shares'] || {}, ws = FS.modeRankingShares(p, k)[k + 'winOvr'] || 0, keep = 1 - ws;
     const head = document.createElement('div'); head.className = 'fs-part head'; head.setAttribute('aria-hidden', 'true');
@@ -1084,7 +1084,7 @@ FS.setupRankingColumns = () => {
       columns.push([prefix + 'skill', FS.modern ? 'Mode OVR' : 'Archived OVR', 'skill']);
       if (FS.modern) {
         // Exactly what the Mode OVR is built from: active (scoring) and inactive (defense and feeding), each with its
-        // weight for that driver, then the result adjustment (and win strength in 2v2 and 3v3: off in model 37, 25% since model 38)
+        // weight for that driver, then the result adjustment (and win strength in 2v2 and 3v3: off in model 37, 25% in 38-44, 15% since model 45)
         columns.push([prefix + 'pointsScore', 'Active', 'ovr'], [prefix + 'inactiveScore', 'Inactive', 'ovr'],
           [prefix + 'resultAdjustment', 'Results', 'adjustment'], ...(window.FP_OVR.WIN_WEIGHT[mode] ? [[prefix + 'winOvr', 'Win strength', 'ovr']] : []),
           [prefix + 'ageAdjustment', 'Age', 'adjustment'], [prefix + 'borrowAdjustment', 'Other modes', 'adjustment']);
@@ -1905,7 +1905,7 @@ document.addEventListener('click', (e) => {
 
 /* ===== How it works, drawn: each idea is a picture with a short title instead of a paragraph ===== */
 // What a mode OVR is made of: the shares, as recipe bars (60/40 is the owner's spec). Team modes mix in win strength (25%
-// since model 38); with it off every mode has the same recipe, so one row shows it.
+// in models 38-44, 15% since model 45); with it off every mode has the same recipe, so one row shows it.
 dash.draw('howmix', (el) => {
   el.replaceChildren();
   const O = window.FP_OVR, ws = O.WIN_WEIGHT['2v2'] || 0, inNote = O.inactiveSplit('1v1').feeds ? 'defense + feeding' : 'defense';
@@ -2032,7 +2032,7 @@ FS.HELP_LIST = [
   ['Overall', 'Overall rank', 'Your place among ranked drivers. You need 100+ ranked games to get a rank.', ['#']],
   ['Overall', 'Ranked', 'Your three mode OVRs mixed equally. They are three different games, so none counts more than another. A mode with few games counts closer to average: 10 games count half. 70% of Overall.', ['Ranked OVR', 'Ranked skill']],
   ['Overall', 'Scoring OVR', 'Your scoring (Active) across the three modes, mixed equally.', ['Scoring overall']],
-  ['Overall', 'Tournaments', 'OVR from official tournament games, worked out the same way as ranked. Newer tournaments count more. 30% of Overall, less with few tournament games.', ['Tournament OVR', 'Event score']],
+  ['Overall', 'Tournaments', 'OVR from official tournament games: 65% the points you add and stop, 35% who wins, with opponents and partners taken into account. Newer tournaments count more. 30% of Overall, less with few tournament games.', ['Tournament OVR', 'Event score']],
   ['Overall', '1v1 / 2v2 / 3v3', 'Your OVR in that mode, from your last 75 games in 1v1 or your last 150 in 2v2 and 3v3.', ['1v1', '2v2', '3v3', '1v1 OVR', '2v2 OVR', '3v3 OVR', 'Skill', 'Mode OVR', 'Average Mode OVR']],
   ['Overall', 'This week', 'How much your Overall OVR moved in the last 7 days.', ['7 days', 'Change in 7 days']],
   ['Overall', 'Last played', 'The date of your last ranked game.', ['Days since played']],
@@ -2045,7 +2045,7 @@ FS.HELP_LIST = [
   ['Mode stats', 'Average driver', 'Every mode OVR starts at 75, the average top-100 driver. Each step moves it up or down.', []],
   ['Mode stats', 'Capped', 'OVR stays between 40 and 99, so a little was cut off here.', []],
   ['Mode stats', 'Results', 'OVR gained or lost for winning more or less than expected. Beating a stronger side earns more. A few games count little.', ['Result adjustment']],
-  ['Mode stats', 'Win strength', '2v2 and 3v3 only. Who wins, adjusted for teammates and opponents. 75 is average. Winning with a strong teammate counts less. 25% of the mode OVR.', []],
+  ['Mode stats', 'Win strength', '2v2 and 3v3 only. Who wins, adjusted for teammates and opponents. On the same scale as the rest of the mode OVR. Winning with a strong teammate counts less. 15% of the mode OVR.', []],
   ['Mode stats', 'Age', 'OVR lost when your games in this mode are older than usual, or gained when they\'re newer: 0.5 a day, up to 30 days. Players keep improving, so old games say less.', []],
   ['Mode stats', 'Other modes', 'OVR added or taken off to move this mode part way toward your level in the modes you play: 40% in 1v1, 60% in 2v2 and 3v3. Good drivers are good in every mode. Overall doesn\'t use this.', []],
   ['Mode stats', 'This mode alone', 'This mode\'s OVR before your other modes are mixed in.', ['Own mode OVR']],
@@ -2120,6 +2120,7 @@ FS.deepText = () => {
   const O = window.FP_OVR || {}, W = O.RANKED_WINDOW || {}, B = O.BORROW || {}, E = (O.ELITE_DEF || {})['1v1'] || [95, 1];
   const half = O.RANKED_HALF_LIFE, tHalf = O.TOURNAMENT_HALF_LIFE, tPull = O.TOURNAMENT_PULL, rw = O.rankedWeight;
   const tPct = Math.round(100 * (1 - rw)), rPct = Math.round(100 * rw), win = Math.round(100 * ((O.WIN_WEIGHT || {})['2v2'] || 0));
+  const tWin = Math.round(100 * (O.TOURNAMENT_WIN_WEIGHT ?? 0));
   const notOvr = 'It is not part of OVR.';
   return {
     'Overall OVR': [
@@ -2142,7 +2143,8 @@ FS.deepText = () => {
       ['What it shows', 'Who puts up the most points across all three modes, with robots and opponents taken out. Defense, results and win strength are left out.']
     ],
     'Tournaments': [
-      ['How it\'s worked out', 'Official tournament games are scored the same way as ranked games: the points you add and stop, with robots and opponents taken out, then results against what was expected.'],
+      ['How it\'s worked out', 'Two parts, from every official qualification and playoff game. Points (' + (100 - tWin) + '%): the points you add and stop, with robots and opponents taken out, then results against what was expected, as in ranked. Wins (' + tWin + '%): who wins, against those opponents with those alliance partners, so winning tournaments counts and not only scoring.'],
+      ['Why wins count', 'Points alone rated drivers who score a lot and rarely win above title winners. Mixing in who wins predicts tournament games just as well and puts winners where they belong.'],
       ['Newer tournaments count more', 'Every tournament counts, but its weight halves every ' + tHalf + ' days. The clock starts at the latest tournament, not today, so a quiet week between events doesn\'t fade them.'],
       ['Share of Overall', tPct + '% when you have enough tournament games, less with few: ' + tPct + '% x games / (games + ' + tPull + '). The rest goes to Ranked OVR.'],
       ['Tournament board', 'A rank needs ' + (O.TOURNAMENT_MIN_GAMES ?? 8) + ' recent tournament games, counted with the same fading: a game ' + tHalf + ' days older than the latest tournament counts half. A driver whose only tournaments are old keeps their Tournament OVR but has no rank until they play another.']
@@ -2205,7 +2207,7 @@ FS.deepText = () => {
     ],
     'Win strength': [
       ['How it\'s worked out', '2v2 and 3v3 only. One strength number per driver, fit over every game from who won. A team\'s strength is its drivers\' average, so teammates and opponents are taken into account: winning with a strong teammate counts less, winning with weak teammates counts more.'],
-      ['Share', 'It is put on the OVR scale and makes up ' + win + '% of the 2v2 and 3v3 mode OVR. 1v1 doesn\'t use it.'],
+      ['Share', 'It is put on the same scale as the rest of the mode OVR, so a big win streak can\'t outweigh points and defense. It makes up ' + win + '% of the 2v2 and 3v3 mode OVR. 1v1 doesn\'t use it.'],
       ['Why', 'Some drivers win more than their points and defense show: positioning, timing, calls. This catches that.']
     ],
     'Age': [
@@ -2287,7 +2289,7 @@ FS.deepText = () => {
     'Head-to-head record': [['What it is', 'Wins and losses against other top drivers in recent ranked games.']],
 
     'Tournament power': [['What it is', 'Tournament OVR. Earlier seasons used a different formula, so old seasons show that instead.']],
-    'Points': [['How it works', 'Tournament points are a tally of results. Each win earns points, more against stronger alliances and in stronger events, and a top-4 finish adds a bonus. On an alliance, the captain gets the biggest share, then the 1st pick, then the 2nd. Tournament OVR is worked out from the games themselves.']],
+    'Points': [['How it works', 'Tournament points are a tally of results. Each win earns points, more against stronger alliances and in stronger events, and a top-4 finish adds a bonus. On an alliance, the captain gets the biggest share, then the 1st pick, then the 2nd. Tournament OVR is worked out from the games themselves: points added and stopped, and who wins.']],
     'Events': [['What it is', 'How many official tournaments you played.']],
     'Titles': [['What it is', 'Tournaments won. Winning the super finals of a split event counts as its own title, as on FRSim. Finals: lost in the final. Top 4: finished in the top 4. Role titles split your wins by role: captain, 1st pick or 2nd pick.']],
     'Roles': [['What it is', 'How often you were captain, 1st pick or 2nd pick. Being picked early means other captains rated you highly.']],

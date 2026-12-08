@@ -41,7 +41,14 @@
   // came from team-mode points and defense, while BossCamp and EinSteiner3 win more often against the same lineups.
   // 42 (the owner: tournaments "doesnt seem to be the best way"): Tournament OVR counts every official tournament with its
   // weight halving every 21 days, like ranked games, instead of the latest 3 at 7 days (TOURNAMENT_HALF_LIFE, TOURNAMENT_RECENT).
-  const VERSION = 42;
+  // 43 (the owner: a driver with 2 events and 0 titles "cannot be ... better than people who have won"): Tournament OVR is
+  // half win strength, who wins tournament games against those opponents with those partners (TOURNAMENT_WIN_WEIGHT).
+  // 44 (the owner: "do like 35% titles the rest pts"): the win-strength share of Tournament OVR is 35%, points 65%.
+  // 45 (David: "are we over inflating win strength", "try 15%"): ranked win strength is 15% of the 2v2 and 3v3 Mode OVR
+  // and sits on the same scale as the rest of it (winMatch), like tournaments.
+  // 46 (the owner: why is Kaiju_Jones's tournament OVR low): the tournament points fit splits each game's alliance total by
+  // the drivers' own qualification averages that day (TOURNAMENT_OWN_SPLIT, event-ovr.js); it saw alliance totals only.
+  const VERSION = 46;
   const MODES = [['1v1', 'm1_'], ['2v2', 'm2_'], ['3v3', 'm3_']];
   const rankedModeWeights = { '1v1': 1 / 3, '2v2': 1 / 3, '3v3': 1 / 3 };
   // Ranked share of Overall; tournaments get the rest. 0.70 until model 26, 1 (no tournaments) in models 26-36, 0.70 again
@@ -56,7 +63,7 @@
   // Lab (Dec 6): each of the 5 tournaments after the first predicted from the ones before it, 1,407 games: the latest 3
   // at 7 days got 59.7% right (log loss 0.6578), every tournament at 21 days 61.3% (0.6552; better in 100% of 2000
   // bootstrap resamples), 14 days the same, no fading 61.8% but 0.6564. A wins-only Tournament OVR (Bradley-Terry on who
-  // won, playoffs x1 or x2) did worse (best 0.6591), and mixing it in at 25-75% gained nothing reliable (71% of resamples).
+  // won, playoffs x1 or x2) did worse (best 0.6591); mixed in at half it ties or does better (model 43, TOURNAMENT_WIN_WEIGHT).
   const TOURNAMENT_HALF_LIFE = 21;
   // How many of the latest tournament days are scored: all of them since model 42 (3 from Dec 4 to model 41)
   const TOURNAMENT_RECENT = Infinity;
@@ -138,12 +145,24 @@
   };
   // Win strength (team modes only, model 21): who wins, adjusted for opponents and teammates. Each driver gets one strength,
   // a team's is its drivers' average, and the gap sets the chance of winning (Bradley-Terry), fit over the games in the
-  // drivers' windows. It is put on the OVR scale (75 average, 10 one spread) and mixed into the mode's OVR with this weight.
+  // drivers' windows. It is put on the scale of the mode's action part (scoring + defense + results; winMatch, model 45;
+  // until then 75 average, 10 one spread, which put top winners at 95-129) and mixed into the mode's OVR with this weight.
   // 1v1 keeps its result adjustment alone: there the opponent is the only other driver, which that adjustment already uses.
-  // 0.15 in models 23-36, off in model 37 (it tied on every test). 0.25 since model 38 (the owner: David shouldn't be #1;
-  // the owner chose more than 15%). Holdout (10 days) error 0.5691 -> 0.5696, team right 77.3% -> 77.2% (15%: 0.5693,
-  // 78.0%; 35%: 0.5703, 76.6%); backtest 15 of 17 for all. At 0 the fit doesn't run.
-  const WIN_WEIGHT = { '1v1': 0, '2v2': 0.25, '3v3': 0.25 };
+  // 0.15 in models 23-36, off in model 37 (it tied on every test). 0.25 in models 38-44 (the owner: David shouldn't be #1;
+  // the owner chose more than 15%). 0.15 since model 45 (David: "are we over inflating win strength ... try 15%"). Holdout
+  // (Dec 6, 10 days, 8,449 team games, scale fit leaving the test day out): team error, old scale 25% 0.5799, 15% 0.5796,
+  // off 0.5803; matched scale 15% 0.5787 (better than old 25% in 98% of day resamples), 25% 0.5778, 35% 0.5772. At 0 the
+  // fit doesn't run.
+  const WIN_WEIGHT = { '1v1': 0, '2v2': 0.15, '3v3': 0.15 };
+  // Tournament OVR's share from win strength (model 43): who wins tournament games, quals and playoffs, adjusted for
+  // opponents and alliance partners and aged like the points (TOURNAMENT_HALF_LIFE), on the points part's own scale
+  // (winMatch in rateMode). 0 in models 17-42 (points only). Lab (Dec 6, same 1,407 games as model 42): log loss
+  // points only 0.6552, 25% 0.6532 (better in 100% of resamples), 35% 0.6529 (93%), 50% 0.6533 (77%), 75% 0.6552, 100% 0.6583; right
+  // 61.3% / 60.8% / 60.8% / 60.5% / 60.1%. 50% in model 43; 35% since model 44 (the owner's call: "35% titles the rest
+  // pts"). Title winners move above drivers like Adwaito1796 (2 events, 0 titles: 85.9 -> 81.8 in the lab at 50%).
+  const TOURNAMENT_WIN_WEIGHT = 0.35;
+  // Model 46: split tournament alliance totals by each driver's qualification average that day (FRSim's avgOwn)
+  const TOURNAMENT_OWN_SPLIT = true;
   // How hard the win-strength fit pulls a driver toward average (as a prior on the logit scale), so few games stay modest
   const WIN_PRIOR = 1;
   // How sharply the expected result of a game follows the gap between the lineups (1: as the scoring fit predicts). Above 1
@@ -629,11 +648,23 @@
       row.startingOvr = round(row.startingOvr);
     }
     // Team modes: mix in win strength, on the OVR scale over the drivers rated here
-    const share = timing.win ? WIN_WEIGHT[mode] || 0 : 0;
+    const share = timing.win ? timing.winShare ?? (WIN_WEIGHT[mode] || 0) : 0;
     if (share > 0) {
       const named = drivers.map((d) => [key(d.name), timing.win.get(key(d.name)), d]).filter(([, w]) => w);
       const refNamed = timing.reference ? named.filter(([, , d]) => timing.reference(d)) : named;
-      const scale = standardize((refNamed.length >= 5 ? refNamed : named).map(([, w]) => w.theta), 0.05);
+      const ref = refNamed.length >= 5 ? refNamed : named;
+      let scale = standardize(ref.map(([, w]) => w.theta), 0.05);
+      // timing.winMatch (tournaments since model 43, ranked since model 45): win strength takes the action part's own mean
+      // and spread over the same drivers. The action part shrinks few-game drivers after putting them on the scale, win
+      // strength before, so on the plain scale its spread is far wider (title winners 98-108; ranked 3v3 up to 129) and
+      // a share counts for much more than its size.
+      const both = timing.winMatch ? ref.map(([name, w]) => [w.theta, rows.get(name)]).filter(([, r]) => r?.ovr != null) : [];
+      if (both.length >= 5) {
+        const t = both.map(([x]) => x), p = both.map(([, r]) => r.startingOvr + (r.adjustment ?? 0));
+        const sd = (v) => { const m = mean(v); return Math.sqrt(mean(v.map((x) => (x - m) ** 2))); };
+        const mt = mean(t), st = Math.max(sd(t), 1e-6), mp = mean(p), sp = sd(p);
+        scale = (x) => mp + (x - mt) * sp / st;
+      }
       for (const [name, w] of named) {
         const row = rows.get(name);
         row.winOvr = round(scale(w.theta));
@@ -681,7 +712,7 @@
       return [k, { model, feeding, rated: rateMode(mode, drivers, modeGames, {
         asOf, halfLife: RANKED_HALF_LIFE, windows, reference: (d) => d.ref,
         expected: model ? (g) => sharpen(model.winChance(g)) : null,
-        win: WIN_WEIGHT[mode] > 0 ? winStrength(modeGames, mode, windows, weightOf) : null
+        win: WIN_WEIGHT[mode] > 0 ? winStrength(modeGames, mode, windows, weightOf) : null, winMatch: true
       }) }];
     }));
   }
@@ -1048,7 +1079,7 @@
   const api = { VERSION, MODES, rankedModeWeights, MISSING_KEEP, MODE_PULL, BORROW, LOW_TARGET, AGE_PENALTY, AGE_CAP, ageAdjustment, rankedWeight, TOURNAMENT_PRIOR, TOURNAMENT_PULL, tournamentShare, RANKED_HALF_LIFE, TOURNAMENT_HALF_LIFE, TOURNAMENT_RECENT, RANKED_WINDOW,
     PART_PULL, FEED_PULL, RESULT_PULL, CLIP, MODE_MIN_GAMES, modeGames, OVERALL_MIN_GAMES, TOURNAMENT_MIN_GAMES, scoredGames, recentWindows, scoringOverall,
     actionShares, inactiveSplit, actionWeights, observed, validScore, completeGame, archiveGame, feedGame, fillScore, attachFeedStats, likelyRanked, REMATCH_MINUTES, robotId, scoreRows, scoringModel,
-    feedingModel, rateMode, applyRanked, carriedDrivers, discoveredDrivers, DISCOVER_GAMES, gamesInHand, peopleFromGames, handRecords, weeklyUpsets, UPSET_LOGIT, dropStaleRenames, aliasMap, WIN_WEIGHT, EXPECT_SHARP, sharpen, XDEF_RHO, XDEF_PULL, ELITE_DEF, eliteInactive,
+    feedingModel, rateMode, applyRanked, carriedDrivers, discoveredDrivers, DISCOVER_GAMES, gamesInHand, peopleFromGames, handRecords, weeklyUpsets, UPSET_LOGIT, dropStaleRenames, aliasMap, WIN_WEIGHT, TOURNAMENT_WIN_WEIGHT, TOURNAMENT_OWN_SPLIT, winStrength, EXPECT_SHARP, sharpen, XDEF_RHO, XDEF_PULL, ELITE_DEF, eliteInactive,
     rankPositions, rankedOverall, modeCounts, playedLevel, overall, tournamentBlend, archivedScale, weighted, round, recency };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else globalThis.FP_OVR = api;
