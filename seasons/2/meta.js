@@ -1,6 +1,6 @@
 ((window.FP_S = window.FP_S || {})['2'] = window.FP_S['2'] || {}).meta = {
-    "lightAt":  "2026-12-09T17:46:19.682Z",
-    "fullAt":  "2026-12-09T17:46:19.682Z",
+    "lightAt":  "2026-12-09T18:16:19.603Z",
+    "fullAt":  "2026-12-09T18:16:19.603Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -25,7 +25,7 @@
                                       "BossCamp"
                                   ],
                        "winOvr":  75.2,
-                       "loseOvr":  91.7,
+                       "loseOvr":  91.8,
                        "chance":  0.009,
                        "score":  [
                                      1335,
@@ -44,32 +44,11 @@
                                       "Matt"
                                   ],
                        "winOvr":  68.8,
-                       "loseOvr":  84.6,
+                       "loseOvr":  84.7,
                        "chance":  0.011,
                        "score":  [
                                      1263,
                                      1218
-                                 ]
-                   },
-                   {
-                       "at":  1796589217026,
-                       "mode":  "3v3",
-                       "winners":  [
-                                       "Instant948",
-                                       "guaddabekiddingm",
-                                       "Avi"
-                                   ],
-                       "losers":  [
-                                      "yippe_",
-                                      "Firebolt13",
-                                      "BossCamp"
-                                  ],
-                       "winOvr":  70.4,
-                       "loseOvr":  85.4,
-                       "chance":  0.013,
-                       "score":  [
-                                     1515,
-                                     1514
                                  ]
                    },
                    {
@@ -94,6 +73,27 @@
                                  ]
                    },
                    {
+                       "at":  1796589217026,
+                       "mode":  "3v3",
+                       "winners":  [
+                                       "Instant948",
+                                       "guaddabekiddingm",
+                                       "Avi"
+                                   ],
+                       "losers":  [
+                                      "yippe_",
+                                      "Firebolt13",
+                                      "BossCamp"
+                                  ],
+                       "winOvr":  70.4,
+                       "loseOvr":  85.4,
+                       "chance":  0.014,
+                       "score":  [
+                                     1515,
+                                     1514
+                                 ]
+                   },
+                   {
                        "at":  1796601991957,
                        "mode":  "2v2",
                        "winners":  [
@@ -105,7 +105,7 @@
                                       "Burgers"
                                   ],
                        "winOvr":  75.1,
-                       "loseOvr":  89.2,
+                       "loseOvr":  89.3,
                        "chance":  0.017,
                        "score":  [
                                      1448,
@@ -125,9 +125,9 @@
                                       "Ross",
                                       "Jester"
                                   ],
-                       "winOvr":  70.2,
+                       "winOvr":  70.4,
                        "loseOvr":  84.1,
-                       "chance":  0.019,
+                       "chance":  0.02,
                        "score":  [
                                      1462,
                                      1401
@@ -146,7 +146,7 @@
                                   ],
                        "winOvr":  70.8,
                        "loseOvr":  83.7,
-                       "chance":  0.024,
+                       "chance":  0.025,
                        "score":  [
                                      1369,
                                      1344
@@ -166,7 +166,7 @@
                                       "Kaiju_Jones"
                                   ],
                        "winOvr":  69.6,
-                       "loseOvr":  82.3,
+                       "loseOvr":  82.2,
                        "chance":  0.026,
                        "score":  [
                                      1501,
@@ -183,7 +183,7 @@
                                       "Jz4real"
                                   ],
                        "winOvr":  67.7,
-                       "loseOvr":  83.8,
+                       "loseOvr":  83.7,
                        "chance":  0.045,
                        "score":  [
                                      710,
@@ -202,8 +202,8 @@
                                       "jpg"
                                   ],
                        "winOvr":  71.4,
-                       "loseOvr":  81.6,
-                       "chance":  0.052,
+                       "loseOvr":  81.7,
+                       "chance":  0.051,
                        "score":  [
                                      1346,
                                      1287
