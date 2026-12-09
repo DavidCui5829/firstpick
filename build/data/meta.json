@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-09T07:08:07.710Z",
-    "fullAt":  "2026-12-09T07:08:07.710Z",
+    "lightAt":  "2026-12-09T07:38:16.223Z",
+    "fullAt":  "2026-12-09T07:38:16.223Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -25,7 +25,7 @@
                                       "BossCamp"
                                   ],
                        "winOvr":  75.3,
-                       "loseOvr":  91.7,
+                       "loseOvr":  91.8,
                        "chance":  0.009,
                        "score":  [
                                      1335,
@@ -44,7 +44,7 @@
                                       "Matt"
                                   ],
                        "winOvr":  68.9,
-                       "loseOvr":  84.7,
+                       "loseOvr":  84.6,
                        "chance":  0.011,
                        "score":  [
                                      1263,
@@ -86,7 +86,7 @@
                                       "Firebolt13"
                                   ],
                        "winOvr":  74,
-                       "loseOvr":  88.8,
+                       "loseOvr":  88.9,
                        "chance":  0.014,
                        "score":  [
                                      1746,
@@ -165,7 +165,7 @@
                                       "Connor1",
                                       "Kaiju_Jones"
                                   ],
-                       "winOvr":  69.5,
+                       "winOvr":  69.6,
                        "loseOvr":  82.3,
                        "chance":  0.026,
                        "score":  [
@@ -182,7 +182,7 @@
                        "losers":  [
                                       "Jz4real"
                                   ],
-                       "winOvr":  67.7,
+                       "winOvr":  67.8,
                        "loseOvr":  83.8,
                        "chance":  0.045,
                        "score":  [
