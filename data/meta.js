@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-09T13:45:20.328Z",
-    "fullAt":  "2026-12-09T13:45:20.328Z",
+    "lightAt":  "2026-12-09T14:15:21.923Z",
+    "fullAt":  "2026-12-09T14:15:21.923Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -25,7 +25,7 @@
                                       "BossCamp"
                                   ],
                        "winOvr":  75.3,
-                       "loseOvr":  91.8,
+                       "loseOvr":  91.7,
                        "chance":  0.009,
                        "score":  [
                                      1335,
@@ -64,7 +64,7 @@
                                       "Firebolt13",
                                       "BossCamp"
                                   ],
-                       "winOvr":  70.3,
+                       "winOvr":  70.2,
                        "loseOvr":  85.5,
                        "chance":  0.013,
                        "score":  [
@@ -86,7 +86,7 @@
                                       "Firebolt13"
                                   ],
                        "winOvr":  74,
-                       "loseOvr":  88.9,
+                       "loseOvr":  88.8,
                        "chance":  0.014,
                        "score":  [
                                      1746,
@@ -166,7 +166,7 @@
                                       "Kaiju_Jones"
                                   ],
                        "winOvr":  69.6,
-                       "loseOvr":  82.4,
+                       "loseOvr":  82.3,
                        "chance":  0.025,
                        "score":  [
                                      1501,
@@ -202,8 +202,8 @@
                                       "jpg"
                                   ],
                        "winOvr":  71.4,
-                       "loseOvr":  81.6,
-                       "chance":  0.053,
+                       "loseOvr":  81.5,
+                       "chance":  0.054,
                        "score":  [
                                      1346,
                                      1287
