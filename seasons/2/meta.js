@@ -1,6 +1,6 @@
 ((window.FP_S = window.FP_S || {})['2'] = window.FP_S['2'] || {}).meta = {
-    "lightAt":  "2026-12-09T06:07:36.068Z",
-    "fullAt":  "2026-12-09T06:07:36.068Z",
+    "lightAt":  "2026-12-09T06:38:20.553Z",
+    "fullAt":  "2026-12-09T06:38:20.553Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -43,8 +43,8 @@
                                       "NV_",
                                       "Matt"
                                   ],
-                       "winOvr":  68.9,
-                       "loseOvr":  84.7,
+                       "winOvr":  68.8,
+                       "loseOvr":  84.6,
                        "chance":  0.011,
                        "score":  [
                                      1263,
@@ -86,7 +86,7 @@
                                       "Firebolt13"
                                   ],
                        "winOvr":  74,
-                       "loseOvr":  88.8,
+                       "loseOvr":  88.9,
                        "chance":  0.014,
                        "score":  [
                                      1746,
@@ -105,7 +105,7 @@
                                       "Burgers"
                                   ],
                        "winOvr":  75.1,
-                       "loseOvr":  89.2,
+                       "loseOvr":  89.3,
                        "chance":  0.017,
                        "score":  [
                                      1448,
@@ -145,7 +145,7 @@
                                       "Kaiju_Jones"
                                   ],
                        "winOvr":  69.6,
-                       "loseOvr":  82.3,
+                       "loseOvr":  82.4,
                        "chance":  0.026,
                        "score":  [
                                      1501,
@@ -189,7 +189,7 @@
                                  ]
                    },
                    {
-                       "at":  1796579466930,
+                       "at":  1796579466925,
                        "mode":  "1v1",
                        "winners":  [
                                        "hilol04663"
