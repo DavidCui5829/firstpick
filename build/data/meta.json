@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-09T11:44:29.830Z",
-    "fullAt":  "2026-12-09T11:44:29.830Z",
+    "lightAt":  "2026-12-09T12:14:36.951Z",
+    "fullAt":  "2026-12-09T12:14:36.951Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -25,7 +25,7 @@
                                       "BossCamp"
                                   ],
                        "winOvr":  75.3,
-                       "loseOvr":  91.7,
+                       "loseOvr":  91.8,
                        "chance":  0.009,
                        "score":  [
                                      1335,
