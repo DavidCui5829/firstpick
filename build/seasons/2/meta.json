@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-09T05:38:11.799Z",
-    "fullAt":  "2026-12-09T05:38:11.799Z",
+    "lightAt":  "2026-12-09T06:07:36.068Z",
+    "fullAt":  "2026-12-09T06:07:36.068Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -25,7 +25,7 @@
                                       "BossCamp"
                                   ],
                        "winOvr":  75.3,
-                       "loseOvr":  91.7,
+                       "loseOvr":  91.8,
                        "chance":  0.009,
                        "score":  [
                                      1335,
@@ -104,9 +104,9 @@
                                       "Chromey1714",
                                       "Burgers"
                                   ],
-                       "winOvr":  75.2,
+                       "winOvr":  75.1,
                        "loseOvr":  89.2,
-                       "chance":  0.018,
+                       "chance":  0.017,
                        "score":  [
                                      1448,
                                      1446
@@ -161,9 +161,9 @@
                        "losers":  [
                                       "Jz4real"
                                   ],
-                       "winOvr":  67.6,
+                       "winOvr":  67.7,
                        "loseOvr":  83.8,
-                       "chance":  0.044,
+                       "chance":  0.045,
                        "score":  [
                                      710,
                                      709
@@ -180,16 +180,16 @@
                                       "Matt",
                                       "jpg"
                                   ],
-                       "winOvr":  71.5,
+                       "winOvr":  71.4,
                        "loseOvr":  81.5,
-                       "chance":  0.055,
+                       "chance":  0.054,
                        "score":  [
                                      1346,
                                      1287
                                  ]
                    },
                    {
-                       "at":  1796579466925,
+                       "at":  1796579466930,
                        "mode":  "1v1",
                        "winners":  [
                                        "hilol04663"
