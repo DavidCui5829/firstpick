@@ -1,6 +1,6 @@
 ((window.FP_S = window.FP_S || {})['2'] = window.FP_S['2'] || {}).meta = {
-    "lightAt":  "2026-12-09T01:36:24.211Z",
-    "fullAt":  "2026-12-09T01:36:24.211Z",
+    "lightAt":  "2026-12-09T02:06:37.717Z",
+    "fullAt":  "2026-12-09T02:06:37.717Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -25,7 +25,7 @@
                                       "BossCamp"
                                   ],
                        "winOvr":  75.4,
-                       "loseOvr":  91.4,
+                       "loseOvr":  91.3,
                        "chance":  0.01,
                        "score":  [
                                      1335,
@@ -144,7 +144,7 @@
                                       "Connor1",
                                       "Kaiju_Jones"
                                   ],
-                       "winOvr":  69.9,
+                       "winOvr":  69.8,
                        "loseOvr":  82.6,
                        "chance":  0.026,
                        "score":  [
@@ -162,8 +162,8 @@
                                       "Jz4real"
                                   ],
                        "winOvr":  67.3,
-                       "loseOvr":  84.1,
-                       "chance":  0.039,
+                       "loseOvr":  84.2,
+                       "chance":  0.038,
                        "score":  [
                                      710,
                                      709
@@ -180,9 +180,9 @@
                                       "yippe_",
                                       "Matt"
                                   ],
-                       "winOvr":  72.1,
+                       "winOvr":  72,
                        "loseOvr":  82,
-                       "chance":  0.055,
+                       "chance":  0.054,
                        "score":  [
                                      1330,
                                      1242
@@ -197,9 +197,9 @@
                        "losers":  [
                                       "Mathew1899"
                                   ],
-                       "winOvr":  65.6,
+                       "winOvr":  65.5,
                        "loseOvr":  80.5,
-                       "chance":  0.055,
+                       "chance":  0.054,
                        "score":  [
                                      909,
                                      714
