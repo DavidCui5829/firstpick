@@ -441,7 +441,7 @@
 {"player":"JackHammer102","pick":5,"robot":"2481 Roboteers","timesPlayed":39,"personalBest":1248,"pbVsField":105,"w1v1":2,"l1v1":2,"w2v2":0,"l2v2":0,"w3v3":0,"l3v3":0,"score":76,"score1v1":77,"score2v2":77,"score3v3":74},
 {"player":"Crc841","pick":1,"robot":"4414 HighTide","timesPlayed":109,"personalBest":1118,"pbVsField":102,"w1v1":4,"l1v1":4,"w2v2":0,"l2v2":0,"w3v3":2,"l3v3":1,"score":87,"score1v1":88,"score2v2":87,"score3v3":86},
 {"player":"Crc841","pick":2,"robot":"254 The Cheesy Poofs","timesPlayed":97,"personalBest":1161,"pbVsField":97,"w1v1":1,"l1v1":3,"w2v2":0,"l2v2":1,"w3v3":2,"l3v3":1,"score":85,"score1v1":85,"score2v2":85,"score3v3":84},
-{"player":"Crc841","pick":3,"robot":"2056 OP Robotics","timesPlayed":73,"personalBest":947,"pbVsField":103,"w1v1":2,"l1v1":3,"w2v2":0,"l2v2":0,"w3v3":2,"l3v3":0,"score":84,"score1v1":85,"score2v2":84,"score3v3":83},
+{"player":"Crc841","pick":3,"robot":"2056 OP Robotics","timesPlayed":75,"personalBest":947,"pbVsField":103,"w1v1":2,"l1v1":3,"w2v2":0,"l2v2":0,"w3v3":2,"l3v3":0,"score":85,"score1v1":85,"score2v2":85,"score3v3":84},
 {"player":"Crc841","pick":4,"robot":"1323 MadTown Robotics","timesPlayed":68,"personalBest":1012,"pbVsField":103,"w1v1":5,"l1v1":2,"w2v2":0,"l2v2":0,"w3v3":1,"l3v3":1,"score":84,"score1v1":86,"score2v2":84,"score3v3":83},
 {"player":"Crc841","pick":5,"robot":"2910 Jack in the Bot v2","timesPlayed":78,"personalBest":1049,"pbVsField":100,"w1v1":0,"l1v1":1,"w2v2":0,"l2v2":0,"w3v3":0,"l3v3":1,"score":83,"score1v1":84,"score2v2":83,"score3v3":81},
 {"player":"EinSteiner","pick":1,"robot":"4414 HighTide","timesPlayed":97,"personalBest":1241,"pbVsField":113,"w1v1":0,"l1v1":0,"w2v2":0,"l2v2":0,"w3v3":1,"l3v3":0,"score":88,"score1v1":88,"score2v2":89,"score3v3":89},
