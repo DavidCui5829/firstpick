@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-09T07:38:16.223Z",
-    "fullAt":  "2026-12-09T07:38:16.223Z",
+    "lightAt":  "2026-12-09T08:08:22.710Z",
+    "fullAt":  "2026-12-09T08:08:22.710Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -86,7 +86,7 @@
                                       "Firebolt13"
                                   ],
                        "winOvr":  74,
-                       "loseOvr":  88.9,
+                       "loseOvr":  88.8,
                        "chance":  0.014,
                        "score":  [
                                      1746,
@@ -182,7 +182,7 @@
                        "losers":  [
                                       "Jz4real"
                                   ],
-                       "winOvr":  67.8,
+                       "winOvr":  67.7,
                        "loseOvr":  83.8,
                        "chance":  0.045,
                        "score":  [
