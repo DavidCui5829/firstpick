@@ -1,6 +1,6 @@
 ((window.FP_S = window.FP_S || {})['2'] = window.FP_S['2'] || {}).meta = {
-    "lightAt":  "2026-12-09T16:46:19.160Z",
-    "fullAt":  "2026-12-09T16:46:19.160Z",
+    "lightAt":  "2026-12-09T17:16:17.246Z",
+    "fullAt":  "2026-12-09T17:16:17.246Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -65,7 +65,7 @@
                                       "BossCamp"
                                   ],
                        "winOvr":  70.3,
-                       "loseOvr":  85.5,
+                       "loseOvr":  85.4,
                        "chance":  0.013,
                        "score":  [
                                      1515,
@@ -86,7 +86,7 @@
                                       "Firebolt13"
                                   ],
                        "winOvr":  74,
-                       "loseOvr":  88.9,
+                       "loseOvr":  88.8,
                        "chance":  0.014,
                        "score":  [
                                      1746,
@@ -127,7 +127,7 @@
                                   ],
                        "winOvr":  70.2,
                        "loseOvr":  84.1,
-                       "chance":  0.018,
+                       "chance":  0.019,
                        "score":  [
                                      1462,
                                      1401
@@ -146,7 +146,7 @@
                                   ],
                        "winOvr":  70.8,
                        "loseOvr":  83.7,
-                       "chance":  0.024,
+                       "chance":  0.025,
                        "score":  [
                                      1369,
                                      1344
@@ -167,7 +167,7 @@
                                   ],
                        "winOvr":  69.6,
                        "loseOvr":  82.4,
-                       "chance":  0.026,
+                       "chance":  0.025,
                        "score":  [
                                      1501,
                                      1464
@@ -201,8 +201,8 @@
                                       "Matt",
                                       "jpg"
                                   ],
-                       "winOvr":  71.5,
-                       "loseOvr":  81.7,
+                       "winOvr":  71.4,
+                       "loseOvr":  81.6,
                        "chance":  0.052,
                        "score":  [
                                      1346,
