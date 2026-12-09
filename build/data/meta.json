@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-09T16:16:13.945Z",
-    "fullAt":  "2026-12-09T16:16:13.945Z",
+    "lightAt":  "2026-12-09T16:46:19.160Z",
+    "fullAt":  "2026-12-09T16:46:19.160Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -24,8 +24,8 @@
                                       "caseworth_1833",
                                       "BossCamp"
                                   ],
-                       "winOvr":  75.3,
-                       "loseOvr":  91.9,
+                       "winOvr":  75.2,
+                       "loseOvr":  91.8,
                        "chance":  0.009,
                        "score":  [
                                      1335,
@@ -43,8 +43,8 @@
                                       "NV_",
                                       "Matt"
                                   ],
-                       "winOvr":  68.9,
-                       "loseOvr":  84.8,
+                       "winOvr":  68.8,
+                       "loseOvr":  84.7,
                        "chance":  0.011,
                        "score":  [
                                      1263,
@@ -104,8 +104,8 @@
                                       "Chromey1714",
                                       "Burgers"
                                   ],
-                       "winOvr":  75.2,
-                       "loseOvr":  89.4,
+                       "winOvr":  75.1,
+                       "loseOvr":  89.3,
                        "chance":  0.017,
                        "score":  [
                                      1448,
@@ -125,8 +125,8 @@
                                       "Ross",
                                       "Jester"
                                   ],
-                       "winOvr":  70.3,
-                       "loseOvr":  84.2,
+                       "winOvr":  70.2,
+                       "loseOvr":  84.1,
                        "chance":  0.018,
                        "score":  [
                                      1462,
@@ -145,7 +145,7 @@
                                       "SubTomic_1833"
                                   ],
                        "winOvr":  70.8,
-                       "loseOvr":  83.8,
+                       "loseOvr":  83.7,
                        "chance":  0.024,
                        "score":  [
                                      1369,
@@ -165,9 +165,9 @@
                                       "Connor1",
                                       "Kaiju_Jones"
                                   ],
-                       "winOvr":  69.7,
+                       "winOvr":  69.6,
                        "loseOvr":  82.4,
-                       "chance":  0.025,
+                       "chance":  0.026,
                        "score":  [
                                      1501,
                                      1464
@@ -182,8 +182,8 @@
                        "losers":  [
                                       "Jz4real"
                                   ],
-                       "winOvr":  67.8,
-                       "loseOvr":  83.8,
+                       "winOvr":  67.7,
+                       "loseOvr":  83.7,
                        "chance":  0.045,
                        "score":  [
                                      710,
