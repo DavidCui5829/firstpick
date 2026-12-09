@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-09T02:06:37.717Z",
-    "fullAt":  "2026-12-09T02:06:37.717Z",
+    "lightAt":  "2026-12-09T02:37:21.778Z",
+    "fullAt":  "2026-12-09T02:37:21.778Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -24,7 +24,7 @@
                                       "caseworth_1833",
                                       "BossCamp"
                                   ],
-                       "winOvr":  75.4,
+                       "winOvr":  75.3,
                        "loseOvr":  91.3,
                        "chance":  0.01,
                        "score":  [
@@ -43,7 +43,7 @@
                                       "NV_",
                                       "Matt"
                                   ],
-                       "winOvr":  68.9,
+                       "winOvr":  69,
                        "loseOvr":  84.4,
                        "chance":  0.012,
                        "score":  [
@@ -64,8 +64,8 @@
                                       "Firebolt13",
                                       "BossCamp"
                                   ],
-                       "winOvr":  70.6,
-                       "loseOvr":  85.7,
+                       "winOvr":  70.5,
+                       "loseOvr":  85.5,
                        "chance":  0.013,
                        "score":  [
                                      1515,
@@ -85,8 +85,8 @@
                                       "BossCamp",
                                       "Firebolt13"
                                   ],
-                       "winOvr":  74.3,
-                       "loseOvr":  88.8,
+                       "winOvr":  74.2,
+                       "loseOvr":  88.6,
                        "chance":  0.016,
                        "score":  [
                                      1746,
@@ -104,8 +104,8 @@
                                       "Chromey1714",
                                       "Burgers"
                                   ],
-                       "winOvr":  75.3,
-                       "loseOvr":  89.3,
+                       "winOvr":  75.2,
+                       "loseOvr":  89.2,
                        "chance":  0.018,
                        "score":  [
                                      1448,
@@ -145,7 +145,7 @@
                                       "Kaiju_Jones"
                                   ],
                        "winOvr":  69.8,
-                       "loseOvr":  82.6,
+                       "loseOvr":  82.4,
                        "chance":  0.026,
                        "score":  [
                                      1501,
@@ -161,9 +161,9 @@
                        "losers":  [
                                       "Jz4real"
                                   ],
-                       "winOvr":  67.3,
-                       "loseOvr":  84.2,
-                       "chance":  0.038,
+                       "winOvr":  67.4,
+                       "loseOvr":  83.9,
+                       "chance":  0.041,
                        "score":  [
                                      710,
                                      709
@@ -180,9 +180,9 @@
                                       "yippe_",
                                       "Matt"
                                   ],
-                       "winOvr":  72,
-                       "loseOvr":  82,
-                       "chance":  0.054,
+                       "winOvr":  71.9,
+                       "loseOvr":  82.1,
+                       "chance":  0.053,
                        "score":  [
                                      1330,
                                      1242
@@ -197,8 +197,8 @@
                        "losers":  [
                                       "Mathew1899"
                                   ],
-                       "winOvr":  65.5,
-                       "loseOvr":  80.5,
+                       "winOvr":  65.4,
+                       "loseOvr":  80.4,
                        "chance":  0.054,
                        "score":  [
                                      909,
