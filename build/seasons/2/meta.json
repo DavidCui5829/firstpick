@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-09T17:16:17.246Z",
-    "fullAt":  "2026-12-09T17:16:17.246Z",
+    "lightAt":  "2026-12-09T17:46:19.682Z",
+    "fullAt":  "2026-12-09T17:46:19.682Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -25,7 +25,7 @@
                                       "BossCamp"
                                   ],
                        "winOvr":  75.2,
-                       "loseOvr":  91.8,
+                       "loseOvr":  91.7,
                        "chance":  0.009,
                        "score":  [
                                      1335,
@@ -44,7 +44,7 @@
                                       "Matt"
                                   ],
                        "winOvr":  68.8,
-                       "loseOvr":  84.7,
+                       "loseOvr":  84.6,
                        "chance":  0.011,
                        "score":  [
                                      1263,
@@ -64,7 +64,7 @@
                                       "Firebolt13",
                                       "BossCamp"
                                   ],
-                       "winOvr":  70.3,
+                       "winOvr":  70.4,
                        "loseOvr":  85.4,
                        "chance":  0.013,
                        "score":  [
@@ -105,7 +105,7 @@
                                       "Burgers"
                                   ],
                        "winOvr":  75.1,
-                       "loseOvr":  89.3,
+                       "loseOvr":  89.2,
                        "chance":  0.017,
                        "score":  [
                                      1448,
@@ -146,7 +146,7 @@
                                   ],
                        "winOvr":  70.8,
                        "loseOvr":  83.7,
-                       "chance":  0.025,
+                       "chance":  0.024,
                        "score":  [
                                      1369,
                                      1344
@@ -166,8 +166,8 @@
                                       "Kaiju_Jones"
                                   ],
                        "winOvr":  69.6,
-                       "loseOvr":  82.4,
-                       "chance":  0.025,
+                       "loseOvr":  82.3,
+                       "chance":  0.026,
                        "score":  [
                                      1501,
                                      1464
@@ -183,7 +183,7 @@
                                       "Jz4real"
                                   ],
                        "winOvr":  67.7,
-                       "loseOvr":  83.7,
+                       "loseOvr":  83.8,
                        "chance":  0.045,
                        "score":  [
                                      710,
