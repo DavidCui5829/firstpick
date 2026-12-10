@@ -1743,5 +1743,14 @@
 {"id":"d8f3beda1edb1179","at":1796899522352,"m":"1v1","r":"win","s":[841,740],"a":["midnight229"],"b":["Tituf"],"ra":[4414],"rb":[4414],"mvp":"midnight229"},
 {"id":"5c7f47ac349e0ee3","at":1796899738440,"m":"1v1","r":"win","s":[923,720],"a":["midnight229"],"b":["LaggCom"],"ra":[4414],"rb":[4414],"mvp":"midnight229"},
 {"id":"7a75f7ee2763b336","at":1796899947401,"m":"1v1","r":"win","s":[964,648],"a":["midnight229"],"b":["padilhab"],"ra":[254],"rb":[254],"mvp":"midnight229"},
-{"id":"8bac51b46d3e0607","at":1796900229918,"m":"1v1","r":"win","s":[965,717],"a":["midnight229"],"b":["LaggCom"],"ra":[1678],"rb":[1678],"mvp":"midnight229"}
+{"id":"8bac51b46d3e0607","at":1796900229918,"m":"1v1","r":"win","s":[965,717],"a":["midnight229"],"b":["LaggCom"],"ra":[1678],"rb":[1678],"mvp":"midnight229"},
+{"id":"fbb21c5599791c44","at":1796901863924,"m":"1v1","r":"loss","s":[779,886],"a":["Jorgeous"],"b":["Marginofsafety"],"ra":[2910],"rb":[2910],"mvp":null},
+{"id":"3c0a3d14ca11a883","at":1796902117911,"m":"1v1","r":"win","s":[546,451],"a":["Marginofsafety"],"b":["LiorM"],"ra":[1706],"rb":[1706],"mvp":"Marginofsafety"},
+{"id":"dcf124edd718872e","at":1796902339363,"m":"1v1","r":"loss","s":[704,717],"a":["Gl1tch"],"b":["LiorM"],"ra":[1690],"rb":[1690],"mvp":null},
+{"id":"9a5155254a6ec6db","at":1796902449440,"m":"1v1","r":"win","s":[1014,445],"a":["Marginofsafety"],"b":["Idow"],"ra":[4414],"rb":[1114],"mvp":"Marginofsafety"},
+{"id":"5aeedc03fb3c0081","at":1796902592783,"m":"1v1","r":"win","s":[699,667],"a":["LiorM"],"b":["B334"],"ra":[2910],"rb":[2910],"mvp":"LiorM"},
+{"id":"2c63b40b373cca1d","at":1796902620810,"m":"1v1","r":"win","s":[704,518],"a":["Gl1tch"],"b":["padilhab"],"ra":[1833],"rb":[1833],"mvp":"Gl1tch"},
+{"id":"7573cbdb8d928fec","at":1796902723951,"m":"1v1","r":"win","s":[933,571],"a":["Marginofsafety"],"b":["Idow"],"ra":[4414],"rb":[4414],"mvp":"Marginofsafety"},
+{"id":"30b5a13a14549a01","at":1796902848057,"m":"1v1","r":"win","s":[929,792],"a":["LiorM"],"b":["6947"],"ra":[254],"rb":[254],"mvp":"LiorM"},
+{"id":"0a6c551f38f2c9d7","at":1796902867519,"m":"1v1","r":"win","s":[731,687],"a":["Gl1tch"],"b":["B334"],"ra":[6329],"rb":[1114],"mvp":"Gl1tch"}
 ]

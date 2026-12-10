@@ -1,6 +1,6 @@
 ((window.FP_S = window.FP_S || {})['2'] = window.FP_S['2'] || {}).meta = {
-    "lightAt":  "2026-12-10T11:13:11.404Z",
-    "fullAt":  "2026-12-10T11:13:11.404Z",
+    "lightAt":  "2026-12-10T11:43:11.671Z",
+    "fullAt":  "2026-12-10T11:43:11.671Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -13,6 +13,23 @@
 
                  ],
     "upsets":  [
+                   {
+                       "at":  1796740070544,
+                       "mode":  "1v1",
+                       "winners":  [
+                                       "Vinnytamato"
+                                   ],
+                       "losers":  [
+                                      "Marginofsafety"
+                                  ],
+                       "winOvr":  53.3,
+                       "loseOvr":  80,
+                       "chance":  0.006,
+                       "score":  [
+                                     701,
+                                     678
+                                 ]
+                   },
                    {
                        "at":  1796428279004,
                        "mode":  "2v2",
@@ -186,25 +203,6 @@
                        "score":  [
                                      592,
                                      539
-                                 ]
-                   },
-                   {
-                       "at":  1796348031233,
-                       "mode":  "2v2",
-                       "winners":  [
-                                       "Boogy23",
-                                       "sema7160"
-                                   ],
-                       "losers":  [
-                                      "Matt",
-                                      "jpg"
-                                  ],
-                       "winOvr":  71.4,
-                       "loseOvr":  81.9,
-                       "chance":  0.047,
-                       "score":  [
-                                     1346,
-                                     1287
                                  ]
                    }
                ],
