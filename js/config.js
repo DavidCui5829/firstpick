@@ -5,5 +5,5 @@ window.FP_CONFIG = {
   suggestionsEndpoint: 'netlify'
 };
 
-window.FP_SITE = 'https://firstpicks.github.io/';
+window.FP_SITE = 'https://firstpickranking.vercel.app/';
 window.FP_GOATCOUNTER = 'daviid';
