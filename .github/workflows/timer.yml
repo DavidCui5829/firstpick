@@ -43,5 +43,8 @@ jobs:
             if [ "$i" -eq 1 ]; then echo "An update is queued or running; waiting for it to end."; fi
             sleep 20
           done
-          curl -s -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$api/workflows/update.yml/dispatches" -d '{"ref":"main","inputs":{"mode":"full"}}'
+          # Tried up to 6 times (a dropped connection stopped the chain for 7 hours on Dec 9), and a failure now shows as a
+          # failed run instead of passing silently. A repeated start only queues one more update behind this one.
+          curl -sf --retry 5 --retry-all-errors --retry-delay 15 -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$api/workflows/update.yml/dispatches" -d '{"ref":"main","inputs":{"mode":"full"}}' \
+            || { echo "::error::Could not start the next update; the backup schedule will."; exit 1; }
           echo "Started the next update."
