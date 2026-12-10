@@ -1,7 +1,7 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-10T01:51:21.390Z",
-    "fullAt":  "2026-12-10T01:51:21.390Z",
-    "lightEveryMinutes":  180,
+    "lightAt":  "2026-12-10T02:05:33.800Z",
+    "fullAt":  "2026-12-10T02:05:33.800Z",
+    "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
                        {
@@ -43,8 +43,8 @@
                                       "NV_",
                                       "Matt"
                                   ],
-                       "winOvr":  68.9,
-                       "loseOvr":  85,
+                       "winOvr":  68.8,
+                       "loseOvr":  84.9,
                        "chance":  0.01,
                        "score":  [
                                      1263,
@@ -66,7 +66,7 @@
                                   ],
                        "winOvr":  70.3,
                        "loseOvr":  85.9,
-                       "chance":  0.012,
+                       "chance":  0.011,
                        "score":  [
                                      1515,
                                      1514
@@ -113,20 +113,20 @@
                                  ]
                    },
                    {
-                       "at":  1796511823080,
+                       "at":  1796511823069,
                        "mode":  "3v3",
                        "winners":  [
-                                       "Antiwolf57",
                                        "Curd343",
+                                       "Antiwolf57",
                                        "7407mogsall"
                                    ],
                        "losers":  [
+                                      "NV_",
                                       "Ross",
-                                      "Jester",
-                                      "NV_"
+                                      "Jester"
                                   ],
-                       "winOvr":  70.9,
-                       "loseOvr":  84.3,
+                       "winOvr":  70.8,
+                       "loseOvr":  84.2,
                        "chance":  0.021,
                        "score":  [
                                      1462,
@@ -146,9 +146,9 @@
                                       "Connor1",
                                       "Kaiju_Jones"
                                   ],
-                       "winOvr":  69.5,
+                       "winOvr":  69.4,
                        "loseOvr":  82.5,
-                       "chance":  0.024,
+                       "chance":  0.023,
                        "score":  [
                                      1501,
                                      1464
@@ -163,8 +163,8 @@
                        "losers":  [
                                       "Jz4real"
                                   ],
-                       "winOvr":  67.5,
-                       "loseOvr":  83.9,
+                       "winOvr":  67.4,
+                       "loseOvr":  83.8,
                        "chance":  0.042,
                        "score":  [
                                      710,
@@ -182,9 +182,9 @@
                                       "Matt",
                                       "jpg"
                                   ],
-                       "winOvr":  71.4,
+                       "winOvr":  71.5,
                        "loseOvr":  81.9,
-                       "chance":  0.047,
+                       "chance":  0.049,
                        "score":  [
                                      1346,
                                      1287
@@ -202,8 +202,8 @@
                                       "shahjahan422"
                                   ],
                        "winOvr":  71.1,
-                       "loseOvr":  81.5,
-                       "chance":  0.048,
+                       "loseOvr":  81.4,
+                       "chance":  0.049,
                        "score":  [
                                      1531,
                                      1442
