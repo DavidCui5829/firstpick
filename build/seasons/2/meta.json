@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-10T09:12:31.410Z",
-    "fullAt":  "2026-12-10T09:12:31.410Z",
+    "lightAt":  "2026-12-10T09:42:29.677Z",
+    "fullAt":  "2026-12-10T09:42:29.677Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -146,7 +146,7 @@
                                       "Connor1",
                                       "Kaiju_Jones"
                                   ],
-                       "winOvr":  69.6,
+                       "winOvr":  69.5,
                        "loseOvr":  82.3,
                        "chance":  0.026,
                        "score":  [
@@ -201,7 +201,7 @@
                                   ],
                        "winOvr":  71.4,
                        "loseOvr":  81.9,
-                       "chance":  0.048,
+                       "chance":  0.047,
                        "score":  [
                                      1346,
                                      1287
