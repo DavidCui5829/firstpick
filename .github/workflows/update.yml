@@ -1,6 +1,6 @@
 # First Pick: full update every 30 minutes on GitHub's servers (no PC needed).
 # Opens FRSim signed out in a hidden Chrome (leaderboards, profiles and events are public), re-reads every top-100
-# profile, recalculates all scores, saves the data back to this repository and publishes the site to GitHub Pages.
+# profile, recalculates all scores, saves the data back to this repository and publishes the site to Vercel (the site branch).
 # Pushing a change under build/ rebuilds and republishes the site without collecting.
 name: Update First Pick
 on:
@@ -98,9 +98,6 @@ jobs:
     if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
     runs-on: windows-latest
     timeout-minutes: 55
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url || steps.deploy2.outputs.page_url }}
     steps:
       - name: Note start time
         shell: pwsh
@@ -224,21 +221,30 @@ jobs:
             if (Test-Path $p) { Remove-Item $p -Recurse -Force }
             Write-Warning "Preview left out: $($_.Exception.Message)"
           }
-      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
-        with:
-          path: ${{ runner.temp }}/site
-      # GitHub sometimes can't find the just-uploaded site package yet ("No artifacts named github-pages"), so a failed
-      # publish waits a moment and tries once more
-      - id: deploy
-        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
-        continue-on-error: true
-      - name: Wait before retrying the publish
-        if: steps.deploy.outcome == 'failure'
+      # Vercel serves the site from the site branch: one commit holding only the built pages (and /preview/), replaced on
+      # every update, so the branch never grows. Vercel builds nothing; it publishes each push to site as production.
+      - name: Publish to the site branch (Vercel)
         shell: pwsh
-        run: Start-Sleep -Seconds 45
-      - id: deploy2
-        if: steps.deploy.outcome == 'failure'
-        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $s = "$env:RUNNER_TEMP\site"
+          $cfg = '{"headers":[{"source":"/api/(.*)","headers":[{"key":"Access-Control-Allow-Origin","value":"*"},{"key":"Cache-Control","value":"public, max-age=300"}]}]}'
+          [IO.File]::WriteAllText("$s\vercel.json", $cfg)
+          Set-Location $s
+          git init -q -b site
+          git config core.autocrlf false
+          git config user.name 'First Pick updater'
+          git config user.email 'actions@users.noreply.github.com'
+          git add -A
+          git commit -q -m "Site $(Get-Date -AsUTC -Format 'yyyy-MM-dd HH:mm') UTC"
+          $url = "https://x-access-token:$env:GH_TOKEN@github.com/${{ github.repository }}.git"
+          for ($i = 1; $i -le 4; $i++) {
+            git push -q -f $url HEAD:site
+            if ($LASTEXITCODE -eq 0) { 'Site pushed; Vercel publishes it.'; break }
+            if ($i -eq 4) { throw 'Could not push the site branch.' }
+            Start-Sleep -Seconds (15 * $i)
+          }
       # GitHub's own schedule (cron above) often skips or delays runs, so each update hands off to the timer workflow,
       # which waits until 30 minutes after this update started and then starts the next one. The cron stays as a backup.
       - name: Hand off to the 30-minute timer
