@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-10T02:05:33.800Z",
-    "fullAt":  "2026-12-10T02:05:33.800Z",
+    "lightAt":  "2026-12-10T02:11:19.614Z",
+    "fullAt":  "2026-12-10T02:11:19.614Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -25,7 +25,7 @@
                                       "BossCamp"
                                   ],
                        "winOvr":  75.1,
-                       "loseOvr":  92.3,
+                       "loseOvr":  92.4,
                        "chance":  0.007,
                        "score":  [
                                      1335,
@@ -65,7 +65,7 @@
                                       "BossCamp"
                                   ],
                        "winOvr":  70.3,
-                       "loseOvr":  85.9,
+                       "loseOvr":  86,
                        "chance":  0.011,
                        "score":  [
                                      1515,
@@ -87,7 +87,7 @@
                                   ],
                        "winOvr":  74,
                        "loseOvr":  89.3,
-                       "chance":  0.013,
+                       "chance":  0.012,
                        "score":  [
                                      1746,
                                      1720
@@ -164,8 +164,8 @@
                                       "Jz4real"
                                   ],
                        "winOvr":  67.4,
-                       "loseOvr":  83.8,
-                       "chance":  0.042,
+                       "loseOvr":  83.9,
+                       "chance":  0.041,
                        "score":  [
                                      710,
                                      709
@@ -182,8 +182,8 @@
                                       "Matt",
                                       "jpg"
                                   ],
-                       "winOvr":  71.5,
-                       "loseOvr":  81.9,
+                       "winOvr":  71.4,
+                       "loseOvr":  81.8,
                        "chance":  0.049,
                        "score":  [
                                      1346,
