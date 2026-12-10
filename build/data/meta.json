@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-10T11:43:11.671Z",
-    "fullAt":  "2026-12-10T11:43:11.671Z",
+    "lightAt":  "2026-12-10T12:13:18.591Z",
+    "fullAt":  "2026-12-10T12:13:18.591Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -23,7 +23,7 @@
                                       "Marginofsafety"
                                   ],
                        "winOvr":  53.3,
-                       "loseOvr":  80,
+                       "loseOvr":  80.3,
                        "chance":  0.006,
                        "score":  [
                                      701,
@@ -69,27 +69,6 @@
                                  ]
                    },
                    {
-                       "at":  1796352941461,
-                       "mode":  "3v3",
-                       "winners":  [
-                                       "ZZZ1601",
-                                       "taco1601",
-                                       "j02h1601"
-                                   ],
-                       "losers":  [
-                                      "caseworth_1833",
-                                      "BossCamp",
-                                      "Firebolt13"
-                                  ],
-                       "winOvr":  73.8,
-                       "loseOvr":  89.4,
-                       "chance":  0.011,
-                       "score":  [
-                                     1746,
-                                     1720
-                                 ]
-                   },
-                   {
                        "at":  1796589217026,
                        "mode":  "3v3",
                        "winners":  [
@@ -108,6 +87,27 @@
                        "score":  [
                                      1515,
                                      1514
+                                 ]
+                   },
+                   {
+                       "at":  1796352941461,
+                       "mode":  "3v3",
+                       "winners":  [
+                                       "ZZZ1601",
+                                       "taco1601",
+                                       "j02h1601"
+                                   ],
+                       "losers":  [
+                                      "caseworth_1833",
+                                      "BossCamp",
+                                      "Firebolt13"
+                                  ],
+                       "winOvr":  73.8,
+                       "loseOvr":  89.4,
+                       "chance":  0.012,
+                       "score":  [
+                                     1746,
+                                     1720
                                  ]
                    },
                    {
@@ -197,7 +197,7 @@
                        "losers":  [
                                       "EinSteiner"
                                   ],
-                       "winOvr":  63.7,
+                       "winOvr":  63.8,
                        "loseOvr":  80.3,
                        "chance":  0.041,
                        "score":  [
