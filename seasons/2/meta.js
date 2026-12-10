@@ -1,6 +1,6 @@
 ((window.FP_S = window.FP_S || {})['2'] = window.FP_S['2'] || {}).meta = {
-    "lightAt":  "2026-12-10T22:22:33.128Z",
-    "fullAt":  "2026-12-10T22:22:33.128Z",
+    "lightAt":  "2026-12-10T22:52:33.904Z",
+    "fullAt":  "2026-12-10T22:52:33.904Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -41,8 +41,8 @@
                                       "caseworth_1833",
                                       "BossCamp"
                                   ],
-                       "winOvr":  75.5,
-                       "loseOvr":  92.6,
+                       "winOvr":  75.6,
+                       "loseOvr":  92.7,
                        "chance":  0.007,
                        "score":  [
                                      1335,
@@ -58,7 +58,7 @@
                        "losers":  [
                                       "Marginofsafety"
                                   ],
-                       "winOvr":  55.3,
+                       "winOvr":  55.2,
                        "loseOvr":  81.3,
                        "chance":  0.007,
                        "score":  [
@@ -99,7 +99,7 @@
                                       "Firebolt13"
                                   ],
                        "winOvr":  73.8,
-                       "loseOvr":  89.4,
+                       "loseOvr":  89.5,
                        "chance":  0.011,
                        "score":  [
                                      1746,
@@ -120,7 +120,7 @@
                                       "BossCamp"
                                   ],
                        "winOvr":  70.2,
-                       "loseOvr":  85.9,
+                       "loseOvr":  86,
                        "chance":  0.011,
                        "score":  [
                                      1515,
@@ -139,7 +139,7 @@
                                       "Burgers"
                                   ],
                        "winOvr":  74.9,
-                       "loseOvr":  90,
+                       "loseOvr":  90.1,
                        "chance":  0.013,
                        "score":  [
                                      1448,
@@ -147,21 +147,21 @@
                                  ]
                    },
                    {
-                       "at":  1796511823080,
+                       "at":  1796511823069,
                        "mode":  "3v3",
                        "winners":  [
-                                       "Antiwolf57",
                                        "Curd343",
+                                       "Antiwolf57",
                                        "7407mogsall"
                                    ],
                        "losers":  [
+                                      "NV_",
                                       "Ross",
-                                      "Jester",
-                                      "NV_"
+                                      "Jester"
                                   ],
-                       "winOvr":  70.5,
-                       "loseOvr":  84.3,
-                       "chance":  0.019,
+                       "winOvr":  70.8,
+                       "loseOvr":  84.2,
+                       "chance":  0.021,
                        "score":  [
                                      1462,
                                      1401
@@ -180,7 +180,7 @@
                                       "Kaiju_Jones",
                                       "lucki"
                                   ],
-                       "winOvr":  69.4,
+                       "winOvr":  69.3,
                        "loseOvr":  82.2,
                        "chance":  0.025,
                        "score":  [
@@ -198,7 +198,7 @@
                                       "Jz4real"
                                   ],
                        "winOvr":  67,
-                       "loseOvr":  84,
+                       "loseOvr":  83.9,
                        "chance":  0.038,
                        "score":  [
                                      710,
