@@ -10,12 +10,12 @@
   <meta property="og:site_name" content="First Pick">
   <meta property="og:title" content="First Pick &middot; FRSim scouting">
   <meta property="og:description" content="OVR ratings, rankings, tournaments and match predictions for every ranked FRSim Rebuilt driver.">
-  <meta property="og:url" content="https://firstpicks.github.io/">
-  <meta property="og:image" content="https://firstpicks.github.io/css/card-a38f444b34.png">
+  <meta property="og:url" content="https://firstpickranking.vercel.app/">
+  <meta property="og:image" content="https://firstpickranking.vercel.app/css/card-a38f444b34.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://firstpicks.github.io/css/card-a38f444b34.png">
+  <meta name="twitter:image" content="https://firstpickranking.vercel.app/css/card-a38f444b34.png">
   <link rel="icon" href="favicon.svg?v=01d6cfab2c" type="image/svg+xml">
   <link rel="icon" href="css/icon-512.png?v=a30c4cdbd1" type="image/png" sizes="512x512">
   <link rel="apple-touch-icon" href="css/icon-512.png?v=a30c4cdbd1">
@@ -477,7 +477,7 @@
     <section class="fp-pagehead"><div><h2>API</h2><p class="fs-muted">First Pick's numbers as JSON, for Discord bots and other sites. Free, no key needed.</p></div></section>
     <section class="fs-card fp-apidoc">
       <h3>Quick start</h3>
-      <p>Every file is under <code>https://firstpicks.github.io/api/v1/</code>. It updates with the site, about every 30 minutes. The numbers are the ones the site shows.</p>
+      <p>Every file is under <code>https://firstpickranking.vercel.app/api/v1/</code>. It updates with the site, about every 30 minutes. The numbers are the ones the site shows.</p>
       <div class="fs-scroll short"><table class="fs-table fp-apitable"><thead><tr><th>File</th><th>What's in it</th></tr></thead><tbody><tr><td><code>rankings.json</code></td><td>The overall board, in order. Every ranked driver.</td></tr><tr><td><code>tournament.json</code></td><td>The tournament board, in order.</td></tr><tr><td><code>players/{name}.json</code></td><td>One driver, ranked or not. The name in lower case.</td></tr><tr><td><code>index.json</code></td><td>When the data was updated, and the model version.</td></tr></tbody></table></div>
       <ul class="fp-apirules">
         <li>Driver files use the current FRSim name in lower case. Put it through <code>encodeURIComponent</code> first.</li>
@@ -504,7 +504,7 @@
 // npm install discord.js      then run: DISCORD_TOKEN=your-token node bot.js
 const { Client, GatewayIntentBits, SlashCommandBuilder, EmbedBuilder, MessageFlags, escapeMarkdown } = require(&#x27;discord.js&#x27;);
 
-const API = &#x27;https://firstpicks.github.io/api/v1&#x27;;
+const API = &#x27;https://firstpickranking.vercel.app/api/v1&#x27;;
 const cache = new Map();   // the data changes about every 30 minutes, so keep answers for 5
 
 async function get(path) {
@@ -540,7 +540,7 @@ client.on(&#x27;interactionCreate&#x27;, async (interaction) =&gt; {
       .map(([mode, m]) =&gt; `${mode}: **${m.ovr}**${m.rank ? ` (#${m.rank})` : &#x27;&#x27;}`).join(&#x27;\n&#x27;);
     const embed = new EmbedBuilder()
       .setTitle(p.player)
-      .setURL(&#x27;https://firstpicks.github.io/&#x27;)
+      .setURL(&#x27;https://firstpickranking.vercel.app/&#x27;)
       .addFields(
         { name: &#x27;Overall&#x27;, value: p.rank ? `${p.overall} (#${p.rank})` : `${p.overall ?? &#x27;—&#x27;} (not ranked)`, inline: true },
         { name: &#x27;Tournament&#x27;, value: p.tournament ? String(p.tournament.ovr) : &#x27;—&#x27;, inline: true },
@@ -569,7 +569,7 @@ import os, time, urllib.parse
 import aiohttp, discord
 from discord import app_commands
 
-API = &quot;https://firstpicks.github.io/api/v1&quot;
+API = &quot;https://firstpickranking.vercel.app/api/v1&quot;
 cache = {}  # the data changes about every 30 minutes, so keep answers for 5
 
 async def get(path):
@@ -595,7 +595,7 @@ async def ovr(interaction: discord.Interaction, driver: str):
     overall = f&quot;{p[&#x27;overall&#x27;]} (#{p[&#x27;rank&#x27;]})&quot; if p[&quot;rank&quot;] else f&quot;{p[&#x27;overall&#x27;] or &#x27;—&#x27;} (not ranked)&quot;
     modes = &quot;\n&quot;.join(f&quot;{mode}: **{m[&#x27;ovr&#x27;]}**&quot; + (f&quot; (#{m[&#x27;rank&#x27;]})&quot; if m[&quot;rank&quot;] else &quot;&quot;)
                       for mode, m in p[&quot;modes&quot;].items() if m) or &quot;—&quot;
-    embed = discord.Embed(title=p[&quot;player&quot;], url=&quot;https://firstpicks.github.io/&quot;)
+    embed = discord.Embed(title=p[&quot;player&quot;], url=&quot;https://firstpickranking.vercel.app/&quot;)
     embed.add_field(name=&quot;Overall&quot;, value=overall)
     embed.add_field(name=&quot;Tournament&quot;, value=str(p[&quot;tournament&quot;][&quot;ovr&quot;]) if p[&quot;tournament&quot;] else &quot;—&quot;)
     embed.add_field(name=&quot;Modes&quot;, value=modes, inline=False)
@@ -621,10 +621,10 @@ client.run(os.environ[&quot;DISCORD_TOKEN&quot;])</code></pre></div>
     <section class="fs-card fp-apidoc">
       <h3>Just the data</h3>
       <p>In a browser, Node 18 or newer, or any other site:</p>
-      <div class="fp-codebox"><button type="button" class="fp-copy">Copy</button><pre class="fp-code" data-lang="js"><code>const p = await (await fetch(&#x27;https://firstpicks.github.io/api/v1/players/kaiju_jones.json&#x27;)).json();
+      <div class="fp-codebox"><button type="button" class="fp-copy">Copy</button><pre class="fp-code" data-lang="js"><code>const p = await (await fetch(&#x27;https://firstpickranking.vercel.app/api/v1/players/kaiju_jones.json&#x27;)).json();
 console.log(p.overall, p.rank, p.modes[&#x27;3v3&#x27;].ovr);</code></pre></div>
       <p>From a terminal:</p>
-      <div class="fp-codebox"><button type="button" class="fp-copy">Copy</button><pre class="fp-code" data-lang="sh"><code>curl https://firstpicks.github.io/api/v1/rankings.json</code></pre></div>
+      <div class="fp-codebox"><button type="button" class="fp-copy">Copy</button><pre class="fp-code" data-lang="sh"><code>curl https://firstpickranking.vercel.app/api/v1/rankings.json</code></pre></div>
     </section>
     <section class="fs-card fp-apidoc">
       <h3>Driver file fields</h3>
@@ -650,15 +650,15 @@ console.log(p.overall, p.rank, p.modes[&#x27;3v3&#x27;].ovr);</code></pre></div>
     window.FP_SEASON_SEL = { id: 'all', ids: C.withData, prev: null };
   })();
   </script>
-  <script src="js/config.js?v=e0d36c7e4a"></script>
-  <script src="js/data.js?v=b5b5c5d5ab"></script>
-  <script src="js/aliases.js?v=5c97a88c8a"></script>
+  <script src="js/config.js?v=b36beb3568"></script>
+  <script src="js/data.js?v=93666ad8e4"></script>
+  <script src="js/aliases.js?v=620a345b29"></script>
   <script src="pipeline/ovr.js?v=604ae3b6be"></script>
   <script src="js/seasons.js?v=99cd775673"></script>
   <script src="js/predictions.js?v=ff4a4d1cd8"></script>
-  <script src="js/feed-stats.js?v=90e2dd6522"></script>
+  <script src="js/feed-stats.js?v=a465fd1efe"></script>
   <script src="js/runtime.js?v=7766702bf3"></script>
-  <script src="js/app.js?v=d32814642e"></script>
+  <script src="js/app.js?v=0b697990d9"></script>
   <script>FP_START();</script>
 </body>
 </html>

@@ -3,7 +3,7 @@
    another site, shows a note with a link to the real site instead of the rankings. So does the site inside another
    site's frame (browsers don't let a frame take over the tab on its own, so the note's link does it). */
 (() => {
-  let home = 'firstpicks.github.io';
+  let home = 'firstpickranking.vercel.app';
   try { home = new URL(window.FP_SITE).hostname || home; } catch (e) { /* keep the default */ }
   const h = location.hostname;
   const ok = !h || h === home || h === 'localhost' || h === '127.0.0.1' || /\.translate\.goog$/.test(h);
@@ -28,7 +28,7 @@
    A newer version means a new file name and hash (goatcounter.com/help/countjs-versions). */
 (() => {
   const code = window.FP_GOATCOUNTER;
-  let home = 'firstpicks.github.io';
+  let home = 'firstpickranking.vercel.app';
   try { home = new URL(window.FP_SITE).hostname || home; } catch (e) { /* keep the default */ }
   if (!code || location.hostname !== home) return;
   const s = document.createElement('script');
@@ -1043,7 +1043,7 @@ FS.copy = (text, btn) => {
       font(c, 800, 46, 'normal'); c.fillStyle = '#eae8e3'; c.fillText(d.record || '', L, 1196);
       if (d.winPct != null) { const rw = c.measureText(d.record || '').width; font(c, 500, 40, 'normal'); c.fillStyle = 'rgba(234,232,227,.62)'; c.fillText('  ' + d.winPct + '% win', L + rw, 1196); }
       if (d.week != null && d.week !== 0) { font(c, 800, 44, 'normal'); c.textAlign = 'right'; c.fillStyle = d.week > 0 ? '#5fd37f' : d.week < 0 ? '#f14445' : '#a8a8a8'; c.fillText((d.week > 0 ? '▲ +' : d.week < 0 ? '▼ ' : '') + d.week + ' this week', R, 1196); c.textAlign = 'left'; }
-      font(c, 600, 32, 'normal'); c.fillStyle = 'rgba(234,232,227,.42)'; c.fillText('firstpicks.github.io', L, 1272);
+      font(c, 600, 32, 'normal'); c.fillStyle = 'rgba(234,232,227,.42)'; c.fillText('firstpickranking.vercel.app', L, 1272);
       c.textAlign = 'right'; c.fillText('FRSim Rebuilt', R, 1272); c.textAlign = 'left';
     }
   };
@@ -2603,8 +2603,8 @@ FS.LIVE_SHIFT = 3 * FS.OVR_STRETCH;   // 3 on the saved scale, times the display
    every 90 seconds and pushes live.json to the live-data branch; the page reads it from GitHub's raw file host (which
    other sites may read) every 2 minutes while an event is on, every 10 minutes otherwise. The newer of that file and
    the collection's meta.live wins. */
-FS.LIVE_URL = 'https://raw.githubusercontent.com/firstpicks/firstpicks.github.io/live-data/live.json';
-FS.LIVE_API = 'https://api.github.com/repos/firstpicks/firstpicks.github.io/contents/live.json?ref=live-data';
+FS.LIVE_URL = 'https://raw.githubusercontent.com/DavidCui5829/firstpick/live-data/live.json';
+FS.LIVE_API = 'https://api.github.com/repos/DavidCui5829/firstpick/contents/live.json?ref=live-data';
 FS.liveEvent = () => {
   const ok = (L) => L && Array.isArray(L.divisions) && L.divisions.length && Date.now() - L.at < FS.LIVE_STALE;
   const a = FS.meta() && FS.meta().live, b = FS.liveData;
@@ -3764,7 +3764,7 @@ document.getElementById('api-try')?.addEventListener('submit', async (ev) => {
   const name = document.getElementById('api-name').value.trim(), out = document.getElementById('api-out'), box = document.getElementById('api-outbox'), url = document.getElementById('api-url');
   if (!name) return;
   const path = 'api/v1/players/' + encodeURIComponent(name.toLowerCase()) + '.json';
-  url.textContent = 'GET https://firstpicks.github.io/' + path;
+  url.textContent = 'GET https://firstpickranking.vercel.app/' + path;
   try {
     const res = await fetch(path, { cache: 'no-cache' });
     out.textContent = res.ok ? JSON.stringify(await res.json(), null, 2) : res.status + ': no driver called ' + name + '. Use their FRSim name.';
