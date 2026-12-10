@@ -249,7 +249,14 @@ jobs:
         run: |
           $api = "https://api.github.com/repos/${{ github.repository }}/actions"
           $H = @{ Authorization = "Bearer $env:GH_TOKEN"; Accept = 'application/vnd.github+json' }
-          Invoke-RestMethod -Method Post -Uri "$api/workflows/timer.yml/dispatches" -Headers $H -Body ('{"ref":"main","inputs":{"start":"' + $env:RUN_START + '"}}') -ContentType 'application/json'
+          # A dropped connection here once stopped the chain for 7 hours (Dec 9, 18:20 UTC: "The response ended prematurely";
+          # GitHub's schedule then skipped every backup run until 01:43), so the call is tried up to 5 times. A second timer
+          # does no harm: a newer timer cancels an older one.
+          $body = '{"ref":"main","inputs":{"start":"' + $env:RUN_START + '"}}'
+          for ($i = 1; $i -le 5; $i++) {
+            try { Invoke-RestMethod -Method Post -Uri "$api/workflows/timer.yml/dispatches" -Headers $H -Body $body -ContentType 'application/json'; break }
+            catch { if ($i -eq 5) { throw }; "Try $i failed: $($_.Exception.Message). Trying again."; Start-Sleep -Seconds (15 * $i) }
+          }
           "Timer started: next update 30 minutes after this one began."
       # GitHub's schedule skips most preview refreshes too (one ran in the 22 hours before Dec 2 15:00), so each live
       # update also starts the preview refresh when its last run began 3+ hours ago and none is waiting or running.
