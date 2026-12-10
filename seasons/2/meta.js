@@ -1,6 +1,6 @@
 ((window.FP_S = window.FP_S || {})['2'] = window.FP_S['2'] || {}).meta = {
-    "lightAt":  "2026-12-10T06:41:33.938Z",
-    "fullAt":  "2026-12-10T06:41:33.938Z",
+    "lightAt":  "2026-12-10T07:11:53.099Z",
+    "fullAt":  "2026-12-10T07:11:53.099Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -25,7 +25,7 @@
                                       "BossCamp"
                                   ],
                        "winOvr":  75.3,
-                       "loseOvr":  92.6,
+                       "loseOvr":  92.5,
                        "chance":  0.007,
                        "score":  [
                                      1335,
@@ -52,27 +52,6 @@
                                  ]
                    },
                    {
-                       "at":  1796352941461,
-                       "mode":  "3v3",
-                       "winners":  [
-                                       "ZZZ1601",
-                                       "taco1601",
-                                       "j02h1601"
-                                   ],
-                       "losers":  [
-                                      "caseworth_1833",
-                                      "BossCamp",
-                                      "Firebolt13"
-                                  ],
-                       "winOvr":  73.8,
-                       "loseOvr":  89.4,
-                       "chance":  0.011,
-                       "score":  [
-                                     1746,
-                                     1720
-                                 ]
-                   },
-                   {
                        "at":  1796589217026,
                        "mode":  "3v3",
                        "winners":  [
@@ -91,6 +70,27 @@
                        "score":  [
                                      1515,
                                      1514
+                                 ]
+                   },
+                   {
+                       "at":  1796352941461,
+                       "mode":  "3v3",
+                       "winners":  [
+                                       "ZZZ1601",
+                                       "taco1601",
+                                       "j02h1601"
+                                   ],
+                       "losers":  [
+                                      "caseworth_1833",
+                                      "BossCamp",
+                                      "Firebolt13"
+                                  ],
+                       "winOvr":  73.8,
+                       "loseOvr":  89.4,
+                       "chance":  0.012,
+                       "score":  [
+                                     1746,
+                                     1720
                                  ]
                    },
                    {
@@ -125,9 +125,9 @@
                                       "Ross",
                                       "Jester"
                                   ],
-                       "winOvr":  70.7,
+                       "winOvr":  70.8,
                        "loseOvr":  84.1,
-                       "chance":  0.021,
+                       "chance":  0.022,
                        "score":  [
                                      1462,
                                      1401
@@ -164,8 +164,8 @@
                                       "Jz4real"
                                   ],
                        "winOvr":  67,
-                       "loseOvr":  84.1,
-                       "chance":  0.037,
+                       "loseOvr":  84,
+                       "chance":  0.038,
                        "score":  [
                                      710,
                                      709
@@ -199,7 +199,7 @@
                                       "Matt",
                                       "jpg"
                                   ],
-                       "winOvr":  71.5,
+                       "winOvr":  71.4,
                        "loseOvr":  81.9,
                        "chance":  0.048,
                        "score":  [
