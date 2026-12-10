@@ -8,7 +8,7 @@ window.FP_SCOREBOARDS = async function (opt) {
   opt = opt || {};
   const MAX = opt.max || 300, GAP = opt.gap || 2000;
   const API = 'https://reefscape-ws.frsim.com';
-  const RAW = 'https://raw.githubusercontent.com/firstpicks/firstpicks.github.io/main/build/archive/scoreboards/';
+  const RAW = 'https://raw.githubusercontent.com/DavidCui5829/firstpick/main/build/archive/scoreboards/';
   window.__SBstop = false;   // set window.__SBstop = true to finish early (keeps what was read)
   const S = window.__SB = { progress: { step: 'starting', done: false, error: null, got: 0, drivers: 0 }, games: {} };
   const sl = (ms) => new Promise((r) => setTimeout(r, ms));

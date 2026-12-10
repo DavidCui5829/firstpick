@@ -633,7 +633,7 @@ section[id], [data-lb] { scroll-margin-top: 110px; }
     <section class="fp-pagehead"><div><h2>API</h2><p class="fs-muted">First Pick's numbers as JSON, for Discord bots and other sites. Free, no key needed.</p></div></section>
     <section class="fs-card fp-apidoc">
       <h3>Quick start</h3>
-      <p>Every file is under <code>https://firstpicks.github.io/api/v1/</code>. It updates with the site, about every 30 minutes. The numbers are the ones the site shows.</p>
+      <p>Every file is under <code>https://firstpick-pied.vercel.app/api/v1/</code>. It updates with the site, about every 30 minutes. The numbers are the ones the site shows.</p>
       <div class="fs-scroll short"><table class="fs-table fp-apitable"><thead><tr><th>File</th><th>What's in it</th></tr></thead><tbody><tr><td><code>rankings.json</code></td><td>The overall board, in order. Every ranked driver.</td></tr><tr><td><code>tournament.json</code></td><td>The tournament board, in order.</td></tr><tr><td><code>players/{name}.json</code></td><td>One driver, ranked or not. The name in lower case.</td></tr><tr><td><code>index.json</code></td><td>When the data was updated, and the model version.</td></tr></tbody></table></div>
       <ul class="fp-apirules">
         <li>Driver files use the current FRSim name in lower case. Put it through <code>encodeURIComponent</code> first.</li>
@@ -660,7 +660,7 @@ section[id], [data-lb] { scroll-margin-top: 110px; }
 // npm install discord.js      then run: DISCORD_TOKEN=your-token node bot.js
 const { Client, GatewayIntentBits, SlashCommandBuilder, EmbedBuilder, MessageFlags, escapeMarkdown } = require(&#x27;discord.js&#x27;);
 
-const API = &#x27;https://firstpicks.github.io/api/v1&#x27;;
+const API = &#x27;https://firstpick-pied.vercel.app/api/v1&#x27;;
 const cache = new Map();   // the data changes about every 30 minutes, so keep answers for 5
 
 async function get(path) {
@@ -696,7 +696,7 @@ client.on(&#x27;interactionCreate&#x27;, async (interaction) =&gt; {
       .map(([mode, m]) =&gt; `${mode}: **${m.ovr}**${m.rank ? ` (#${m.rank})` : &#x27;&#x27;}`).join(&#x27;\n&#x27;);
     const embed = new EmbedBuilder()
       .setTitle(p.player)
-      .setURL(&#x27;https://firstpicks.github.io/&#x27;)
+      .setURL(&#x27;https://firstpick-pied.vercel.app/&#x27;)
       .addFields(
         { name: &#x27;Overall&#x27;, value: p.rank ? `${p.overall} (#${p.rank})` : `${p.overall ?? &#x27;—&#x27;} (not ranked)`, inline: true },
         { name: &#x27;Tournament&#x27;, value: p.tournament ? String(p.tournament.ovr) : &#x27;—&#x27;, inline: true },
@@ -725,7 +725,7 @@ import os, time, urllib.parse
 import aiohttp, discord
 from discord import app_commands
 
-API = &quot;https://firstpicks.github.io/api/v1&quot;
+API = &quot;https://firstpick-pied.vercel.app/api/v1&quot;
 cache = {}  # the data changes about every 30 minutes, so keep answers for 5
 
 async def get(path):
@@ -751,7 +751,7 @@ async def ovr(interaction: discord.Interaction, driver: str):
     overall = f&quot;{p[&#x27;overall&#x27;]} (#{p[&#x27;rank&#x27;]})&quot; if p[&quot;rank&quot;] else f&quot;{p[&#x27;overall&#x27;] or &#x27;—&#x27;} (not ranked)&quot;
     modes = &quot;\n&quot;.join(f&quot;{mode}: **{m[&#x27;ovr&#x27;]}**&quot; + (f&quot; (#{m[&#x27;rank&#x27;]})&quot; if m[&quot;rank&quot;] else &quot;&quot;)
                       for mode, m in p[&quot;modes&quot;].items() if m) or &quot;—&quot;
-    embed = discord.Embed(title=p[&quot;player&quot;], url=&quot;https://firstpicks.github.io/&quot;)
+    embed = discord.Embed(title=p[&quot;player&quot;], url=&quot;https://firstpick-pied.vercel.app/&quot;)
     embed.add_field(name=&quot;Overall&quot;, value=overall)
     embed.add_field(name=&quot;Tournament&quot;, value=str(p[&quot;tournament&quot;][&quot;ovr&quot;]) if p[&quot;tournament&quot;] else &quot;—&quot;)
     embed.add_field(name=&quot;Modes&quot;, value=modes, inline=False)
@@ -777,10 +777,10 @@ client.run(os.environ[&quot;DISCORD_TOKEN&quot;])</code></pre></div>
     <section class="fs-card fp-apidoc">
       <h3>Just the data</h3>
       <p>In a browser, Node 18 or newer, or any other site:</p>
-      <div class="fp-codebox"><button type="button" class="fp-copy">Copy</button><pre class="fp-code" data-lang="js"><code>const p = await (await fetch(&#x27;https://firstpicks.github.io/api/v1/players/kaiju_jones.json&#x27;)).json();
+      <div class="fp-codebox"><button type="button" class="fp-copy">Copy</button><pre class="fp-code" data-lang="js"><code>const p = await (await fetch(&#x27;https://firstpick-pied.vercel.app/api/v1/players/kaiju_jones.json&#x27;)).json();
 console.log(p.overall, p.rank, p.modes[&#x27;3v3&#x27;].ovr);</code></pre></div>
       <p>From a terminal:</p>
-      <div class="fp-codebox"><button type="button" class="fp-copy">Copy</button><pre class="fp-code" data-lang="sh"><code>curl https://firstpicks.github.io/api/v1/rankings.json</code></pre></div>
+      <div class="fp-codebox"><button type="button" class="fp-copy">Copy</button><pre class="fp-code" data-lang="sh"><code>curl https://firstpick-pied.vercel.app/api/v1/rankings.json</code></pre></div>
     </section>
     <section class="fs-card fp-apidoc">
       <h3>Driver file fields</h3>
@@ -806,7 +806,7 @@ console.log(p.overall, p.rank, p.modes[&#x27;3v3&#x27;].ovr);</code></pre></div>
    another site, shows a note with a link to the real site instead of the rankings. So does the site inside another
    site's frame (browsers don't let a frame take over the tab on its own, so the note's link does it). */
 (() => {
-  let home = 'firstpicks.github.io';
+  let home = 'firstpick-pied.vercel.app';
   try { home = new URL(window.FP_SITE).hostname || home; } catch (e) { /* keep the default */ }
   const h = location.hostname;
   const ok = !h || h === home || h === 'localhost' || h === '127.0.0.1' || /\.translate\.goog$/.test(h);
@@ -831,7 +831,7 @@ console.log(p.overall, p.rank, p.modes[&#x27;3v3&#x27;].ovr);</code></pre></div>
    A newer version means a new file name and hash (goatcounter.com/help/countjs-versions). */
 (() => {
   const code = window.FP_GOATCOUNTER;
-  let home = 'firstpicks.github.io';
+  let home = 'firstpick-pied.vercel.app';
   try { home = new URL(window.FP_SITE).hostname || home; } catch (e) { /* keep the default */ }
   if (!code || location.hostname !== home) return;
   const s = document.createElement('script');
@@ -1846,7 +1846,7 @@ FS.copy = (text, btn) => {
       font(c, 800, 46, 'normal'); c.fillStyle = '#eae8e3'; c.fillText(d.record || '', L, 1196);
       if (d.winPct != null) { const rw = c.measureText(d.record || '').width; font(c, 500, 40, 'normal'); c.fillStyle = 'rgba(234,232,227,.62)'; c.fillText('  ' + d.winPct + '% win', L + rw, 1196); }
       if (d.week != null && d.week !== 0) { font(c, 800, 44, 'normal'); c.textAlign = 'right'; c.fillStyle = d.week > 0 ? '#5fd37f' : d.week < 0 ? '#f14445' : '#a8a8a8'; c.fillText((d.week > 0 ? '▲ +' : d.week < 0 ? '▼ ' : '') + d.week + ' this week', R, 1196); c.textAlign = 'left'; }
-      font(c, 600, 32, 'normal'); c.fillStyle = 'rgba(234,232,227,.42)'; c.fillText('firstpicks.github.io', L, 1272);
+      font(c, 600, 32, 'normal'); c.fillStyle = 'rgba(234,232,227,.42)'; c.fillText('firstpick-pied.vercel.app', L, 1272);
       c.textAlign = 'right'; c.fillText('FRSim Rebuilt', R, 1272); c.textAlign = 'left';
     }
   };
@@ -3406,8 +3406,8 @@ FS.LIVE_SHIFT = 3 * FS.OVR_STRETCH;   // 3 on the saved scale, times the display
    every 90 seconds and pushes live.json to the live-data branch; the page reads it from GitHub's raw file host (which
    other sites may read) every 2 minutes while an event is on, every 10 minutes otherwise. The newer of that file and
    the collection's meta.live wins. */
-FS.LIVE_URL = 'https://raw.githubusercontent.com/firstpicks/firstpicks.github.io/live-data/live.json';
-FS.LIVE_API = 'https://api.github.com/repos/firstpicks/firstpicks.github.io/contents/live.json?ref=live-data';
+FS.LIVE_URL = 'https://raw.githubusercontent.com/DavidCui5829/firstpick/live-data/live.json';
+FS.LIVE_API = 'https://api.github.com/repos/DavidCui5829/firstpick/contents/live.json?ref=live-data';
 FS.liveEvent = () => {
   const ok = (L) => L && Array.isArray(L.divisions) && L.divisions.length && Date.now() - L.at < FS.LIVE_STALE;
   const a = FS.meta() && FS.meta().live, b = FS.liveData;
@@ -4567,7 +4567,7 @@ document.getElementById('api-try')?.addEventListener('submit', async (ev) => {
   const name = document.getElementById('api-name').value.trim(), out = document.getElementById('api-out'), box = document.getElementById('api-outbox'), url = document.getElementById('api-url');
   if (!name) return;
   const path = 'api/v1/players/' + encodeURIComponent(name.toLowerCase()) + '.json';
-  url.textContent = 'GET https://firstpicks.github.io/' + path;
+  url.textContent = 'GET https://firstpick-pied.vercel.app/' + path;
   try {
     const res = await fetch(path, { cache: 'no-cache' });
     out.textContent = res.ok ? JSON.stringify(await res.json(), null, 2) : res.status + ': no driver called ' + name + '. Use their FRSim name.';
