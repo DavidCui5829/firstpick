@@ -516,6 +516,23 @@ label.fp-chip:hover { background: var(--field); }
 .fp-api code { font-size: 13px; padding: 1px 6px; border-radius: 4px; background: var(--tile); border: 1px solid var(--line); overflow-wrap: anywhere; }
 .fp-api a { color: inherit; text-decoration: none; margin-right: 6px; }
 .fp-api a:hover code, .fp-api a:focus-visible code { border-color: var(--line-hi); }
+.fp-apilink { text-decoration: underline; }
+#view-api { display: grid; gap: 16px; }
+.fp-apidoc { display: grid; gap: 12px; padding: 18px 20px; min-width: 0; }
+.fp-apidoc h3 { margin: 0; font-size: 16px; }
+.fp-apidoc p { margin: 0; max-width: 75ch; }
+.fp-apidoc p code, .fp-apitable code, .fp-apirules code { font-size: 12.5px; padding: 1px 5px; border-radius: 4px; background: var(--tile); border: 1px solid var(--line); overflow-wrap: anywhere; }
+.fp-apirules { margin: 0; padding-left: 18px; display: grid; gap: 5px; max-width: 75ch; }
+.fp-apitable td { white-space: normal; vertical-align: top; }
+.fp-apitable td:first-child { white-space: nowrap; }
+.fp-codebox { position: relative; min-width: 0; }
+.fp-code { margin: 0; max-height: 520px; overflow: auto; padding: 14px 16px; border-radius: 8px; background: var(--tile); border: 1px solid var(--line); font: 12.5px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; tab-size: 2; }
+.fp-code code { white-space: pre; }
+.fp-copy { position: absolute; top: 8px; right: 8px; z-index: 1; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: inherit; font: inherit; font-size: 12px; cursor: pointer; }
+.fp-copy:hover, .fp-copy:focus-visible { border-color: var(--line-hi); }
+.fp-apitry { display: flex; flex-wrap: wrap; gap: 8px; }
+.fp-apitry input { flex: 1 1 220px; min-width: 0; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--tile); color: inherit; font: inherit; }
+@media (max-width: 560px) { .fp-apidoc { padding: 14px; } .fp-apitable td:first-child { white-space: normal; } }
 .fs .fp-how-row > h3 { margin: 0; font-size: 15px; line-height: 1.3; }
 .fp-how-row > h3 small { display: block; margin-top: 5px; font-size: 12.5px; font-weight: 500; line-height: 1.4; color: var(--muted); }
 .fp-how > .fp-built { padding: 16px 0 18px; border-top: 1px solid var(--line); }
