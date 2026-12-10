@@ -62,7 +62,7 @@ const row = (p) => ({ rank: p.overallRank ?? null, player: p.player, overall: st
   tournamentOvr: st(p.t?.ovr), scoringOvr: st(p.scoringOverall), modes: modes(p, false) });
 
 const updated = new Date(Math.max(Date.parse(D.meta?.lightAt || 0) || 0, Date.parse(D.meta?.fullAt || 0) || 0) || Date.now()).toISOString();
-const head = { updated, model: OVR.VERSION, scale: 'OVR: 75 is average. Shown as on the site.', source: 'https://firstpicks.github.io/', note: 'Fan-made. Not affiliated with FRSim.' };
+const head = { updated, model: OVR.VERSION, scale: 'OVR: 75 is average. Shown as on the site.', source: 'https://firstpick-pied.vercel.app/', note: 'Fan-made. Not affiliated with FRSim.' };
 const out = path.join(root, 'api', 'v1');
 fs.rmSync(path.join(root, 'api'), { recursive: true, force: true });
 fs.mkdirSync(path.join(out, 'players'), { recursive: true });
@@ -70,7 +70,7 @@ const write = (f, o) => fs.writeFileSync(path.join(out, f), JSON.stringify(o));
 const fileOf = (name) => encodeURIComponent(name.toLowerCase()) + '.json';
 write('index.json', { ...head, endpoints: {
   rankings: 'api/v1/rankings.json', tournament: 'api/v1/tournament.json', player: 'api/v1/players/{name in lower case}.json',
-  live: 'https://raw.githubusercontent.com/firstpicks/firstpicks.github.io/live-data/live.json'
+  live: 'https://raw.githubusercontent.com/DavidCui5829/firstpick/live-data/live.json'
 }, players: P.length, ranked: board.length });
 write('rankings.json', { ...head, drivers: board.map(row) });
 write('tournament.json', { ...head, drivers: T.filter((t) => t.tournamentRank).sort((a, b) => a.tournamentRank - b.tournamentRank)

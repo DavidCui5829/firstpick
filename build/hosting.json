@@ -1,7 +1,8 @@
 {
-    "provider": "github",
-    "owner": "firstpicks",
-    "repo": "firstpicks.github.io",
+    "provider": "vercel",
+    "owner": "DavidCui5829",
+    "repo": "firstpick",
     "branch": "main",
-    "goatcounter": "daviid"
+    "goatcounter": "daviid",
+    "url": "https://firstpick-pied.vercel.app/"
 }

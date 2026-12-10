@@ -37,9 +37,9 @@ if (Test-Path "$b\icon-512.png") { Copy-Item "$b\icon-512.png" "$root\css\icon-5
 
 $sets = 'players','robots','teammates','rivals','tournament','events','playerEvents','excluded','eventQuals','eventPlayoffs','meta','history'
 foreach ($s in $sets) { if (-not (Test-Path "$b\data\$s.json")) { [System.IO.File]::WriteAllText("$b\data\$s.json", $(if ($s -in 'meta','history') { '{}' } else { '[]' }), $enc) } }
-# The site's public address, from build/hosting.json (GitHub Pages) - used for the link preview and the suggestions link
+# The site's public address, from build/hosting.json (url: Vercel since Dec 10; else GitHub Pages) - used for the link preview and the suggestions link
 $hostCfg = Get-Content -Raw "$b\hosting.json" | ConvertFrom-Json
-$siteUrl = if ($hostCfg.provider -eq 'github' -and $hostCfg.owner) { if ($hostCfg.repo -ieq "$($hostCfg.owner).github.io") { "https://$($hostCfg.repo.ToLower())/" } else { "https://$($hostCfg.owner.ToLower()).github.io/$($hostCfg.repo)/" } } else { 'https://firstpicks.netlify.app/' }
+$siteUrl = if ("$($hostCfg.url)" -match '^https://') { "$($hostCfg.url)" } elseif ($hostCfg.provider -eq 'github' -and $hostCfg.owner) { if ($hostCfg.repo -ieq "$($hostCfg.owner).github.io") { "https://$($hostCfg.repo.ToLower())/" } else { "https://$($hostCfg.owner.ToLower()).github.io/$($hostCfg.repo)/" } } else { 'https://firstpicks.netlify.app/' }
 # Visit counting (GoatCounter, no cookies): the site code from build/hosting.json; empty turns it off
 $gc = if ("$($hostCfg.goatcounter)" -match '^[a-z0-9-]{2,50}$') { "$($hostCfg.goatcounter)" } else { '' }
 [System.IO.File]::WriteAllText("$root\js\config.js", [System.IO.File]::ReadAllText("$b\config.js") + "`nwindow.FP_SITE = '$siteUrl';`nwindow.FP_GOATCOUNTER = '$gc';`n", $enc)
