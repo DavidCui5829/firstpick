@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-10T10:43:12.905Z",
-    "fullAt":  "2026-12-10T10:43:12.905Z",
+    "lightAt":  "2026-12-10T11:13:11.404Z",
+    "fullAt":  "2026-12-10T11:13:11.404Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -180,7 +180,7 @@
                        "losers":  [
                                       "EinSteiner"
                                   ],
-                       "winOvr":  63.8,
+                       "winOvr":  63.7,
                        "loseOvr":  80.3,
                        "chance":  0.041,
                        "score":  [
