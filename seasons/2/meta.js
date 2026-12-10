@@ -1,6 +1,6 @@
 ((window.FP_S = window.FP_S || {})['2'] = window.FP_S['2'] || {}).meta = {
-    "lightAt":  "2026-12-10T22:52:33.904Z",
-    "fullAt":  "2026-12-10T22:52:33.904Z",
+    "lightAt":  "2026-12-10T23:22:53.768Z",
+    "fullAt":  "2026-12-10T23:22:53.768Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -31,6 +31,23 @@
                                  ]
                    },
                    {
+                       "at":  1796740070544,
+                       "mode":  "1v1",
+                       "winners":  [
+                                       "Vinnytamato"
+                                   ],
+                       "losers":  [
+                                      "Marginofsafety"
+                                  ],
+                       "winOvr":  55.3,
+                       "loseOvr":  81.3,
+                       "chance":  0.007,
+                       "score":  [
+                                     701,
+                                     678
+                                 ]
+                   },
+                   {
                        "at":  1796428279004,
                        "mode":  "2v2",
                        "winners":  [
@@ -42,28 +59,11 @@
                                       "BossCamp"
                                   ],
                        "winOvr":  75.6,
-                       "loseOvr":  92.7,
-                       "chance":  0.007,
+                       "loseOvr":  92.6,
+                       "chance":  0.008,
                        "score":  [
                                      1335,
                                      1322
-                                 ]
-                   },
-                   {
-                       "at":  1796740070544,
-                       "mode":  "1v1",
-                       "winners":  [
-                                       "Vinnytamato"
-                                   ],
-                       "losers":  [
-                                      "Marginofsafety"
-                                  ],
-                       "winOvr":  55.2,
-                       "loseOvr":  81.3,
-                       "chance":  0.007,
-                       "score":  [
-                                     701,
-                                     678
                                  ]
                    },
                    {
@@ -139,7 +139,7 @@
                                       "Burgers"
                                   ],
                        "winOvr":  74.9,
-                       "loseOvr":  90.1,
+                       "loseOvr":  90.2,
                        "chance":  0.013,
                        "score":  [
                                      1448,
@@ -160,8 +160,8 @@
                                       "Jester"
                                   ],
                        "winOvr":  70.8,
-                       "loseOvr":  84.2,
-                       "chance":  0.021,
+                       "loseOvr":  84.3,
+                       "chance":  0.02,
                        "score":  [
                                      1462,
                                      1401
@@ -180,9 +180,9 @@
                                       "Kaiju_Jones",
                                       "lucki"
                                   ],
-                       "winOvr":  69.3,
-                       "loseOvr":  82.2,
-                       "chance":  0.025,
+                       "winOvr":  69.4,
+                       "loseOvr":  82.3,
+                       "chance":  0.024,
                        "score":  [
                                      1501,
                                      1464
