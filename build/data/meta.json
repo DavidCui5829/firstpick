@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-11T11:34:17.602Z",
-    "fullAt":  "2026-12-11T11:34:17.602Z",
+    "lightAt":  "2026-12-11T12:05:13.372Z",
+    "fullAt":  "2026-12-11T12:05:13.372Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -107,17 +107,17 @@
                                  ]
                    },
                    {
-                       "at":  1796511823069,
+                       "at":  1796511823080,
                        "mode":  "3v3",
                        "winners":  [
-                                       "Curd343",
                                        "Antiwolf57",
+                                       "Curd343",
                                        "7407mogsall"
                                    ],
                        "losers":  [
-                                      "NV_",
                                       "Ross",
-                                      "Jester"
+                                      "Jester",
+                                      "NV_"
                                   ],
                        "winOvr":  70.4,
                        "loseOvr":  84.3,
