@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-11T12:05:13.372Z",
-    "fullAt":  "2026-12-11T12:05:13.372Z",
+    "lightAt":  "2026-12-11T12:34:34.139Z",
+    "fullAt":  "2026-12-11T12:34:34.139Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -22,7 +22,7 @@
                        "losers":  [
                                       "1833mentor"
                                   ],
-                       "winOvr":  53.1,
+                       "winOvr":  53,
                        "loseOvr":  82.2,
                        "chance":  0.004,
                        "score":  [
@@ -39,8 +39,8 @@
                        "losers":  [
                                       "Marginofsafety"
                                   ],
-                       "winOvr":  55.1,
-                       "loseOvr":  81.1,
+                       "winOvr":  55.2,
+                       "loseOvr":  81,
                        "chance":  0.007,
                        "score":  [
                                      701,
@@ -98,7 +98,7 @@
                                       "Chromey1714",
                                       "Burgers"
                                   ],
-                       "winOvr":  74.6,
+                       "winOvr":  74.7,
                        "loseOvr":  90.1,
                        "chance":  0.012,
                        "score":  [
@@ -107,17 +107,17 @@
                                  ]
                    },
                    {
-                       "at":  1796511823080,
+                       "at":  1796511823069,
                        "mode":  "3v3",
                        "winners":  [
-                                       "Antiwolf57",
                                        "Curd343",
+                                       "Antiwolf57",
                                        "7407mogsall"
                                    ],
                        "losers":  [
+                                      "NV_",
                                       "Ross",
-                                      "Jester",
-                                      "NV_"
+                                      "Jester"
                                   ],
                        "winOvr":  70.4,
                        "loseOvr":  84.3,
@@ -157,9 +157,9 @@
                        "losers":  [
                                       "Mathew1899"
                                   ],
-                       "winOvr":  65.1,
+                       "winOvr":  65,
                        "loseOvr":  80,
-                       "chance":  0.055,
+                       "chance":  0.054,
                        "score":  [
                                      909,
                                      714
@@ -195,9 +195,9 @@
                        "losers":  [
                                       "Jake_"
                                   ],
-                       "winOvr":  65.9,
+                       "winOvr":  66,
                        "loseOvr":  80.4,
-                       "chance":  0.059,
+                       "chance":  0.06,
                        "score":  [
                                      756,
                                      722
