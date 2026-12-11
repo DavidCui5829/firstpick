@@ -1,6 +1,6 @@
 ((window.FP_S = window.FP_S || {})['2'] = window.FP_S['2'] || {}).meta = {
-    "lightAt":  "2026-12-11T18:06:37.784Z",
-    "fullAt":  "2026-12-11T18:06:37.784Z",
+    "lightAt":  "2026-12-11T18:36:33.005Z",
+    "fullAt":  "2026-12-11T18:36:33.005Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -23,7 +23,7 @@
                                       "1833mentor"
                                   ],
                        "winOvr":  52.8,
-                       "loseOvr":  81.6,
+                       "loseOvr":  81.7,
                        "chance":  0.004,
                        "score":  [
                                      560,
@@ -58,8 +58,8 @@
                        "losers":  [
                                       "Marginofsafety"
                                   ],
-                       "winOvr":  55.7,
-                       "loseOvr":  81.3,
+                       "winOvr":  55.8,
+                       "loseOvr":  81.2,
                        "chance":  0.008,
                        "score":  [
                                      701,
@@ -99,7 +99,7 @@
                                       "Burgers"
                                   ],
                        "winOvr":  74.7,
-                       "loseOvr":  90.2,
+                       "loseOvr":  90.1,
                        "chance":  0.012,
                        "score":  [
                                      1448,
@@ -116,7 +116,7 @@
                                       "Tin"
                                   ],
                        "winOvr":  59.7,
-                       "loseOvr":  81.1,
+                       "loseOvr":  81,
                        "chance":  0.017,
                        "score":  [
                                      689,
@@ -124,20 +124,20 @@
                                  ]
                    },
                    {
-                       "at":  1796511823080,
+                       "at":  1796511823069,
                        "mode":  "3v3",
                        "winners":  [
-                                       "Antiwolf57",
                                        "Curd343",
+                                       "Antiwolf57",
                                        "7407mogsall"
                                    ],
                        "losers":  [
+                                      "NV_",
                                       "Ross",
-                                      "Jester",
-                                      "NV_"
+                                      "Jester"
                                   ],
                        "winOvr":  70.7,
-                       "loseOvr":  84.4,
+                       "loseOvr":  84.3,
                        "chance":  0.02,
                        "score":  [
                                      1462,
@@ -175,8 +175,8 @@
                                       "Av3108"
                                   ],
                        "winOvr":  69.4,
-                       "loseOvr":  85.3,
-                       "chance":  0.046,
+                       "loseOvr":  85.6,
+                       "chance":  0.044,
                        "score":  [
                                      845,
                                      831
