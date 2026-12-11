@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-11T13:35:14.508Z",
-    "fullAt":  "2026-12-11T13:35:14.508Z",
+    "lightAt":  "2026-12-11T14:05:17.596Z",
+    "fullAt":  "2026-12-11T14:05:17.596Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -40,7 +40,7 @@
                                       "Marginofsafety"
                                   ],
                        "winOvr":  55.2,
-                       "loseOvr":  81,
+                       "loseOvr":  81.1,
                        "chance":  0.007,
                        "score":  [
                                      701,
@@ -58,7 +58,7 @@
                                       "caseworth_1833",
                                       "BossCamp"
                                   ],
-                       "winOvr":  75.6,
+                       "winOvr":  75.7,
                        "loseOvr":  92.6,
                        "chance":  0.008,
                        "score":  [
@@ -187,20 +187,20 @@
                                  ]
                    },
                    {
-                       "at":  1796911789720,
+                       "at":  1796433360747,
                        "mode":  "1v1",
                        "winners":  [
-                                       "Incbom"
+                                       "LJMOO7"
                                    ],
                        "losers":  [
-                                      "Jake_"
+                                      "Av3108"
                                   ],
-                       "winOvr":  66.1,
-                       "loseOvr":  80.4,
-                       "chance":  0.062,
+                       "winOvr":  69.5,
+                       "loseOvr":  83.7,
+                       "chance":  0.063,
                        "score":  [
-                                     756,
-                                     722
+                                     845,
+                                     831
                                  ]
                    }
                ],
