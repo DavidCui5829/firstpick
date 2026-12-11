@@ -4149,7 +4149,7 @@ dash.draw('al-review', (el) => {
 });
 
 /* Suggestions: sent to the form inbox set in js/config.js on the website. */
-FS.SITE = window.FP_SITE || 'https://firstpicks.netlify.app/';
+FS.SITE = window.FP_SITE || 'https://firstpickranking.vercel.app/';
 FS.sg = FS.sg || { state: 'idle' };
 dash.draw('suggest-status', (el) => {
   el.replaceChildren();
@@ -4179,7 +4179,7 @@ FS.sendSuggestion = async (form) => {
   form.querySelectorAll('#sg-send').forEach((b) => { b.disabled = true; });
   try {
     const fields = { username: val('sg-name'), type: val('sg-type'), message: val('sg-msg') };
-    // Suggestions go to the Netlify Forms inbox. On the Netlify site itself that's "/"; from GitHub Pages the form is
+    // Suggestions go to the Netlify Forms inbox. On a Netlify site that's "/"; from this site the form is
     // posted across to the Netlify site (the reply can't be read cross-site, so a sent request counts as sent).
     const onNetlify = /netlify\.app$/.test(location.hostname);
     const res = netlify

@@ -47,7 +47,7 @@ if (!key) {
   console.error('FRSIM_API_KEY is not set. On GitHub it comes from the secret FRSIM_API_KEY2; on this PC, from the user environment variable FRSIM_API_KEY.');
   process.exit(1);
 }
-const OFFICIAL = 'https://api.frsim.com/v1', GAME = 'https://reefscape-ws.frsim.com', UA = 'FirstPick (https://firstpicks.github.io)';
+const OFFICIAL = 'https://api.frsim.com/v1', GAME = 'https://reefscape-ws.frsim.com', UA = 'FirstPick (https://firstpickranking.vercel.app)';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // Official API (120 requests a minute, 20,000 a day): a 429 says how long to wait, so wait and try again
 let apiSlot = 0;

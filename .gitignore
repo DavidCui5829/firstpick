@@ -1,4 +1,4 @@
-# The built site is published by the GitHub workflow straight to GitHub Pages; only source and saved data live here.
+# The built site is built by the GitHub workflow and published by Vercel from the site branch; only source and saved data live here.
 /index.html
 /css/
 /js/

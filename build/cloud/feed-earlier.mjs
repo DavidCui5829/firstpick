@@ -20,7 +20,7 @@ for (const f of days) for (const r of JSON.parse(readFileSync(join(archiveDir, f
 const lastFull = join(here, '..', 'pipeline', 'last-full.json');
 if (existsSync(lastFull)) for (const g of JSON.parse(readFileSync(lastFull, 'utf8')).games || []) known.add(g.id);
 
-const key = process.env.FRSIM_API_KEY, UA = 'FirstPick (https://firstpicks.github.io)';
+const key = process.env.FRSIM_API_KEY, UA = 'FirstPick (https://firstpickranking.vercel.app)';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let slot = 0;
 async function get(route) {
