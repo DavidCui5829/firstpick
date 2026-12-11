@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-11T09:55:25.368Z",
-    "fullAt":  "2026-12-11T09:55:25.368Z",
+    "lightAt":  "2026-12-11T10:25:37.719Z",
+    "fullAt":  "2026-12-11T10:25:37.719Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -98,7 +98,7 @@
                                       "Chromey1714",
                                       "Burgers"
                                   ],
-                       "winOvr":  74.7,
+                       "winOvr":  74.6,
                        "loseOvr":  90.1,
                        "chance":  0.012,
                        "score":  [
