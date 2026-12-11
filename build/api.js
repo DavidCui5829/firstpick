@@ -1,5 +1,5 @@
 /* First Pick API (Dec 8, the owner: "add api for first pick"). The site has no server, so the API is plain JSON files
-   written with each build and served by GitHub Pages next to the site (any site or bot can read them):
+   written with each build and served by Vercel next to the site (any site or bot can read them):
      api/v1/index.json            what is here, when it was updated, the model version
      api/v1/rankings.json         the overall board: every ranked driver in order
      api/v1/tournament.json       the tournament board

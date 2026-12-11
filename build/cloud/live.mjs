@@ -7,7 +7,7 @@
 import fs from 'node:fs';
 import { execSync } from 'node:child_process';
 
-const GAME = 'https://reefscape-ws.frsim.com', UA = 'FirstPick (https://firstpicks.github.io)';
+const GAME = 'https://reefscape-ws.frsim.com', UA = 'FirstPick (https://firstpickranking.vercel.app)';
 const get = async (route) => {
   const r = await fetch(GAME + route, { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(15000) });
   if (!r.ok) throw new Error(route + ' answered ' + r.status);

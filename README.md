@@ -22,19 +22,19 @@ powershell -ExecutionPolicy Bypass -File ".\build\serve.ps1"
 
 Then open http://localhost:8080 in your browser. Press Ctrl+C in that window to stop it.
 
-## Put it online (free)
+## Where it's hosted
 
-The site is plain files with no server, so any static host works. The easiest is **Netlify Drop**:
+The live site is **https://firstpickranking.vercel.app/**, and the preview is at **https://firstpickranking.vercel.app/preview/**. It moved there on Dec 10, 2026, when the old address (firstpicks.github.io) went down.
 
-1. Go to https://app.netlify.com/drop and sign in (a free account works).
-2. Drag this whole folder onto the page.
-3. Netlify gives you a link like `first-pick-123.netlify.app`. You can rename it in **Site settings**.
-
-Other free options: **GitHub Pages** (put the files in a GitHub repository, then turn on Pages in its settings) or **Cloudflare Pages**.
+- GitHub Actions in this repository (DavidCui5829/firstpick) collects, scores and builds the site about every 30 minutes.
+- Each update force-pushes the built pages, with `/preview/` inside, as one commit to the `site` branch. Vercel publishes that branch.
+- Every other branch has a `vercel.json` that turns Vercel deploys off, so data commits don't use up Vercel's deploys.
+- Security headers, open access to the API and its caching are set in `build/vercel-site.json`.
+- The site's address is `url` in `build/hosting.json`. The page and its data load only at that address.
 
 ### Your own domain (optional)
 
-Buy a name like `firstpick.gg` from a registrar (around $10–15 a year). In your host's domain settings, add it and follow their steps to point the domain at the site. HTTPS is set up for you.
+Buy a name like `firstpick.gg` from a registrar (around $10–15 a year). In Vercel, open the project's **Settings > Domains**, add it and follow the steps. HTTPS is set up for you. Then put the new address in `build/hosting.json` (`url`).
 
 ## Turning on suggestions
 
@@ -46,40 +46,26 @@ The Suggestions tab sends each suggestion to a free Formspree inbox, which email
    ```js
    suggestionsEndpoint: 'https://formspree.io/f/abcdwxyz'
    ```
-4. Rebuild (see below) and upload the folder to Netlify again.
+4. Commit the change to `main`. The next update publishes it.
 
 Until an address is set, the tab says suggestions aren't switched on yet. Formspree's free plan covers 50 suggestions a month, and every submission shows in your Formspree dashboard as well as your email.
 
 ## Updating the stats
 
-Updates run automatically from this PC, through your signed-in FRSim tab in Chrome:
+Updates run automatically on GitHub's servers, so no PC needs to be on:
 
-| When | What | Takes |
-|---|---|---|
-| Every hour (5 past) | **Light:** ratings, records, board places, ranks and all tournament data | about a minute |
-| Daily at 4:00 AM | **Full:** every top-100 profile re-read; skill, head-to-head, robots, partners and smurf checks recalculated | 5-15 minutes |
+| When | What |
+|---|---|
+| About every 30 minutes | **Update First Pick** (`update.yml`): leaderboards, profiles and tournaments collected, every score recalculated, the site rebuilt and published |
+| Every 3 hours | **Refresh preview** (`preview.yml`): the same for the preview |
+| Every 10 minutes | **Live event** (`live.yml`): while an official tournament is on, its standings every 90 seconds |
 
-The site's header shows when it last updated and counts down to the next one.
-
-**To update by hand,** open this folder in Claude and say **"update the website"** (or "do a full update"). Claude follows `.claude/skills/update-first-pick/SKILL.md`.
-
-**What has to be running:** this PC, Chrome with the Claude extension and a signed-in rebuilt.frsim.com tab, and the Claude app (scheduled tasks only run while it's open; a missed run happens the next time it opens). The schedules are listed under **Scheduled** in the Claude app sidebar, where you can pause or change them.
-
-### Automatic upload to Netlify (one-time setup)
-
-Without this, updates rebuild the site on your PC but you have to drag the folder onto Netlify yourself.
-
-1. In Netlify, open **User settings > Applications > Personal access tokens** and create a token.
-2. In PowerShell, run this with your token (don't share it with anyone, including in a chat):
-   ```powershell
-   [Environment]::SetEnvironmentVariable('NETLIFY_AUTH_TOKEN', 'paste-your-token-here', 'User')
-   ```
-3. Restart the Claude app so it picks up the new setting.
+The site's header shows when it last updated. To update by hand, open the **Actions** tab, pick **Update First Pick** and click **Run workflow**. The FRSim key is the repository secret `FRSIM_API_KEY2`.
 
 ### How the pieces fit
 
 - `build/cloud/collect.mjs` runs the collector in Node, with no browser: the top-100 boards and the event list come from FRSim's official API (key in `FRSIM_API_KEY`), and profiles, People records, event details, block counts and replays from FRSim's public game data, paced to about 8 requests a second. It loads the scoring scripts from `build/pipeline/`; the site publishes the same scripts under `/pipeline/`.
-- `build/update.ps1` merges the result (`pipeline/merge.ps1`), rebuilds (`build.ps1`) and uploads (`deploy.ps1`).
+- `build/update.ps1` merges the result (`pipeline/merge.ps1`), and rebuilds (`build.ps1`). On GitHub, `update.yml` does the same and publishes through the `site` branch.
 - `build/page.html` is the page source; edit it, then run `build.ps1`.
 
 The cloud collector uses FRSim's public leaderboards, profiles and event data.
@@ -103,7 +89,7 @@ Each mode's OVR is **active (scoring) and inactive (defense plus feeding) at 50/
 
 ## Preview site
 
-Work on a redesign or new scoring in a branch called `preview`, check it at **https://firstpicks.github.io/preview/**, and make it the live site when it's ready. Visitors to the main address keep seeing `main` the whole time.
+Work on a redesign or new scoring in a branch called `preview`, check it at **https://firstpickranking.vercel.app/preview/**, and make it the live site when it's ready. Visitors to the main address keep seeing `main` the whole time.
 
 | Piece | What it does |
 |---|---|
@@ -111,7 +97,7 @@ Work on a redesign or new scoring in a branch called `preview`, check it at **ht
 | **Refresh preview** (`preview.yml`) | Every 3 hours (each live update starts it once the last one is 3 hours old, since GitHub's own schedule skips most runs), or from the Actions tab, collects fresh data with the preview's own collector and scoring, saves it to the `preview` branch only, then republishes. It skips the game archive, which the live updates already keep. |
 | **Promote preview to live** (`promote.yml`) | From the Actions tab, type `PROMOTE`. Copies the preview's code onto `main` in one commit, keeps main's saved data, game archive and workflows, and starts a full update so the live site is rescored with the new scoring. The live site switches over when that update finishes. |
 
-- **The preview is unlisted, not private.** Search engines are told to skip it (`robots.txt` and a `noindex` tag), but anyone who has the link can open it. GitHub Pages has no passwords.
+- **The preview is unlisted, not private.** Search engines are told to skip it (`robots.txt` and a `noindex` tag), but anyone who has the link can open it. The site has no passwords.
 - **Before promoting,** bring the preview up to date with main: `powershell -ExecutionPolicy Bypass -File ".\build\preview-sync.ps1"` merges main into preview, keeps the preview's own data where both changed, rebuilds and pushes. Promoting copies the preview over main's code, so the workflow refuses if main has code changes the preview doesn't (the data updates don't count).
 - **Workflow changes** go on `main` directly. Promoting never copies `.github/` from the preview, and only `main`'s copy of the update workflow can publish.
 - **To undo a promotion,** revert the "Promote preview ... to the live site" commit on `main` and run **Update First Pick** with mode `full`.
