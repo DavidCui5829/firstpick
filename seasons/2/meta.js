@@ -1,6 +1,6 @@
 ((window.FP_S = window.FP_S || {})['2'] = window.FP_S['2'] || {}).meta = {
-    "lightAt":  "2026-12-11T15:36:07.532Z",
-    "fullAt":  "2026-12-11T15:36:07.532Z",
+    "lightAt":  "2026-12-11T16:06:14.881Z",
+    "fullAt":  "2026-12-11T16:06:14.881Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -22,8 +22,8 @@
                        "losers":  [
                                       "1833mentor"
                                   ],
-                       "winOvr":  53,
-                       "loseOvr":  81.8,
+                       "winOvr":  53.1,
+                       "loseOvr":  81.7,
                        "chance":  0.004,
                        "score":  [
                                      560,
@@ -40,7 +40,7 @@
                                       "Marginofsafety"
                                   ],
                        "winOvr":  55.3,
-                       "loseOvr":  81.1,
+                       "loseOvr":  81.2,
                        "chance":  0.007,
                        "score":  [
                                      701,
@@ -79,9 +79,9 @@
                                       "Firebolt13",
                                       "BossCamp"
                                   ],
-                       "winOvr":  69.9,
-                       "loseOvr":  86.1,
-                       "chance":  0.01,
+                       "winOvr":  70,
+                       "loseOvr":  86.2,
+                       "chance":  0.009,
                        "score":  [
                                      1515,
                                      1514
@@ -137,7 +137,7 @@
                                       "Jester"
                                   ],
                        "winOvr":  70.5,
-                       "loseOvr":  84.3,
+                       "loseOvr":  84.4,
                        "chance":  0.019,
                        "score":  [
                                      1462,
@@ -183,24 +183,20 @@
                                  ]
                    },
                    {
-                       "at":  1796590617092,
-                       "mode":  "3v3",
+                       "at":  1796433360747,
+                       "mode":  "1v1",
                        "winners":  [
-                                       "Ernie",
-                                       "DragonBlaze",
-                                       "irv"
+                                       "LJMOO7"
                                    ],
                        "losers":  [
-                                      "BreadBandit",
-                                      "Jester",
-                                      "Matt"
+                                      "Av3108"
                                   ],
-                       "winOvr":  73.4,
-                       "loseOvr":  83.3,
-                       "chance":  0.057,
+                       "winOvr":  69.5,
+                       "loseOvr":  84.3,
+                       "chance":  0.056,
                        "score":  [
-                                     1535,
-                                     1527
+                                     845,
+                                     831
                                  ]
                    }
                ],
