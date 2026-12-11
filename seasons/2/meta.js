@@ -1,6 +1,6 @@
 ((window.FP_S = window.FP_S || {})['2'] = window.FP_S['2'] || {}).meta = {
-    "lightAt":  "2026-12-11T04:24:26.961Z",
-    "fullAt":  "2026-12-11T04:24:26.961Z",
+    "lightAt":  "2026-12-11T04:54:34.654Z",
+    "fullAt":  "2026-12-11T04:54:34.654Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -59,7 +59,7 @@
                                       "BossCamp"
                                   ],
                        "winOvr":  75.7,
-                       "loseOvr":  92.5,
+                       "loseOvr":  92.6,
                        "chance":  0.008,
                        "score":  [
                                      1335,
@@ -119,9 +119,9 @@
                                       "Ross",
                                       "Jester"
                                   ],
-                       "winOvr":  70.8,
-                       "loseOvr":  84,
-                       "chance":  0.022,
+                       "winOvr":  70.7,
+                       "loseOvr":  84.1,
+                       "chance":  0.021,
                        "score":  [
                                      1462,
                                      1401
@@ -141,7 +141,7 @@
                                       "lucki"
                                   ],
                        "winOvr":  69.5,
-                       "loseOvr":  82.1,
+                       "loseOvr":  82.2,
                        "chance":  0.026,
                        "score":  [
                                      1501,
@@ -176,9 +176,9 @@
                                       "Kaiju_Jones",
                                       "eback09005"
                                   ],
-                       "winOvr":  77.6,
-                       "loseOvr":  87.6,
-                       "chance":  0.055,
+                       "winOvr":  77.7,
+                       "loseOvr":  87.7,
+                       "chance":  0.054,
                        "score":  [
                                      1558,
                                      1522
