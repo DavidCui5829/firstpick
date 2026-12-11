@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-11T05:54:35.319Z",
-    "fullAt":  "2026-12-11T05:54:35.319Z",
+    "lightAt":  "2026-12-11T06:24:21.883Z",
+    "fullAt":  "2026-12-11T06:24:21.883Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -59,7 +59,7 @@
                                       "BossCamp"
                                   ],
                        "winOvr":  75.6,
-                       "loseOvr":  92.5,
+                       "loseOvr":  92.6,
                        "chance":  0.008,
                        "score":  [
                                      1335,
@@ -80,7 +80,7 @@
                                       "BossCamp"
                                   ],
                        "winOvr":  69.9,
-                       "loseOvr":  86.1,
+                       "loseOvr":  86.2,
                        "chance":  0.01,
                        "score":  [
                                      1515,
@@ -100,28 +100,28 @@
                                   ],
                        "winOvr":  74.7,
                        "loseOvr":  90,
-                       "chance":  0.012,
+                       "chance":  0.013,
                        "score":  [
                                      1448,
                                      1446
                                  ]
                    },
                    {
-                       "at":  1796511823080,
+                       "at":  1796511823069,
                        "mode":  "3v3",
                        "winners":  [
-                                       "Antiwolf57",
                                        "Curd343",
+                                       "Antiwolf57",
                                        "7407mogsall"
                                    ],
                        "losers":  [
+                                      "NV_",
                                       "Ross",
-                                      "Jester",
-                                      "NV_"
+                                      "Jester"
                                   ],
-                       "winOvr":  70.5,
+                       "winOvr":  70.4,
                        "loseOvr":  84.3,
-                       "chance":  0.019,
+                       "chance":  0.018,
                        "score":  [
                                      1462,
                                      1401
@@ -166,6 +166,25 @@
                                  ]
                    },
                    {
+                       "at":  1796368399812,
+                       "mode":  "2v2",
+                       "winners":  [
+                                       "pineapplethree1",
+                                       "rex_kb_is_a_goon"
+                                   ],
+                       "losers":  [
+                                      "Kaiju_Jones",
+                                      "eback09005"
+                                  ],
+                       "winOvr":  77.7,
+                       "loseOvr":  87.6,
+                       "chance":  0.056,
+                       "score":  [
+                                     1558,
+                                     1522
+                                 ]
+                   },
+                   {
                        "at":  1796590617092,
                        "mode":  "3v3",
                        "winners":  [
@@ -180,29 +199,10 @@
                                   ],
                        "winOvr":  73.4,
                        "loseOvr":  83.3,
-                       "chance":  0.056,
+                       "chance":  0.057,
                        "score":  [
                                      1535,
                                      1527
-                                 ]
-                   },
-                   {
-                       "at":  1796368399812,
-                       "mode":  "2v2",
-                       "winners":  [
-                                       "pineapplethree1",
-                                       "rex_kb_is_a_goon"
-                                   ],
-                       "losers":  [
-                                      "Kaiju_Jones",
-                                      "eback09005"
-                                  ],
-                       "winOvr":  77.8,
-                       "loseOvr":  87.6,
-                       "chance":  0.057,
-                       "score":  [
-                                     1558,
-                                     1522
                                  ]
                    }
                ],
