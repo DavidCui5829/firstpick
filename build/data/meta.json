@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-11T16:06:14.881Z",
-    "fullAt":  "2026-12-11T16:06:14.881Z",
+    "lightAt":  "2026-12-11T16:36:18.921Z",
+    "fullAt":  "2026-12-11T16:36:18.921Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -14,7 +14,7 @@
                  ],
     "upsets":  [
                    {
-                       "at":  1796916135164,
+                       "at":  1796916135172,
                        "mode":  "1v1",
                        "winners":  [
                                        "verpoopenmax"
@@ -22,7 +22,7 @@
                        "losers":  [
                                       "1833mentor"
                                   ],
-                       "winOvr":  53.1,
+                       "winOvr":  52.9,
                        "loseOvr":  81.7,
                        "chance":  0.004,
                        "score":  [
@@ -40,7 +40,7 @@
                                       "Marginofsafety"
                                   ],
                        "winOvr":  55.3,
-                       "loseOvr":  81.2,
+                       "loseOvr":  81,
                        "chance":  0.007,
                        "score":  [
                                      701,
@@ -138,7 +138,7 @@
                                   ],
                        "winOvr":  70.5,
                        "loseOvr":  84.4,
-                       "chance":  0.019,
+                       "chance":  0.018,
                        "score":  [
                                      1462,
                                      1401
@@ -166,6 +166,23 @@
                                  ]
                    },
                    {
+                       "at":  1796433360747,
+                       "mode":  "1v1",
+                       "winners":  [
+                                       "LJMOO7"
+                                   ],
+                       "losers":  [
+                                      "Av3108"
+                                  ],
+                       "winOvr":  69.5,
+                       "loseOvr":  84.7,
+                       "chance":  0.052,
+                       "score":  [
+                                     845,
+                                     831
+                                 ]
+                   },
+                   {
                        "at":  1796579466925,
                        "mode":  "1v1",
                        "winners":  [
@@ -180,23 +197,6 @@
                        "score":  [
                                      909,
                                      714
-                                 ]
-                   },
-                   {
-                       "at":  1796433360747,
-                       "mode":  "1v1",
-                       "winners":  [
-                                       "LJMOO7"
-                                   ],
-                       "losers":  [
-                                      "Av3108"
-                                  ],
-                       "winOvr":  69.5,
-                       "loseOvr":  84.3,
-                       "chance":  0.056,
-                       "score":  [
-                                     845,
-                                     831
                                  ]
                    }
                ],
