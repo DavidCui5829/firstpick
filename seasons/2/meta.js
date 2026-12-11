@@ -1,6 +1,6 @@
 ((window.FP_S = window.FP_S || {})['2'] = window.FP_S['2'] || {}).meta = {
-    "lightAt":  "2026-12-11T17:37:27.894Z",
-    "fullAt":  "2026-12-11T17:37:27.894Z",
+    "lightAt":  "2026-12-11T18:06:37.784Z",
+    "fullAt":  "2026-12-11T18:06:37.784Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -31,23 +31,6 @@
                                  ]
                    },
                    {
-                       "at":  1796740070544,
-                       "mode":  "1v1",
-                       "winners":  [
-                                       "Vinnytamato"
-                                   ],
-                       "losers":  [
-                                      "Marginofsafety"
-                                  ],
-                       "winOvr":  55.2,
-                       "loseOvr":  81.4,
-                       "chance":  0.007,
-                       "score":  [
-                                     701,
-                                     678
-                                 ]
-                   },
-                   {
                        "at":  1796428279004,
                        "mode":  "2v2",
                        "winners":  [
@@ -58,12 +41,29 @@
                                       "caseworth_1833",
                                       "BossCamp"
                                   ],
-                       "winOvr":  75.8,
+                       "winOvr":  75.7,
                        "loseOvr":  92.7,
                        "chance":  0.008,
                        "score":  [
                                      1335,
                                      1322
+                                 ]
+                   },
+                   {
+                       "at":  1796740070544,
+                       "mode":  "1v1",
+                       "winners":  [
+                                       "Vinnytamato"
+                                   ],
+                       "losers":  [
+                                      "Marginofsafety"
+                                  ],
+                       "winOvr":  55.7,
+                       "loseOvr":  81.3,
+                       "chance":  0.008,
+                       "score":  [
+                                     701,
+                                     678
                                  ]
                    },
                    {
@@ -115,8 +115,8 @@
                        "losers":  [
                                       "Tin"
                                   ],
-                       "winOvr":  59.6,
-                       "loseOvr":  81,
+                       "winOvr":  59.7,
+                       "loseOvr":  81.1,
                        "chance":  0.017,
                        "score":  [
                                      689,
@@ -124,21 +124,21 @@
                                  ]
                    },
                    {
-                       "at":  1796511823069,
+                       "at":  1796511823080,
                        "mode":  "3v3",
                        "winners":  [
-                                       "Curd343",
                                        "Antiwolf57",
+                                       "Curd343",
                                        "7407mogsall"
                                    ],
                        "losers":  [
-                                      "NV_",
                                       "Ross",
-                                      "Jester"
+                                      "Jester",
+                                      "NV_"
                                   ],
-                       "winOvr":  70.5,
+                       "winOvr":  70.7,
                        "loseOvr":  84.4,
-                       "chance":  0.018,
+                       "chance":  0.02,
                        "score":  [
                                      1462,
                                      1401
@@ -159,7 +159,7 @@
                                   ],
                        "winOvr":  69.6,
                        "loseOvr":  82.1,
-                       "chance":  0.027,
+                       "chance":  0.028,
                        "score":  [
                                      1501,
                                      1464
@@ -175,15 +175,15 @@
                                       "Av3108"
                                   ],
                        "winOvr":  69.4,
-                       "loseOvr":  84.8,
-                       "chance":  0.051,
+                       "loseOvr":  85.3,
+                       "chance":  0.046,
                        "score":  [
                                      845,
                                      831
                                  ]
                    },
                    {
-                       "at":  1796579466930,
+                       "at":  1796579466925,
                        "mode":  "1v1",
                        "winners":  [
                                        "hilol04663"
