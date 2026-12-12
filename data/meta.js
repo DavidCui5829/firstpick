@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-12T20:34:10.868Z",
-    "fullAt":  "2026-12-12T20:34:10.868Z",
+    "lightAt":  "2026-12-12T21:04:17.727Z",
+    "fullAt":  "2026-12-12T21:04:17.727Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -23,7 +23,7 @@
                                       "1833mentor"
                                   ],
                        "winOvr":  52.7,
-                       "loseOvr":  81.5,
+                       "loseOvr":  81.6,
                        "chance":  0.004,
                        "score":  [
                                      560,
@@ -40,7 +40,7 @@
                                       "Marginofsafety"
                                   ],
                        "winOvr":  55.4,
-                       "loseOvr":  81.2,
+                       "loseOvr":  81.1,
                        "chance":  0.007,
                        "score":  [
                                      701,
@@ -105,7 +105,7 @@
                                  ]
                    },
                    {
-                       "at":  1796999216629,
+                       "at":  1796999216621,
                        "mode":  "1v1",
                        "winners":  [
                                        "7407mogsall"
@@ -205,7 +205,7 @@
                  "name":  "WCP CORGI CUP",
                  "size":  3,
                  "startsAt":  1797096600000,
-                 "at":  1797107650830,
+                 "at":  1797109457693,
                  "phase":  "divisions",
                  "divisions":  [
                                    {
@@ -2278,7 +2278,7 @@
                                    {
                                        "id":  "PLhOnp8",
                                        "name":  "Domino",
-                                       "phase":  "selection",
+                                       "phase":  "playoffs",
                                        "round":  null,
                                        "rounds":  14,
                                        "drivers":  [
