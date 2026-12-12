@@ -3477,12 +3477,55 @@ FS.liveStarred = (id) => { try { return new Set(JSON.parse(localStorage.getItem(
 FS.liveStarSave = (id, set) => { FS.liveStarMem = FS.liveStarMem || {}; FS.liveStarMem[id] = [...set]; try { localStorage.setItem(FS.liveStarKey(id), JSON.stringify([...set])); } catch (e) { /* private window */ } };
 FS.liveShow = 'all';   // all | star | nocross
 FS.liveTab = 'standings';   // standings | matches
-/* Match prediction (Dec 12, Statbotics-style): each alliance's average OVR, and the site's predictor on the gap (OVR part
-   only: FRSim ratings aren't in the live file). Upcoming matches use Live OVR; finished ones are checked with the OVR
-   drivers had before the event, so a result can't vouch for itself. */
-FS.liveMatchP = (red, blue, val, size) => {
-  const avg = (a) => (a.length ? a.reduce((t, n) => t + val(n), 0) / a.length : 75);
-  return FS.predictP(0, avg(red) - avg(blue), size);
+/* Match chances (Dec 12, calibrated on 1,795 decided qualification matches of 7 official tournaments, each tournament
+   predicted from a fit on the others). The plain OVR gap on the ranked predictor's scale was far too sure in tournaments:
+   said 85% and right 67%, said 94% and right 79%; log loss 0.694, a coin flip's level. Now a logistic on three gaps
+   between the alliances' averages: OVR in the event's mode (a driver with none counts as the division's average known OVR
+   less 12; 38% of slots had none), alliance score so far in this event (in spreads of the division's scores so far), and
+   win rate so far, both shrunk by games / (games + 16). Out of sample: log loss 0.538, Brier 0.182, 71.2% right; said
+   85% right 86%, said 94% right 92%. Each finished match is predicted only from the matches before it, so the "Called"
+   check can't use its own result; upcoming ones use every finished match. Weights from the fit on all 7 events; the OVR
+   weight is per point on the 3v3 scale and is scaled by OVR_LOGIT for other sizes. */
+FS.LIVE_W = { base: 0.1582, score: 5.2278, win: 2.3101, newGap: 12, K: 16 };
+FS.liveModelCache = new Map();
+FS.liveModel = (div, size) => {
+  const ms = (div.matches || []).filter((m) => m.result && m.score).sort((a, b) => a.n - b.n);
+  const key = div.id + ':' + size + ':' + ms.length + ':' + ms.map((m) => m.score.join('-')).join(',');
+  if (FS.liveModelCache.has(key)) return FS.liveModelCache.get(key);
+  const W = FS.LIVE_W, k = 'm' + size + '_skill', baseMap = new Map();
+  const baseOf = (n) => { const l = n.toLowerCase(); if (!baseMap.has(l)) { const p = FS.find(n); baseMap.set(l, p ? (p[k] ?? p.overall ?? p.rankedOverall ?? null) : null); } return baseMap.get(l); };
+  const known = (div.drivers || []).map((d) => baseOf(d.name)).filter((v) => v != null);
+  const newBase = (known.length ? known.reduce((a, b) => a + b, 0) / known.length : 75) - W.newGap;
+  const wb = W.base * FS.OVR_LOGIT[3] / (FS.OVR_LOGIT[size] || FS.OVR_LOGIT[3]);
+  const st = new Map(); let sSum = 0, sSq = 0, sN = 0;
+  const get = (n) => { const l = n.toLowerCase(); if (!st.has(l)) st.set(l, { g: 0, w: 0, s: 0 }); return st.get(l); };
+  const p = (red, blue) => {
+    if (!red.length || !blue.length) return 0.5;
+    const mu = sN ? sSum / sN : 0, sd = sN > 5 ? Math.sqrt(Math.max(1, sSq / sN - mu * mu)) : 1;
+    const side = (names) => {
+      let b = 0, z = 0, w = 0;
+      for (const n of names) {
+        const x = get(n), bv = baseOf(n), sh = x.g / (x.g + W.K);
+        b += bv != null ? bv : newBase;
+        z += (x.g && sN > 5 ? (x.s / x.g - mu) / sd : 0) * sh;
+        w += ((x.g ? x.w / x.g : 0.5) - 0.5) * sh;
+      }
+      return [b / names.length, z / names.length, w / names.length];
+    };
+    const a = side(red), c = side(blue);
+    return 1 / (1 + Math.exp(-(wb * (a[0] - c[0]) + W.score * (a[1] - c[1]) + W.win * (a[2] - c[2]))));
+  };
+  const before = new Map();
+  for (const m of ms) {
+    before.set(m.n, p(m.red, m.blue));
+    for (const [i, names] of [[0, m.red], [1, m.blue]]) for (const n of names) {
+      const x = get(n); x.g++; x.s += m.score[i]; x.w += m.result === 'tie' ? 0.5 : (m.result === 'a') === (i === 0) ? 1 : 0;
+    }
+    for (const sc of m.score) { sSum += sc; sSq += sc * sc; sN++; }
+  }
+  const out = { p, before };
+  FS.liveModelCache.set(key, out); if (FS.liveModelCache.size > 40) FS.liveModelCache.delete(FS.liveModelCache.keys().next().value);
+  return out;
 };
 FS.liveMe = () => (FS.me || '').toLowerCase();
 FS.liveIsMe = (name, rowsByName) => { const r = rowsByName.get(name.toLowerCase()); const me = FS.liveMe(); return !!me && (name.toLowerCase() === me || (r && r.p && r.p.player.toLowerCase() === me)); };
@@ -3491,7 +3534,7 @@ FS.liveMark = () => { const on = !!FS.liveEvent(); document.querySelectorAll('.f
 /* Projected final event rank (Dec 12, the owner: the event's own ranking, not OVR, from the match predictions).
    FRSim ranks qualification by average ranking points, ties by average score; a match gives 3 RP for a win, 1 for a
    tie, plus 1 per bonus (auto, energized, supercharged), checked on all 544 finished Corgi Cup results. Every
-   remaining qualification match is played out N times: the winner by First Pick's chance (Live OVR), each of the three
+   remaining qualification match is played out N times: the winner by First Pick's match chance (FS.liveModel), each of the three
    bonuses by the alliance's average bonus rate (a driver's bonus RP so far, pulled toward the division's rate by 3
    matches). Returns each driver's average final rank and chance of a top-8 (alliance captain) finish. A fixed seed per
    standings update keeps the numbers still between redraws. */
@@ -3507,11 +3550,11 @@ FS.liveProject = (div, rows, size, N) => {
   const tot = rows.reduce((t, r) => t + (r.played ? bonusOf(r) : 0), 0), games = rows.reduce((t, r) => t + (r.played || 0), 0);
   const mean = games ? tot / games / 3 : 0.5;
   const rate = rows.map((r) => (bonusOf(r) + 3 * 3 * mean) / (3 * ((r.played || 0) + 3)));
-  const val = (n) => { const i = idx.get(n.toLowerCase()); return i == null ? 75 : rows[i].live; };
+  const model = FS.liveModel(div, size);
   const plan = left.map((m) => {
     const a = m.red.map((n) => idx.get(n.toLowerCase())).filter((i) => i != null), b = m.blue.map((n) => idx.get(n.toLowerCase())).filter((i) => i != null);
     const avg = (x) => (x.length ? x.reduce((t, i) => t + rate[i], 0) / x.length : mean);
-    return { a, b, p: FS.liveMatchP(m.red, m.blue, val, size), ra: avg(a), rb: avg(b) };
+    return { a, b, p: model.p(m.red, m.blue), ra: avg(a), rb: avg(b) };
   });
   let seed = 0; for (const ch of key) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
   const rnd = () => { seed = (seed + 0x6D2B79F5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -3534,24 +3577,23 @@ FS.liveProject = (div, rows, size, N) => {
   return out;
 };
 /* Matches tab (Dec 12): playing now, up next (the current and next round) and results, each with First Pick's chance
-   for the red alliance; finished matches show whether the pre-event OVR called it, and the division's hit rate */
+   for each alliance; finished matches show whether the chance from before the match called it, and the event's hit rate */
 FS.liveMatches = (box, div, byName, size, stars, evCalls) => {
   const ms = div.matches || [];
   if (!ms.length) { const e = document.createElement('p'); e.className = 'fs-muted'; e.textContent = 'No match schedule yet.'; box.append(e); return; }
-  const liveVal = (n) => { const r = byName.get(n.toLowerCase()); return r ? r.live : 75; };
-  const baseVal = (n) => { const r = byName.get(n.toLowerCase()); return r && r.base != null ? r.base : 75; };
+  const model = FS.liveModel(div, size);
   const done = ms.filter((m) => m.result && m.score), now = ms.filter((m) => m.playing && !m.result);
   const cur = Math.min(...ms.filter((m) => !m.result).map((m) => m.round ?? 99)), next = ms.filter((m) => !m.result && !m.playing && m.round != null && m.round <= cur + 1);
-  // The hit rate is counted over the whole event (one division is too few matches to read) from OVR before the event
+  // The hit rate is counted over the whole event (one division is too few matches to read)
   const acc = document.createElement('p'); acc.className = 'fp-lvhot';
   const { hit, called, newShare } = evCalls;
-  acc.textContent = 'Chances use each alliance\'s average Live OVR.' + (called ? ' Before this event\'s results, OVR called ' + hit + ' of ' + called + ' finished matches (' + Math.round(100 * hit / called) + '%)' + (newShare >= 0.2 ? '; ' + Math.round(10 * newShare) + ' in 10 drivers here have no OVR yet and count as 75.' : '.') : '');
+  acc.textContent = 'Chances use each alliance\'s OVR and how its drivers have scored and won so far in this event.' + (called ? ' Made before each match, they called ' + hit + ' of ' + called + ' finished matches (' + Math.round(100 * hit / called) + '%).' : '') + (newShare >= 0.2 ? ' ' + Math.round(10 * newShare) + ' in 10 drivers here have no OVR yet.' : '');
   box.append(acc);
   // One table row per match, laid out like an FRC results table: red and blue alliance cells, each alliance's chance,
-  // the score with the winner in bold, and for results whether OVR from before the event called it
+  // the score with the winner in bold, and for results whether the chance made before the match called it
   const row = (m, fin) => {
     const tr = document.createElement('tr'); if (m.playing) tr.className = 'on';
-    const p = FS.liveMatchP(m.red, m.blue, fin ? baseVal : liveVal, size);
+    const p = fin ? model.before.get(m.n) ?? 0.5 : model.p(m.red, m.blue);
     const q = document.createElement('td'); q.className = 'q';
     const qb = document.createElement('b'); qb.textContent = 'Q' + m.n; q.append(qb);
     const qs = document.createElement('span'); qs.textContent = m.playing ? 'Playing' : m.round ? 'Round ' + m.round : ''; if (m.playing) qs.className = 'live'; q.append(qs);
@@ -3691,13 +3733,15 @@ dash.draw('live', (el) => {
   const byName = new Map(); for (const x of ranked) for (const r of x.rows) byName.set(r.name.toLowerCase(), r);
   const hasMatches = !signup && ranked.some((x) => (x.div.matches || []).length);
   const stars = FS.liveStarred(L.id);
-  // Event-wide check of the pre-event OVR on finished matches (shown on the Matches tab)
+  // Event-wide check of the match chances on finished matches, each made before its match (shown on the Matches tab)
   const evCalls = { hit: 0, called: 0, newShare: 0 };
   if (hasMatches) {
-    const baseOf = (n) => { const r = byName.get(n.toLowerCase()); return r && r.base != null ? r.base : 75; };
-    for (const x of ranked) for (const m of x.div.matches || []) {
-      if (!m.result || m.result === 'tie' || !m.score) continue;
-      evCalls.called++; if ((FS.liveMatchP(m.red, m.blue, baseOf, size) >= 0.5) === (m.result === 'a')) evCalls.hit++;
+    for (const x of ranked) {
+      const model = FS.liveModel(x.div, size);
+      for (const m of x.div.matches || []) {
+        if (!m.result || m.result === 'tie' || !m.score || !model.before.has(m.n)) continue;
+        evCalls.called++; if ((model.before.get(m.n) >= 0.5) === (m.result === 'a')) evCalls.hit++;
+      }
     }
     const all = [...byName.values()]; evCalls.newShare = all.length ? all.filter((r) => r.base == null).length / all.length : 0;
   }
@@ -3739,8 +3783,7 @@ dash.draw('live', (el) => {
     }
     if (next) {
       const { m } = next, onRed = m.red.some((n) => FS.liveIsMe(n, byName)), mine = onRed ? m.red : m.blue, them = onRed ? m.blue : m.red;
-      const liveVal = (n) => { const r = byName.get(n.toLowerCase()); return r ? r.live : 75; };
-      const pr = FS.liveMatchP(mine, them, liveVal, size);
+      const pr = FS.liveModel(next.x.div, size).p(mine, them);
       const card = document.createElement('section'); card.className = 'fp-lvnext';
       const h = document.createElement('strong'); h.textContent = (m.playing ? 'Your match is on now: ' : 'Your next match: ') + 'Q' + m.n + (m.round ? ' (round ' + m.round + ')' : '');
       const disp = (n) => { const r = byName.get(n.toLowerCase()); return r && r.p ? r.p.player : n; };
