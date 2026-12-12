@@ -1,6 +1,6 @@
 ((window.FP_S = window.FP_S || {})['2'] = window.FP_S['2'] || {}).meta = {
-    "lightAt":  "2026-12-12T02:09:17.181Z",
-    "fullAt":  "2026-12-12T02:09:17.181Z",
+    "lightAt":  "2026-12-12T02:39:11.072Z",
+    "fullAt":  "2026-12-12T02:39:11.072Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -10,7 +10,10 @@
                        }
                    ],
     "upcoming":  [
-
+                     {
+                         "name":  "WCP CORGI CUP",
+                         "startsAt":  1797096600000
+                     }
                  ],
     "upsets":  [
                    {
@@ -39,9 +42,9 @@
                        "losers":  [
                                       "Marginofsafety"
                                   ],
-                       "winOvr":  55.4,
-                       "loseOvr":  81.1,
-                       "chance":  0.007,
+                       "winOvr":  55.5,
+                       "loseOvr":  81,
+                       "chance":  0.008,
                        "score":  [
                                      701,
                                      678
@@ -80,7 +83,7 @@
                                       "Burgers"
                                   ],
                        "winOvr":  74.3,
-                       "loseOvr":  90,
+                       "loseOvr":  89.9,
                        "chance":  0.011,
                        "score":  [
                                      1448,
@@ -96,28 +99,28 @@
                        "losers":  [
                                       "Tin"
                                   ],
-                       "winOvr":  60.2,
+                       "winOvr":  60.5,
                        "loseOvr":  80.9,
-                       "chance":  0.019,
+                       "chance":  0.02,
                        "score":  [
                                      689,
                                      676
                                  ]
                    },
                    {
-                       "at":  1796511823080,
+                       "at":  1796511823069,
                        "mode":  "3v3",
                        "winners":  [
-                                       "Antiwolf57",
                                        "Curd343",
+                                       "Antiwolf57",
                                        "7407mogsall"
                                    ],
                        "losers":  [
+                                      "NV_",
                                       "Ross",
-                                      "Jester",
-                                      "NV_"
+                                      "Jester"
                                   ],
-                       "winOvr":  70.9,
+                       "winOvr":  71,
                        "loseOvr":  83.9,
                        "chance":  0.024,
                        "score":  [
@@ -157,9 +160,9 @@
                                       "eback09005",
                                       "mowochi"
                                   ],
-                       "winOvr":  76.4,
+                       "winOvr":  76.5,
                        "loseOvr":  86.7,
-                       "chance":  0.05,
+                       "chance":  0.051,
                        "score":  [
                                      1260,
                                      1228
@@ -174,8 +177,8 @@
                        "losers":  [
                                       "dowookie"
                                   ],
-                       "winOvr":  68.7,
-                       "loseOvr":  83.5,
+                       "winOvr":  68.8,
+                       "loseOvr":  83.6,
                        "chance":  0.056,
                        "score":  [
                                      538,
