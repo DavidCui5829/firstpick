@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-12T21:04:17.727Z",
-    "fullAt":  "2026-12-12T21:04:17.727Z",
+    "lightAt":  "2026-12-12T21:34:13.218Z",
+    "fullAt":  "2026-12-12T21:34:13.218Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -22,7 +22,7 @@
                        "losers":  [
                                       "1833mentor"
                                   ],
-                       "winOvr":  52.7,
+                       "winOvr":  52.8,
                        "loseOvr":  81.6,
                        "chance":  0.004,
                        "score":  [
@@ -58,7 +58,7 @@
                                       "Chromey1714",
                                       "Burgers"
                                   ],
-                       "winOvr":  74,
+                       "winOvr":  74.1,
                        "loseOvr":  90.1,
                        "chance":  0.01,
                        "score":  [
@@ -80,8 +80,8 @@
                                       "BossCamp"
                                   ],
                        "winOvr":  69.8,
-                       "loseOvr":  85.7,
-                       "chance":  0.011,
+                       "loseOvr":  85.8,
+                       "chance":  0.01,
                        "score":  [
                                      1515,
                                      1514
@@ -113,9 +113,9 @@
                        "losers":  [
                                       "Tin"
                                   ],
-                       "winOvr":  60.1,
+                       "winOvr":  60.2,
                        "loseOvr":  80.7,
-                       "chance":  0.019,
+                       "chance":  0.02,
                        "score":  [
                                      689,
                                      676
@@ -134,7 +134,7 @@
                                       "Ross",
                                       "Jester"
                                   ],
-                       "winOvr":  70.4,
+                       "winOvr":  70.5,
                        "loseOvr":  83.7,
                        "chance":  0.022,
                        "score":  [
@@ -155,9 +155,9 @@
                                       "Connor1",
                                       "lucki"
                                   ],
-                       "winOvr":  68.5,
+                       "winOvr":  68.6,
                        "loseOvr":  81.3,
-                       "chance":  0.025,
+                       "chance":  0.026,
                        "score":  [
                                      1501,
                                      1464
@@ -172,9 +172,9 @@
                        "losers":  [
                                       "karthiklah_013"
                                   ],
-                       "winOvr":  62.2,
+                       "winOvr":  62.3,
                        "loseOvr":  80.2,
-                       "chance":  0.031,
+                       "chance":  0.032,
                        "score":  [
                                      725,
                                      654
@@ -191,7 +191,7 @@
                                       "eback09005",
                                       "mowochi"
                                   ],
-                       "winOvr":  76.1,
+                       "winOvr":  76.2,
                        "loseOvr":  86.9,
                        "chance":  0.044,
                        "score":  [
@@ -205,7 +205,7 @@
                  "name":  "WCP CORGI CUP",
                  "size":  3,
                  "startsAt":  1797096600000,
-                 "at":  1797109457693,
+                 "at":  1797111253173,
                  "phase":  "divisions",
                  "divisions":  [
                                    {
