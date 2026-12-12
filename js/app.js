@@ -2653,6 +2653,20 @@ FS.liveRank = (div, size) => {
 FS.liveCrossKey = (id) => 'fp-live-cross-' + id;
 FS.liveCrossed = (id) => { try { return new Set(JSON.parse(localStorage.getItem(FS.liveCrossKey(id)) || '[]')); } catch (e) { return new Set(); } };
 FS.liveCrossSave = (id, set) => { try { localStorage.setItem(FS.liveCrossKey(id), JSON.stringify([...set])); } catch (e) { /* private window: crosses last until reload */ } };
+/* Division pick (the owner, Dec 12: four divisions side by side was too crowded): one division at a time, or all.
+   Kept per event in this browser; a first visit opens the viewer's own division (their username), else the first. */
+FS.livePicks = {};
+FS.livePick = (id) => { try { return localStorage.getItem('fp-live-div-' + id) || FS.livePicks[id] || null; } catch (e) { return FS.livePicks[id] || null; } };
+FS.livePickSave = (id, v) => { FS.livePicks[id] = v; try { localStorage.setItem('fp-live-div-' + id, v); } catch (e) { /* private window: kept until reload */ } };
+// How old the standings are, refreshed every 30 seconds while the Live view is open; past 8 minutes it says so
+FS.liveAgeText = (at) => {
+  const m = Math.max(0, Math.floor((Date.now() - at) / 60e3));
+  return { stale: m >= 8, text: (m < 1 ? 'Standings from less than a minute ago' : 'Standings from ' + m + (m === 1 ? ' minute' : ' minutes') + ' ago') + (m >= 8 ? '. FRSim may be slow to report; this page keeps checking.' : '.') };
+};
+setInterval(() => {
+  const el = document.getElementById('live-age'), L = FS.liveEvent && FS.liveEvent();
+  if (!el || !L) return; const a = FS.liveAgeText(L.at); el.textContent = a.text; el.classList.toggle('fp-lv-stale', a.stale);
+}, 30e3);
 FS.liveMark = () => { const on = !!FS.liveEvent(); document.querySelectorAll('.fp-livebtn').forEach((b) => { b.hidden = !on; }); if (on) FS.thumbs(); };
 // Home: a card at the top while a tournament is on, with the top drivers so far and a link to the Live view
 dash.draw('home-live', (el) => {
@@ -2677,12 +2691,12 @@ dash.draw('live', (el) => {
     if (note) note.textContent = 'No official tournament is on right now. When one starts, its divisions show up here.';
     return;
   }
-  const size = L.size || 3, at = new Date(L.at);
+  const size = L.size || 3;
   if (title) title.textContent = L.name;
   const signup = L.phase === 'signup';
   if (note) note.textContent = (signup ? 'Everyone signed up, ranked by ' + size + 'v' + size + ' OVR in each division. Once matches start, play here moves drivers a little.'
     : 'Live OVR: each driver\'s ' + size + 'v' + size + ' OVR, moved by how they play here (up to about 5 after 10 matches).') +
-    ' Updated ' + at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '. This page updates by itself about every 2 minutes, no need to reload.';
+    ' This page updates by itself about every 2 minutes, no need to reload.';
   const crossed = FS.liveCrossed(L.id);
   const clr = document.createElement('button'); clr.type = 'button'; clr.className = 'fp-crossclear'; clr.id = 'live-crossclear';
   clr.addEventListener('click', () => { FS.liveCrossSave(L.id, new Set()); dash.draw('live'); });
@@ -2698,14 +2712,74 @@ dash.draw('live', (el) => {
     sel.addEventListener('change', () => { FS.liveSort = { f: sel.value, d: Number(sel.selectedOptions[0].dataset.d) }; dash.draw('live'); });
     lab.append(sel); return lab;
   };
-  for (const div of L.divisions) {
+  const ranked = L.divisions.map((div, i) => ({ div, key: String(div.id || i), rows: FS.liveRank(div, size) }));
+  const meIn = FS.me ? ranked.find((x) => x.rows.some((r) => r.p && r.p.player === FS.me)) : null;
+  let pick = FS.livePick(L.id);
+  if (pick !== 'all' && !ranked.some((x) => x.key === pick)) pick = meIn ? meIn.key : ranked.length > 1 ? ranked[0].key : 'all';
+  const shown = pick === 'all' ? ranked : ranked.filter((x) => x.key === pick);
+  el.classList.toggle('fp-live-one', shown.length === 1);
+  const bar = document.createElement('div'); bar.className = 'fp-lvbar';
+  if (ranked.length > 1) {
+    const grp = document.createElement('div'); grp.className = 'fp-lvpick'; grp.setAttribute('role', 'group'); grp.setAttribute('aria-label', 'Division');
+    for (const x of [...ranked, { key: 'all' }]) {
+      const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', String(x.key === pick));
+      const nm = document.createElement('b'), sub = document.createElement('small');
+      if (x.key === 'all') { nm.textContent = 'All divisions'; sub.textContent = ranked.reduce((n, y) => n + y.rows.length, 0) + ' drivers'; }
+      else {
+        const d = x.div; nm.textContent = d.name || 'Division';
+        sub.textContent = (d.phase === 'signup' ? '' : d.phase === 'playoffs' ? 'Playoffs · ' : d.round ? 'Q' + d.round + '/' + (d.rounds || '?') + ' · ' : '') + x.rows.length + ' drivers';
+        if (meIn === x) { const y = document.createElement('em'); y.textContent = 'You'; nm.append(' ', y); }
+      }
+      b.append(nm, sub);
+      b.addEventListener('click', () => { FS.livePickSave(L.id, x.key); dash.draw('live'); });
+      grp.append(b);
+    }
+    bar.append(grp);
+  }
+  // Find a driver: jumps to their division and flashes their row
+  const find = document.createElement('form'); find.className = 'fp-lvfind'; find.setAttribute('role', 'search');
+  const fl = document.createElement('label'); fl.className = 'fp-sr'; fl.htmlFor = 'live-find'; fl.textContent = 'Find a driver in this event';
+  const fi = document.createElement('input'); fi.type = 'search'; fi.id = 'live-find'; fi.placeholder = 'Find a driver'; fi.autocomplete = 'off'; fi.setAttribute('list', 'live-names');
+  const dl = document.createElement('datalist'); dl.id = 'live-names';
+  for (const x of ranked) for (const r of x.rows) { const o = document.createElement('option'); o.value = r.p ? r.p.player : r.name; dl.append(o); }
+  const fmsg = document.createElement('span'); fmsg.className = 'fs-muted fp-lvfind-msg'; fmsg.setAttribute('aria-live', 'polite');
+  const go = () => {
+    const q = fi.value.trim().toLowerCase(); if (!q) return;
+    const hit = (r) => r.name.toLowerCase() === q || (r.p && r.p.player.toLowerCase() === q);
+    const part = (r) => r.name.toLowerCase().includes(q) || (r.p && r.p.player.toLowerCase().includes(q));
+    let x = ranked.find((y) => y.rows.some(hit)), r = x && x.rows.find(hit);
+    if (!x) { x = ranked.find((y) => y.rows.some(part)); r = x && x.rows.find(part); }
+    if (!x) { fmsg.textContent = 'Not in this event.'; return; }
+    if (pick !== 'all') FS.livePickSave(L.id, x.key);
+    FS.liveFocus = r.name.toLowerCase(); dash.draw('live');
+  };
+  find.addEventListener('submit', (e) => { e.preventDefault(); go(); });
+  fi.addEventListener('change', go);
+  find.append(fl, fi, dl, fmsg);
+  const age = document.createElement('span'); age.id = 'live-age'; age.className = 'fp-lv-age';
+  const a0 = FS.liveAgeText(L.at); age.textContent = a0.text; age.classList.toggle('fp-lv-stale', a0.stale);
+  bar.append(find, age); el.append(bar);
+  for (const { div, rows: ranks } of shown) {
     const box = document.createElement('section'); box.className = 'fs-head fp-livediv';
     const h = document.createElement('h3'); h.textContent = div.name || 'Division';
     const st = document.createElement('span'); st.className = 'fs-muted';
     const ins = div.drivers.filter((d) => d.checkedIn).length;
     st.textContent = div.phase === 'signup' ? div.drivers.length + ' drivers · ' + ins + ' checked in' : div.phase === 'playoffs' ? 'Playoffs' : div.round ? 'Qualification ' + div.round + ' of ' + (div.rounds || '?') : div.phase === 'selection' ? 'Alliance selection' : 'Starting';
-    h.append(' ', st); box.append(h); if (div.phase !== 'signup') box.append(sortMenu());
-    const rows = FS.liveRank(div, size);
+    h.append(' ', st); box.append(h);
+    if (div.round && div.rounds && div.phase !== 'playoffs') {
+      const pr = document.createElement('div'); pr.className = 'fp-lvprog'; pr.setAttribute('role', 'progressbar');
+      pr.setAttribute('aria-label', 'Qualification rounds played'); pr.setAttribute('aria-valuemin', '0'); pr.setAttribute('aria-valuemax', String(div.rounds)); pr.setAttribute('aria-valuenow', String(div.round));
+      const fill = document.createElement('i'); fill.style.width = Math.min(100, 100 * div.round / div.rounds) + '%'; pr.append(fill); box.append(pr);
+    }
+    // Playing above their OVR here: the biggest event-form moves, 2+ matches played
+    const hot = ranks.filter((r) => r.played >= 2 && r.adj >= 0.5).sort((a, b) => b.adj - a.adj).slice(0, 3);
+    if (hot.length && div.phase !== 'signup') {
+      const hp = document.createElement('p'); hp.className = 'fp-lvhot'; hp.append('Playing above their OVR: ');
+      hot.forEach((r, i) => { const b = document.createElement('b'); b.textContent = (r.p ? r.p.player : r.name) + ' +' + r.adj.toFixed(1); hp.append(i ? ', ' : '', b); });
+      box.append(hp);
+    }
+    if (div.phase !== 'signup') box.append(sortMenu());
+    const rows = ranks.slice();
     if (!rows.length) { const e = document.createElement('p'); e.className = 'fs-muted'; e.textContent = 'No drivers listed yet.'; box.append(e); el.append(box); continue; }
     const wrap = document.createElement('div'); wrap.className = 'fs-scroll';
     const t = document.createElement('table'); t.className = 'fs-table';
@@ -2728,7 +2802,7 @@ dash.draw('live', (el) => {
     }
     const thead = document.createElement('thead'); thead.append(head); const tb = document.createElement('tbody');
     rows.forEach((r, i) => {
-      const tr = document.createElement('tr'); if (r.p && r.p.player === FS.me) tr.classList.add('me');
+      const tr = document.createElement('tr'); if (r.p && r.p.player === FS.me) tr.classList.add('me'); tr.dataset.name = r.name.toLowerCase();
       const td = (v, n) => { const c = document.createElement('td'); if (v instanceof Node) c.append(v); else c.textContent = v == null || v === '' ? '—' : v; if (n) c.className = 'n'; tr.append(c); return c; };
       const key = r.name.toLowerCase(), box = document.createElement('input'); box.type = 'checkbox'; box.className = 'fp-cross';
       box.checked = crossed.has(key); box.setAttribute('aria-label', 'Cross out ' + r.name); if (box.checked) tr.classList.add('fp-crossed');
@@ -2752,6 +2826,10 @@ dash.draw('live', (el) => {
       tb.append(tr);
     });
     t.append(thead, tb); wrap.append(t); box.append(wrap); el.append(box);
+  }
+  if (FS.liveFocus) {
+    const tr = [...el.querySelectorAll('tbody tr')].find((x) => x.dataset.name === FS.liveFocus); FS.liveFocus = null;
+    if (tr) { tr.classList.add('fp-lv-flash'); tr.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); setTimeout(() => tr.classList.remove('fp-lv-flash'), 2600); }
   }
 });
 dash.draw('rec-body', (tb) => {

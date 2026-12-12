@@ -43,10 +43,15 @@ async function readLive() {
     for (const dv of divs) {
       const x = dv.id === e.id ? d : (await get('/events/' + encodeURIComponent(dv.id)).catch(() => ({}))).event;
       if (!x) continue;
-      const drivers = (x.rankings || []).filter((r) => r && r.name && !r.bot).map((r) => ({ name: r.name, rank: r.rank ?? null, played: r.played || 0, wins: r.wins || 0, losses: r.losses || 0, ties: r.ties || 0, avgScore: r1(r.avgScore), avgOwn: r1(r.avgOwn) }));
+      const drivers = (x.rankings || []).filter((r) => r && r.name && !r.bot).map((r) => ({ name: r.name, rank: r.rank ?? null, played: r.played || 0, wins: r.wins || 0, losses: r.losses || 0, ties: r.ties || 0, avgScore: r1(r.avgScore), avgOwn: r1(r.avgOwn), rp: r.rp ?? null, avgRp: Number.isFinite(r.avgRp) ? Math.round(10 * r.avgRp) / 10 : null }));
       const seen = new Set(drivers.map((r) => r.name.toLowerCase()));
       for (const t of x.teams || []) for (const m of t.members || []) if (m && !m.bot && m.name && !seen.has(m.name.toLowerCase())) { seen.add(m.name.toLowerCase()); drivers.push({ name: m.name, rank: null, played: 0, wins: 0, losses: 0, ties: 0, avgScore: null, avgOwn: null }); }
-      divisions.push({ id: dv.id, name: dv.name || (x.parent && x.parent.division) || null, phase: x.phase || null, round: (x.qualRound && x.qualRound.n) ?? null, rounds: (x.qualRound && x.qualRound.of) ?? null, drivers });
+      // The qualification schedule (Dec 12, for match predictions on the page): each match's alliances, score and result,
+      // and whether it is being played now (FRSim's calls); about 15 KB a division
+      const nm = (a) => (a || []).filter((m) => m && m.name && !m.bot).map((m) => m.name);
+      const playing = new Set((x.calls || []).filter((c) => c && c.started).map((c) => String(c.series)));
+      const matches = (x.quals || []).filter((m) => m && Number.isFinite(m.n)).map((m) => ({ n: m.n, round: m.round ?? null, red: nm(m.red), blue: nm(m.blue), score: Array.isArray(m.score) ? m.score : null, result: m.result || null, playing: !m.result && playing.has(String(m.id)) }));
+      divisions.push({ id: dv.id, name: dv.name || (x.parent && x.parent.division) || null, phase: x.phase || null, round: (x.qualRound && x.qualRound.n) ?? null, rounds: (x.qualRound && x.qualRound.of) ?? null, drivers, matches });
     }
     return { id: e.id, name: e.name, size: e.size || 3, startsAt: e.startsAt, at: Date.now(), phase: d.phase || null, divisions };
   }
