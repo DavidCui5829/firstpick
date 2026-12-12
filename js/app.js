@@ -2667,8 +2667,133 @@ setInterval(() => {
   const el = document.getElementById('live-age'), L = FS.liveEvent && FS.liveEvent();
   if (!el || !L) return; const a = FS.liveAgeText(L.at); el.textContent = a.text; el.classList.toggle('fp-lv-stale', a.stale);
 }, 30e3);
+/* Shortlist (Dec 12, from FRC pick-list practice): a star by each driver, kept per event in this browser like the
+   crosses; the list can be filtered to starred drivers and copied as text for Discord. */
+FS.liveStarKey = (id) => 'fp-live-star-' + id;
+FS.liveStarred = (id) => { try { return new Set(JSON.parse(localStorage.getItem(FS.liveStarKey(id)) || '[]')); } catch (e) { return new Set(FS.liveStarMem && FS.liveStarMem[id] || []); } };
+FS.liveStarSave = (id, set) => { FS.liveStarMem = FS.liveStarMem || {}; FS.liveStarMem[id] = [...set]; try { localStorage.setItem(FS.liveStarKey(id), JSON.stringify([...set])); } catch (e) { /* private window */ } };
+FS.liveShow = 'all';   // all | star | nocross
+FS.liveTab = 'standings';   // standings | matches
+/* Match prediction (Dec 12, Statbotics-style): each alliance's average OVR, and the site's predictor on the gap (OVR part
+   only: FRSim ratings aren't in the live file). Upcoming matches use Live OVR; finished ones are checked with the OVR
+   drivers had before the event, so a result can't vouch for itself. */
+FS.liveMatchP = (red, blue, val, size) => {
+  const avg = (a) => (a.length ? a.reduce((t, n) => t + val(n), 0) / a.length : 75);
+  return FS.predictP(0, avg(red) - avg(blue), size);
+};
+FS.liveMe = () => (FS.me || '').toLowerCase();
+FS.liveIsMe = (name, rowsByName) => { const r = rowsByName.get(name.toLowerCase()); const me = FS.liveMe(); return !!me && (name.toLowerCase() === me || (r && r.p && r.p.player.toLowerCase() === me)); };
 FS.liveMark = () => { const on = !!FS.liveEvent(); document.querySelectorAll('.fp-livebtn').forEach((b) => { b.hidden = !on; }); if (on) FS.thumbs(); };
 // Home: a card at the top while a tournament is on, with the top drivers so far and a link to the Live view
+/* Projected final event rank (Dec 12, the owner: the event's own ranking, not OVR, from the match predictions).
+   FRSim ranks qualification by average ranking points, ties by average score; a match gives 3 RP for a win, 1 for a
+   tie, plus 1 per bonus (auto, energized, supercharged), checked on all 544 finished Corgi Cup results. Every
+   remaining qualification match is played out N times: the winner by First Pick's chance (Live OVR), each of the three
+   bonuses by the alliance's average bonus rate (a driver's bonus RP so far, pulled toward the division's rate by 3
+   matches). Returns each driver's average final rank and chance of a top-8 (alliance captain) finish. A fixed seed per
+   standings update keeps the numbers still between redraws. */
+FS.liveProjCache = new Map();
+FS.liveProject = (div, rows, size, N) => {
+  const left = (div.matches || []).filter((m) => !m.result);
+  if (!left.length || div.phase === 'playoffs' || div.phase === 'signup' || !rows.some((r) => r.played)) return null;
+  const key = div.id + ':' + (div.matches || []).filter((m) => m.result).length + ':' + rows.map((r) => r.name + r.rp + Math.round(10 * r.live)).join('|');
+  if (FS.liveProjCache.has(key)) return FS.liveProjCache.get(key);
+  N = N || 1000;
+  const idx = new Map(rows.map((r, i) => [r.name.toLowerCase(), i]));
+  const bonusOf = (r) => Math.max(0, (r.rp ?? 0) - 3 * r.wins - r.ties);
+  const tot = rows.reduce((t, r) => t + (r.played ? bonusOf(r) : 0), 0), games = rows.reduce((t, r) => t + (r.played || 0), 0);
+  const mean = games ? tot / games / 3 : 0.5;
+  const rate = rows.map((r) => (bonusOf(r) + 3 * 3 * mean) / (3 * ((r.played || 0) + 3)));
+  const val = (n) => { const i = idx.get(n.toLowerCase()); return i == null ? 75 : rows[i].live; };
+  const plan = left.map((m) => {
+    const a = m.red.map((n) => idx.get(n.toLowerCase())).filter((i) => i != null), b = m.blue.map((n) => idx.get(n.toLowerCase())).filter((i) => i != null);
+    const avg = (x) => (x.length ? x.reduce((t, i) => t + rate[i], 0) / x.length : mean);
+    return { a, b, p: FS.liveMatchP(m.red, m.blue, val, size), ra: avg(a), rb: avg(b) };
+  });
+  let seed = 0; for (const ch of key) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+  const rnd = () => { seed = (seed + 0x6D2B79F5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const n = rows.length, sumRank = new Float64Array(n), top8 = new Float64Array(n), rp = new Float64Array(n), pl = new Float64Array(n), order = rows.map((_, i) => i);
+  const sc = rows.map((r) => r.avgScore ?? 0);
+  for (let k = 0; k < N; k++) {
+    for (let i = 0; i < n; i++) { rp[i] = rows[i].rp ?? 0; pl[i] = rows[i].played || 0; }
+    for (const m of plan) {
+      const redWins = rnd() < m.p;
+      let ga = redWins ? 3 : 0, gb = redWins ? 0 : 3;
+      for (let j = 0; j < 3; j++) { if (rnd() < m.ra) ga++; if (rnd() < m.rb) gb++; }
+      for (const i of m.a) { rp[i] += ga; pl[i]++; }
+      for (const i of m.b) { rp[i] += gb; pl[i]++; }
+    }
+    order.sort((x, y) => (pl[y] ? rp[y] / pl[y] : -1) - (pl[x] ? rp[x] / pl[x] : -1) || sc[y] - sc[x]);
+    order.forEach((i, r) => { sumRank[i] += r + 1; if (r < 8) top8[i]++; });
+  }
+  const out = new Map(rows.map((r, i) => [r.name.toLowerCase(), { proj: Math.round(sumRank[i] / N), top8: Math.round(100 * top8[i] / N) }]));
+  FS.liveProjCache.set(key, out); if (FS.liveProjCache.size > 40) FS.liveProjCache.delete(FS.liveProjCache.keys().next().value);
+  return out;
+};
+/* Matches tab (Dec 12): playing now, up next (the current and next round) and results, each with First Pick's chance
+   for the red alliance; finished matches show whether the pre-event OVR called it, and the division's hit rate */
+FS.liveMatches = (box, div, byName, size, stars, evCalls) => {
+  const ms = div.matches || [];
+  if (!ms.length) { const e = document.createElement('p'); e.className = 'fs-muted'; e.textContent = 'No match schedule yet.'; box.append(e); return; }
+  const liveVal = (n) => { const r = byName.get(n.toLowerCase()); return r ? r.live : 75; };
+  const baseVal = (n) => { const r = byName.get(n.toLowerCase()); return r && r.base != null ? r.base : 75; };
+  const done = ms.filter((m) => m.result && m.score), now = ms.filter((m) => m.playing && !m.result);
+  const cur = Math.min(...ms.filter((m) => !m.result).map((m) => m.round ?? 99)), next = ms.filter((m) => !m.result && !m.playing && m.round != null && m.round <= cur + 1);
+  // The hit rate is counted over the whole event (one division is too few matches to read) from OVR before the event
+  const acc = document.createElement('p'); acc.className = 'fp-lvhot';
+  const { hit, called, newShare } = evCalls;
+  acc.textContent = 'Chances use each alliance\'s average Live OVR.' + (called ? ' Before this event\'s results, OVR called ' + hit + ' of ' + called + ' finished matches (' + Math.round(100 * hit / called) + '%)' + (newShare >= 0.2 ? '; ' + Math.round(10 * newShare) + ' in 10 drivers here have no OVR yet and count as 75.' : '.') : '');
+  box.append(acc);
+  // One table row per match, laid out like an FRC results table: red and blue alliance cells, each alliance's chance,
+  // the score with the winner in bold, and for results whether OVR from before the event called it
+  const row = (m, fin) => {
+    const tr = document.createElement('tr'); if (m.playing) tr.className = 'on';
+    const p = FS.liveMatchP(m.red, m.blue, fin ? baseVal : liveVal, size);
+    const q = document.createElement('td'); q.className = 'q';
+    const qb = document.createElement('b'); qb.textContent = 'Q' + m.n; q.append(qb);
+    const qs = document.createElement('span'); qs.textContent = m.playing ? 'Playing' : m.round ? 'Round ' + m.round : ''; if (m.playing) qs.className = 'live'; q.append(qs);
+    tr.append(q);
+    for (const [side, names, pr, idx] of [['red', m.red, p, 0], ['blue', m.blue, 1 - p, 1]]) {
+      const td = document.createElement('td'); td.className = 'al ' + side + (fin && ((m.result === 'a' && idx === 0) || (m.result === 'b' && idx === 1)) ? ' win' : '');
+      const who = document.createElement('span'); who.className = 'who';
+      names.forEach((n, i) => {
+        const r = byName.get(n.toLowerCase()); const sp = document.createElement('span'); sp.textContent = r && r.p ? r.p.player : n;
+        if (FS.liveIsMe(n, byName)) sp.className = 'me'; else if (stars.has(n.toLowerCase())) sp.className = 'star';
+        who.append(i ? ', ' : '', sp);
+      });
+      const pc = document.createElement('span'); pc.className = 'pct'; pc.textContent = Math.round(100 * pr) + '%';
+      td.append(who, pc); tr.append(td);
+    }
+    const sc = document.createElement('td'); sc.className = 'sc';
+    if (fin && m.score) {
+      const a1 = document.createElement('span'), a2 = document.createElement('span'); a1.textContent = m.score[0]; a2.textContent = m.score[1];
+      if (m.result === 'a') a1.className = 'w'; else if (m.result === 'b') a2.className = 'w';
+      sc.append(a1, '–', a2);
+    }
+    tr.append(sc);
+    const ck = document.createElement('td'); ck.className = 'ck';
+    if (fin && m.result !== 'tie') { const ok = (p >= 0.5) === (m.result === 'a'); ck.textContent = ok ? 'Called' : 'Upset'; ck.classList.add(ok ? 'ok' : 'miss'); }
+    tr.append(ck);
+    return tr;
+  };
+  const group = (label, list, fin, limit) => {
+    if (!list.length) return;
+    const h = document.createElement('h4'); h.className = 'fp-lvm-t'; h.textContent = label; box.append(h);
+    const t = document.createElement('table'); t.className = 'fp-lvmt';
+    const hd = document.createElement('thead'); const htr = document.createElement('tr');
+    for (const [txt, cls] of [['Match', 'q'], ['Red alliance', 'al'], ['Blue alliance', 'al'], [fin ? 'Score' : '', 'sc'], ['', 'ck']]) { const th = document.createElement('th'); th.className = cls; th.textContent = txt; htr.append(th); }
+    hd.append(htr); const tb = document.createElement('tbody'); t.append(hd, tb); box.append(t);
+    const draw = (n) => { tb.replaceChildren(...list.slice(0, n).map((m) => row(m, fin))); };
+    draw(limit || list.length);
+    if (limit && list.length > limit) {
+      const more = document.createElement('button'); more.type = 'button'; more.className = 'fp-crossclear'; more.textContent = 'Show all ' + list.length;
+      more.addEventListener('click', () => { draw(list.length); more.remove(); }); box.append(more);
+    }
+  };
+  group('Playing now', now, false);
+  group('Up next', next.sort((a, b) => a.n - b.n), false, 9);
+  group('Results', done.sort((a, b) => b.n - a.n), true, 9);
+};
 dash.draw('home-live', (el) => {
   const L = FS.liveEvent(); el.hidden = !L; el.textContent = ''; if (!L) return;
   const size = L.size || 3, all = L.divisions.flatMap((d) => FS.liveRank(d, size)).sort((a, b) => b.live - a.live).slice(0, 3);
@@ -2703,11 +2828,11 @@ dash.draw('live', (el) => {
   el.append(clr); FS.liveClearBtn = (id) => { const n = FS.liveCrossed(id).size; clr.hidden = !n; clr.textContent = 'Clear ' + n + ' crossed out'; }; FS.liveClearBtn(L.id);
   /* Columns: label, field, first sort direction, and 1 for the detail columns that phones fold into a line under the
      name when a division is narrow (the owner: no sideways scrolling), sorted with the menu instead of hidden headers */
-  const LIVE_COLS = [['', 'crossed', 1], ['#', 'pos', 1], ['Driver', 'disp', 1], ['Event rank', 'rank', 1], ['Live OVR', 'live', -1], ['OVR', 'base', -1, 1], ['Here', 'adj', -1, 1], ['Record', 'winPct', -1, 1], ['Own pts', 'own', -1, 1]];
+  const LIVE_COLS = [['', 'crossed', 1], ['☆', 'starred', -1], ['#', 'pos', 1], ['Driver', 'disp', 1], ['Event rank', 'rank', 1], ['Proj. rank', 'proj', 1, 1], ['Top 8', 'top8', -1, 1], ['Live OVR', 'live', -1], ['OVR', 'base', -1, 1], ['Here', 'adj', -1, 1], ['Record', 'winPct', -1, 1], ['RP', 'rp', -1, 1], ['Own pts', 'own', -1, 1]];
   const sortMenu = () => {
     const lab = document.createElement('label'); lab.className = 'fp-livesort'; lab.append('Sort by ');
     const sel = document.createElement('select');
-    for (const [label, f, dflt] of LIVE_COLS.slice(1)) { const o = document.createElement('option'); o.value = f; o.dataset.d = dflt; o.textContent = f === 'pos' ? 'Live OVR order' : label; sel.append(o); }
+    for (const [label, f, dflt] of LIVE_COLS.slice(2)) { const o = document.createElement('option'); o.value = f; o.dataset.d = dflt; o.textContent = f === 'pos' ? 'Live OVR order' : label; sel.append(o); }
     sel.value = FS.liveSort && LIVE_COLS.some((c) => c[1] === FS.liveSort.f) ? FS.liveSort.f : 'pos';
     sel.addEventListener('change', () => { FS.liveSort = { f: sel.value, d: Number(sel.selectedOptions[0].dataset.d) }; dash.draw('live'); });
     lab.append(sel); return lab;
@@ -2758,7 +2883,69 @@ dash.draw('live', (el) => {
   find.append(fl, fi, dl, fmsg);
   const age = document.createElement('span'); age.id = 'live-age'; age.className = 'fp-lv-age';
   const a0 = FS.liveAgeText(L.at); age.textContent = a0.text; age.classList.toggle('fp-lv-stale', a0.stale);
-  bar.append(find, age); el.append(bar);
+  bar.append(find); el.append(bar);
+  // Every driver in the event by lower-case name, for matches and the shortlist
+  const byName = new Map(); for (const x of ranked) for (const r of x.rows) byName.set(r.name.toLowerCase(), r);
+  const hasMatches = !signup && ranked.some((x) => (x.div.matches || []).length);
+  const stars = FS.liveStarred(L.id);
+  // Event-wide check of the pre-event OVR on finished matches (shown on the Matches tab)
+  const evCalls = { hit: 0, called: 0, newShare: 0 };
+  if (hasMatches) {
+    const baseOf = (n) => { const r = byName.get(n.toLowerCase()); return r && r.base != null ? r.base : 75; };
+    for (const x of ranked) for (const m of x.div.matches || []) {
+      if (!m.result || m.result === 'tie' || !m.score) continue;
+      evCalls.called++; if ((FS.liveMatchP(m.red, m.blue, baseOf, size) >= 0.5) === (m.result === 'a')) evCalls.hit++;
+    }
+    const all = [...byName.values()]; evCalls.newShare = all.length ? all.filter((r) => r.base == null).length / all.length : 0;
+  }
+  const tools = document.createElement('div'); tools.className = 'fp-lvtools';
+  if (hasMatches) {
+    const tabs = document.createElement('div'); tabs.className = 'fp-lvtabs'; tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', 'Show');
+    for (const [k, label] of [['standings', 'Standings'], ['matches', 'Matches']]) {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.setAttribute('aria-pressed', String(FS.liveTab === k));
+      b.addEventListener('click', () => { FS.liveTab = k; dash.draw('live'); }); tabs.append(b);
+    }
+    tools.append(tabs);
+  }
+  if (FS.liveTab !== 'matches' || !hasMatches) {
+    const fl2 = document.createElement('label'); fl2.className = 'fp-livesort fp-lvshow'; fl2.append('Show ');
+    const fs2 = document.createElement('select');
+    for (const [k, label] of [['all', 'Everyone'], ['star', 'Starred only'], ['nocross', 'Hide crossed out']]) { const o = document.createElement('option'); o.value = k; o.textContent = label; fs2.append(o); }
+    fs2.value = FS.liveShow; fs2.addEventListener('change', () => { FS.liveShow = fs2.value; dash.draw('live'); }); fl2.append(fs2); tools.append(fl2);
+  }
+  const cp = document.createElement('button'); cp.type = 'button'; cp.className = 'fp-crossclear fp-lvcopy';
+  cp.textContent = 'Copy shortlist (' + stars.size + ')'; cp.hidden = !stars.size;
+  cp.addEventListener('click', async () => {
+    const list = [...byName.values()].filter((r) => stars.has(r.name.toLowerCase())).sort((a, b) => b.live - a.live);
+    const txt = 'Shortlist: ' + L.name + '\n' + list.map((r, i) => (i + 1) + '. ' + (r.p ? r.p.player : r.name) + ': Live OVR ' + r.live.toFixed(1) + (r.rank ? ', rank ' + r.rank : '') + (r.played ? ', ' + r.wins + '-' + r.losses + (r.ties ? '-' + r.ties : '') : '')).join('\n');
+    let ok = false;
+    try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) {
+      const ta = document.createElement('textarea'); ta.value = txt; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.append(ta); ta.select();
+      try { ok = document.execCommand('copy'); } catch (e2) { ok = false; } ta.remove();
+    }
+    cp.textContent = ok ? 'Copied ' + list.length + ' drivers' : 'Copy failed'; setTimeout(() => { cp.textContent = 'Copy shortlist (' + stars.size + ')'; }, 2000);
+  });
+  FS.liveCopyBtn = () => { cp.textContent = 'Copy shortlist (' + stars.size + ')'; cp.hidden = !stars.size; };
+  tools.append(cp, age); el.append(tools);
+  // Your next match: the viewer's match being played now, else their next scheduled one, with the prediction
+  if (hasMatches && FS.liveMe()) {
+    let next = null;
+    for (const x of ranked) for (const m of x.div.matches || []) {
+      if (m.result || ![...m.red, ...m.blue].some((n) => FS.liveIsMe(n, byName))) continue;
+      if (!next || (m.playing && !next.m.playing) || (m.playing === next.m.playing && m.n < next.m.n)) next = { m, x };
+    }
+    if (next) {
+      const { m } = next, onRed = m.red.some((n) => FS.liveIsMe(n, byName)), mine = onRed ? m.red : m.blue, them = onRed ? m.blue : m.red;
+      const liveVal = (n) => { const r = byName.get(n.toLowerCase()); return r ? r.live : 75; };
+      const pr = FS.liveMatchP(mine, them, liveVal, size);
+      const card = document.createElement('section'); card.className = 'fp-lvnext';
+      const h = document.createElement('strong'); h.textContent = (m.playing ? 'Your match is on now: ' : 'Your next match: ') + 'Q' + m.n + (m.round ? ' (round ' + m.round + ')' : '');
+      const disp = (n) => { const r = byName.get(n.toLowerCase()); return r && r.p ? r.p.player : n; };
+      const tm = mine.filter((n) => !FS.liveIsMe(n, byName)).map(disp);
+      const t = document.createElement('span'); t.textContent = (tm.length ? 'With ' + tm.join(' and ') + ', ' : '') + 'against ' + them.map(disp).join(', ') + '. First Pick gives your alliance ' + Math.round(100 * pr) + '%.';
+      card.append(h, t); el.append(card);
+    }
+  }
   for (const { div, rows: ranks } of shown) {
     const box = document.createElement('section'); box.className = 'fs-head fp-livediv';
     const h = document.createElement('h3'); h.textContent = div.name || 'Division';
@@ -2771,6 +2958,9 @@ dash.draw('live', (el) => {
       pr.setAttribute('aria-label', 'Qualification rounds played'); pr.setAttribute('aria-valuemin', '0'); pr.setAttribute('aria-valuemax', String(div.rounds)); pr.setAttribute('aria-valuenow', String(div.round));
       const fill = document.createElement('i'); fill.style.width = Math.min(100, 100 * div.round / div.rounds) + '%'; pr.append(fill); box.append(pr);
     }
+    if (div.round && div.phase !== 'playoffs' && (div.matches || []).some((m) => !m.result)) {
+      const ex = document.createElement('p'); ex.className = 'fp-lvhot'; ex.textContent = 'Proj. rank and Top 8: the event\'s own ranking (average ranking points), played out 1,000 times over the remaining qualification matches with First Pick\'s match chances.'; box.append(ex);
+    }
     // Playing above their OVR here: the biggest event-form moves, 2+ matches played
     const hot = ranks.filter((r) => r.played >= 2 && r.adj >= 0.5).sort((a, b) => b.adj - a.adj).slice(0, 3);
     if (hot.length && div.phase !== 'signup') {
@@ -2778,8 +2968,11 @@ dash.draw('live', (el) => {
       hot.forEach((r, i) => { const b = document.createElement('b'); b.textContent = (r.p ? r.p.player : r.name) + ' +' + r.adj.toFixed(1); hp.append(i ? ', ' : '', b); });
       box.append(hp);
     }
+    if (FS.liveTab === 'matches' && hasMatches) { FS.liveMatches(box, div, byName, size, stars, evCalls); el.append(box); continue; }
     if (div.phase !== 'signup') box.append(sortMenu());
-    const rows = ranks.slice();
+    let rows = ranks.slice();
+    if (FS.liveShow === 'star') rows = rows.filter((r) => stars.has(r.name.toLowerCase()));
+    else if (FS.liveShow === 'nocross') rows = rows.filter((r) => !crossed.has(r.name.toLowerCase()));
     if (!rows.length) { const e = document.createElement('p'); e.className = 'fs-muted'; e.textContent = 'No drivers listed yet.'; box.append(e); el.append(box); continue; }
     const wrap = document.createElement('div'); wrap.className = 'fs-scroll';
     const t = document.createElement('table'); t.className = 'fs-table';
@@ -2787,15 +2980,18 @@ dash.draw('live', (el) => {
     const pre = div.phase === 'signup';
     /* Sort by any column (the owner): click a header, click again to flip. The choice stays across refreshes; '#' is the
        Live OVR order. Crossed-out drivers can be sorted to the bottom with the box column. */
-    rows.forEach((r, i) => { r.pos = i + 1; r.crossed = crossed.has(r.name.toLowerCase()) ? 1 : 0; r.disp = (r.p ? r.p.player : r.name).toLowerCase(); });
-    const cols = pre ? [['', 'crossed', 1], ['#', 'pos', 1], ['Driver', 'disp', 1], ['OVR', 'base', -1], ['Checked in', 'checkedIn', -1]]
+    const proj = FS.liveProject(div, ranks, size);
+    for (const r of ranks) { const q = proj && proj.get(r.name.toLowerCase()); r.proj = q ? q.proj : null; r.top8 = q ? q.top8 : null; }
+    ranks.forEach((r, i) => { r.pos = i + 1; r.crossed = crossed.has(r.name.toLowerCase()) ? 1 : 0; r.starred = stars.has(r.name.toLowerCase()) ? 1 : 0; r.disp = (r.p ? r.p.player : r.name).toLowerCase(); });
+    if (!rows.length) { const e = document.createElement('p'); e.className = 'fs-muted'; e.textContent = FS.liveShow === 'star' ? 'No starred drivers in this division. Tap the star by a driver to add them.' : 'Everyone here is crossed out.'; box.append(e); el.append(box); continue; }
+    const cols = pre ? [['', 'crossed', 1], ['☆', 'starred', -1], ['#', 'pos', 1], ['Driver', 'disp', 1], ['OVR', 'base', -1], ['Checked in', 'checkedIn', -1]]
       : LIVE_COLS;
     const so = FS.liveSort && cols.some((c) => c[1] === FS.liveSort.f) ? FS.liveSort : { f: 'pos', d: 1 };
     rows.sort((a, b) => { const x = a[so.f], y = b[so.f]; if (x == null && y == null) return a.pos - b.pos; if (x == null) return 1; if (y == null) return -1; return (x < y ? -1 : x > y ? 1 : 0) * so.d || a.pos - b.pos; });
     for (const [label, f, dflt, fold] of cols) {
-      const th = document.createElement('th'); if (f !== 'disp' && f !== 'crossed') th.className = 'n'; if (fold) th.classList.add('fp-lv-x');
+      const th = document.createElement('th'); if (f !== 'disp' && f !== 'crossed' && f !== 'starred') th.className = 'n'; if (fold) th.classList.add('fp-lv-x');
       const b = document.createElement('button'); b.type = 'button'; b.className = 'fp-sortbtn'; b.textContent = label || '✕';
-      b.title = !label ? 'Crossed out last' : f === 'rank' ? "Sort by Event rank: the event's own live standings" : 'Sort by ' + label;
+      b.title = !label ? 'Crossed out last' : f === 'starred' ? 'Starred first' : f === 'rp' ? 'Sort by ranking points' : f === 'proj' ? 'Projected final event rank: the event\'s ranking points, played out 1,000 times over the remaining matches' : f === 'top8' ? 'Chance to finish in the top 8 and captain an alliance' : f === 'rank' ? "Sort by Event rank: the event's own live standings" : 'Sort by ' + label;
       if (so.f === f) { th.setAttribute('aria-sort', so.d === 1 ? 'ascending' : 'descending'); b.textContent += so.d === 1 ? ' ▲' : ' ▼'; }
       b.addEventListener('click', () => { FS.liveSort = { f, d: so.f === f ? -so.d : dflt }; dash.draw('live'); });
       th.append(b); head.append(th);
@@ -2808,6 +3004,11 @@ dash.draw('live', (el) => {
       box.checked = crossed.has(key); box.setAttribute('aria-label', 'Cross out ' + r.name); if (box.checked) tr.classList.add('fp-crossed');
       box.addEventListener('change', () => { if (box.checked) crossed.add(key); else crossed.delete(key); FS.liveCrossSave(L.id, crossed); tr.classList.toggle('fp-crossed', box.checked); FS.liveClearBtn(L.id); });
       td(box).className = 'fp-crosscell';
+      const sb = document.createElement('button'); sb.type = 'button'; sb.className = 'fp-star'; const on0 = stars.has(key);
+      sb.textContent = on0 ? '★' : '☆'; sb.setAttribute('aria-pressed', String(on0)); sb.setAttribute('aria-label', 'Star ' + r.name + ' for your shortlist');
+      sb.addEventListener('click', () => { const on = !stars.has(key); if (on) stars.add(key); else stars.delete(key); FS.liveStarSave(L.id, stars); sb.textContent = on ? '★' : '☆'; sb.setAttribute('aria-pressed', String(on)); tr.classList.toggle('fp-starred', on); if (FS.liveCopyBtn) FS.liveCopyBtn(); });
+      if (on0) tr.classList.add('fp-starred');
+      td(sb).className = 'fp-starcell';
       td(r.pos, 1);
       const who = r.p ? document.createElement('button') : null;
       if (who) { who.type = 'button'; who.className = 'fp-linkbtn'; who.textContent = r.p.player; who.addEventListener('click', () => FS.openInRankings(r.p.player)); }
@@ -2815,14 +3016,16 @@ dash.draw('live', (el) => {
       if (!pre) {
         const sub = document.createElement('span'); sub.className = 'fp-lv-sub';
         // Breaks only between the parts (non-breaking spaces inside each), so "+1.0 here" stays together
-        sub.textContent = ['OVR ' + (r.base == null ? 'new' : r.base), r.played && (r.adj > 0 ? '+' : '') + r.adj.toFixed(1) + ' here', r.played && r.wins + '-' + r.losses + (r.ties ? '-' + r.ties : ''), r.played && r.own != null && r.own + ' pts']
+        sub.textContent = [r.proj != null && 'proj. #' + r.proj + (r.top8 ? ' (' + r.top8 + '% top 8)' : ''), 'OVR ' + (r.base == null ? 'new' : r.base), r.played && (r.adj > 0 ? '+' : '') + r.adj.toFixed(1) + ' here', r.played && r.wins + '-' + r.losses + (r.ties ? '-' + r.ties : ''), r.played && r.rp != null && r.rp + ' RP', r.played && r.own != null && r.own + ' pts']
           .filter(Boolean).map((x) => x.replace(/ /g, '\u00a0')).join(' · ');
         nameCell.append(sub);
       }
       if (pre) { const o = td(r.base == null ? 'new' : r.base, 1); if (r.base != null) { o.style.color = FS.tierText(r.base); o.style.fontWeight = '700'; } td(r.checkedIn ? '✓' : '—', 1); tb.append(tr); return; }
       td(r.rank, 1);
+      td(r.proj, 1).classList.add('fp-lv-x');
+      const t8 = td(r.top8 == null ? null : r.top8 + '%', 1); t8.classList.add('fp-lv-x'); if (r.top8 >= 50) t8.classList.add('fp-lv-top');
       const lv = td(r.live.toFixed(1), 1); lv.style.color = FS.tierText(r.live); lv.style.fontWeight = '700';
-      for (const v of [r.base == null ? 'new' : r.base, r.played ? (r.adj > 0 ? '+' : '') + r.adj.toFixed(1) : '—', r.played ? r.wins + '-' + r.losses + (r.ties ? '-' + r.ties : '') : '—', r.played ? r.own : null]) td(v, 1).classList.add('fp-lv-x');
+      for (const v of [r.base == null ? 'new' : r.base, r.played ? (r.adj > 0 ? '+' : '') + r.adj.toFixed(1) : '—', r.played ? r.wins + '-' + r.losses + (r.ties ? '-' + r.ties : '') : '—', r.played && r.rp != null ? r.rp : null, r.played ? r.own : null]) td(v, 1).classList.add('fp-lv-x');
       tb.append(tr);
     });
     t.append(thead, tb); wrap.append(t); box.append(wrap); el.append(box);
