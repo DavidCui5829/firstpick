@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>First Pick &middot; FRSim scouting</title>
+  <meta name="description" content="OVR ratings, rankings, tournaments and match predictions for every ranked FRSim Rebuilt driver.">
+  <meta name="theme-color" content="#0b0d11">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="First Pick">
+  <meta property="og:title" content="First Pick &middot; FRSim scouting">
+  <meta property="og:description" content="OVR ratings, rankings, tournaments and match predictions for every ranked FRSim Rebuilt driver.">
+  <meta property="og:url" content="https://firstpickranking.vercel.app/">
+  <meta property="og:image" content="https://firstpickranking.vercel.app/css/card-a38f444b34.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://firstpickranking.vercel.app/css/card-a38f444b34.png">
+  <link rel="icon" href="favicon.svg?v=01d6cfab2c" type="image/svg+xml">
+  <link rel="icon" href="css/icon-512.png?v=a30c4cdbd1" type="image/png" sizes="512x512">
+  <link rel="apple-touch-icon" href="css/icon-512.png?v=a30c4cdbd1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&display=swap">
+  <link rel="stylesheet" href="css/style.css?v=2227fead65">
+</head>
+<body>
+<div class="fs">
+  <div class="fp-sky" aria-hidden="true"></div>
+  <header class="fp-top" id="top">
+    <div class="fp-bar">
+      <a class="fp-brand" href="#home" aria-label="First Pick home">
+        <svg viewBox="0 0 64 64" width="28" height="28" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f0f0f"/><path d="M9 15H31V22.5H17.5V49H9Z" fill="#fff"/><path d="M17.5 28.5H24V24.5L31.5 32L24 39.5V35.5H17.5Z" fill="#f91418"/><path fill="#fff" fill-rule="evenodd" d="M34.5 15H46A10 10 0 0 1 46 35H43V49H34.5ZM43 22.5V27.5H45.5A2.5 2.5 0 0 0 45.5 22.5Z"/></svg>
+        <span>First Pick</span>
+      </a>
+      <nav class="fp-menu" id="fs-nav" aria-label="Sections">
+        <button type="button" class="fp-livebtn" data-view="live" aria-pressed="false" hidden title="A tournament is on now"><i aria-hidden="true"></i>Live</button>
+        <button type="button" data-view="rankings" aria-pressed="false">Rankings</button>
+        <div class="fp-dd">
+          <button type="button" class="fp-ddbtn" data-view="tournaments" aria-pressed="false" aria-haspopup="true" aria-expanded="false">Tournaments<i aria-hidden="true"></i></button>
+          <div class="fp-ddmenu" role="menu">
+            <button type="button" role="menuitem" data-go="tournaments:standings"><b>Standings</b><span>Tournament OVR and roles</span></button>
+            <button type="button" role="menuitem" data-go="tournaments:results"><b>Event results</b><span>Quals, playoffs and brackets</span></button>
+            <button type="button" role="menuitem" data-go="tournaments:events"><b>Events</b><span>Every official event and division</span></button>
+          </div>
+        </div>
+        <div class="fp-dd">
+          <button type="button" class="fp-ddbtn" data-view="stats" data-views="stats records leaders" aria-pressed="false" aria-haspopup="true" aria-expanded="false">Stats<i aria-hidden="true"></i></button>
+          <div class="fp-ddmenu" role="menu">
+            <button type="button" role="menuitem" data-go="stats"><b>Fun stats</b><span>Grinders, high scores, rivalries and more</span></button>
+            <button type="button" role="menuitem" data-go="records"><b>Records</b><span>Wins, losses and win % for every mode</span></button>
+            <button type="button" role="menuitem" data-go="leaders"><b>Leaders</b><span>Streaks, peaks and records</span></button>
+          </div>
+        </div>
+        <button type="button" data-view="robots" aria-pressed="false">Robots</button>
+        <div class="fp-dd">
+          <button type="button" class="fp-ddbtn" data-view="predictor" data-views="predictor compare alliance" aria-pressed="false" aria-haspopup="true" aria-expanded="false">Tools<i aria-hidden="true"></i></button>
+          <div class="fp-ddmenu" role="menu">
+            <button type="button" role="menuitem" data-go="predictor"><b>Match predictor</b><span>Who wins the next match</span></button>
+            <button type="button" role="menuitem" data-go="compare"><b>Compare drivers</b><span>Any two drivers side by side</span></button>
+            <button type="button" role="menuitem" data-go="alliance"><b>Alliance builder</b><span>Best 1st and 2nd picks for a captain</span></button>
+          </div>
+        </div>
+        <div class="fp-dd">
+          <button type="button" class="fp-ddbtn" data-view="about" data-views="about api suggestions" aria-pressed="false" aria-haspopup="true" aria-expanded="false">More<i aria-hidden="true"></i></button>
+          <div class="fp-ddmenu right" role="menu">
+            <button type="button" role="menuitem" data-go="about"><b>How it works</b><span>Every score explained</span></button>
+            <button type="button" role="menuitem" data-go="api"><b>API</b><span>Data for Discord bots</span></button>
+            <button type="button" role="menuitem" data-go="suggestions"><b>Suggestions</b><span>Send an idea or report a bug</span></button>
+          </div>
+        </div>
+      </nav>
+      <div class="fp-you" id="who">
+        <label for="fs-me" class="fp-sr">Your FRSim username</label>
+        <span class="fp-you-i" id="fs-me-i" aria-hidden="true"></span>
+        <input id="fs-me" type="search" list="fs-names" placeholder="Your username" autocomplete="off" spellcheck="false">
+      </div>
+    </div>
+  </header>
+  <div class="fp-sub">
+    <p class="fs-update" id="fs-update" data-draw="update-timer" data-source="meta">—</p>
+    <span class="fs-muted" id="fs-me-note" data-draw="me-note" data-source="players tournament excluded">—</span>
+  </div>
+
+  <section class="fs-card fp-empty-note" id="fp-empty-note" hidden>
+    <h2 id="fp-empty-title">No games yet</h2>
+    <p class="fs-muted" id="fp-empty-text">Stats will appear here once the season begins.</p>
+  </section>
+
+  <!-- Home: one clean screen (after statbotics.io and match13.com): headline, one line on OVR, search, two ways in, and
+       the interactive map of every ranked driver from the old Where am I? page -->
+
+  <div class="fs-view" id="view-home" data-view-panel="home" hidden>
+    <div class="fp-homelive" id="home-live" data-draw="home-live" data-source="meta" hidden></div>
+    <section class="fp-home-hero" aria-labelledby="fp-hero-h">
+      <div class="fp-hero-copy">
+        <h1 id="fp-hero-h">Find your <span>first pick</span></h1>
+        <div class="fp-hero-me" data-draw="hero-me" data-source="players"></div>
+        <form class="fp-hero-search" id="home-find" role="search" data-suggest-anchor>
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5L20 20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          <label for="home-q" class="fp-sr">Search drivers</label>
+          <input id="home-q" type="search" list="fs-names" placeholder="Search drivers..." autocomplete="off" spellcheck="false">
+          <kbd aria-hidden="true">/</kbd>
+        </form>
+        <div class="fp-hero-acts">
+          <button type="button" class="fp-btn fp-btn-red" data-go="rankings">Explore rankings</button>
+          <button type="button" class="fp-btn fp-btn-ghost" data-go="about">How OVR works</button>
+        </div>
+      </div>
+      <div class="fp-hero-map">
+        <div class="fp-map-top">
+          <h2>Every ranked driver</h2>
+          <div class="fs-seg fp-wa-modes" role="group" aria-label="Mode" data-draw="wa-modes" data-source="players"></div>
+        </div>
+        <div class="fp-wa-chart" data-draw="ovrscale" data-source="players"></div>
+        <p class="fp-legend" aria-label="OVR colors"><span class="fp-heat h6">95+</span><span class="fp-heat h5">90-94</span><span class="fp-heat h4">85-89</span><span class="fp-heat h3">80-84</span><span class="fp-heat h2">75-79</span><span class="fp-heat h1">Under 75</span><small>Hover a dot to see who it is</small></p>
+      </div>
+    </section>
+    <button type="button" class="fp-scrollcue" id="fp-scrollcue" hidden aria-label="Scroll to this week's movers and upsets"><span>This week</span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="fp-home-week" id="fp-home-week" data-draw="home-week" data-source="players meta"></div>
+  </div>
+
+  <div class="fs-view" id="view-rankings" data-view-panel="rankings" hidden>
+    <section class="fp-pagehead"><div><h2>Rankings</h2></div></section>
+    <section class="fs-head" id="rankings">
+      <div class="fs-tools">
+        <div class="fs-seg" role="group" aria-label="Mode" id="fs-modes">
+          <button type="button" data-mode="overall" aria-pressed="true">Overall</button>
+          <button type="button" data-mode="1v1" aria-pressed="false">1v1</button>
+          <button type="button" data-mode="2v2" aria-pressed="false">2v2</button>
+          <button type="button" data-mode="3v3" aria-pressed="false">3v3</button>
+        </div>
+        <div class="fp-filters">
+          <label class="fp-chip"><span>Region</span><select id="fs-region" aria-label="Region"><option value="">All</option><option>NA</option><option>EU</option><option>AS</option><option>SA</option><option>OC</option></select></label>
+          <label class="fp-chip"><span>FRSim rank</span><select id="fs-tier" aria-label="FRSim rank tier"><option value="">All</option></select></label>
+          <label class="fp-chip"><span>Min games</span><select id="fs-ming" aria-label="Minimum games"><option value="0">Any</option><option value="50">50+</option><option value="150">150+</option><option value="300">300+</option></select></label>
+        </div>
+        <input id="fs-search" type="search" placeholder="Find a driver or robot" aria-label="Find a driver or robot">
+      </div>
+      <p class="fs-muted" data-draw="lb-note" data-source="players"></p>
+      <p class="fp-legend" aria-label="OVR colors"><span class="fp-heat h6">95+</span><span class="fp-heat h5">90-94</span><span class="fp-heat h4">85-89</span><span class="fp-heat h3">80-84</span><span class="fp-heat h2">75-79</span><span class="fp-heat h1">Under 75</span><small>75 is an average top-100 driver</small></p>
+    </section>
+
+    <section id="lb-overall" data-lb="overall">
+      <div class="fs-scroll">
+        <table class="fs-table fs-ranking-table" data-source="players" data-row-key="player" data-sort-draw="lb-overall">
+          <thead><tr></tr></thead>
+          <tbody data-draw="lb-overall"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="lb-1v1" data-lb="1v1" hidden>
+      <div class="fs-scroll">
+        <table class="fs-table fs-ranking-table" data-source="players" data-row-key="player" data-sort-draw="lb-1v1">
+          <thead><tr></tr></thead>
+          <tbody data-draw="lb-1v1"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="lb-2v2" data-lb="2v2" hidden>
+      <div class="fs-scroll">
+        <table class="fs-table fs-ranking-table" data-source="players" data-row-key="player" data-sort-draw="lb-2v2">
+          <thead><tr></tr></thead>
+          <tbody data-draw="lb-2v2"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="lb-3v3" data-lb="3v3" hidden>
+      <div class="fs-scroll">
+        <table class="fs-table fs-ranking-table" data-source="players" data-row-key="player" data-sort-draw="lb-3v3">
+          <thead><tr></tr></thead>
+          <tbody data-draw="lb-3v3"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="fs-card fs-detail" id="scout" data-draw="detail" data-source="players robots teammates rivals"></section>
+  </div>
+
+  <!-- Fun stats: just for fun, none of it changes OVR. Each card is a top 5 with the #1 up top, like FRSim's podium. -->
+  <div class="fs-view" id="view-stats" data-view-panel="stats" hidden>
+    <section class="fp-pagehead fp-fun-head">
+      <div><h2>Fun <span>stats</span></h2><p class="fs-muted">Just for fun. None of this changes anyone's OVR. Click a name to open them.</p></div>
+    </section>
+    <div class="fp-fun-totals" data-draw="fun-totals" data-source="players robots"></div>
+    <div class="fp-fun-wrap" data-draw="fun-stats" data-source="players teammates rivals robots"></div>
+  </div>
+
+  <div class="fs-view" id="view-leaders" data-view-panel="leaders" hidden>
+    <section class="fp-pagehead"><div><h2>Leaders</h2><p class="fs-muted">The top three in each stat. Click a name to open them.</p></div></section>
+    <section class="fs-head" id="leaders-sec">
+      <div class="fp-stat-wrap" data-draw="leaders" data-source="players teammates"></div>
+    </section>
+  </div>
+
+  <div class="fs-view" id="view-tournaments" data-view-panel="tournaments" hidden>
+    <section class="fp-pagehead">
+      <div><h2>Tournaments</h2><p class="fs-muted" data-draw="t-events-note" data-source="meta">—</p></div>
+      <div class="fs-seg" role="group" aria-label="Tournament section" id="fs-tsub">
+        <button type="button" data-tsub="standings" aria-pressed="true">Standings</button>
+        <button type="button" data-tsub="results" aria-pressed="false">Event results</button>
+        <button type="button" data-tsub="events" aria-pressed="false">Events</button>
+      </div>
+    </section>
+    <section class="fs-card you" id="t-you" data-tsub-panel="standings">
+      <div class="fs-you-top" data-draw="t-you" data-source="tournament"></div>
+    </section>
+
+    <section class="fs-head" id="t-awards-sec" data-tsub-panel="standings">
+      <h2>Tournament standouts</h2>
+      <p class="fs-muted">From every official tournament. Newer ones count more.</p>
+      <div class="fp-stat-wrap fp-stat-tight" data-draw="t-awards" data-source="tournament"></div>
+    </section>
+
+    <section class="fs-head" id="t-board" data-tsub-panel="standings">
+      <h2>Tournament rankings</h2>
+      <!-- 8 is TOURNAMENT_MIN_GAMES and 21 TOURNAMENT_HALF_LIFE in ovr.js -->
+      <p class="fs-muted">A rank needs 8 recent tournament games. A game counts half once it is 21 days older than the latest tournament.</p>
+      <div class="fs-tools">
+        <input id="fs-tsearch" type="search" placeholder="Find a driver" aria-label="Find a tournament driver">
+      </div>
+      <div class="fs-scroll">
+        <table class="fs-table fp-grouped" data-source="tournament" data-row-key="player" data-sort-draw="t-body">
+          <thead><tr class="fp-groups"></tr><tr></tr></thead>
+          <tbody data-draw="t-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="fs-card fs-detail" id="t-scout" data-tsub-panel="standings" data-draw="t-detail" data-source="tournament playerEvents"></section>
+
+    <section class="fs-head" id="t-results" data-tsub-panel="results" hidden>
+      <h2>Event results</h2>
+      <div class="fs-tools">
+        <select class="dash-select fs-select" id="fs-evpick" data-draw="ev-pick" data-source="events" aria-label="Event"></select>
+        <p class="fs-muted">Click a column name to see what it means.</p>
+      </div>
+      <div class="fs-split2">
+        <div class="fs-head">
+          <h3>Qualifications</h3>
+          <div class="fs-scroll short">
+            <table class="fs-table plain" data-source="eventQuals" data-row-key="player">
+              <thead><tr><th class="n">Rank</th><th>Driver</th><th class="n">W-L-T</th><th class="n">Avg RP</th><th class="n">Avg score</th><th class="n">Own points / game</th><th class="n">Event rating</th><th class="n">Opponents</th><th class="n">Partners</th><th class="n">Difficulty</th></tr></thead>
+              <tbody data-draw="ev-quals"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="fs-head">
+          <h3>Playoffs</h3>
+          <div class="fp-bracket" data-draw="ev-playoffs" data-source="eventPlayoffs"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="fs-head" id="t-events" data-tsub-panel="events" hidden>
+      <h2>Events</h2>
+      <div class="fs-scroll">
+        <table class="fs-table plain" data-source="events" data-row-key="eventId" data-sort-draw="ev-body">
+          <thead><tr>
+            <th data-field="date">Date</th><th data-field="event">Event</th><th data-field="game">Game</th><th data-field="mode">Mode</th>
+            <th data-field="official">Official</th><th class="n" data-field="teams">Teams</th><th class="n" data-field="fieldStrength">Field strength</th>
+            <th class="n" data-field="weight">Value</th><th data-field="champion">Champion</th><th data-field="championFromLower">From lower bracket</th>
+          </tr></thead>
+          <tbody data-draw="ev-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div class="fs-view" id="view-predictor" data-view-panel="predictor" hidden>
+    <section class="fp-pagehead"><div><h2>Who wins the next match?</h2><p class="fs-muted">Pick the drivers on each side. For someone not on the list, type their name and rating.</p></div></section>
+    <section class="fs-card" id="predictor">
+      <div class="fs-tools">
+        <div class="fs-seg" role="group" aria-label="Match mode" id="fs-pmode">
+          <button type="button" data-pmode="1" aria-pressed="true">1v1</button>
+          <button type="button" data-pmode="2" aria-pressed="false">2v2</button>
+          <button type="button" data-pmode="3" aria-pressed="false">3v3</button>
+        </div>
+        <button type="button" id="fs-swap" class="fs-plain-btn">Swap sides</button>
+      </div>
+      <div class="fs-pred">
+        <div class="fs-team" id="team-a">
+          <h3>Blue alliance</h3>
+          <div class="fs-slot" data-slot="a1"><input type="text" id="pa1" list="fs-names" placeholder="Driver 1" aria-label="Blue driver 1"><input type="number" id="ra1" placeholder="Rating" aria-label="Blue driver 1 rating"></div>
+          <div class="fs-slot" data-slot="a2" hidden><input type="text" id="pa2" list="fs-names" placeholder="Driver 2" aria-label="Blue driver 2"><input type="number" id="ra2" placeholder="Rating" aria-label="Blue driver 2 rating"></div>
+          <div class="fs-slot" data-slot="a3" hidden><input type="text" id="pa3" list="fs-names" placeholder="Driver 3" aria-label="Blue driver 3"><input type="number" id="ra3" placeholder="Rating" aria-label="Blue driver 3 rating"></div>
+        </div>
+        <div class="fs-team" id="team-b">
+          <h3>Red alliance</h3>
+          <div class="fs-slot" data-slot="b1"><input type="text" id="pb1" list="fs-names" placeholder="Driver 1" aria-label="Red driver 1" value="EinSteiner3"><input type="number" id="rb1" placeholder="Rating" aria-label="Red driver 1 rating"></div>
+          <div class="fs-slot" data-slot="b2" hidden><input type="text" id="pb2" list="fs-names" placeholder="Driver 2" aria-label="Red driver 2"><input type="number" id="rb2" placeholder="Rating" aria-label="Red driver 2 rating"></div>
+          <div class="fs-slot" data-slot="b3" hidden><input type="text" id="pb3" list="fs-names" placeholder="Driver 3" aria-label="Red driver 3"><input type="number" id="rb3" placeholder="Rating" aria-label="Red driver 3 rating"></div>
+        </div>
+      </div>
+      <div class="fs-result" data-draw="predict" data-source="players tournament"></div>
+    </section>
+    <details id="pred-method">
+      <summary>How the prediction works</summary>
+      <div class="fp-predhow">
+        <div data-draw="predmix" data-source="meta"></div>
+        <div id="pred-curve"></div>
+        <p class="fp-cap">Teams use their drivers' averages. No OVR in this mode: Overall, or 75. No rating: their best mode, or 1,000.</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="fs-view" id="view-records" data-view-panel="records" hidden>
+    <section class="fp-pagehead">
+      <div><h2>Records</h2><p class="fs-muted" id="rec-note">Ranked wins and losses, all seasons added up. Click a column to sort.</p></div>
+      <div class="fp-filters"><input id="rec-search" type="search" placeholder="Find a driver" aria-label="Find a driver in records"></div>
+    </section>
+    <section class="fs-head">
+      <div class="fs-scroll">
+        <!-- Grouped by mode like the tournament board: the short column names keep their help through data-help -->
+        <table class="fs-table fp-grouped fp-rectable" data-source="players" data-row-key="player" data-sort-draw="rec-body">
+          <thead>
+            <tr class="fp-groups"><th data-help-done="1" colspan="2"></th><th class="gs" colspan="2" data-help-done="1">1v1</th><th class="gs" colspan="2" data-help-done="1">2v2</th><th class="gs" colspan="2" data-help-done="1">3v3</th><th class="gs tot" colspan="3" data-help-done="1">All modes</th></tr>
+            <tr>
+              <th class="n" data-help-done="1">#</th><th data-field="player">Driver</th>
+              <th class="n gs" data-field="m1_games" data-help-done="1">Record<button type="button" class="fp-q" aria-label="What is 1v1 record?" data-help="1v1 record">?</button></th><th class="n" data-field="m1_winPct" data-help-done="1">Win %<button type="button" class="fp-q" aria-label="What is 1v1 win %?" data-help="1v1 win %">?</button></th>
+              <th class="n gs" data-field="m2_games" data-help-done="1">Record<button type="button" class="fp-q" aria-label="What is 2v2 record?" data-help="2v2 record">?</button></th><th class="n" data-field="m2_winPct" data-help-done="1">Win %<button type="button" class="fp-q" aria-label="What is 2v2 win %?" data-help="2v2 win %">?</button></th>
+              <th class="n gs" data-field="m3_games" data-help-done="1">Record<button type="button" class="fp-q" aria-label="What is 3v3 record?" data-help="3v3 record">?</button></th><th class="n" data-field="m3_winPct" data-help-done="1">Win %<button type="button" class="fp-q" aria-label="What is 3v3 win %?" data-help="3v3 win %">?</button></th>
+              <th class="n gs tot" data-field="tot_wins" data-help-done="1">Record<button type="button" class="fp-q" aria-label="What is Total record?" data-help="Total record">?</button></th><th class="n tot" data-field="tot_games" data-help-done="1">Games<button type="button" class="fp-q" aria-label="What is Total games?" data-help="Total games">?</button></th><th class="n tot" data-field="tot_winPct" data-help-done="1">Win %<button type="button" class="fp-q" aria-label="What is Total win %?" data-help="Total win %">?</button></th>
+            </tr>
+          </thead>
+          <tbody data-draw="rec-body" data-source="players"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div class="fs-view" id="view-live" data-view-panel="live" hidden>
+    <section class="fp-pagehead">
+      <div><h2 id="live-title">Live tournament</h2><p class="fs-muted" id="live-note">Who is best in each division right now.</p></div>
+    </section>
+    <div class="fp-live" id="live-body" data-draw="live" data-source="players meta"></div>
+  </div>
+  <div class="fs-view" id="view-robots" data-view-panel="robots" hidden>
+    <section class="fp-pagehead">
+      <div><h2>Best with each robot</h2><p class="fs-muted">Pick a robot to see who drives it best.</p></div>
+      <div class="fp-filters">
+        <label class="fp-chip">Robot <select id="rb-pick" aria-label="Robot"></select></label>
+        <div class="fs-seg" role="group" aria-label="Mode" id="rb-mode">
+          <button type="button" data-rbmode="all" aria-pressed="true">All modes</button>
+          <button type="button" data-rbmode="1" aria-pressed="false">1v1</button>
+          <button type="button" data-rbmode="2" aria-pressed="false">2v2</button>
+          <button type="button" data-rbmode="3" aria-pressed="false">3v3</button>
+        </div>
+      </div>
+    </section>
+    <section class="fs-card" id="rb-mine" data-draw="rb-mine" data-source="robots players"></section>
+    <section class="fs-card" id="rb-sum" data-draw="rb-sum" data-source="robots players"></section>
+    <section class="fs-head">
+      <div class="fs-scroll">
+        <table class="fs-table" data-source="robots" data-row-key="player" data-sort-draw="rb-body">
+          <thead><tr>
+            <th class="n" data-field="rank">#</th><th data-field="player">Driver</th><th data-field="robotOvr">Robot OVR</th>
+            <th class="n" data-field="driverOvr">Driver OVR</th><th class="n" data-field="games">Games with it</th>
+            <th class="n" data-field="rankedGames">Recent record</th><th class="n" data-field="winPct">Recent win %</th>
+            <th class="n" data-field="personalBest">Best score</th><th class="n" data-field="pbVsField">Score vs field</th>
+          </tr></thead>
+          <tbody data-draw="rb-body"></tbody>
+        </table>
+      </div>
+      <p class="fs-muted" id="rb-note">A driver needs 10+ games with a robot to be ranked on it. Records cover only the last 30 ranked games (all FRSim keeps), so they count very little.</p>
+    </section>
+  </div>
+
+  <div class="fs-view" id="view-compare" data-view-panel="compare" hidden>
+    <section class="fp-pagehead">
+      <div><h2>Compare drivers</h2><p class="fs-muted">Pick any two drivers. The better number in each row is highlighted.</p></div>
+    </section>
+    <section class="fs-card" id="compare">
+      <div class="fp-vs-pick">
+        <label class="fp-field blue"><span>Blue</span><input type="text" id="cmp-a" list="fs-names" placeholder="Driver" autocomplete="off" spellcheck="false"></label>
+        <button type="button" id="cmp-swap" class="fs-plain-btn" aria-label="Swap drivers">⇄</button>
+        <label class="fp-field red"><span>Red</span><input type="text" id="cmp-b" list="fs-names" placeholder="Driver" autocomplete="off" spellcheck="false"></label>
+      </div>
+      <div data-draw="compare" data-source="players tournament teammates rivals robots"></div>
+    </section>
+  </div>
+
+  <div class="fs-view" id="view-alliance" data-view-panel="alliance" hidden>
+    <section class="fp-pagehead">
+      <div><h2>Alliance builder</h2><p class="fs-muted">Pick a captain to see the best 1st and 2nd picks. Picks use 3v3 OVR and how well each pair has played together. Click a pick to lock it in.</p></div>
+    </section>
+    <section class="fs-card fp-selcard">
+      <div class="fp-board-head"><div><h3 class="fp-sel-title">Alliance selection</h3><p class="fs-muted">Type a name into a slot, or click a driver under Available to fill the next pick. Click a placed name to remove it. Pick a past event to load its real captains.</p></div>
+        <div class="fp-board-tools"><label class="fp-field"><span>Drivers at the event</span><select id="al-pool"></select></label><button type="button" class="fs-plain-btn" id="al-auto-cap">Fill captains</button><button type="button" class="fs-plain-btn" id="al-auto">Auto-draft the rest</button><button type="button" class="fs-plain-btn" id="al-clear">Clear picks</button></div></div>
+      <div class="fp-sel">
+        <div data-draw="al-draft" data-source="players teammates eventQuals eventPlayoffs"></div>
+        <aside class="fp-avail">
+          <div class="fp-avail-h"><b>Available</b><span id="al-avail-n" class="fs-muted"></span></div>
+          <input type="search" id="al-board-q" placeholder="Find a driver" autocomplete="off" spellcheck="false">
+          <div data-draw="al-board" data-source="players teammates eventQuals"></div>
+        </aside>
+      </div>
+    </section>
+    <section class="fs-card" id="alliance">
+      <h3>Pick helper</h3>
+      <div class="fp-vs-pick">
+        <label class="fp-field gold"><span>Captain</span><input type="text" id="al-cap" list="fs-names" placeholder="Captain" autocomplete="off" spellcheck="false"></label>
+        <label class="fp-field"><span>1st pick</span><input type="text" id="al-p1" list="fs-names" placeholder="Auto" autocomplete="off" spellcheck="false"></label>
+        <label class="fp-field"><span>2nd pick</span><input type="text" id="al-p2" list="fs-names" placeholder="Auto" autocomplete="off" spellcheck="false"></label>
+      </div>
+      <div class="fp-vs-pick">
+        <label class="fp-field wide"><span>Also taken <small class="fs-muted">(separate names with commas)</small></span><input type="text" id="al-taken" placeholder="e.g. EinSteiner3, BossCamp" autocomplete="off" spellcheck="false"></label>
+        <button type="button" class="fs-plain-btn" id="al-reset">Clear</button>
+      </div>
+      <div data-draw="alliance" data-source="players teammates eventQuals"></div>
+    </section>
+    <section class="fs-card">
+      <h3>Past events: were the picks right?</h3>
+      <p class="fs-muted">Each real pick from a past event, next to the best driver still free at that moment, by today's 3v3 OVR.</p>
+      <label class="fp-field"><span>Event</span><select id="al-ev"></select></label>
+      <div data-draw="al-review" data-source="players teammates events eventQuals eventPlayoffs playerEvents"></div>
+    </section>
+  </div>
+
+  <div class="fs-view" id="view-about" data-view-panel="about" hidden>
+    <section class="fp-pagehead"><div><h2>How it works</h2><p class="fs-muted fp-tip">Click any stat name on the site to see what it means.</p></div></section>
+    <section class="fs-head" id="about-how">
+      <div class="fs-key fp-how">
+        <div class="fp-how-row"><h3>What a mode OVR is made of<small>The same in 1v1, 2v2 and 3v3.</small><a href="#about" class="fp-deeplink" data-deep="1v1 / 2v2 / 3v3">Go more in depth</a></h3><div data-draw="howmix" data-source="meta"></div></div>
+        <div class="fp-how-row"><h3>Who you play<small>Each game is judged against what both sides were expected to do.</small><a href="#about" class="fp-deeplink" data-deep="Results">Go more in depth</a></h3><div data-draw="howresults" data-source="meta"></div></div>
+        <div class="fp-how-row"><h3>Step by step</h3><div data-draw="howexample" data-source="players"></div></div>
+        <div class="fp-how-row"><h3>Overall<small>The most complete driver.</small><a href="#about" class="fp-deeplink" data-deep="Overall OVR">Go more in depth</a></h3><div>
+          <p class="fp-how-note">1v1, 2v2 and 3v3 are three different games, so each counts the same: a third of your Ranked OVR. No mode counts more than another. A high Overall means you are strong in all three. Great at one mode only? Look at that mode's board, where you rank on that mode alone. A mode with few games counts closer to 75.</p>
+          <div data-draw="howoverall" data-source="meta"></div>
+        </div></div>
+        <div class="fp-how-row"><h3>Newer games count more<a href="#about" class="fp-deeplink" data-deep="Age">Go more in depth</a></h3><div data-draw="howdecay" data-source="meta"></div></div>
+        <div class="fp-how-row"><h3>Not counted<a href="#about" class="fp-deeplink" data-deep="Rating">Go more in depth</a></h3><div class="fp-nots"><span><s>FRSim rating</s><small>shown, not used</small></span><span><s>Feeding</s><small>shown, not used yet</small></span><span><s>Blocks</s><small>points stopped count instead</small></span></div></div>
+        <div class="fp-how-row"><h3>To get a rank<a href="#about" class="fp-deeplink" data-deep="Overall rank">Go more in depth</a></h3><div data-draw="howgates" data-source="meta"></div></div>
+        <div class="fp-how-row"><h3>Does it pick winners?</h3><div data-draw="howcheck" data-source="players eventQuals eventPlayoffs"></div></div>
+        <div class="fp-how-row" id="about-api"><h3>API<small>For bots and other sites.</small></h3><div class="fp-api">
+          <p>First Pick's numbers are free to read as JSON, with no key. They are the same numbers this site shows.</p>
+          <p><a class="fp-linkbtn fp-apilink" href="#api">See the API page: every file, every field, and Discord bot examples</a></p>
+        </div></div>
+        <details class="fp-built">
+          <summary>The full details</summary>
+          <ul class="fp-howlist">
+            <li><b>Scoring.</b> All games are fitted together. A side's points come from each driver's scoring, their robots and the other side's defense. In 2v2 and 3v3, FRSim's match feed gives each driver's own points, so no one gets credit for a partner's points.</li>
+            <li><b>Defense.</b> How far below their usual your opponents score. FRSim doesn't say which teammate stopped the points, so in 2v2 and 3v3 your defense starts from your defense in other modes. One freak game, like a disconnect, can't add hundreds of points. New players count as weak defenders until their games say otherwise.</li>
+            <li><b>Feeding.</b> Fuel passed per game, from the match feed, which tracks passing since Dec 1. It's shown but doesn't count yet, so defense is all of Inactive.</li>
+            <li><b>Results.</b> Each game has an expected result from both sides' scoring, defense and robots. Beating a stronger side earns more than beating a weaker one. A short run counts little: results reach half their size after about 40 games.</li>
+            <li><b>Game age.</b> A game's weight halves every 21 days. A mode also loses 0.5 OVR for each day its games are older than usual, up to 30 days, and gains the same when they're newer. Players keep improving, so old wins say less.</li>
+            <li><b>Other modes.</b> Good drivers are good in every mode. Each mode OVR moves part way toward your level in the modes you play: 40% in 1v1, 60% in 2v2 and 3v3. A mode you never play doesn't count. Overall uses each mode's own value.</li>
+            <li><b>Few games.</b> A part from only a few games sits near average until more games come in. In Ranked OVR, a mode with 10 games counts half and one with 30 counts three quarters.</li>
+            <li><b>Where games come from.</b> Every ranked game since Nov 17, from FRSim's match feed. Before Dec 1 the feed doesn't mark ranked games, so a game counts unless the same players met again within 8 minutes (a private room).</li>
+            <li><b>Tournament OVR.</b> From qualification and playoff games: 65% the points you add and stop, worked out as above, and 35% who wins, with opponents and alliance partners taken into account. Every official tournament counts, and a tournament's weight halves every 21 days before the latest one. It's 30% of Overall. With few tournament games it counts less and Ranked OVR counts more.</li>
+            <li><b>Seasons.</b> All seasons count as one ranking. Records add up across seasons.</li>
+            <li><b>Tuning.</b> The settings were picked to agree with top drivers' own ranking, as long as game predictions got no worse.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+    <section class="fs-head" id="about-stats">
+      <h2>Every stat explained</h2>
+      <div class="fp-glossary" data-draw="glossary"></div>
+    </section>
+    <section class="fs-head" id="about-smurfs">
+      <h2>Left out as likely smurfs</h2>
+    <p>Drivers with under 15 hours played who are rated 1,250 or higher in some mode are left out of every ranking.</p>
+    <div class="fs-wrap">
+      <table class="fs-mini" data-source="excluded" data-row-key="player">
+        <thead><tr><th data-field="player">Driver</th><th class="n" data-field="hoursPlayed">Hours</th><th class="n" data-field="accountAgeDays">Account age (days)</th><th class="n" data-field="bestRating">Best rating</th><th class="n" data-field="rankedGames">Ranked games</th><th data-field="reason">Why</th></tr></thead>
+        <tbody data-draw="smurfs"></tbody>
+      </table>
+    </div>
+    </section>
+  </div>
+
+  <div class="fs-view" id="view-api" data-view-panel="api" hidden>
+    <section class="fp-pagehead"><div><h2>API</h2><p class="fs-muted">First Pick's numbers as JSON, for Discord bots and other sites. Free, no key needed.</p></div></section>
+    <section class="fs-card fp-apidoc">
+      <h3>Quick start</h3>
+      <p>Every file is under <code>https://firstpickranking.vercel.app/api/v1/</code>. It updates with the site, about every 30 minutes. The numbers are the ones the site shows.</p>
+      <div class="fs-scroll short"><table class="fs-table fp-apitable"><thead><tr><th>File</th><th>What's in it</th></tr></thead><tbody><tr><td><code>rankings.json</code></td><td>The overall board, in order. Every ranked driver.</td></tr><tr><td><code>tournament.json</code></td><td>The tournament board, in order.</td></tr><tr><td><code>players/{name}.json</code></td><td>One driver, ranked or not. The name in lower case.</td></tr><tr><td><code>index.json</code></td><td>When the data was updated, and the model version.</td></tr></tbody></table></div>
+      <ul class="fp-apirules">
+        <li>Driver files use the current FRSim name in lower case. Put it through <code>encodeURIComponent</code> first.</li>
+        <li>A name with no file answers 404. Tell the user the driver wasn't found.</li>
+        <li>Keep answers for a few minutes. The data changes only every 30.</li>
+        <li>Please show "Data: First Pick" in your bot.</li>
+        <li>FRSim ratings, ranks and records aren't in it. Get those from FRSim.</li>
+      </ul>
+    </section>
+    <section class="fs-card fp-apidoc">
+      <h3>Try it</h3>
+      <form class="fp-apitry" id="api-try" data-suggest-anchor>
+        <label for="api-name" class="fp-sr">Driver name</label>
+        <input id="api-name" type="search" list="fs-names" placeholder="Driver name" autocomplete="off" spellcheck="false">
+        <button type="submit" class="fs-submit">Get JSON</button>
+      </form>
+      <p class="fs-muted" id="api-url"></p>
+      <div class="fp-codebox" id="api-outbox" hidden><button type="button" class="fp-copy">Copy</button><pre class="fp-code"><code id="api-out"></code></pre></div>
+    </section>
+    <section class="fs-card fp-apidoc">
+      <h3>Discord bot in JavaScript</h3>
+      <p>Two slash commands: <code>/ovr driver</code> shows a driver's OVR, and <code>/top</code> shows the top 10. Uses discord.js 14.</p>
+      <div class="fp-codebox"><button type="button" class="fp-copy">Copy</button><pre class="fp-code" data-lang="js"><code>// First Pick bot for Discord (discord.js 14, Node 18 or newer)
+// npm install discord.js      then run: DISCORD_TOKEN=your-token node bot.js
+const { Client, GatewayIntentBits, SlashCommandBuilder, EmbedBuilder, MessageFlags, escapeMarkdown } = require(&#x27;discord.js&#x27;);
+
+const API = &#x27;https://firstpickranking.vercel.app/api/v1&#x27;;
+const cache = new Map();   // the data changes about every 30 minutes, so keep answers for 5
+
+async function get(path) {
+  const hit = cache.get(path);
+  if (hit &amp;&amp; Date.now() - hit.at &lt; 5 * 60e3) return hit.data;
+  const res = await fetch(`${API}/${path}`);
+  const data = res.ok ? await res.json() : null;
+  cache.set(path, { at: Date.now(), data });
+  return data;
+}
+
+const commands = [
+  new SlashCommandBuilder().setName(&#x27;ovr&#x27;).setDescription(&quot;A driver&#x27;s First Pick OVR&quot;)
+    .addStringOption((o) =&gt; o.setName(&#x27;driver&#x27;).setDescription(&#x27;FRSim name&#x27;).setRequired(true)),
+  new SlashCommandBuilder().setName(&#x27;top&#x27;).setDescription(&#x27;The First Pick top 10&#x27;),
+];
+
+const client = new Client({ intents: [GatewayIntentBits.Guilds] });
+
+client.once(&#x27;ready&#x27;, async () =&gt; {
+  await client.application.commands.set(commands.map((c) =&gt; c.toJSON()));
+  console.log(`Logged in as ${client.user.tag}`);
+});
+
+client.on(&#x27;interactionCreate&#x27;, async (interaction) =&gt; {
+  if (!interaction.isChatInputCommand()) return;
+
+  if (interaction.commandName === &#x27;ovr&#x27;) {
+    const name = interaction.options.getString(&#x27;driver&#x27;);
+    const p = await get(`players/${encodeURIComponent(name.toLowerCase())}.json`);
+    if (!p) return interaction.reply({ content: `No driver called ${name}.`, flags: MessageFlags.Ephemeral });
+    const modes = Object.entries(p.modes).filter(([, m]) =&gt; m)
+      .map(([mode, m]) =&gt; `${mode}: **${m.ovr}**${m.rank ? ` (#${m.rank})` : &#x27;&#x27;}`).join(&#x27;\n&#x27;);
+    const embed = new EmbedBuilder()
+      .setTitle(p.player)
+      .setURL(&#x27;https://firstpickranking.vercel.app/&#x27;)
+      .addFields(
+        { name: &#x27;Overall&#x27;, value: p.rank ? `${p.overall} (#${p.rank})` : `${p.overall ?? &#x27;—&#x27;} (not ranked)`, inline: true },
+        { name: &#x27;Tournament&#x27;, value: p.tournament ? String(p.tournament.ovr) : &#x27;—&#x27;, inline: true },
+        { name: &#x27;Modes&#x27;, value: modes || &#x27;—&#x27; },
+      )
+      .setFooter({ text: &#x27;Data: First Pick&#x27; });
+    return interaction.reply({ embeds: [embed] });
+  }
+
+  if (interaction.commandName === &#x27;top&#x27;) {
+    const board = await get(&#x27;rankings.json&#x27;);
+    if (!board) return interaction.reply({ content: &#x27;First Pick did not answer. Try again soon.&#x27;, flags: MessageFlags.Ephemeral });
+    const lines = board.drivers.slice(0, 10).map((d) =&gt; `${d.rank}. ${escapeMarkdown(d.player)} **${d.overall}**`);
+    return interaction.reply(`**First Pick top 10**\n${lines.join(&#x27;\n&#x27;)}`);
+  }
+});
+
+client.login(process.env.DISCORD_TOKEN);</code></pre></div>
+    </section>
+    <section class="fs-card fp-apidoc">
+      <h3>Discord bot in Python</h3>
+      <p>The same two commands with discord.py 2.</p>
+      <div class="fp-codebox"><button type="button" class="fp-copy">Copy</button><pre class="fp-code" data-lang="py"><code># First Pick bot for Discord (discord.py 2, Python 3.9 or newer)
+# pip install discord.py      then run: DISCORD_TOKEN=your-token python bot.py
+import os, time, urllib.parse
+import aiohttp, discord
+from discord import app_commands
+
+API = &quot;https://firstpickranking.vercel.app/api/v1&quot;
+cache = {}  # the data changes about every 30 minutes, so keep answers for 5
+
+async def get(path):
+    hit = cache.get(path)
+    if hit and time.time() - hit[0] &lt; 300:
+        return hit[1]
+    async with aiohttp.ClientSession() as session:
+        async with session.get(f&quot;{API}/{path}&quot;) as res:
+            data = await res.json() if res.status == 200 else None
+    cache[path] = (time.time(), data)
+    return data
+
+client = discord.Client(intents=discord.Intents.default())
+tree = app_commands.CommandTree(client)
+
+@tree.command(name=&quot;ovr&quot;, description=&quot;A driver&#x27;s First Pick OVR&quot;)
+@app_commands.describe(driver=&quot;FRSim name&quot;)
+async def ovr(interaction: discord.Interaction, driver: str):
+    p = await get(f&quot;players/{urllib.parse.quote(driver.lower(), safe=&#x27;&#x27;)}.json&quot;)
+    if p is None:
+        await interaction.response.send_message(f&quot;No driver called {driver}.&quot;, ephemeral=True)
+        return
+    overall = f&quot;{p[&#x27;overall&#x27;]} (#{p[&#x27;rank&#x27;]})&quot; if p[&quot;rank&quot;] else f&quot;{p[&#x27;overall&#x27;] or &#x27;—&#x27;} (not ranked)&quot;
+    modes = &quot;\n&quot;.join(f&quot;{mode}: **{m[&#x27;ovr&#x27;]}**&quot; + (f&quot; (#{m[&#x27;rank&#x27;]})&quot; if m[&quot;rank&quot;] else &quot;&quot;)
+                      for mode, m in p[&quot;modes&quot;].items() if m) or &quot;—&quot;
+    embed = discord.Embed(title=p[&quot;player&quot;], url=&quot;https://firstpickranking.vercel.app/&quot;)
+    embed.add_field(name=&quot;Overall&quot;, value=overall)
+    embed.add_field(name=&quot;Tournament&quot;, value=str(p[&quot;tournament&quot;][&quot;ovr&quot;]) if p[&quot;tournament&quot;] else &quot;—&quot;)
+    embed.add_field(name=&quot;Modes&quot;, value=modes, inline=False)
+    embed.set_footer(text=&quot;Data: First Pick&quot;)
+    await interaction.response.send_message(embed=embed)
+
+@tree.command(name=&quot;top&quot;, description=&quot;The First Pick top 10&quot;)
+async def top(interaction: discord.Interaction):
+    board = await get(&quot;rankings.json&quot;)
+    if board is None:
+        await interaction.response.send_message(&quot;First Pick did not answer. Try again soon.&quot;, ephemeral=True)
+        return
+    lines = [f&quot;{d[&#x27;rank&#x27;]}. {discord.utils.escape_markdown(d[&#x27;player&#x27;])} **{d[&#x27;overall&#x27;]}**&quot; for d in board[&quot;drivers&quot;][:10]]
+    await interaction.response.send_message(&quot;**First Pick top 10**\n&quot; + &quot;\n&quot;.join(lines))
+
+@client.event
+async def on_ready():
+    await tree.sync()
+    print(f&quot;Logged in as {client.user}&quot;)
+
+client.run(os.environ[&quot;DISCORD_TOKEN&quot;])</code></pre></div>
+    </section>
+    <section class="fs-card fp-apidoc">
+      <h3>Just the data</h3>
+      <p>In a browser, Node 18 or newer, or any other site:</p>
+      <div class="fp-codebox"><button type="button" class="fp-copy">Copy</button><pre class="fp-code" data-lang="js"><code>const p = await (await fetch(&#x27;https://firstpickranking.vercel.app/api/v1/players/kaiju_jones.json&#x27;)).json();
+console.log(p.overall, p.rank, p.modes[&#x27;3v3&#x27;].ovr);</code></pre></div>
+      <p>From a terminal:</p>
+      <div class="fp-codebox"><button type="button" class="fp-copy">Copy</button><pre class="fp-code" data-lang="sh"><code>curl https://firstpickranking.vercel.app/api/v1/rankings.json</code></pre></div>
+    </section>
+    <section class="fs-card fp-apidoc">
+      <h3>Driver file fields</h3>
+      <p><code>rankings.json</code> has the same fields for each driver, with only <code>ovr</code>, <code>rank</code> and <code>games</code> in each mode. <code>tournament.json</code> has the <code>tournament</code> fields plus <code>player</code>.</p>
+      <div class="fs-scroll short"><table class="fs-table fp-apitable"><thead><tr><th>Field</th><th>Meaning</th></tr></thead><tbody><tr><td><code>player</code></td><td>Name as FRSim shows it now.</td></tr><tr><td><code>rank</code></td><td>Place on the overall board. null if not ranked.</td></tr><tr><td><code>overall</code></td><td>Overall OVR: ranked play and tournaments together.</td></tr><tr><td><code>rankedOvr</code></td><td>Ranked OVR: the three modes together.</td></tr><tr><td><code>tournamentOvr</code></td><td>Tournament OVR. null if no tournaments.</td></tr><tr><td><code>scoringOvr</code></td><td>Scoring only, across the modes.</td></tr><tr><td><code>notRanked</code></td><td>Why there is no rank, like "45 of 60 scored games". null when ranked.</td></tr><tr><td><code>was</code></td><td>An earlier FRSim name, if known.</td></tr><tr><td><code>lastPlayed</code></td><td>Date of the last ranked game (YYYY-MM-DD).</td></tr><tr><td><code>modes[&quot;1v1&quot;|&quot;2v2&quot;|&quot;3v3&quot;]</code></td><td>null if no OVR in that mode. Otherwise <code>ovr</code>, <code>rank</code> (null under 20 games), <code>games</code> (games counted), <code>scoring</code>, <code>defense</code>, <code>winStrength</code> (team modes), and <code>results</code>, <code>age</code>, <code>otherModes</code> (adjustments, in OVR points).</td></tr><tr><td><code>tournament</code></td><td>null if none. Otherwise <code>ovr</code>, <code>rank</code> (null under 8 recent games), <code>points</code>, <code>wins</code>, <code>recentGames</code>, <code>events</code>, <code>titles</code>.</td></tr><tr><td><code>updated</code>, <code>model</code></td><td>When the data was made, and the model version. On every file.</td></tr></tbody></table></div>
+    </section>
+  </div>
+  <div class="fs-view" id="view-suggestions" data-view-panel="suggestions" hidden>
+    <section class="fp-pagehead"><div><h2>Suggestions</h2><p class="fs-muted">Spot a wrong number, want a new stat, or have an idea? Send it here. Every suggestion gets read.</p></div></section>
+    <section class="fs-card fs-suggest" id="suggest">
+      <!-- Suggestions go to a Google Form (responses in the owner's Google Forms / Drive). -->
+      <p><a class="fs-submit fp-formlink" href="https://docs.google.com/forms/d/e/1FAIpQLSe_BL8Vc-VeLCc8BhQ7NYGF2vKwJWucs5dJUIY9aJqMmoEzeA/viewform" target="_blank" rel="noopener">Open the suggestions form &#8599;</a></p>
+      <iframe class="fp-gform" src="https://docs.google.com/forms/d/e/1FAIpQLSe_BL8Vc-VeLCc8BhQ7NYGF2vKwJWucs5dJUIY9aJqMmoEzeA/viewform?embedded=true" title="First Pick suggestions form" loading="lazy">Loading the form...</iframe>
+    </section>
+  </div>
+
+  <p class="fs-foot">First Pick · Fan-made scouting board for FRSim Rebuilt · Data from rebuilt.frsim.com<span data-draw="datadate" data-source="meta"></span> · Not affiliated with FRSim · © 2026 First Pick. All rights reserved. Don't copy or rehost this site.</p>
+</div>
+  <script>
+  (function () {
+    var C = window.FP_SEASONS = {"current":"2","withData":["1","2"],"seasons":[{"id":"1","name":"Season 1","status":"ended","ranks":"s1","start":null,"ends":null,"ended":"2026-11-28"},{"id":"2","name":"Season 2","status":"live","ranks":"s2","start":"2026-11-28","ends":"2026-12-12","ended":null}]};
+    // Seasons are no longer shown apart: every season with data is loaded and js/seasons.js combines them into one ranking
+    window.FP_SEASON_SEL = { id: 'all', ids: C.withData, prev: null };
+  })();
+  </script>
+  <script src="js/config.js?v=b36beb3568"></script>
+  <script src="js/data.js?v=4f90ab97dd"></script>
+  <script src="js/aliases.js?v=2c801ce41f"></script>
+  <script src="pipeline/ovr.js?v=604ae3b6be"></script>
+  <script src="js/seasons.js?v=99cd775673"></script>
+  <script src="js/predictions.js?v=7fbedfe991"></script>
+  <script src="js/feed-stats.js?v=df3d201625"></script>
+  <script src="js/runtime.js?v=7766702bf3"></script>
+  <script src="js/app.js?v=e9d7b46415"></script>
+  <script>FP_START();</script>
+</body>
+</html>
