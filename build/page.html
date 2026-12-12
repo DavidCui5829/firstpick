@@ -3502,34 +3502,46 @@ FS.liveMatches = (box, div, byName, size, stars, evCalls) => {
   const { hit, called, newShare } = evCalls;
   acc.textContent = 'Chances use each alliance\'s average Live OVR.' + (called ? ' Before this event\'s results, OVR called ' + hit + ' of ' + called + ' finished matches (' + Math.round(100 * hit / called) + '%)' + (newShare >= 0.2 ? '; ' + Math.round(10 * newShare) + ' in 10 drivers here have no OVR yet and count as 75.' : '.') : '');
   box.append(acc);
-  const card = (m, fin) => {
-    const c = document.createElement('div'); c.className = 'fp-lvm' + (m.playing ? ' on' : '');
+  // One table row per match, laid out like an FRC results table: red and blue alliance cells, each alliance's chance,
+  // the score with the winner in bold, and for results whether OVR from before the event called it
+  const row = (m, fin) => {
+    const tr = document.createElement('tr'); if (m.playing) tr.className = 'on';
     const p = FS.liveMatchP(m.red, m.blue, fin ? baseVal : liveVal, size);
-    const head = document.createElement('div'); head.className = 'fp-lvm-h';
-    const q = document.createElement('b'); q.textContent = 'Q' + m.n; head.append(q, ' ', m.round ? 'Round ' + m.round : '');
-    if (m.playing) { const l = document.createElement('em'); l.textContent = 'Playing'; head.append(' ', l); }
-    if (fin && m.result !== 'tie') { const ok = (p >= 0.5) === (m.result === 'a'); const k = document.createElement('span'); k.className = ok ? 'ok' : 'miss'; k.textContent = ok ? 'Called it' : 'Upset'; head.append(' ', k); }
-    c.append(head);
+    const q = document.createElement('td'); q.className = 'q';
+    const qb = document.createElement('b'); qb.textContent = 'Q' + m.n; q.append(qb);
+    const qs = document.createElement('span'); qs.textContent = m.playing ? 'Playing' : m.round ? 'Round ' + m.round : ''; if (m.playing) qs.className = 'live'; q.append(qs);
+    tr.append(q);
     for (const [side, names, pr, idx] of [['red', m.red, p, 0], ['blue', m.blue, 1 - p, 1]]) {
-      const row = document.createElement('div'); row.className = 'fp-lvm-s ' + side + (fin && ((m.result === 'a' && idx === 0) || (m.result === 'b' && idx === 1)) ? ' win' : '');
+      const td = document.createElement('td'); td.className = 'al ' + side + (fin && ((m.result === 'a' && idx === 0) || (m.result === 'b' && idx === 1)) ? ' win' : '');
       const who = document.createElement('span'); who.className = 'who';
       names.forEach((n, i) => {
-        const r = byName.get(n.toLowerCase()); const s = document.createElement('span'); s.textContent = r && r.p ? r.p.player : n;
-        if (FS.liveIsMe(n, byName)) s.className = 'me'; else if (stars.has(n.toLowerCase())) s.className = 'star';
-        who.append(i ? ', ' : '', s);
+        const r = byName.get(n.toLowerCase()); const sp = document.createElement('span'); sp.textContent = r && r.p ? r.p.player : n;
+        if (FS.liveIsMe(n, byName)) sp.className = 'me'; else if (stars.has(n.toLowerCase())) sp.className = 'star';
+        who.append(i ? ', ' : '', sp);
       });
-      const pct = document.createElement('span'); pct.className = 'pct'; pct.textContent = Math.round(100 * pr) + '%';
-      const sc = document.createElement('span'); sc.className = 'sc'; sc.textContent = fin && m.score ? m.score[idx] : '';
-      row.append(who, pct, sc); c.append(row);
+      const pc = document.createElement('span'); pc.className = 'pct'; pc.textContent = Math.round(100 * pr) + '%';
+      td.append(who, pc); tr.append(td);
     }
-    const barEl = document.createElement('div'); barEl.className = 'fp-lvm-bar'; const f = document.createElement('i'); f.style.width = Math.round(100 * p) + '%'; barEl.append(f); c.append(barEl);
-    return c;
+    const sc = document.createElement('td'); sc.className = 'sc';
+    if (fin && m.score) {
+      const a1 = document.createElement('span'), a2 = document.createElement('span'); a1.textContent = m.score[0]; a2.textContent = m.score[1];
+      if (m.result === 'a') a1.className = 'w'; else if (m.result === 'b') a2.className = 'w';
+      sc.append(a1, '–', a2);
+    }
+    tr.append(sc);
+    const ck = document.createElement('td'); ck.className = 'ck';
+    if (fin && m.result !== 'tie') { const ok = (p >= 0.5) === (m.result === 'a'); ck.textContent = ok ? 'Called' : 'Upset'; ck.classList.add(ok ? 'ok' : 'miss'); }
+    tr.append(ck);
+    return tr;
   };
   const group = (label, list, fin, limit) => {
     if (!list.length) return;
     const h = document.createElement('h4'); h.className = 'fp-lvm-t'; h.textContent = label; box.append(h);
-    const g = document.createElement('div'); g.className = 'fp-lvm-grid'; box.append(g);
-    const draw = (n) => { g.replaceChildren(...list.slice(0, n).map((m) => card(m, fin))); };
+    const t = document.createElement('table'); t.className = 'fp-lvmt';
+    const hd = document.createElement('thead'); const htr = document.createElement('tr');
+    for (const [txt, cls] of [['Match', 'q'], ['Red alliance', 'al'], ['Blue alliance', 'al'], [fin ? 'Score' : '', 'sc'], ['', 'ck']]) { const th = document.createElement('th'); th.className = cls; th.textContent = txt; htr.append(th); }
+    hd.append(htr); const tb = document.createElement('tbody'); t.append(hd, tb); box.append(t);
+    const draw = (n) => { tb.replaceChildren(...list.slice(0, n).map((m) => row(m, fin))); };
     draw(limit || list.length);
     if (limit && list.length > limit) {
       const more = document.createElement('button'); more.type = 'button'; more.className = 'fp-crossclear'; more.textContent = 'Show all ' + list.length;
