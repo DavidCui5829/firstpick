@@ -1,6 +1,6 @@
 ((window.FP_S = window.FP_S || {})['2'] = window.FP_S['2'] || {}).meta = {
-    "lightAt":  "2026-12-12T21:34:13.218Z",
-    "fullAt":  "2026-12-12T21:34:13.218Z",
+    "lightAt":  "2026-12-12T22:04:16.101Z",
+    "fullAt":  "2026-12-12T22:04:16.101Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -22,8 +22,8 @@
                        "losers":  [
                                       "1833mentor"
                                   ],
-                       "winOvr":  52.8,
-                       "loseOvr":  81.6,
+                       "winOvr":  52.7,
+                       "loseOvr":  81.5,
                        "chance":  0.004,
                        "score":  [
                                      560,
@@ -39,7 +39,7 @@
                        "losers":  [
                                       "Marginofsafety"
                                   ],
-                       "winOvr":  55.4,
+                       "winOvr":  55.3,
                        "loseOvr":  81.1,
                        "chance":  0.007,
                        "score":  [
@@ -59,7 +59,7 @@
                                       "Burgers"
                                   ],
                        "winOvr":  74.1,
-                       "loseOvr":  90.1,
+                       "loseOvr":  90.2,
                        "chance":  0.01,
                        "score":  [
                                      1448,
@@ -79,9 +79,9 @@
                                       "Firebolt13",
                                       "BossCamp"
                                   ],
-                       "winOvr":  69.8,
+                       "winOvr":  69.9,
                        "loseOvr":  85.8,
-                       "chance":  0.01,
+                       "chance":  0.011,
                        "score":  [
                                      1515,
                                      1514
@@ -105,7 +105,7 @@
                                  ]
                    },
                    {
-                       "at":  1796999216621,
+                       "at":  1796999216629,
                        "mode":  "1v1",
                        "winners":  [
                                        "7407mogsall"
@@ -134,9 +134,9 @@
                                       "Ross",
                                       "Jester"
                                   ],
-                       "winOvr":  70.5,
-                       "loseOvr":  83.7,
-                       "chance":  0.022,
+                       "winOvr":  70.7,
+                       "loseOvr":  83.8,
+                       "chance":  0.023,
                        "score":  [
                                      1462,
                                      1401
@@ -156,8 +156,8 @@
                                       "lucki"
                                   ],
                        "winOvr":  68.6,
-                       "loseOvr":  81.3,
-                       "chance":  0.026,
+                       "loseOvr":  81.4,
+                       "chance":  0.025,
                        "score":  [
                                      1501,
                                      1464
@@ -172,9 +172,9 @@
                        "losers":  [
                                       "karthiklah_013"
                                   ],
-                       "winOvr":  62.3,
+                       "winOvr":  62.2,
                        "loseOvr":  80.2,
-                       "chance":  0.032,
+                       "chance":  0.031,
                        "score":  [
                                      725,
                                      654
@@ -191,8 +191,8 @@
                                       "eback09005",
                                       "mowochi"
                                   ],
-                       "winOvr":  76.2,
-                       "loseOvr":  86.9,
+                       "winOvr":  76.3,
+                       "loseOvr":  87,
                        "chance":  0.044,
                        "score":  [
                                      1260,
@@ -205,7 +205,7 @@
                  "name":  "WCP CORGI CUP",
                  "size":  3,
                  "startsAt":  1797096600000,
-                 "at":  1797111253173,
+                 "at":  1797113056066,
                  "phase":  "divisions",
                  "divisions":  [
                                    {
