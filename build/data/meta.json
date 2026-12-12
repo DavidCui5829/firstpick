@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-12T20:03:28.854Z",
-    "fullAt":  "2026-12-12T20:03:28.854Z",
+    "lightAt":  "2026-12-12T20:34:10.868Z",
+    "fullAt":  "2026-12-12T20:34:10.868Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -23,7 +23,7 @@
                                       "1833mentor"
                                   ],
                        "winOvr":  52.7,
-                       "loseOvr":  81.6,
+                       "loseOvr":  81.5,
                        "chance":  0.004,
                        "score":  [
                                      560,
@@ -96,7 +96,7 @@
                        "losers":  [
                                       "karthiklah_013"
                                   ],
-                       "winOvr":  56.8,
+                       "winOvr":  56.7,
                        "loseOvr":  80.2,
                        "chance":  0.011,
                        "score":  [
@@ -105,7 +105,7 @@
                                  ]
                    },
                    {
-                       "at":  1796999216621,
+                       "at":  1796999216629,
                        "mode":  "1v1",
                        "winners":  [
                                        "7407mogsall"
@@ -113,7 +113,7 @@
                        "losers":  [
                                       "Tin"
                                   ],
-                       "winOvr":  59.9,
+                       "winOvr":  60.1,
                        "loseOvr":  80.7,
                        "chance":  0.019,
                        "score":  [
@@ -155,9 +155,9 @@
                                       "Connor1",
                                       "lucki"
                                   ],
-                       "winOvr":  68.6,
+                       "winOvr":  68.5,
                        "loseOvr":  81.3,
-                       "chance":  0.026,
+                       "chance":  0.025,
                        "score":  [
                                      1501,
                                      1464
@@ -172,29 +172,31 @@
                        "losers":  [
                                       "karthiklah_013"
                                   ],
-                       "winOvr":  62.3,
+                       "winOvr":  62.2,
                        "loseOvr":  80.2,
-                       "chance":  0.032,
+                       "chance":  0.031,
                        "score":  [
                                      725,
                                      654
                                  ]
                    },
                    {
-                       "at":  1796766807559,
-                       "mode":  "1v1",
+                       "at":  1796590920008,
+                       "mode":  "2v2",
                        "winners":  [
-                                       "Darre"
+                                       "Hyper4",
+                                       "darksplice"
                                    ],
                        "losers":  [
-                                      "Chromey1714"
+                                      "eback09005",
+                                      "mowochi"
                                   ],
-                       "winOvr":  74.7,
-                       "loseOvr":  90.8,
-                       "chance":  0.045,
+                       "winOvr":  76.1,
+                       "loseOvr":  86.9,
+                       "chance":  0.044,
                        "score":  [
-                                     706,
-                                     603
+                                     1260,
+                                     1228
                                  ]
                    }
                ],
@@ -203,13 +205,13 @@
                  "name":  "WCP CORGI CUP",
                  "size":  3,
                  "startsAt":  1797096600000,
-                 "at":  1797105808820,
+                 "at":  1797107650830,
                  "phase":  "divisions",
                  "divisions":  [
                                    {
                                        "id":  "H-puwHo",
                                        "name":  "Charlie",
-                                       "phase":  "selection",
+                                       "phase":  "playoffs",
                                        "round":  null,
                                        "rounds":  14,
                                        "drivers":  [
@@ -898,7 +900,7 @@
                                    {
                                        "id":  "s6YNk-g",
                                        "name":  "Winston",
-                                       "phase":  "selection",
+                                       "phase":  "playoffs",
                                        "round":  null,
                                        "rounds":  14,
                                        "drivers":  [
@@ -1587,7 +1589,7 @@
                                    {
                                        "id":  "sejQcUA",
                                        "name":  "Moose",
-                                       "phase":  "selection",
+                                       "phase":  "playoffs",
                                        "round":  null,
                                        "rounds":  14,
                                        "drivers":  [
