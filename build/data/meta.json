@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-12T22:04:16.101Z",
-    "fullAt":  "2026-12-12T22:04:16.101Z",
+    "lightAt":  "2026-12-12T22:34:21.122Z",
+    "fullAt":  "2026-12-12T22:34:21.122Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -14,7 +14,7 @@
                  ],
     "upsets":  [
                    {
-                       "at":  1796916135164,
+                       "at":  1796916135172,
                        "mode":  "1v1",
                        "winners":  [
                                        "verpoopenmax"
@@ -22,8 +22,8 @@
                        "losers":  [
                                       "1833mentor"
                                   ],
-                       "winOvr":  52.7,
-                       "loseOvr":  81.5,
+                       "winOvr":  52.6,
+                       "loseOvr":  81.4,
                        "chance":  0.004,
                        "score":  [
                                      560,
@@ -39,7 +39,7 @@
                        "losers":  [
                                       "Marginofsafety"
                                   ],
-                       "winOvr":  55.3,
+                       "winOvr":  55.2,
                        "loseOvr":  81.1,
                        "chance":  0.007,
                        "score":  [
@@ -59,7 +59,7 @@
                                       "Burgers"
                                   ],
                        "winOvr":  74.1,
-                       "loseOvr":  90.2,
+                       "loseOvr":  90.1,
                        "chance":  0.01,
                        "score":  [
                                      1448,
@@ -81,7 +81,7 @@
                                   ],
                        "winOvr":  69.9,
                        "loseOvr":  85.8,
-                       "chance":  0.011,
+                       "chance":  0.01,
                        "score":  [
                                      1515,
                                      1514
@@ -122,19 +122,19 @@
                                  ]
                    },
                    {
-                       "at":  1796511823069,
+                       "at":  1796511823080,
                        "mode":  "3v3",
                        "winners":  [
-                                       "Curd343",
                                        "Antiwolf57",
+                                       "Curd343",
                                        "7407mogsall"
                                    ],
                        "losers":  [
-                                      "NV_",
                                       "Ross",
-                                      "Jester"
+                                      "Jester",
+                                      "NV_"
                                   ],
-                       "winOvr":  70.7,
+                       "winOvr":  70.6,
                        "loseOvr":  83.8,
                        "chance":  0.023,
                        "score":  [
@@ -156,7 +156,7 @@
                                       "lucki"
                                   ],
                        "winOvr":  68.6,
-                       "loseOvr":  81.4,
+                       "loseOvr":  81.5,
                        "chance":  0.025,
                        "score":  [
                                      1501,
@@ -191,7 +191,7 @@
                                       "eback09005",
                                       "mowochi"
                                   ],
-                       "winOvr":  76.3,
+                       "winOvr":  76.2,
                        "loseOvr":  87,
                        "chance":  0.044,
                        "score":  [
@@ -205,8 +205,8 @@
                  "name":  "WCP CORGI CUP",
                  "size":  3,
                  "startsAt":  1797096600000,
-                 "at":  1797113056066,
-                 "phase":  "divisions",
+                 "at":  1797114861093,
+                 "phase":  "playoffs",
                  "divisions":  [
                                    {
                                        "id":  "H-puwHo",
