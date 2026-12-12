@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-12T15:04:10.851Z",
-    "fullAt":  "2026-12-12T15:04:10.851Z",
+    "lightAt":  "2026-12-12T15:34:20.314Z",
+    "fullAt":  "2026-12-12T15:34:20.314Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -43,7 +43,7 @@
                                       "Marginofsafety"
                                   ],
                        "winOvr":  55.3,
-                       "loseOvr":  81.6,
+                       "loseOvr":  81.7,
                        "chance":  0.007,
                        "score":  [
                                      701,
@@ -162,7 +162,7 @@
                                   ],
                        "winOvr":  76.2,
                        "loseOvr":  86.7,
-                       "chance":  0.048,
+                       "chance":  0.047,
                        "score":  [
                                      1260,
                                      1228
@@ -186,20 +186,20 @@
                                  ]
                    },
                    {
-                       "at":  1796948142878,
+                       "at":  1796928255265,
                        "mode":  "1v1",
                        "winners":  [
-                                       "Chipotle"
+                                       "Roha"
                                    ],
                        "losers":  [
-                                      "Cube422"
+                                      "AntPoison"
                                   ],
-                       "winOvr":  68.4,
-                       "loseOvr":  83.4,
+                       "winOvr":  66.3,
+                       "loseOvr":  81.3,
                        "chance":  0.054,
                        "score":  [
-                                     815,
-                                     804
+                                     748,
+                                     716
                                  ]
                    }
                ],
