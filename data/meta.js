@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-12T03:09:20.441Z",
-    "fullAt":  "2026-12-12T03:09:20.441Z",
+    "lightAt":  "2026-12-12T03:39:26.496Z",
+    "fullAt":  "2026-12-12T03:39:26.496Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -17,7 +17,7 @@
                  ],
     "upsets":  [
                    {
-                       "at":  1796916135164,
+                       "at":  1796916135172,
                        "mode":  "1v1",
                        "winners":  [
                                        "verpoopenmax"
@@ -63,8 +63,8 @@
                                       "Firebolt13",
                                       "BossCamp"
                                   ],
-                       "winOvr":  69.5,
-                       "loseOvr":  85.9,
+                       "winOvr":  69.4,
+                       "loseOvr":  85.8,
                        "chance":  0.009,
                        "score":  [
                                      1515,
@@ -82,7 +82,7 @@
                                       "Chromey1714",
                                       "Burgers"
                                   ],
-                       "winOvr":  74.3,
+                       "winOvr":  74.2,
                        "loseOvr":  89.9,
                        "chance":  0.011,
                        "score":  [
@@ -108,17 +108,17 @@
                                  ]
                    },
                    {
-                       "at":  1796511823069,
+                       "at":  1796511823080,
                        "mode":  "3v3",
                        "winners":  [
-                                       "Curd343",
                                        "Antiwolf57",
+                                       "Curd343",
                                        "7407mogsall"
                                    ],
                        "losers":  [
-                                      "NV_",
                                       "Ross",
-                                      "Jester"
+                                      "Jester",
+                                      "NV_"
                                   ],
                        "winOvr":  70.8,
                        "loseOvr":  83.8,
@@ -162,7 +162,7 @@
                                   ],
                        "winOvr":  76.3,
                        "loseOvr":  86.6,
-                       "chance":  0.049,
+                       "chance":  0.05,
                        "score":  [
                                      1260,
                                      1228
