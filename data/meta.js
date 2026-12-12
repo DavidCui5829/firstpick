@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-12T14:04:14.483Z",
-    "fullAt":  "2026-12-12T14:04:14.483Z",
+    "lightAt":  "2026-12-12T14:34:12.897Z",
+    "fullAt":  "2026-12-12T14:34:12.897Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -43,8 +43,8 @@
                                       "Marginofsafety"
                                   ],
                        "winOvr":  55.3,
-                       "loseOvr":  81.8,
-                       "chance":  0.006,
+                       "loseOvr":  81.7,
+                       "chance":  0.007,
                        "score":  [
                                      701,
                                      678
@@ -82,8 +82,8 @@
                                       "Firebolt13",
                                       "BossCamp"
                                   ],
-                       "winOvr":  69.9,
-                       "loseOvr":  85.7,
+                       "winOvr":  69.8,
+                       "loseOvr":  85.6,
                        "chance":  0.011,
                        "score":  [
                                      1515,
@@ -99,9 +99,9 @@
                        "losers":  [
                                       "Tin"
                                   ],
-                       "winOvr":  60.1,
-                       "loseOvr":  80.7,
-                       "chance":  0.019,
+                       "winOvr":  60.2,
+                       "loseOvr":  80.6,
+                       "chance":  0.02,
                        "score":  [
                                      689,
                                      676
@@ -122,7 +122,7 @@
                                   ],
                        "winOvr":  70.5,
                        "loseOvr":  83.7,
-                       "chance":  0.022,
+                       "chance":  0.023,
                        "score":  [
                                      1462,
                                      1401
@@ -141,8 +141,8 @@
                                       "Connor1",
                                       "lucki"
                                   ],
-                       "winOvr":  69,
-                       "loseOvr":  81.4,
+                       "winOvr":  68.9,
+                       "loseOvr":  81.3,
                        "chance":  0.028,
                        "score":  [
                                      1501,
