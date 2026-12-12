@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-12T08:32:10.189Z",
-    "fullAt":  "2026-12-12T08:32:10.189Z",
+    "lightAt":  "2026-12-12T09:02:10.744Z",
+    "fullAt":  "2026-12-12T09:02:10.744Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -25,9 +25,9 @@
                        "losers":  [
                                       "1833mentor"
                                   ],
-                       "winOvr":  52.7,
+                       "winOvr":  52.8,
                        "loseOvr":  81.1,
-                       "chance":  0.004,
+                       "chance":  0.005,
                        "score":  [
                                      560,
                                      532
@@ -142,7 +142,7 @@
                                       "lucki"
                                   ],
                        "winOvr":  68.9,
-                       "loseOvr":  81.2,
+                       "loseOvr":  81.3,
                        "chance":  0.029,
                        "score":  [
                                      1501,
