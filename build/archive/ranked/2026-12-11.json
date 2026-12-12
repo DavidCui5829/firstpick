@@ -3176,6 +3176,7 @@
 {"id":"fc29e0fa39edc03a","at":1797032627703,"m":"1v1","r":"win","s":[790,682],"a":["RuudraPatel"],"b":["mojoman"],"ra":[254],"rb":[254],"mvp":"RuudraPatel"},
 {"id":"5377ba553056313a","at":1797032638985,"m":"3v3","r":"win","s":[1431,1191],"a":["ka1ser","Rydurr","Astro_4655"],"b":["lalalala","sksmoove","CSMITH3539"],"ra":[6329,1690,7558],"rb":[6329,1690,7558],"mvp":"ka1ser"},
 {"id":"12e8393ce1675f22","at":1797032645773,"m":"1v1","r":"win","s":[777,767],"a":["Diabeto"],"b":["COOLGUMMYGUY"],"ra":[1114],"rb":[1114],"mvp":"Diabeto"},
+{"id":"5e821e5acd155f83","at":1797032661189,"m":"2v2","r":"loss","s":[1166,1198],"a":["Omar","some_random_guy"],"b":["Borak","Mohammad"],"ra":[2910,4946],"rb":[2910,4946],"mvp":null},
 {"id":"2f4d8a977d87793f","at":1797032697803,"m":"1v1","r":"win","s":[959,891],"a":["cliffordstclair"],"b":["Kingston4665"],"ra":[2910],"rb":[1678],"mvp":"cliffordstclair"},
 {"id":"5e7ab0d28c36e1b0","at":1797032704008,"m":"1v1","r":"win","s":[808,632],"a":["Tucan"],"b":["LukeC278"],"ra":[1678],"rb":[7558],"mvp":"Tucan"},
 {"id":"801d96eae63cf183","at":1797032711961,"m":"1v1","r":"draw","s":[800,800],"a":["EinSteiner"],"b":["Labyrinthknight1"],"ra":[5460],"rb":[5460],"mvp":null},
