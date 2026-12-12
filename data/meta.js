@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-12T05:31:36.385Z",
-    "fullAt":  "2026-12-12T05:31:36.385Z",
+    "lightAt":  "2026-12-12T06:01:36.708Z",
+    "fullAt":  "2026-12-12T06:01:36.708Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -63,7 +63,7 @@
                                       "Firebolt13",
                                       "BossCamp"
                                   ],
-                       "winOvr":  69.6,
+                       "winOvr":  69.8,
                        "loseOvr":  85.7,
                        "chance":  0.01,
                        "score":  [
@@ -120,9 +120,9 @@
                                       "Ross",
                                       "Jester"
                                   ],
-                       "winOvr":  70.6,
+                       "winOvr":  70.5,
                        "loseOvr":  83.8,
-                       "chance":  0.023,
+                       "chance":  0.022,
                        "score":  [
                                      1462,
                                      1401
@@ -141,7 +141,7 @@
                                       "Connor1",
                                       "lucki"
                                   ],
-                       "winOvr":  69.1,
+                       "winOvr":  69,
                        "loseOvr":  81.4,
                        "chance":  0.029,
                        "score":  [
@@ -160,8 +160,8 @@
                                       "eback09005",
                                       "mowochi"
                                   ],
-                       "winOvr":  76.3,
-                       "loseOvr":  86.7,
+                       "winOvr":  76.2,
+                       "loseOvr":  86.6,
                        "chance":  0.049,
                        "score":  [
                                      1260,
@@ -178,28 +178,28 @@
                                       "dowookie"
                                   ],
                        "winOvr":  68.6,
-                       "loseOvr":  83.6,
-                       "chance":  0.054,
+                       "loseOvr":  83.5,
+                       "chance":  0.055,
                        "score":  [
                                      538,
                                      445
                                  ]
                    },
                    {
-                       "at":  1796766807559,
+                       "at":  1796948142878,
                        "mode":  "1v1",
                        "winners":  [
-                                       "Darre"
+                                       "Chipotle"
                                    ],
                        "losers":  [
-                                      "Chromey1714"
+                                      "Cube422"
                                   ],
-                       "winOvr":  75.9,
-                       "loseOvr":  90.6,
+                       "winOvr":  68.5,
+                       "loseOvr":  83.2,
                        "chance":  0.057,
                        "score":  [
-                                     706,
-                                     603
+                                     815,
+                                     804
                                  ]
                    }
                ],
