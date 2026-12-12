@@ -1417,3 +1417,38 @@ body { background: var(--field); }
 
 .fp-sortbtn { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; white-space: nowrap; }
 .fp-sortbtn:hover, .fp-sortbtn:focus-visible { text-decoration: underline; }
+
+/* Live view: division picker, finder, standings age, round progress (Dec 12) */
+.fp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.fp-lvbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+@media (min-width: 1440px) { .fp-lvbar { grid-column: 1 / -1; } }
+.fp-lvpick { display: flex; flex-wrap: wrap; gap: 6px; }
+.fp-lvpick button { display: grid; gap: 1px; text-align: left; min-width: 112px; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--glass-line); background: rgba(255, 255, 255, .03); color: var(--ink-2, inherit); font: inherit; cursor: pointer; }
+.fp-lvpick button:hover { background: rgba(255, 255, 255, .07); }
+.fp-lvpick button[aria-pressed="true"] { border-color: var(--ink, #fff); background: rgba(255, 255, 255, .1); color: var(--ink, #fff); }
+.fp-lvpick button:focus-visible, .fp-lvfind input:focus-visible { outline: 2px solid var(--you); outline-offset: 2px; }
+.fp-lvpick b { font-size: 14px; font-weight: 700; }
+.fp-lvpick em { font-style: normal; font-size: 11px; font-weight: 700; color: #000; background: var(--you); border-radius: 4px; padding: 0 5px; margin-left: 2px; vertical-align: 1px; }
+.fp-lvpick small { font-size: 12px; color: var(--muted); }
+.fp-lvfind { display: flex; align-items: center; gap: 8px; }
+.fp-lvfind input { font: inherit; font-size: 14px; width: 190px; padding: 8px 12px; border-radius: 999px; border: 1px solid var(--glass-line); background: rgba(255, 255, 255, .04); color: var(--color-fg, inherit); }
+.fp-lvfind-msg:empty { display: none; }
+.fp-lv-age { font-size: 13px; color: var(--muted); margin-left: auto; }
+.fp-lv-age.fp-lv-stale { color: #ffb547; }
+@media (min-width: 1440px) { .fp-live.fp-live-one { grid-template-columns: minmax(0, 1100px); } }
+.fp-lvprog { height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .08); margin: 0 0 10px; overflow: hidden; }
+.fp-lvprog i { display: block; height: 100%; background: #ff3b3b; border-radius: 2px; }
+.fp-lvhot { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
+.fp-lvhot b { color: #4ade80; font-weight: 650; }
+.fp-livediv tr.fp-lv-flash td { animation: fp-lvflash 2.6s ease-out; }
+@keyframes fp-lvflash { 0%, 40% { background: rgba(244, 206, 35, .35); } 100% { background: transparent; } }
+@media (prefers-reduced-motion: reduce) { .fp-livediv tr.fp-lv-flash td { animation: none; background: rgba(244, 206, 35, .25); } }
+@media (max-width: 640px) {
+  .fp-lvpick { display: grid; grid-template-columns: 1fr 1fr; width: 100%; gap: 5px; }
+  .fp-lvpick button { min-width: 0; padding: 5px 10px; }
+  .fp-lvpick b { font-size: 13px; }
+  .fp-lvpick small { font-size: 11px; }
+  .fp-lvpick button:last-child { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 8px; }
+  .fp-lvfind, .fp-lvfind input { width: 100%; }
+  .fp-lv-age { margin-left: 0; }
+}
