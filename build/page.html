@@ -3488,6 +3488,51 @@ FS.liveMe = () => (FS.me || '').toLowerCase();
 FS.liveIsMe = (name, rowsByName) => { const r = rowsByName.get(name.toLowerCase()); const me = FS.liveMe(); return !!me && (name.toLowerCase() === me || (r && r.p && r.p.player.toLowerCase() === me)); };
 FS.liveMark = () => { const on = !!FS.liveEvent(); document.querySelectorAll('.fp-livebtn').forEach((b) => { b.hidden = !on; }); if (on) FS.thumbs(); };
 // Home: a card at the top while a tournament is on, with the top drivers so far and a link to the Live view
+/* Projected final event rank (Dec 12, the owner: the event's own ranking, not OVR, from the match predictions).
+   FRSim ranks qualification by average ranking points, ties by average score; a match gives 3 RP for a win, 1 for a
+   tie, plus 1 per bonus (auto, energized, supercharged), checked on all 544 finished Corgi Cup results. Every
+   remaining qualification match is played out N times: the winner by First Pick's chance (Live OVR), each of the three
+   bonuses by the alliance's average bonus rate (a driver's bonus RP so far, pulled toward the division's rate by 3
+   matches). Returns each driver's average final rank and chance of a top-8 (alliance captain) finish. A fixed seed per
+   standings update keeps the numbers still between redraws. */
+FS.liveProjCache = new Map();
+FS.liveProject = (div, rows, size, N) => {
+  const left = (div.matches || []).filter((m) => !m.result);
+  if (!left.length || div.phase === 'playoffs' || div.phase === 'signup' || !rows.some((r) => r.played)) return null;
+  const key = div.id + ':' + (div.matches || []).filter((m) => m.result).length + ':' + rows.map((r) => r.name + r.rp + Math.round(10 * r.live)).join('|');
+  if (FS.liveProjCache.has(key)) return FS.liveProjCache.get(key);
+  N = N || 1000;
+  const idx = new Map(rows.map((r, i) => [r.name.toLowerCase(), i]));
+  const bonusOf = (r) => Math.max(0, (r.rp ?? 0) - 3 * r.wins - r.ties);
+  const tot = rows.reduce((t, r) => t + (r.played ? bonusOf(r) : 0), 0), games = rows.reduce((t, r) => t + (r.played || 0), 0);
+  const mean = games ? tot / games / 3 : 0.5;
+  const rate = rows.map((r) => (bonusOf(r) + 3 * 3 * mean) / (3 * ((r.played || 0) + 3)));
+  const val = (n) => { const i = idx.get(n.toLowerCase()); return i == null ? 75 : rows[i].live; };
+  const plan = left.map((m) => {
+    const a = m.red.map((n) => idx.get(n.toLowerCase())).filter((i) => i != null), b = m.blue.map((n) => idx.get(n.toLowerCase())).filter((i) => i != null);
+    const avg = (x) => (x.length ? x.reduce((t, i) => t + rate[i], 0) / x.length : mean);
+    return { a, b, p: FS.liveMatchP(m.red, m.blue, val, size), ra: avg(a), rb: avg(b) };
+  });
+  let seed = 0; for (const ch of key) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+  const rnd = () => { seed = (seed + 0x6D2B79F5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const n = rows.length, sumRank = new Float64Array(n), top8 = new Float64Array(n), rp = new Float64Array(n), pl = new Float64Array(n), order = rows.map((_, i) => i);
+  const sc = rows.map((r) => r.avgScore ?? 0);
+  for (let k = 0; k < N; k++) {
+    for (let i = 0; i < n; i++) { rp[i] = rows[i].rp ?? 0; pl[i] = rows[i].played || 0; }
+    for (const m of plan) {
+      const redWins = rnd() < m.p;
+      let ga = redWins ? 3 : 0, gb = redWins ? 0 : 3;
+      for (let j = 0; j < 3; j++) { if (rnd() < m.ra) ga++; if (rnd() < m.rb) gb++; }
+      for (const i of m.a) { rp[i] += ga; pl[i]++; }
+      for (const i of m.b) { rp[i] += gb; pl[i]++; }
+    }
+    order.sort((x, y) => (pl[y] ? rp[y] / pl[y] : -1) - (pl[x] ? rp[x] / pl[x] : -1) || sc[y] - sc[x]);
+    order.forEach((i, r) => { sumRank[i] += r + 1; if (r < 8) top8[i]++; });
+  }
+  const out = new Map(rows.map((r, i) => [r.name.toLowerCase(), { proj: Math.round(sumRank[i] / N), top8: Math.round(100 * top8[i] / N) }]));
+  FS.liveProjCache.set(key, out); if (FS.liveProjCache.size > 40) FS.liveProjCache.delete(FS.liveProjCache.keys().next().value);
+  return out;
+};
 /* Matches tab (Dec 12): playing now, up next (the current and next round) and results, each with First Pick's chance
    for the red alliance; finished matches show whether the pre-event OVR called it, and the division's hit rate */
 FS.liveMatches = (box, div, byName, size, stars, evCalls) => {
@@ -3586,7 +3631,7 @@ dash.draw('live', (el) => {
   el.append(clr); FS.liveClearBtn = (id) => { const n = FS.liveCrossed(id).size; clr.hidden = !n; clr.textContent = 'Clear ' + n + ' crossed out'; }; FS.liveClearBtn(L.id);
   /* Columns: label, field, first sort direction, and 1 for the detail columns that phones fold into a line under the
      name when a division is narrow (the owner: no sideways scrolling), sorted with the menu instead of hidden headers */
-  const LIVE_COLS = [['', 'crossed', 1], ['☆', 'starred', -1], ['#', 'pos', 1], ['Driver', 'disp', 1], ['Event rank', 'rank', 1], ['Live OVR', 'live', -1], ['OVR', 'base', -1, 1], ['Here', 'adj', -1, 1], ['Record', 'winPct', -1, 1], ['RP', 'rp', -1, 1], ['Own pts', 'own', -1, 1]];
+  const LIVE_COLS = [['', 'crossed', 1], ['☆', 'starred', -1], ['#', 'pos', 1], ['Driver', 'disp', 1], ['Event rank', 'rank', 1], ['Proj. rank', 'proj', 1, 1], ['Top 8', 'top8', -1, 1], ['Live OVR', 'live', -1], ['OVR', 'base', -1, 1], ['Here', 'adj', -1, 1], ['Record', 'winPct', -1, 1], ['RP', 'rp', -1, 1], ['Own pts', 'own', -1, 1]];
   const sortMenu = () => {
     const lab = document.createElement('label'); lab.className = 'fp-livesort'; lab.append('Sort by ');
     const sel = document.createElement('select');
@@ -3641,7 +3686,7 @@ dash.draw('live', (el) => {
   find.append(fl, fi, dl, fmsg);
   const age = document.createElement('span'); age.id = 'live-age'; age.className = 'fp-lv-age';
   const a0 = FS.liveAgeText(L.at); age.textContent = a0.text; age.classList.toggle('fp-lv-stale', a0.stale);
-  bar.append(find, age); el.append(bar);
+  bar.append(find); el.append(bar);
   // Every driver in the event by lower-case name, for matches and the shortlist
   const byName = new Map(); for (const x of ranked) for (const r of x.rows) byName.set(r.name.toLowerCase(), r);
   const hasMatches = !signup && ranked.some((x) => (x.div.matches || []).length);
@@ -3684,7 +3729,7 @@ dash.draw('live', (el) => {
     cp.textContent = ok ? 'Copied ' + list.length + ' drivers' : 'Copy failed'; setTimeout(() => { cp.textContent = 'Copy shortlist (' + stars.size + ')'; }, 2000);
   });
   FS.liveCopyBtn = () => { cp.textContent = 'Copy shortlist (' + stars.size + ')'; cp.hidden = !stars.size; };
-  tools.append(cp); el.append(tools);
+  tools.append(cp, age); el.append(tools);
   // Your next match: the viewer's match being played now, else their next scheduled one, with the prediction
   if (hasMatches && FS.liveMe()) {
     let next = null;
@@ -3716,6 +3761,9 @@ dash.draw('live', (el) => {
       pr.setAttribute('aria-label', 'Qualification rounds played'); pr.setAttribute('aria-valuemin', '0'); pr.setAttribute('aria-valuemax', String(div.rounds)); pr.setAttribute('aria-valuenow', String(div.round));
       const fill = document.createElement('i'); fill.style.width = Math.min(100, 100 * div.round / div.rounds) + '%'; pr.append(fill); box.append(pr);
     }
+    if (div.round && div.phase !== 'playoffs' && (div.matches || []).some((m) => !m.result)) {
+      const ex = document.createElement('p'); ex.className = 'fp-lvhot'; ex.textContent = 'Proj. rank and Top 8: the event\'s own ranking (average ranking points), played out 1,000 times over the remaining qualification matches with First Pick\'s match chances.'; box.append(ex);
+    }
     // Playing above their OVR here: the biggest event-form moves, 2+ matches played
     const hot = ranks.filter((r) => r.played >= 2 && r.adj >= 0.5).sort((a, b) => b.adj - a.adj).slice(0, 3);
     if (hot.length && div.phase !== 'signup') {
@@ -3735,6 +3783,8 @@ dash.draw('live', (el) => {
     const pre = div.phase === 'signup';
     /* Sort by any column (the owner): click a header, click again to flip. The choice stays across refreshes; '#' is the
        Live OVR order. Crossed-out drivers can be sorted to the bottom with the box column. */
+    const proj = FS.liveProject(div, ranks, size);
+    for (const r of ranks) { const q = proj && proj.get(r.name.toLowerCase()); r.proj = q ? q.proj : null; r.top8 = q ? q.top8 : null; }
     ranks.forEach((r, i) => { r.pos = i + 1; r.crossed = crossed.has(r.name.toLowerCase()) ? 1 : 0; r.starred = stars.has(r.name.toLowerCase()) ? 1 : 0; r.disp = (r.p ? r.p.player : r.name).toLowerCase(); });
     if (!rows.length) { const e = document.createElement('p'); e.className = 'fs-muted'; e.textContent = FS.liveShow === 'star' ? 'No starred drivers in this division. Tap the star by a driver to add them.' : 'Everyone here is crossed out.'; box.append(e); el.append(box); continue; }
     const cols = pre ? [['', 'crossed', 1], ['☆', 'starred', -1], ['#', 'pos', 1], ['Driver', 'disp', 1], ['OVR', 'base', -1], ['Checked in', 'checkedIn', -1]]
@@ -3744,7 +3794,7 @@ dash.draw('live', (el) => {
     for (const [label, f, dflt, fold] of cols) {
       const th = document.createElement('th'); if (f !== 'disp' && f !== 'crossed' && f !== 'starred') th.className = 'n'; if (fold) th.classList.add('fp-lv-x');
       const b = document.createElement('button'); b.type = 'button'; b.className = 'fp-sortbtn'; b.textContent = label || '✕';
-      b.title = !label ? 'Crossed out last' : f === 'starred' ? 'Starred first' : f === 'rp' ? 'Sort by ranking points' : f === 'rank' ? "Sort by Event rank: the event's own live standings" : 'Sort by ' + label;
+      b.title = !label ? 'Crossed out last' : f === 'starred' ? 'Starred first' : f === 'rp' ? 'Sort by ranking points' : f === 'proj' ? 'Projected final event rank: the event\'s ranking points, played out 1,000 times over the remaining matches' : f === 'top8' ? 'Chance to finish in the top 8 and captain an alliance' : f === 'rank' ? "Sort by Event rank: the event's own live standings" : 'Sort by ' + label;
       if (so.f === f) { th.setAttribute('aria-sort', so.d === 1 ? 'ascending' : 'descending'); b.textContent += so.d === 1 ? ' ▲' : ' ▼'; }
       b.addEventListener('click', () => { FS.liveSort = { f, d: so.f === f ? -so.d : dflt }; dash.draw('live'); });
       th.append(b); head.append(th);
@@ -3769,12 +3819,14 @@ dash.draw('live', (el) => {
       if (!pre) {
         const sub = document.createElement('span'); sub.className = 'fp-lv-sub';
         // Breaks only between the parts (non-breaking spaces inside each), so "+1.0 here" stays together
-        sub.textContent = ['OVR ' + (r.base == null ? 'new' : r.base), r.played && (r.adj > 0 ? '+' : '') + r.adj.toFixed(1) + ' here', r.played && r.wins + '-' + r.losses + (r.ties ? '-' + r.ties : ''), r.played && r.rp != null && r.rp + ' RP', r.played && r.own != null && r.own + ' pts']
+        sub.textContent = [r.proj != null && 'proj. #' + r.proj + (r.top8 ? ' (' + r.top8 + '% top 8)' : ''), 'OVR ' + (r.base == null ? 'new' : r.base), r.played && (r.adj > 0 ? '+' : '') + r.adj.toFixed(1) + ' here', r.played && r.wins + '-' + r.losses + (r.ties ? '-' + r.ties : ''), r.played && r.rp != null && r.rp + ' RP', r.played && r.own != null && r.own + ' pts']
           .filter(Boolean).map((x) => x.replace(/ /g, '\u00a0')).join(' · ');
         nameCell.append(sub);
       }
       if (pre) { const o = td(r.base == null ? 'new' : r.base, 1); if (r.base != null) { o.style.color = FS.tierText(r.base); o.style.fontWeight = '700'; } td(r.checkedIn ? '✓' : '—', 1); tb.append(tr); return; }
       td(r.rank, 1);
+      td(r.proj, 1).classList.add('fp-lv-x');
+      const t8 = td(r.top8 == null ? null : r.top8 + '%', 1); t8.classList.add('fp-lv-x'); if (r.top8 >= 50) t8.classList.add('fp-lv-top');
       const lv = td(r.live.toFixed(1), 1); lv.style.color = FS.tierText(r.live); lv.style.fontWeight = '700';
       for (const v of [r.base == null ? 'new' : r.base, r.played ? (r.adj > 0 ? '+' : '') + r.adj.toFixed(1) : '—', r.played ? r.wins + '-' + r.losses + (r.ties ? '-' + r.ties : '') : '—', r.played && r.rp != null ? r.rp : null, r.played ? r.own : null]) td(v, 1).classList.add('fp-lv-x');
       tb.append(tr);
