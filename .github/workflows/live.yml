@@ -46,4 +46,11 @@ jobs:
           if [ "$(cat live.json)" != "$old" ]; then bash "$RUNNER_TEMP/push.sh"; fi
           # GitHub starts scheduled runs late. While an event is on or about to start, start the next run now; it
           # queues behind this one and begins as soon as this ends, so the reads don't wait for the timer.
-          if [ "$(cat live-continue 2>/dev/null)" = 1 ]; then gh api -X POST "repos/${GITHUB_REPOSITORY}/actions/workflows/live.yml/dispatches" -f ref=main && echo "Next run started."; fi
+          # Tried up to 5 times: one dropped connection here would stop the live reads mid-event.
+          if [ "$(cat live-continue 2>/dev/null)" = 1 ]; then
+            for i in 1 2 3 4 5; do
+              if gh api -X POST "repos/${GITHUB_REPOSITORY}/actions/workflows/live.yml/dispatches" -f ref=main; then echo "Next run started."; break; fi
+              [ "$i" = 5 ] && { echo "::error::Could not start the next live run; the next update will."; exit 1; }
+              sleep $((15 * i))
+            done
+          fi
