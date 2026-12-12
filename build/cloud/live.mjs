@@ -51,7 +51,14 @@ async function readLive() {
       const nm = (a) => (a || []).filter((m) => m && m.name && !m.bot).map((m) => m.name);
       const playing = new Set((x.calls || []).filter((c) => c && c.started).map((c) => String(c.series)));
       const matches = (x.quals || []).filter((m) => m && Number.isFinite(m.n)).map((m) => ({ n: m.n, round: m.round ?? null, red: nm(m.red), blue: nm(m.blue), score: Array.isArray(m.score) ? m.score : null, result: m.result || null, playing: !m.result && playing.has(String(m.id)) }));
-      divisions.push({ id: dv.id, name: dv.name || (x.parent && x.parent.division) || null, phase: x.phase || null, round: (x.qualRound && x.qualRound.n) ?? null, rounds: (x.qualRound && x.qualRound.of) ?? null, drivers, matches });
+      // Alliances and the playoff bracket (Dec 12, for playoff predictions on the page): each alliance's captain and picks
+      // (FRSim's selection; picks fill in as selection runs), and each bracket series with where its alliances come from
+      // (a seed, or the winner or loser of another series), games won and whether it is being played now
+      const one = (v) => (typeof v === 'string' ? v : v && v.name) || null;
+      const sel = x.selection && Array.isArray(x.selection.alliances) ? { done: !!x.selection.done, alliances: x.selection.alliances.map((a) => ({ n: a.n, captain: one(a.captain), picks: (a.picks || []).map(one).filter(Boolean) })) } : null;
+      const src = (v) => (v && typeof v === 'object' ? { seed: v.seed ?? undefined, winnerOf: v.winnerOf ?? undefined, loserOf: v.loserOf ?? undefined } : null);
+      const bracket = x.bracket && Array.isArray(x.bracket.series) ? { format: x.bracket.format || null, series: x.bracket.series.map((s) => ({ id: s.id, label: s.label || null, bracket: s.bracket || null, round: s.round ?? null, a: src(s.a), b: src(s.b), teamA: s.teamA || null, teamB: s.teamB || null, bestOf: s.bestOf || 1, games: (s.games || []).map((g) => ({ score: Array.isArray(g.score) ? g.score : null, winner: g.winner || null })), result: s.result || null, playing: !s.result && playing.has(String(s.id)) })) } : null;
+      divisions.push({ id: dv.id, name: dv.name || (x.parent && x.parent.division) || null, phase: x.phase || null, round: (x.qualRound && x.qualRound.n) ?? null, rounds: (x.qualRound && x.qualRound.of) ?? null, drivers, matches, selection: sel, bracket });
     }
     return { id: e.id, name: e.name, size: e.size || 3, startsAt: e.startsAt, at: Date.now(), phase: d.phase || null, divisions };
   }
