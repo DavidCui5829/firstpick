@@ -1653,11 +1653,12 @@ body { background: var(--field); }
 @keyframes fp-lvflash { 0%, 40% { background: rgba(244, 206, 35, .35); } 100% { background: transparent; } }
 @media (prefers-reduced-motion: reduce) { .fp-livediv tr.fp-lv-flash td { animation: none; background: rgba(244, 206, 35, .25); } }
 @media (max-width: 640px) {
-  .fp-lvpick { display: grid; grid-template-columns: 1fr 1fr; width: 100%; gap: 5px; }
-  .fp-lvpick button { min-width: 0; padding: 5px 10px; }
+  /* One row that scrolls sideways (the 2-by-2 cards took a third of a phone screen) */
+  .fp-lvpick { display: flex; flex-wrap: nowrap; width: 100%; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  .fp-lvpick::-webkit-scrollbar { display: none; }
+  .fp-lvpick button { flex: 0 0 auto; min-width: 0; padding: 6px 12px; border-radius: 999px; display: flex; align-items: baseline; gap: 6px; }
   .fp-lvpick b { font-size: 13px; }
   .fp-lvpick small { font-size: 11px; }
-  .fp-lvpick button:last-child { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 8px; }
   .fp-lvfind, .fp-lvfind input { width: 100%; }
   .fp-lv-age { margin-left: 0; }
 }
@@ -1716,3 +1717,24 @@ body { background: var(--field); }
   .fp-lvmt td.ck { grid-row: 1; grid-column: 2; }
 }
 @media (max-width: 640px) { .fp-lvbar .fp-lvfind { width: 100%; } .fp-lvbar .fp-lvfind input { flex: 1 1 auto; width: auto; max-width: none; min-width: 0; } }
+/* Live view (Dec 12): sort arrows sit outside the label so a sorted column keeps its width; tabs keep one weight so they
+   don't shift when pressed; the Playoffs tab's alliance table and bracket */
+.fp-sortbtn { position: relative; }
+.fp-sortbtn .fp-sa { position: absolute; left: 100%; top: 50%; transform: translateY(-50%); margin-left: 2px; font-size: .7em; line-height: 1; }
+.fp-lvtabs button { font-weight: 600; }
+.fp-lvtabs button[aria-pressed="true"] { font-weight: 600; }
+.fp-lval td { vertical-align: middle; }
+.fp-lval .fp-lval-n { font-weight: 700; white-space: nowrap; width: 1%; }
+.fp-lval .cap { font-weight: 700; }
+.fp-lval .me { color: var(--you); font-weight: 700; }
+.fp-lval .star { color: #f4ce23; }
+.fp-lvmt .who.tbd { color: var(--muted); font-style: italic; }
+.fp-lvbr td.q { width: 130px; }
+/* Alliance table: drivers wrap rather than run off a phone; Avg OVR folds away on phones (Final and Title matter more) */
+.fp-lval td:nth-child(2) { white-space: normal; min-width: 140px; }
+.fp-lval td.n, .fp-lval th.n { white-space: nowrap; }
+@media (max-width: 640px) { .fp-lval th:nth-child(3), .fp-lval td:nth-child(3) { display: none; } .fp-lval td, .fp-lval th { padding-left: 6px; padding-right: 6px; } }
+/* The sideways division row must not widen the page: its parents may shrink below its content width */
+.fp-lvbar, .fp-lvbar > *, #view-live, #view-live .fs-head { min-width: 0; }
+.fp-lvpick { max-width: 100%; }
+.fs-scroll:has(> .fp-lval) { max-height: none; overflow: visible; }

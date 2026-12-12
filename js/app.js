@@ -2608,6 +2608,8 @@ FS.LIVE_API = 'https://api.github.com/repos/DavidCui5829/firstpick/contents/live
 FS.liveEvent = () => {
   const ok = (L) => L && Array.isArray(L.divisions) && L.divisions.length && Date.now() - L.at < FS.LIVE_STALE;
   const a = FS.meta() && FS.meta().live, b = FS.liveData;
+  // The live-data file carries the schedule and bracket, the collection's copy doesn't: it wins unless 15+ minutes older
+  if (ok(b) && (!ok(a) || b.at > a.at - 15 * 60e3)) return b;
   return [a, b].filter(ok).sort((x, y) => y.at - x.at)[0] || null;
 };
 FS.liveFetch = async () => {
@@ -2735,6 +2737,147 @@ FS.liveMark = () => { const on = !!FS.liveEvent(); document.querySelectorAll('.f
    bonuses by the alliance's average bonus rate (a driver's bonus RP so far, pulled toward the division's rate by 3
    matches). Returns each driver's average final rank and chance of a top-8 (alliance captain) finish. A fixed seed per
    standings update keeps the numbers still between redraws. */
+/* Playoffs (Dec 12, the owner: predictions through the playoffs once alliances form). FRSim's alliances (captain and
+   picks) and bracket series (each side a seed, or the winner or loser of another series; best of 1, finals best of 3).
+   Each series still to play is played out 4,000 times with the match chance from FS.liveModel on the alliances' drivers
+   (form from the whole qualification), games already won kept. Before FRSim posts the bracket, an 8-alliance double
+   elimination like the earlier official events' is assumed. Returns each alliance's title and final chances and each
+   series' chance for side a when both sides are known. */
+FS.LIVE_DE8 = [['w1-1', 'w', 'Upper quarterfinal', { seed: 1 }, { seed: 8 }], ['w1-2', 'w', 'Upper quarterfinal', { seed: 4 }, { seed: 5 }], ['w1-3', 'w', 'Upper quarterfinal', { seed: 2 }, { seed: 7 }], ['w1-4', 'w', 'Upper quarterfinal', { seed: 3 }, { seed: 6 }],
+  ['l1-1', 'l', 'Lower round 1', { loserOf: 'w1-1' }, { loserOf: 'w1-2' }], ['l1-2', 'l', 'Lower round 1', { loserOf: 'w1-3' }, { loserOf: 'w1-4' }],
+  ['w2-1', 'w', 'Upper semifinal', { winnerOf: 'w1-1' }, { winnerOf: 'w1-2' }], ['w2-2', 'w', 'Upper semifinal', { winnerOf: 'w1-3' }, { winnerOf: 'w1-4' }],
+  ['l2-1', 'l', 'Lower round 2', { winnerOf: 'l1-1' }, { loserOf: 'w2-2' }], ['l2-2', 'l', 'Lower round 2', { winnerOf: 'l1-2' }, { loserOf: 'w2-1' }],
+  ['l3-1', 'l', 'Lower round 3', { winnerOf: 'l2-1' }, { winnerOf: 'l2-2' }], ['w3-1', 'w', 'Upper final', { winnerOf: 'w2-1' }, { winnerOf: 'w2-2' }],
+  ['l4-1', 'l', 'Lower final', { winnerOf: 'l3-1' }, { loserOf: 'w3-1' }], ['gf1', 'gf', 'Grand final', { winnerOf: 'w3-1' }, { winnerOf: 'l4-1' }, 3]]
+  .map(([id, bracket, label, a, b, bestOf]) => ({ id, bracket, label, a, b, bestOf: bestOf || 1, games: [], result: null, assumed: true }));
+FS.livePlayoffCache = new Map();
+FS.livePlayoffs = (div, size) => {
+  const sel = div.selection, als = sel && (sel.alliances || []).filter((a) => a && a.captain);
+  if (!als || !als.length || (!sel.done && !div.bracket)) return null;
+  const series = div.bracket && (div.bracket.series || []).length ? div.bracket.series : als.length === 8 ? FS.LIVE_DE8 : null;
+  if (!series) return null;
+  const key = div.id + ':' + JSON.stringify(als) + JSON.stringify(series.map((s) => [s.id, s.teamA, s.teamB, s.games, s.result])) + ':' + (div.matches || []).filter((m) => m.result).length;
+  if (FS.livePlayoffCache.has(key)) return FS.livePlayoffCache.get(key);
+  const model = FS.liveModel(div, size);
+  const byN = new Map(als.map((a) => [a.n, { n: a.n, members: [a.captain, ...(a.picks || [])] }]));
+  const teamN = (t) => { const m = /(\d+)$/.exec(t || ''); return m ? Number(m[1]) : null; };
+  const pCache = new Map();
+  const pOf = (x, y) => { const k = x + ':' + y; if (!pCache.has(k)) pCache.set(k, x && y && byN.has(x) && byN.has(y) ? model.p(byN.get(x).members, byN.get(y).members) : 0.5); return pCache.get(k); };
+  const need = (s) => Math.floor((s.bestOf || 1) / 2) + 1;
+  const fed = new Set(series.flatMap((s) => [s.a, s.b]).filter(Boolean).map((v) => v.winnerOf).filter(Boolean));
+  const final = series.find((s) => !fed.has(s.id)) || series[series.length - 1];
+  const finalSides = new Set([final.id]);
+  const seat = (s, side, out) => { const t = side === 'a' ? s.teamA : s.teamB; if (t) return teamN(t); const src = s[side]; if (!src) return null; if (src.seed != null) return byN.has(src.seed) ? src.seed : null; if (src.winnerOf) return out.get(src.winnerOf) ? out.get(src.winnerOf).w : null; if (src.loserOf) return out.get(src.loserOf) ? out.get(src.loserOf).l : null; return null; };
+  const ids = new Map(series.map((s) => [s.id, s]));
+  // play order: a series after the series it takes winners or losers from
+  const order = [], done = new Set();
+  const visit = (s) => { if (done.has(s.id)) return; done.add(s.id); for (const v of [s.a, s.b]) { const d = v && (v.winnerOf || v.loserOf); if (d && ids.has(d)) visit(ids.get(d)); } order.push(s); };
+  series.forEach(visit);
+  let seed = 0; for (const ch of key) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+  const rnd = () => { seed = (seed + 0x6D2B79F5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const N = 4000, title = new Map(), fin = new Map(), reach = new Map(series.map((s) => [s.id, new Map()]));
+  for (let k = 0; k < N; k++) {
+    const out = new Map();
+    for (const s of order) {
+      const a = seat(s, 'a', out), b = seat(s, 'b', out);
+      let w;
+      if (s.result === 'a' || s.result === 'b') w = s.result === 'a' ? a : b;
+      else if (a == null || b == null) w = a ?? b;
+      else {
+        let wa = (s.games || []).filter((g) => g.winner === 'a').length, wb = (s.games || []).filter((g) => g.winner === 'b').length; const p = pOf(a, b), n = need(s);
+        while (wa < n && wb < n) { if (rnd() < p) wa++; else wb++; }
+        w = wa >= n ? a : b;
+      }
+      out.set(s.id, { w, l: w === a ? b : a });
+      if (s === final) { if (w != null) title.set(w, (title.get(w) || 0) + 1); for (const x of [a, b]) if (x != null) fin.set(x, (fin.get(x) || 0) + 1); }
+    }
+  }
+  const res = {
+    final, ids,
+    alliances: [...byN.values()].map((a) => ({ ...a, title: (title.get(a.n) || 0) / N, final: (fin.get(a.n) || 0) / N })),
+    series: order.map((s) => { const a = seat(s, 'a', new Map()), b = seat(s, 'b', new Map()); return { s, a, b, p: a != null && b != null ? pOf(a, b) : null }; }),
+    seatNow: (s) => { const out = new Map(); for (const x of order) { if (x === s) break; if (x.result === 'a' || x.result === 'b') { const a = seat(x, 'a', out), b = seat(x, 'b', out); out.set(x.id, x.result === 'a' ? { w: a, l: b } : { w: b, l: a }); } } return [seat(s, 'a', out), seat(s, 'b', out)]; },
+    pOf, assumed: !div.bracket
+  };
+  FS.livePlayoffCache.set(key, res); if (FS.livePlayoffCache.size > 20) FS.livePlayoffCache.delete(FS.livePlayoffCache.keys().next().value);
+  return res;
+};
+FS.livePlayoffView = (box, div, byName, size, stars) => {
+  const P = FS.livePlayoffs(div, size);
+  const sel = div.selection;
+  if (!P) {
+    const e = document.createElement('p'); e.className = 'fs-muted';
+    e.textContent = sel && (sel.alliances || []).length ? 'Alliance selection is on. Playoff chances show once all ' + (sel.alliances.length) + ' alliances are picked.' : 'Playoff chances show here once alliances are picked after qualification.';
+    box.append(e);
+    if (sel && (sel.alliances || []).length) FS.livePlayoffAlliances(box, sel.alliances.map((a) => ({ n: a.n, members: [a.captain, ...(a.picks || [])] })), byName, stars, null);
+    return;
+  }
+  const ex = document.createElement('p'); ex.className = 'fp-lvhot';
+  ex.textContent = 'Title and Final: the bracket played out 4,000 times with First Pick\'s match chances (each alliance\'s drivers, with how they played in qualification).' + (P.assumed ? ' FRSim hasn\'t posted the bracket yet, so this assumes the usual 8-alliance double elimination.' : '');
+  box.append(ex);
+  FS.livePlayoffAlliances(box, P.alliances, byName, stars, P);
+  // The bracket, in play order, like the matches table
+  const h = document.createElement('h4'); h.className = 'fp-lvm-t'; h.textContent = 'Bracket'; box.append(h);
+  const t = document.createElement('table'); t.className = 'fp-lvmt fp-lvbr';
+  const hd = document.createElement('thead'); const htr = document.createElement('tr');
+  for (const [txt, cls] of [['Series', 'q'], ['Alliance', 'al'], ['Alliance', 'al'], ['Games', 'sc']]) { const th = document.createElement('th'); th.className = cls; th.textContent = txt; htr.append(th); }
+  hd.append(htr); const tb = document.createElement('tbody'); t.append(hd, tb); box.append(t);
+  const disp = (n) => { const r = byName.get(String(n).toLowerCase()); return r && r.p ? r.p.player : n; };
+  // Where an empty side comes from: the source series' alliances when known (Winner of A1 v A8), else its name
+  const srcText = (v) => {
+    if (!v) return 'TBD'; if (v.seed != null) return 'Alliance ' + v.seed;
+    const id = v.winnerOf || v.loserOf, x = P.ids.get(id); if (!x) return 'TBD';
+    const [a, b] = P.seatNow(x);
+    return (v.winnerOf ? 'Winner of ' : 'Loser of ') + (a != null && b != null ? 'A' + a + ' v A' + b : x.label || id);
+  };
+  for (const { s } of P.series) {
+    const [a, b] = P.seatNow(s);
+    const tr = document.createElement('tr'); if (s.playing) tr.className = 'on';
+    const q = document.createElement('td'); q.className = 'q'; const qb = document.createElement('b'); qb.textContent = s.label || s.id; q.append(qb);
+    const qs = document.createElement('span'); qs.textContent = s.playing ? 'Playing' : s.result ? 'Done' : (s.bestOf > 1 ? 'Best of ' + s.bestOf : ''); if (s.playing) qs.className = 'live'; q.append(qs); tr.append(q);
+    const p = a != null && b != null ? P.pOf(a, b) : null;
+    for (const [side, n, pr, src] of [['red', a, p, s.a], ['blue', b, p == null ? null : 1 - p, s.b]]) {
+      const td = document.createElement('td'); td.className = 'al ' + side + ((s.result === 'a' && side === 'red') || (s.result === 'b' && side === 'blue') ? ' win' : '');
+      const who = document.createElement('span'); who.className = 'who';
+      if (n == null) { who.textContent = srcText(src); who.classList.add('tbd'); }
+      else {
+        const al = P.alliances.find((x) => x.n === n); const lab = document.createElement('b'); lab.textContent = 'A' + n + ' '; who.append(lab);
+        (al ? al.members : []).forEach((m, i) => { const sp = document.createElement('span'); sp.textContent = disp(m); if (FS.liveIsMe(m, byName)) sp.className = 'me'; else if (stars.has(m.toLowerCase())) sp.className = 'star'; who.append(i ? ', ' : '', sp); });
+      }
+      td.append(who);
+      if (pr != null && !s.result) { const pc = document.createElement('span'); pc.className = 'pct'; pc.textContent = Math.round(100 * pr) + '%'; td.append(pc); }
+      tr.append(td);
+    }
+    const sc = document.createElement('td'); sc.className = 'sc';
+    const gs = (s.games || []).filter((g) => g.score);
+    if (gs.length) sc.textContent = gs.length === 1 ? gs[0].score[0] + '–' + gs[0].score[1] : gs.filter((g) => g.winner === 'a').length + '–' + gs.filter((g) => g.winner === 'b').length;
+    tr.append(sc); tb.append(tr);
+  }
+};
+FS.livePlayoffAlliances = (box, als, byName, stars, P) => {
+  const t = document.createElement('table'); t.className = 'fs-table fp-lval';
+  const hd = document.createElement('thead'); const htr = document.createElement('tr');
+  const cols = [['Alliance', ''], ['Drivers', ''], ['Avg OVR', 'n']]; if (P) cols.push(['Final', 'n'], ['Title', 'n']);
+  for (const [txt, cls] of cols) { const th = document.createElement('th'); th.textContent = txt; if (cls) th.className = cls; htr.append(th); }
+  hd.append(htr); const tb = document.createElement('tbody'); t.append(hd, tb);
+  const rowsOf = als.slice().sort((x, y) => (P ? y.title - x.title || y.final - x.final : 0) || x.n - y.n);
+  for (const a of rowsOf) {
+    const tr = document.createElement('tr');
+    const c1 = document.createElement('td'); c1.textContent = 'A' + a.n; c1.className = 'fp-lval-n'; tr.append(c1);
+    const c2 = document.createElement('td'); const vals = [];
+    a.members.forEach((m, i) => {
+      const r = byName.get(m.toLowerCase()); if (r && r.base != null) vals.push(r.base);
+      const sp = document.createElement('span'); sp.textContent = r && r.p ? r.p.player : m; if (i === 0) sp.className = 'cap';
+      if (FS.liveIsMe(m, byName)) sp.classList.add('me'); else if (stars.has(m.toLowerCase())) sp.classList.add('star');
+      c2.append(i ? ', ' : '', sp);
+    });
+    tr.append(c2);
+    const c3 = document.createElement('td'); c3.className = 'n'; c3.textContent = vals.length ? (vals.reduce((x, y) => x + y, 0) / vals.length).toFixed(1) : '—'; tr.append(c3);
+    if (P) for (const v of [a.final, a.title]) { const c = document.createElement('td'); c.className = 'n'; c.textContent = v >= 0.995 ? '>99%' : v > 0 && v < 0.005 ? '<1%' : Math.round(100 * v) + '%'; if (v >= 0.3) c.classList.add('fp-lv-top'); tr.append(c); }
+    tb.append(tr);
+  }
+  const wrap = document.createElement('div'); wrap.className = 'fs-scroll'; wrap.append(t); box.append(wrap);
+};
 FS.liveProjCache = new Map();
 FS.liveProject = (div, rows, size, N) => {
   const left = (div.matches || []).filter((m) => !m.result);
@@ -2769,7 +2912,11 @@ FS.liveProject = (div, rows, size, N) => {
     order.sort((x, y) => (pl[y] ? rp[y] / pl[y] : -1) - (pl[x] ? rp[x] / pl[x] : -1) || sc[y] - sc[x]);
     order.forEach((i, r) => { sumRank[i] += r + 1; if (r < 8) top8[i]++; });
   }
-  const out = new Map(rows.map((r, i) => [r.name.toLowerCase(), { proj: Math.round(sumRank[i] / N), top8: Math.round(100 * top8[i] / N) }]));
+  // Proj. rank is a place, 1 to n with no gaps or repeats (the owner: rounded average ranks skipped and repeated
+  // places): drivers in order of average simulated rank, ties by top-8 chance, then the current event rank
+  const pos = rows.map((_, i) => i).sort((x, y) => sumRank[x] - sumRank[y] || top8[y] - top8[x] || (rows[x].rank ?? 999) - (rows[y].rank ?? 999));
+  const place = new Array(n); pos.forEach((i, k) => { place[i] = k + 1; });
+  const out = new Map(rows.map((r, i) => [r.name.toLowerCase(), { proj: place[i], avg: Math.round(10 * sumRank[i] / N) / 10, top8: Math.round(100 * top8[i] / N) }]));
   FS.liveProjCache.set(key, out); if (FS.liveProjCache.size > 40) FS.liveProjCache.delete(FS.liveProjCache.keys().next().value);
   return out;
 };
@@ -2780,7 +2927,7 @@ FS.liveMatches = (box, div, byName, size, stars, evCalls) => {
   if (!ms.length) { const e = document.createElement('p'); e.className = 'fs-muted'; e.textContent = 'No match schedule yet.'; box.append(e); return; }
   const model = FS.liveModel(div, size);
   const done = ms.filter((m) => m.result && m.score), now = ms.filter((m) => m.playing && !m.result);
-  const cur = Math.min(...ms.filter((m) => !m.result).map((m) => m.round ?? 99)), next = ms.filter((m) => !m.result && !m.playing && m.round != null && m.round <= cur + 1);
+  const next = ms.filter((m) => !m.result && !m.playing);
   // The hit rate is counted over the whole event (one division is too few matches to read)
   const acc = document.createElement('p'); acc.className = 'fp-lvhot';
   const { hit, called, newShare } = evCalls;
@@ -2826,14 +2973,17 @@ FS.liveMatches = (box, div, byName, size, stars, evCalls) => {
     for (const [txt, cls] of [['Match', 'q'], ['Red alliance', 'al'], ['Blue alliance', 'al'], [fin ? 'Score' : '', 'sc'], ['', 'ck']]) { const th = document.createElement('th'); th.className = cls; th.textContent = txt; htr.append(th); }
     hd.append(htr); const tb = document.createElement('tbody'); t.append(hd, tb); box.append(t);
     const draw = (n) => { tb.replaceChildren(...list.slice(0, n).map((m) => row(m, fin))); };
-    draw(limit || list.length);
+    // An opened list stays open when the page updates itself, so the page doesn't shrink under the reader
+    const k = div.id + ':' + label; FS.liveOpen = FS.liveOpen || new Set();
+    const open = FS.liveOpen.has(k);
+    draw(limit && !open ? limit : list.length);
     if (limit && list.length > limit) {
-      const more = document.createElement('button'); more.type = 'button'; more.className = 'fp-crossclear'; more.textContent = 'Show all ' + list.length;
-      more.addEventListener('click', () => { draw(list.length); more.remove(); }); box.append(more);
+      const more = document.createElement('button'); more.type = 'button'; more.className = 'fp-crossclear'; more.textContent = open ? 'Show fewer' : 'Show all ' + list.length;
+      more.addEventListener('click', () => { if (FS.liveOpen.has(k)) FS.liveOpen.delete(k); else FS.liveOpen.add(k); dash.draw('live'); }); box.append(more);
     }
   };
   group('Playing now', now, false);
-  group('Up next', next.sort((a, b) => a.n - b.n), false, 9);
+  group(next.length ? 'Up next, to the last qualification match (Q' + Math.max(...next.map((m) => m.n)) + ')' : 'Up next', next.sort((a, b) => a.n - b.n), false, 10);
   group('Results', done.sort((a, b) => b.n - a.n), true, 9);
 };
 dash.draw('home-live', (el) => {
@@ -2849,7 +2999,31 @@ dash.draw('home-live', (el) => {
   b.addEventListener('click', () => FS.show('live'));
   el.append(dot, t, b);
 });
+// A button showing or hiding above the table (Clear crossed out, Copy shortlist) keeps the row being tapped in place
+FS.liveKeep = (fn) => {
+  const t = FS.liveClick && Date.now() - FS.liveClick.at < 1500 && FS.liveClick.t.isConnected ? FS.liveClick.t.closest('tr') || FS.liveClick.t : null;
+  const y = t && t.getBoundingClientRect().top; fn();
+  if (t) { const d = t.getBoundingClientRect().top - y; if (Math.abs(d) > 1) window.scrollBy(0, d); }
+};
+FS.livePath = (root, t) => { const p = []; for (let x = t; x && x !== root; x = x.parentElement) { if (x.matches('tr[data-name]')) return { name: x.dataset.name, p }; p.unshift([...x.parentElement.children].indexOf(x)); } return { p }; };
+FS.liveFind = (root, k) => { let x = k.name ? root.querySelector('tr[data-name="' + CSS.escape(k.name) + '"]') : root; if (!x) return null; for (const i of k.p) { x = x.children[i]; if (!x) return null; } return x; };
+FS.liveHold = (root) => {
+  if (FS.liveClick && Date.now() - FS.liveClick.at < 1500 && root.contains(FS.liveClick.t)) { const t = FS.liveClick.t; FS.liveClick = null; return { k: FS.livePath(root, t.closest('tr[data-name]') || t), top: (t.closest('tr[data-name]') || t).getBoundingClientRect().top }; }
+  if (!root.offsetParent || scrollY < 40) return null;
+  const r = root.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return null;
+  const t = document.elementFromPoint(Math.min(innerWidth - 1, r.left + 40), Math.max(r.top + 1, innerHeight * 0.3));
+  if (!t || !root.contains(t)) return null;
+  const a = t.closest('tr[data-name]') || t.closest('tr') || t; return { k: FS.livePath(root, a), top: a.getBoundingClientRect().top };
+};
+document.addEventListener('pointerdown', (e) => { const v = document.getElementById('view-live'); if (v && v.contains(e.target)) FS.liveClick = { t: e.target, at: Date.now() }; }, true);
+document.addEventListener('keydown', (e) => { const v = document.getElementById('view-live'); if (v && v.contains(e.target)) FS.liveClick = { t: e.target, at: Date.now() }; }, true);
 dash.draw('live', (el) => {
+  const hold = FS.liveFocus ? null : FS.liveHold(el);
+  try { FS.liveDraw(el); } finally {
+    if (hold) { const x = FS.liveFind(el, hold.k); if (x) { const d = x.getBoundingClientRect().top - hold.top; if (Math.abs(d) > 1) window.scrollBy(0, d); } }
+  }
+});
+FS.liveDraw = (el) => {
   FS.liveMark();
   el.classList.remove('dash-skeleton'); el.textContent = '';
   const L = FS.liveEvent(), title = document.getElementById('live-title'), note = document.getElementById('live-note');
@@ -2867,7 +3041,7 @@ dash.draw('live', (el) => {
   const crossed = FS.liveCrossed(L.id);
   const clr = document.createElement('button'); clr.type = 'button'; clr.className = 'fp-crossclear'; clr.id = 'live-crossclear';
   clr.addEventListener('click', () => { FS.liveCrossSave(L.id, new Set()); dash.draw('live'); });
-  el.append(clr); FS.liveClearBtn = (id) => { const n = FS.liveCrossed(id).size; clr.hidden = !n; clr.textContent = 'Clear ' + n + ' crossed out'; }; FS.liveClearBtn(L.id);
+  FS.liveClearBtn = (id) => FS.liveKeep(() => { const n = FS.liveCrossed(id).size; clr.hidden = !n; clr.textContent = 'Clear ' + n + ' crossed out'; }); FS.liveClearBtn(L.id);
   /* Columns: label, field, first sort direction, and 1 for the detail columns that phones fold into a line under the
      name when a division is narrow (the owner: no sideways scrolling), sorted with the menu instead of hidden headers */
   const LIVE_COLS = [['', 'crossed', 1], ['☆', 'starred', -1], ['#', 'pos', 1], ['Driver', 'disp', 1], ['Event rank', 'rank', 1], ['Proj. rank', 'proj', 1, 1], ['Top 8', 'top8', -1, 1], ['Live OVR', 'live', -1], ['OVR', 'base', -1, 1], ['Here', 'adj', -1, 1], ['Record', 'winPct', -1, 1], ['RP', 'rp', -1, 1], ['Own pts', 'own', -1, 1]];
@@ -2943,15 +3117,19 @@ dash.draw('live', (el) => {
     const all = [...byName.values()]; evCalls.newShare = all.length ? all.filter((r) => r.base == null).length / all.length : 0;
   }
   const tools = document.createElement('div'); tools.className = 'fp-lvtools';
-  if (hasMatches) {
+  const hasPlayoffs = !signup && ranked.some((x) => x.div.selection && (x.div.selection.alliances || []).length || x.div.bracket);
+  if (hasPlayoffs && !FS.liveTabPicked && FS.liveTab !== 'playoffs') FS.liveTab = 'playoffs';
+  if (!hasPlayoffs && FS.liveTab === 'playoffs') FS.liveTab = 'standings';
+  if (hasMatches || hasPlayoffs) {
     const tabs = document.createElement('div'); tabs.className = 'fp-lvtabs'; tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', 'Show');
-    for (const [k, label] of [['standings', 'Standings'], ['matches', 'Matches']]) {
+    for (const [k, label] of [['standings', 'Standings'], ['matches', 'Matches'], ['playoffs', 'Playoffs']]) {
+      if ((k === 'matches' && !hasMatches) || (k === 'playoffs' && !hasPlayoffs)) continue;
       const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.setAttribute('aria-pressed', String(FS.liveTab === k));
-      b.addEventListener('click', () => { FS.liveTab = k; dash.draw('live'); }); tabs.append(b);
+      b.addEventListener('click', () => { FS.liveTab = k; FS.liveTabPicked = true; dash.draw('live'); }); tabs.append(b);
     }
     tools.append(tabs);
   }
-  if (FS.liveTab !== 'matches' || !hasMatches) {
+  if ((FS.liveTab !== 'matches' || !hasMatches) && FS.liveTab !== 'playoffs') {
     const fl2 = document.createElement('label'); fl2.className = 'fp-livesort fp-lvshow'; fl2.append('Show ');
     const fs2 = document.createElement('select');
     for (const [k, label] of [['all', 'Everyone'], ['star', 'Starred only'], ['nocross', 'Hide crossed out']]) { const o = document.createElement('option'); o.value = k; o.textContent = label; fs2.append(o); }
@@ -2969,8 +3147,8 @@ dash.draw('live', (el) => {
     }
     cp.textContent = ok ? 'Copied ' + list.length + ' drivers' : 'Copy failed'; setTimeout(() => { cp.textContent = 'Copy shortlist (' + stars.size + ')'; }, 2000);
   });
-  FS.liveCopyBtn = () => { cp.textContent = 'Copy shortlist (' + stars.size + ')'; cp.hidden = !stars.size; };
-  tools.append(cp, age); el.append(tools);
+  FS.liveCopyBtn = () => FS.liveKeep(() => { cp.textContent = 'Copy shortlist (' + stars.size + ')'; cp.hidden = !stars.size; });
+  tools.append(cp, clr, age); el.append(tools);
   // Your next match: the viewer's match being played now, else their next scheduled one, with the prediction
   if (hasMatches && FS.liveMe()) {
     let next = null;
@@ -3012,6 +3190,7 @@ dash.draw('live', (el) => {
       box.append(hp);
     }
     if (FS.liveTab === 'matches' && hasMatches) { FS.liveMatches(box, div, byName, size, stars, evCalls); el.append(box); continue; }
+    if (FS.liveTab === 'playoffs' && hasPlayoffs) { FS.livePlayoffView(box, div, byName, size, stars); el.append(box); continue; }
     if (div.phase !== 'signup') box.append(sortMenu());
     let rows = ranks.slice();
     if (FS.liveShow === 'star') rows = rows.filter((r) => stars.has(r.name.toLowerCase()));
@@ -3034,8 +3213,8 @@ dash.draw('live', (el) => {
     for (const [label, f, dflt, fold] of cols) {
       const th = document.createElement('th'); if (f !== 'disp' && f !== 'crossed' && f !== 'starred') th.className = 'n'; if (fold) th.classList.add('fp-lv-x');
       const b = document.createElement('button'); b.type = 'button'; b.className = 'fp-sortbtn'; b.textContent = label || '✕';
-      b.title = !label ? 'Crossed out last' : f === 'starred' ? 'Starred first' : f === 'rp' ? 'Sort by ranking points' : f === 'proj' ? 'Projected final event rank: the event\'s ranking points, played out 1,000 times over the remaining matches' : f === 'top8' ? 'Chance to finish in the top 8 and captain an alliance' : f === 'rank' ? "Sort by Event rank: the event's own live standings" : 'Sort by ' + label;
-      if (so.f === f) { th.setAttribute('aria-sort', so.d === 1 ? 'ascending' : 'descending'); b.textContent += so.d === 1 ? ' ▲' : ' ▼'; }
+      b.title = !label ? 'Crossed out last' : f === 'starred' ? 'Starred first' : f === 'rp' ? 'Sort by ranking points' : f === 'proj' ? 'Projected final event rank: where each driver finishes on average when the remaining matches are played out 1,000 times' : f === 'top8' ? 'Chance to finish in the top 8 and captain an alliance' : f === 'rank' ? "Sort by Event rank: the event's own live standings" : 'Sort by ' + label;
+      if (so.f === f) { th.setAttribute('aria-sort', so.d === 1 ? 'ascending' : 'descending'); const ar = document.createElement('span'); ar.className = 'fp-sa'; ar.setAttribute('aria-hidden', 'true'); ar.textContent = so.d === 1 ? '▲' : '▼'; b.append(ar); }
       b.addEventListener('click', () => { FS.liveSort = { f, d: so.f === f ? -so.d : dflt }; dash.draw('live'); });
       th.append(b); head.append(th);
     }
@@ -3077,7 +3256,7 @@ dash.draw('live', (el) => {
     const tr = [...el.querySelectorAll('tbody tr')].find((x) => x.dataset.name === FS.liveFocus); FS.liveFocus = null;
     if (tr) { tr.classList.add('fp-lv-flash'); tr.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); setTimeout(() => tr.classList.remove('fp-lv-flash'), 2600); }
   }
-});
+};
 dash.draw('rec-body', (tb) => {
   tb.replaceChildren(); const P = FS.rows('players'); if (!P.length) return;
   const q = (FS.recQ || '').toLowerCase();
