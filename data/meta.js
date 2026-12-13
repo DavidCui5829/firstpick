@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-13T04:37:09.649Z",
-    "fullAt":  "2026-12-13T04:37:09.649Z",
+    "lightAt":  "2026-12-13T05:06:32.892Z",
+    "fullAt":  "2026-12-13T05:06:32.892Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -18,7 +18,7 @@
                  ],
     "upsets":  [
                    {
-                       "at":  1796916135172,
+                       "at":  1796916135164,
                        "mode":  "1v1",
                        "winners":  [
                                        "verpoopenmax"
@@ -27,7 +27,7 @@
                                       "1833mentor"
                                   ],
                        "winOvr":  52.3,
-                       "loseOvr":  81,
+                       "loseOvr":  81.1,
                        "chance":  0.004,
                        "score":  [
                                      560,
@@ -43,7 +43,7 @@
                        "losers":  [
                                       "Marginofsafety"
                                   ],
-                       "winOvr":  54.9,
+                       "winOvr":  55,
                        "loseOvr":  80.7,
                        "chance":  0.007,
                        "score":  [
@@ -62,7 +62,7 @@
                                       "Chromey1714",
                                       "Burgers"
                                   ],
-                       "winOvr":  73.7,
+                       "winOvr":  73.8,
                        "loseOvr":  90,
                        "chance":  0.01,
                        "score":  [
@@ -100,9 +100,9 @@
                        "losers":  [
                                       "Tin"
                                   ],
-                       "winOvr":  59.8,
+                       "winOvr":  59.7,
                        "loseOvr":  80,
-                       "chance":  0.021,
+                       "chance":  0.02,
                        "score":  [
                                      689,
                                      676
@@ -130,23 +130,6 @@
                                  ]
                    },
                    {
-                       "at":  1796921741628,
-                       "mode":  "1v1",
-                       "winners":  [
-                                       "Starhawk713"
-                                   ],
-                       "losers":  [
-                                      "dowookie"
-                                  ],
-                       "winOvr":  68.2,
-                       "loseOvr":  86.2,
-                       "chance":  0.031,
-                       "score":  [
-                                     538,
-                                     445
-                                 ]
-                   },
-                   {
                        "at":  1796590920008,
                        "mode":  "2v2",
                        "winners":  [
@@ -158,11 +141,28 @@
                                       "mowochi"
                                   ],
                        "winOvr":  75.8,
-                       "loseOvr":  87.6,
-                       "chance":  0.034,
+                       "loseOvr":  87.8,
+                       "chance":  0.031,
                        "score":  [
                                      1260,
                                      1228
+                                 ]
+                   },
+                   {
+                       "at":  1796921741628,
+                       "mode":  "1v1",
+                       "winners":  [
+                                       "Starhawk713"
+                                   ],
+                       "losers":  [
+                                      "dowookie"
+                                  ],
+                       "winOvr":  68.1,
+                       "loseOvr":  86.2,
+                       "chance":  0.031,
+                       "score":  [
+                                     538,
+                                     445
                                  ]
                    },
                    {
