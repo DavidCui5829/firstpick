@@ -22,7 +22,8 @@ if (!P.some((p) => p.wv === OVR.VERSION)) { console.error('api: saved scores are
 
 const MIN_GAMES = 100, MK = [['1v1', 'm1_'], ['2v2', 'm2_'], ['3v3', 'm3_']];
 const K = OVR.DISPLAY_STRETCH || 1;
-const st = (v) => (Number.isFinite(v) ? Math.round(10 * (75 + (v - 75) * K)) / 10 : null);
+// The page's shown scale: the stretch, bending toward 99.9 above 95 (OVR.displayOvr)
+const st = (v) => (Number.isFinite(v) ? Math.round(10 * (OVR.displayOvr ? OVR.displayOvr(v) : 75 + (v - 75) * K)) / 10 : null);
 const gap = (v) => (Number.isFinite(v) ? Math.round(10 * v * K) / 10 : null);
 
 // Ranks, as FS.prep sets them (saved scale, before the stretch)
