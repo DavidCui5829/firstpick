@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-13T09:31:32.557Z",
-    "fullAt":  "2026-12-13T09:31:32.557Z",
+    "lightAt":  "2026-12-13T10:01:34.164Z",
+    "fullAt":  "2026-12-13T10:01:34.164Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -45,9 +45,9 @@
                                       "eback09005",
                                       "mowochi"
                                   ],
-                       "winOvr":  70.6,
+                       "winOvr":  70.7,
                        "loseOvr":  88.3,
-                       "chance":  0.006,
+                       "chance":  0.007,
                        "score":  [
                                      1365,
                                      1353
@@ -63,8 +63,8 @@
                                       "Marginofsafety"
                                   ],
                        "winOvr":  55,
-                       "loseOvr":  80.6,
-                       "chance":  0.008,
+                       "loseOvr":  81.2,
+                       "chance":  0.007,
                        "score":  [
                                      701,
                                      678
@@ -102,7 +102,7 @@
                                       "Firebolt13",
                                       "BossCamp"
                                   ],
-                       "winOvr":  69.8,
+                       "winOvr":  69.9,
                        "loseOvr":  85.6,
                        "chance":  0.011,
                        "score":  [
