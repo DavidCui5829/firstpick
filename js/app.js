@@ -239,7 +239,7 @@ FS.OVR_STRETCH = (window.FP_OVR && window.FP_OVR.DISPLAY_STRETCH) || 1.15;   // 
 FS.stretch = (v) => (Number.isFinite(v) ? Math.round(10 * (75 + (v - 75) * FS.OVR_STRETCH)) / 10 : v);
 FS.stretchGap = (v) => (Number.isFinite(v) ? Math.round(10 * v * FS.OVR_STRETCH) / 10 : v);
 FS.stretchRows = (P, T) => {
-  const LEVEL = ['skill', 'startingOvr', 'action', 'pointsScore', 'inactiveScore', 'defenseScore', 'stopsScore', 'feedsScore', 'winOvr', 'ownSkill', 'oppExp'];
+  const LEVEL = ['skill', 'predSkill', 'startingOvr', 'action', 'pointsScore', 'inactiveScore', 'defenseScore', 'stopsScore', 'feedsScore', 'winOvr', 'ownSkill', 'oppExp'];
   const GAP = ['ageAdjustment', 'resultAdjustment', 'borrowAdjustment'];
   for (const p of P) {
     if (p.__stretched) continue;
@@ -640,10 +640,10 @@ FS.modeCard = (p, m, k, color, cmp) => {
       const days = p[k + 'gamesAt'] ? Math.round((now - p[k + 'gamesAt']) / 864e5) : null;
       row('Age', (p[k + 'ageAdjustment'] > 0 ? '+' : '') + p[k + 'ageAdjustment'] + ' OVR' + (days == null ? '' : ' · games ' + days + (days === 1 ? ' day' : ' days') + ' old on average'));
     }
-    // The mode OVR leans part of the way toward the driver's level in the modes they play (OVR.playedLevel)
-    if (p[k + 'borrowAdjustment'] != null && !wf) {
-      row('This mode alone', p[k + 'ownSkill'] ?? '—');
-      row('Other modes', (p[k + 'borrowAdjustment'] > 0 ? '+' : '') + p[k + 'borrowAdjustment'] + ' OVR · pulled toward ' + window.FP_OVR.playedLevel(p, k) + ', your level across modes');
+    // Predictions lean this mode part of the way toward the driver's level in the modes they play (predSkill); the
+    // Mode OVR shown is the mode alone (model 48)
+    if (p[k + 'predSkill'] != null && p[k + 'borrowAdjustment'] != null && !wf) {
+      row('In predictions', p[k + 'predSkill'] + ' · ' + (p[k + 'borrowAdjustment'] > 0 ? '+' : '') + p[k + 'borrowAdjustment'] + ' toward your level across modes (' + window.FP_OVR.playedLevel(p, k) + ')');
     }
   } else if (m !== '1v1') row('Carried check', p[k + 'carry'] ? '−' + p[k + 'carry'] + ' (wins came with strong partners)' : 'No penalty');
   into = people;
@@ -684,7 +684,9 @@ FS.buildSteps = (p, k, m) => {
   if (p.wv !== window.FP_OVR.VERSION || start == null || final == null) return null;
   const w = p[k + 'shares'] || {};
   const scoring = p[k + 'pointsScore'] != null ? (w.points || 0) * (p[k + 'pointsScore'] - 75) : 0;
-  const res = p[k + 'resultAdjustment'] || 0, age = p[k + 'ageAdjustment'] || 0, lean = p[k + 'borrowAdjustment'] || 0;
+  const res = p[k + 'resultAdjustment'] || 0, age = p[k + 'ageAdjustment'] || 0;
+  // Since model 48 the Mode OVR is the mode alone; older rows (skill leaned toward other modes) show that step
+  const lean = p[k + 'predSkill'] === undefined ? p[k + 'borrowAdjustment'] || 0 : 0;
   const rest = (p[k + 'ownSkill'] ?? final - lean) - age - start - res;
   const steps = [['Active', scoring], ['Inactive', start - 75 - scoring], ['Results', res]];
   if (p[k + 'winOvr'] != null) steps.push(['Win strength', rest]); else if (Math.abs(rest) >= 0.3) steps.push(['Capped', rest]);
@@ -1113,7 +1115,7 @@ FS.setupRankingColumns = () => {
         // weight for that driver, then the result adjustment (and win strength in 2v2 and 3v3: off in model 37, 25% in 38-44, 15% since model 45)
         columns.push([prefix + 'pointsScore', 'Active', 'ovr'], [prefix + 'inactiveScore', 'Inactive', 'ovr'],
           [prefix + 'resultAdjustment', 'Results', 'adjustment'], ...(window.FP_OVR.WIN_WEIGHT[mode] ? [[prefix + 'winOvr', 'Win strength', 'ovr']] : []),
-          [prefix + 'ageAdjustment', 'Age', 'adjustment'], [prefix + 'borrowAdjustment', 'Other modes', 'adjustment']);
+          [prefix + 'ageAdjustment', 'Age', 'adjustment']);
       }
     }
     FS.rankingColumns.set(mode, columns);
@@ -2073,8 +2075,8 @@ FS.HELP_LIST = [
   ['Mode stats', 'Results', 'OVR gained or lost for winning more or less than expected. Beating a stronger side earns more. A few games count little.', ['Result adjustment']],
   ['Mode stats', 'Win strength', '2v2 and 3v3 only. Who wins, adjusted for teammates and opponents. On the same scale as the rest of the mode OVR. Winning with a strong teammate counts less. 15% of the mode OVR.', []],
   ['Mode stats', 'Age', 'OVR lost when your games in this mode are older than usual, or gained when they\'re newer: 0.5 a day, up to 30 days. Players keep improving, so old games say less.', []],
-  ['Mode stats', 'Other modes', 'OVR added or taken off to move this mode part way toward your level in the modes you play: 40% in 1v1, 60% in 2v2 and 3v3. Good drivers are good in every mode. Overall doesn\'t use this.', []],
-  ['Mode stats', 'This mode alone', 'This mode\'s OVR before your other modes are mixed in.', ['Own mode OVR']],
+  ['Mode stats', 'In predictions', 'The OVR match predictions use for this mode: moved part way toward your level in the modes you play (40% in 1v1, 60% in 2v2 and 3v3). The mode OVR shown doesn\'t include this.', []],
+  ['Mode stats', 'This mode alone', 'This mode\'s OVR from its own games. It is the mode OVR shown.', ['Own mode OVR']],
   ['Mode stats', 'Confidence', 'How sure the numbers are, from how many games you\'ve played: Low under 50, Medium 50-149, High 150+.', []],
   ['Mode stats', 'Points / game', 'Your average points per ranked game in this mode. Newer games count more. In 2v2 and 3v3 it\'s your own points, not your alliance\'s.', []],
   ['Mode stats', 'Average driver, same robot', 'What an average driver scores per game with the robots you used.', ['Robot baseline / game']],
@@ -2159,7 +2161,7 @@ FS.deepText = () => {
       ['Why', 'A few lucky games shouldn\'t put anyone on the board, and an OVR built on very few games can swing a lot. Drivers without a rank still have a card: search finds them.']
     ],
     'Ranked': [
-      ['How it\'s worked out', 'Ranked OVR is your 1v1, 2v2 and 3v3 OVRs, a third each. It uses each mode\'s own value, before Other modes is added, so nothing counts twice.'],
+      ['How it\'s worked out', 'Ranked OVR is your 1v1, 2v2 and 3v3 OVRs, a third each. Each mode counts with the OVR shown for it.'],
       ['Few games and missing modes', 'A mode with few games counts less: it keeps games / (games + ' + O.MODE_PULL + ') of its distance from your missing-mode value, so ' + O.MODE_PULL + ' games count half. A mode you don\'t play counts as 75 plus ' + Math.round(100 * O.MISSING_KEEP) + '% of the way from 75 to your average in the modes you do play.'],
       ['Example', 'You are 90 in 1v1 and 2v2 and never play 3v3. Your 3v3 counts as 75 + ' + O.MISSING_KEEP + ' x (90 - 75) = ' + (75 + O.MISSING_KEEP * 15) + ', so Ranked OVR is (90 + 90 + ' + (75 + O.MISSING_KEEP * 15) + ') / 3 = ' + ((180 + 75 + O.MISSING_KEEP * 15) / 3).toFixed(1) + '. Playing every mode well ranks above skipping one.'],
       ['Why equal', 'They are three different games. None counts more than another.']
@@ -2177,7 +2179,7 @@ FS.deepText = () => {
     ],
     '1v1 / 2v2 / 3v3': [
       ['Which games', 'Each mode OVR is built from your recent games in that mode: the last ' + W['1v1'] + ' in 1v1 and the last ' + W['2v2'] + ' in 2v2 and 3v3, from any season. Newer games count more: a game\'s weight halves every ' + half + ' days.'],
-      ['The steps', 'It starts at 75, the average top driver. Active (scoring) and Inactive (defense) make the starting OVR. Then Results, Win strength (2v2 and 3v3), Age and Other modes add or take away. It stays between 40 and 99.'],
+      ['The steps', 'It starts at 75, the average top driver. Active (scoring) and Inactive (defense) make the starting OVR. Then Results, Win strength (2v2 and 3v3) and Age add or take away. It stays between 40 and 99.'],
       ['The scale', '10 points is one standard step between drivers. Roughly 1 in 6 drivers is 10 or more above average.'],
       ['Mode boards', 'A rank on a mode\'s board needs ' + O.MODE_MIN_GAMES + ' games in that mode.']
     ],
@@ -2219,7 +2221,7 @@ FS.deepText = () => {
       ['Why it doesn\'t count yet', 'FRSim only started recording passing on Dec 1, 2026. It is shown, but its weight in OVR is 0 for now. When it counts, it will gain weight as passing data builds up: ' + O.FEED_PULL + ' games count half.']
     ],
     'Average driver': [
-      ['How it works', 'Every mode OVR starts at 75: an average top driver. Each step after it (Active, Inactive, Results, Win strength, Age, Other modes) adds or takes away.'],
+      ['How it works', 'Every mode OVR starts at 75: an average top driver. Each step after it (Active, Inactive, Results, Win strength, Age) adds or takes away.'],
       ['The scale', 'All steps are on the same scale: 10 points is one standard step between drivers.']
     ],
     'Capped': [
@@ -2241,14 +2243,13 @@ FS.deepText = () => {
       ['Example', 'Your 3v3 games are on average 4 days older than typical: -' + 4 * O.AGE_PENALTY + '.'],
       ['Why', 'Players keep improving, and an opponent is rated at their level today. Beating them weeks ago says less about you now.']
     ],
-    'Other modes': [
-      ['How it\'s worked out', 'Your OVR in a mode is first worked out from that mode\'s games alone. Then it moves part of the way toward your level in all the modes you play: ' + Math.round(100 * B['1v1']) + '% of the gap in 1v1, ' + Math.round(100 * B['2v2']) + '% in 2v2 and 3v3. Your level counts this mode in full and your other modes more the more games you have in them.'],
-      ['Example', 'Your 2v2 games alone say 95, but your level across your modes is 90. The gap is 5, and ' + Math.round(100 * B['2v2']) + '% of 5 is ' + 5 * B['2v2'] + ', so your 2v2 OVR becomes ' + (95 - 5 * B['2v2']) + ' and Other modes shows -' + 5 * B['2v2'] + '.'],
-      ['Why', 'Good drivers tend to be good in every mode. Your other modes say something extra about you, most of all in team modes, where results also depend on teammates. It made the site better at picking real winners.'],
-      ['Overall doesn\'t use it', 'Ranked OVR and Overall use each mode\'s own value, from before this step. Otherwise the same games would count twice. So it moves the mode boards a little, but never your Overall.']
+    'In predictions': [
+      ['What it is', 'Your mode OVR comes only from that mode\'s games. When the site predicts a match, it moves that OVR part of the way toward your level in all the modes you play: ' + Math.round(100 * B['1v1']) + '% of the gap in 1v1, ' + Math.round(100 * B['2v2']) + '% in 2v2 and 3v3. Your level counts this mode in full and your other modes more the more games you have in them.'],
+      ['Example', 'Your 2v2 games alone say 95, but your level across your modes is 90. The gap is 5, and ' + Math.round(100 * B['2v2']) + '% of 5 is ' + 5 * B['2v2'] + ', so predictions use ' + (95 - 5 * B['2v2']) + ' for your 2v2. Your 2v2 OVR stays 95.'],
+      ['Why', 'Good drivers tend to be good in every mode, so your other modes say something extra about your next games, most of all in team modes. It made predictions better. It doesn\'t change any board, card or Overall.']
     ],
     'This mode alone': [
-      ['What it is', 'The mode OVR before Other modes: built only from this mode\'s own games.'],
+      ['What it is', 'Built only from this mode\'s own games. Since Dec 13 this is the mode OVR shown everywhere.'],
       ['Where it\'s used', 'Ranked OVR and Overall use this value, so your other modes are never counted twice.']
     ],
     'Confidence': [
@@ -2279,7 +2280,7 @@ FS.deepText = () => {
       ['What it is', 'Which seasons this mode\'s games come from. Your window (the last ' + W['1v1'] + ' / ' + W['2v2'] + ' games) can reach into earlier seasons.']
     ],
     'Starting OVR': [
-      ['What it is', 'Active and Inactive mixed (60/40), before Results, Win strength, Age and Other modes are added.'],
+      ['What it is', 'Active and Inactive mixed (60/40), before Results, Win strength and Age are added.'],
       ['Where it\'s used', 'The Results step uses it to work out how likely each side was to win each game.']
     ],
     'Scoring': [
@@ -2691,8 +2692,9 @@ FS.liveModel = (div, size) => {
   const ms = (div.matches || []).filter((m) => m.result && m.score).sort((a, b) => a.n - b.n);
   const key = div.id + ':' + size + ':' + ms.length + ':' + ms.map((m) => m.score.join('-')).join(',');
   if (FS.liveModelCache.has(key)) return FS.liveModelCache.get(key);
-  const W = FS.LIVE_W, k = 'm' + size + '_skill', baseMap = new Map();
-  const baseOf = (n) => { const l = n.toLowerCase(); if (!baseMap.has(l)) { const p = FS.find(n); baseMap.set(l, p ? (p[k] ?? p.overall ?? p.rankedOverall ?? null) : null); } return baseMap.get(l); };
+  const W = FS.LIVE_W, k = 'm' + size + '_', baseMap = new Map();
+  // fit on the Mode OVR leaned toward other modes (predSkill since model 48)
+  const baseOf = (n) => { const l = n.toLowerCase(); if (!baseMap.has(l)) { const p = FS.find(n); baseMap.set(l, p ? (p[k + 'predSkill'] ?? p[k + 'skill'] ?? p.overall ?? p.rankedOverall ?? null) : null); } return baseMap.get(l); };
   const known = (div.drivers || []).map((d) => baseOf(d.name)).filter((v) => v != null);
   const newBase = (known.length ? known.reduce((a, b) => a + b, 0) / known.length : 75) - W.newGap;
   const wb = W.base * FS.OVR_LOGIT[3] / (FS.OVR_LOGIT[size] || FS.OVR_LOGIT[3]);
@@ -3490,12 +3492,15 @@ FS.versus = (a, b) => {
 FS.PRED_W = { rating: 0.1, ovr: 0.9 };
 // Fitted on the saved OVR scale; times the display stretch, since the page's OVRs are stretched (FS.OVR_STRETCH)
 FS.OVR_LOGIT = { 1: 5.25 * FS.OVR_STRETCH, 2: 3.5 * FS.OVR_STRETCH, 3: 3.5 * FS.OVR_STRETCH };
+// The OVR predictions use: the Mode OVR leaned toward the driver's other modes (predSkill, model 48), which predicts a
+// mode's games better than the mode alone; the boards and cards show the mode alone
+FS.predOvr = (p, k) => p[k + 'predSkill'] ?? p[k + 'skill'] ?? p.overall ?? 75;
 FS.predictP = (dRating, dOvr, size) => 1 / (1 + Math.exp(-(FS.PRED_W.rating * dRating * Math.LN10 / 400 + FS.PRED_W.ovr * dOvr / FS.OVR_LOGIT[size])));
 /* One driver against one driver in a mode: same blend as the match predictor */
 FS.duel = (a, b, k) => {
   const ra = a[k + 'rating'], rb = b[k + 'rating']; if (ra == null || rb == null) return null;
   const dR = (ra - 8 * (a.inactivityPenalty || 0)) - (rb - 8 * (b.inactivityPenalty || 0));
-  return FS.predictP(dR, (a[k + 'skill'] ?? a.overall ?? 75) - (b[k + 'skill'] ?? b.overall ?? 75), Number(k[1]));
+  return FS.predictP(dR, FS.predOvr(a, k) - FS.predOvr(b, k), Number(k[1]));
 };
 
 dash.draw('compare', (el) => {
@@ -4195,7 +4200,7 @@ FS.lookup = (name, manual) => {
     pen = p.inactivityPenalty || 0;
     if (p[k + 'rating'] != null && p[k + 'games'] >= 5) { rating = p[k + 'rating']; src = FS.pmode + 'v' + FS.pmode + ' rating'; }
     else { rating = Math.max(p.m1_rating || 0, p.m2_rating || 0, p.m3_rating || 0); src = 'best rating in another mode'; }
-    skill = p[k + 'skill'] ?? p.overall ?? 75;
+    skill = FS.predOvr(p, k);
     strength = p[k + 'strength'];
   }
   if (manual) { rating = manual; src = 'your rating'; }
@@ -4235,7 +4240,7 @@ dash.draw('predict', (el) => {
   const dl = document.createElement('dl'); dl.className = 'fs-kv';
   const row = (a, b) => { const dt = document.createElement('dt'); dt.textContent = a; const dd = document.createElement('dd'); dd.textContent = b; dl.append(dt, dd); };
   const r1 = (v) => (Math.round(v * 10) / 10).toFixed(1);
-  row(one ? 'Mode OVR' : 'Average Mode OVR', 'Blue ' + r1(avg(A, 'skill')) + ', Red ' + r1(avg(B, 'skill')));
+  row(one ? 'Mode OVR, with other modes' : 'Average Mode OVR, with other modes', 'Blue ' + r1(avg(A, 'skill')) + ', Red ' + r1(avg(B, 'skill')));
   row(one ? 'Rating' : 'Average rating', 'Blue ' + FS.fmt(Math.round(avg(A, 'rating'))) + ', Red ' + FS.fmt(Math.round(avg(B, 'rating'))));
   const who = document.createElement('div'); who.className = 'fs-list';
   const plain = FS.pmode + 'v' + FS.pmode + ' rating';
