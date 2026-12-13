@@ -1,6 +1,6 @@
 ((window.FP_S = window.FP_S || {})['2'] = window.FP_S['2'] || {}).meta = {
-    "lightAt":  "2026-12-13T03:06:12.555Z",
-    "fullAt":  "2026-12-13T03:06:12.555Z",
+    "lightAt":  "2026-12-13T03:36:14.424Z",
+    "fullAt":  "2026-12-13T03:36:14.424Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -26,8 +26,8 @@
                        "losers":  [
                                       "1833mentor"
                                   ],
-                       "winOvr":  52.4,
-                       "loseOvr":  81.1,
+                       "winOvr":  52.3,
+                       "loseOvr":  81,
                        "chance":  0.004,
                        "score":  [
                                      560,
@@ -44,7 +44,7 @@
                                       "Marginofsafety"
                                   ],
                        "winOvr":  55,
-                       "loseOvr":  80.8,
+                       "loseOvr":  80.7,
                        "chance":  0.007,
                        "score":  [
                                      701,
@@ -63,8 +63,8 @@
                                       "Burgers"
                                   ],
                        "winOvr":  73.8,
-                       "loseOvr":  90,
-                       "chance":  0.01,
+                       "loseOvr":  90.1,
+                       "chance":  0.009,
                        "score":  [
                                      1448,
                                      1446
@@ -101,8 +101,8 @@
                                       "Tin"
                                   ],
                        "winOvr":  59.8,
-                       "loseOvr":  80.2,
-                       "chance":  0.02,
+                       "loseOvr":  80,
+                       "chance":  0.021,
                        "score":  [
                                      689,
                                      676
@@ -122,7 +122,7 @@
                                       "lucki"
                                   ],
                        "winOvr":  68.5,
-                       "loseOvr":  81.3,
+                       "loseOvr":  81.2,
                        "chance":  0.025,
                        "score":  [
                                      1501,
@@ -138,8 +138,8 @@
                        "losers":  [
                                       "dowookie"
                                   ],
-                       "winOvr":  68.2,
-                       "loseOvr":  86.3,
+                       "winOvr":  68.1,
+                       "loseOvr":  86.2,
                        "chance":  0.031,
                        "score":  [
                                      538,
@@ -158,8 +158,8 @@
                                       "mowochi"
                                   ],
                        "winOvr":  75.9,
-                       "loseOvr":  87.4,
-                       "chance":  0.036,
+                       "loseOvr":  87.3,
+                       "chance":  0.037,
                        "score":  [
                                      1260,
                                      1228
@@ -174,9 +174,9 @@
                        "losers":  [
                                       "Chromey1714"
                                   ],
-                       "winOvr":  74.1,
-                       "loseOvr":  90.4,
-                       "chance":  0.043,
+                       "winOvr":  74,
+                       "loseOvr":  90.2,
+                       "chance":  0.044,
                        "score":  [
                                      706,
                                      603
@@ -192,8 +192,8 @@
                                       "Mathew1899"
                                   ],
                        "winOvr":  63.9,
-                       "loseOvr":  80.1,
-                       "chance":  0.044,
+                       "loseOvr":  80,
+                       "chance":  0.045,
                        "score":  [
                                      909,
                                      714
