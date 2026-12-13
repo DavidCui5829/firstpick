@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-13T18:14:54.423Z",
-    "fullAt":  "2026-12-13T18:14:54.423Z",
+    "lightAt":  "2026-12-13T18:45:22.753Z",
+    "fullAt":  "2026-12-13T18:45:22.753Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -27,8 +27,8 @@
                                       "1833mentor"
                                   ],
                        "winOvr":  52.3,
-                       "loseOvr":  81.2,
-                       "chance":  0.004,
+                       "loseOvr":  80.6,
+                       "chance":  0.005,
                        "score":  [
                                      560,
                                      532
@@ -46,7 +46,7 @@
                                       "mowochi"
                                   ],
                        "winOvr":  70.6,
-                       "loseOvr":  88.3,
+                       "loseOvr":  88.4,
                        "chance":  0.006,
                        "score":  [
                                      1365,
@@ -102,7 +102,7 @@
                                       "Firebolt13",
                                       "BossCamp"
                                   ],
-                       "winOvr":  69.8,
+                       "winOvr":  69.9,
                        "loseOvr":  85.6,
                        "chance":  0.011,
                        "score":  [
@@ -139,11 +139,32 @@
                                       "eback09005"
                                   ],
                        "winOvr":  74.9,
-                       "loseOvr":  88.3,
+                       "loseOvr":  88.4,
                        "chance":  0.021,
                        "score":  [
                                      1429,
                                      1193
+                                 ]
+                   },
+                   {
+                       "at":  1796761654882,
+                       "mode":  "3v3",
+                       "winners":  [
+                                       "wes2523",
+                                       "IDK",
+                                       "Boogy23"
+                                   ],
+                       "losers":  [
+                                      "Kaiju_Jones",
+                                      "Connor1",
+                                      "lucki"
+                                  ],
+                       "winOvr":  68.5,
+                       "loseOvr":  81.4,
+                       "chance":  0.025,
+                       "score":  [
+                                     1501,
+                                     1464
                                  ]
                    },
                    {
@@ -164,27 +185,6 @@
                                  ]
                    },
                    {
-                       "at":  1796761654882,
-                       "mode":  "3v3",
-                       "winners":  [
-                                       "wes2523",
-                                       "IDK",
-                                       "Boogy23"
-                                   ],
-                       "losers":  [
-                                      "Kaiju_Jones",
-                                      "Connor1",
-                                      "lucki"
-                                  ],
-                       "winOvr":  68.5,
-                       "loseOvr":  81.2,
-                       "chance":  0.026,
-                       "score":  [
-                                     1501,
-                                     1464
-                                 ]
-                   },
-                   {
                        "at":  1796590920008,
                        "mode":  "2v2",
                        "winners":  [
@@ -196,8 +196,8 @@
                                       "mowochi"
                                   ],
                        "winOvr":  75.9,
-                       "loseOvr":  88.3,
-                       "chance":  0.028,
+                       "loseOvr":  88.4,
+                       "chance":  0.027,
                        "score":  [
                                      1260,
                                      1228
