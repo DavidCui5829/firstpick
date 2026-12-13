@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-13T15:33:24.758Z",
-    "fullAt":  "2026-12-13T15:33:24.758Z",
+    "lightAt":  "2026-12-13T16:03:31.042Z",
+    "fullAt":  "2026-12-13T16:03:31.042Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -63,8 +63,8 @@
                                       "Marginofsafety"
                                   ],
                        "winOvr":  55,
-                       "loseOvr":  81,
-                       "chance":  0.007,
+                       "loseOvr":  80.5,
+                       "chance":  0.008,
                        "score":  [
                                      701,
                                      678
@@ -147,6 +147,23 @@
                                  ]
                    },
                    {
+                       "at":  1796921741628,
+                       "mode":  "1v1",
+                       "winners":  [
+                                       "Starhawk713"
+                                   ],
+                       "losers":  [
+                                      "dowookie"
+                                  ],
+                       "winOvr":  68,
+                       "loseOvr":  87.1,
+                       "chance":  0.026,
+                       "score":  [
+                                     538,
+                                     445
+                                 ]
+                   },
+                   {
                        "at":  1796761654882,
                        "mode":  "3v3",
                        "winners":  [
@@ -159,29 +176,12 @@
                                       "Connor1",
                                       "lucki"
                                   ],
-                       "winOvr":  68.6,
+                       "winOvr":  68.5,
                        "loseOvr":  81.2,
                        "chance":  0.026,
                        "score":  [
                                      1501,
                                      1464
-                                 ]
-                   },
-                   {
-                       "at":  1796921741628,
-                       "mode":  "1v1",
-                       "winners":  [
-                                       "Starhawk713"
-                                   ],
-                       "losers":  [
-                                      "dowookie"
-                                  ],
-                       "winOvr":  68,
-                       "loseOvr":  86.8,
-                       "chance":  0.027,
-                       "score":  [
-                                     538,
-                                     445
                                  ]
                    },
                    {
