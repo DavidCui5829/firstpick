@@ -54,7 +54,9 @@ const notRanked = (p) => p.overallRank ? null : p.careerGames < MIN_GAMES ? p.ca
 const modes = (p, detail) => Object.fromEntries(MK.map(([m, k]) => [m, p[k + 'skill'] == null ? null : {
   ovr: st(p[k + 'skill']), rank: p[k + 'rank'] ?? null, games: p[k + 'resultGames'] ?? 0,
   ...(detail ? { scoring: st(p[k + 'pointsScore']), defense: st(p[k + 'defenseScore']), winStrength: st(p[k + 'winOvr']),
-    results: gap(p[k + 'resultAdjustment']), age: gap(p[k + 'ageAdjustment']), otherModes: gap(p[k + 'borrowAdjustment']) } : {})
+    results: gap(p[k + 'resultAdjustment']), age: gap(p[k + 'ageAdjustment']),
+    // model 48: ovr is the mode alone; predictions use predictionOvr, which otherModes moves toward the driver's other modes
+    otherModes: gap(p[k + 'borrowAdjustment']), predictionOvr: st(p[k + 'predSkill'] ?? p[k + 'skill']) } : {})
 }]));
 const tour = (t) => t && t.ovr != null ? { ovr: st(t.ovr), rank: t.tournamentRank ?? null, points: st(t.ovrPoints), wins: st(t.ovrWins),
   recentGames: Math.round(10 * tWeight(t)) / 10, events: t.events ?? null, titles: t.titles ?? null } : null;
