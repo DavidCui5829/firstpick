@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-13T18:45:22.753Z",
-    "fullAt":  "2026-12-13T18:45:22.753Z",
+    "lightAt":  "2026-12-13T19:15:24.044Z",
+    "fullAt":  "2026-12-13T19:15:24.044Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -111,23 +111,6 @@
                                  ]
                    },
                    {
-                       "at":  1796999216621,
-                       "mode":  "1v1",
-                       "winners":  [
-                                       "7407mogsall"
-                                   ],
-                       "losers":  [
-                                      "Tin"
-                                  ],
-                       "winOvr":  59.8,
-                       "loseOvr":  80.1,
-                       "chance":  0.02,
-                       "score":  [
-                                     689,
-                                     676
-                                 ]
-                   },
-                   {
                        "at":  1797151803733,
                        "mode":  "2v2",
                        "winners":  [
@@ -147,6 +130,23 @@
                                  ]
                    },
                    {
+                       "at":  1796999216621,
+                       "mode":  "1v1",
+                       "winners":  [
+                                       "7407mogsall"
+                                   ],
+                       "losers":  [
+                                      "Tin"
+                                  ],
+                       "winOvr":  59.8,
+                       "loseOvr":  80,
+                       "chance":  0.021,
+                       "score":  [
+                                     689,
+                                     676
+                                 ]
+                   },
+                   {
                        "at":  1796761654882,
                        "mode":  "3v3",
                        "winners":  [
@@ -160,28 +160,11 @@
                                       "lucki"
                                   ],
                        "winOvr":  68.5,
-                       "loseOvr":  81.4,
-                       "chance":  0.025,
+                       "loseOvr":  81.3,
+                       "chance":  0.026,
                        "score":  [
                                      1501,
                                      1464
-                                 ]
-                   },
-                   {
-                       "at":  1796921741628,
-                       "mode":  "1v1",
-                       "winners":  [
-                                       "Starhawk713"
-                                   ],
-                       "losers":  [
-                                      "dowookie"
-                                  ],
-                       "winOvr":  68,
-                       "loseOvr":  87.1,
-                       "chance":  0.026,
-                       "score":  [
-                                     538,
-                                     445
                                  ]
                    },
                    {
@@ -201,6 +184,23 @@
                        "score":  [
                                      1260,
                                      1228
+                                 ]
+                   },
+                   {
+                       "at":  1796921741628,
+                       "mode":  "1v1",
+                       "winners":  [
+                                       "Starhawk713"
+                                   ],
+                       "losers":  [
+                                      "dowookie"
+                                  ],
+                       "winOvr":  68,
+                       "loseOvr":  86.7,
+                       "chance":  0.028,
+                       "score":  [
+                                     538,
+                                     445
                                  ]
                    }
                ],
