@@ -1,6 +1,6 @@
 ((window.FP_S = window.FP_S || {})['2'] = window.FP_S['2'] || {}).meta = {
-    "lightAt":  "2026-12-13T23:16:20.889Z",
-    "fullAt":  "2026-12-13T23:16:20.889Z",
+    "lightAt":  "2026-12-13T23:46:22.373Z",
+    "fullAt":  "2026-12-13T23:46:22.373Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -18,7 +18,7 @@
                  ],
     "upsets":  [
                    {
-                       "at":  1796916135172,
+                       "at":  1796916135164,
                        "mode":  "1v1",
                        "winners":  [
                                        "verpoopenmax"
@@ -82,7 +82,7 @@
                                       "Burgers"
                                   ],
                        "winOvr":  73.7,
-                       "loseOvr":  90.1,
+                       "loseOvr":  90.2,
                        "chance":  0.009,
                        "score":  [
                                      1448,
@@ -181,22 +181,20 @@
                                  ]
                    },
                    {
-                       "at":  1797187518543,
-                       "mode":  "2v2",
+                       "at":  1797127579827,
+                       "mode":  "1v1",
                        "winners":  [
-                                       "Vinny1261",
-                                       "Somebody_1261"
+                                       "Scrax4188"
                                    ],
                        "losers":  [
-                                      "mowochi",
-                                      "eback09005"
+                                      "evermore"
                                   ],
-                       "winOvr":  78.8,
-                       "loseOvr":  88.7,
-                       "chance":  0.056,
+                       "winOvr":  64.9,
+                       "loseOvr":  80,
+                       "chance":  0.053,
                        "score":  [
-                                     1370,
-                                     1350
+                                     779,
+                                     763
                                  ]
                    }
                ],
