@@ -52,7 +52,7 @@
   // above 95 double (ELITE_DEF, model 34) is off. On 10 held-out days Chromey1714 won 146 of 191 1v1 games against 171.7
   // expected with it (142.8 without it); it gave Chromey about 9 points of 1v1 OVR. 1v1 error 0.5146 -> 0.5136, team
   // modes about the same.
-  const VERSION = 47;
+  const VERSION = 48;
   const MODES = [['1v1', 'm1_'], ['2v2', 'm2_'], ['3v3', 'm3_']];
   const rankedModeWeights = { '1v1': 1 / 3, '2v2': 1 / 3, '3v3': 1 / 3 };
   // Ranked share of Overall; tournaments get the rest. 0.70 until model 26, 1 (no tournaments) in models 26-36, 0.70 again
@@ -171,6 +171,22 @@
   // Display only (Dec 8): the site and its API show every OVR as 75 + (OVR - 75) x DISPLAY_STRETCH; saved scores stay as
   // computed. Read by the page (FS.OVR_STRETCH) and build/api.js, so both show the same numbers.
   const DISPLAY_STRETCH = 1.15;
+  /* Top of the display scale (Dec 13, the owner: why does someone have 99+ in 2v2): the straight stretch has no ceiling, so a
+     saved 96.3 showed as 99.5 and 96.7 would show 100+. Above DISPLAY_KNEE the shown value bends smoothly toward
+     DISPLAY_CEIL and never reaches it (same slope at the knee, so nothing jumps). It only changes how numbers read: the
+     order of every board is the same, and the predictors read the straight-stretched value (displayLinear). */
+  const DISPLAY_KNEE = 95, DISPLAY_CEIL = 99.9;
+  const displayOvr = (v) => {
+    if (!Number.isFinite(v)) return v;
+    const lin = 75 + (v - 75) * DISPLAY_STRETCH, room = DISPLAY_CEIL - DISPLAY_KNEE;
+    return lin <= DISPLAY_KNEE ? lin : DISPLAY_KNEE + room * (1 - Math.exp(-(lin - DISPLAY_KNEE) / room));
+  };
+  // A shown value back on the straight-stretched scale (what the predictors' OVR_LOGIT is fit for)
+  const displayLinear = (d) => {
+    if (!Number.isFinite(d) || d <= DISPLAY_KNEE) return d;
+    const room = DISPLAY_CEIL - DISPLAY_KNEE;
+    return DISPLAY_KNEE - room * Math.log(Math.max(1e-6, 1 - (d - DISPLAY_KNEE) / room));
+  };
   // How hard the win-strength fit pulls a driver toward average (as a prior on the logit scale), so few games stay modest
   const WIN_PRIOR = 1;
   // How sharply the expected result of a game follows the gap between the lineups (1: as the scoring fit predicts). Above 1
@@ -782,14 +798,17 @@
       }
       p.rankedOverall = rankedOverall(p);
       p.scoringOverall = scoringOverall(p);
-      // Each mode leans toward the driver's level in the modes they play (BORROW, playedLevel); ownSkill keeps the mode's
-      // own OVR, borrowAdjustment the change
+      /* Model 48 (Dec 13, the owner, after BossCamp asked why his 1v1 pulls his 3v3 down): the Mode OVR (skill) is the
+         mode's own value, so a mode board and card show that mode alone. Leaning each mode toward the driver's level in
+         the modes they play (BORROW, playedLevel) predicts that mode's games better (model 32: team-mode holdout error
+         0.4900 -> 0.4783), so that value is kept as predSkill and the match predictors read it; borrowAdjustment is the
+         difference. ownSkill stays, equal to skill. */
       for (const [, k] of MODES) p[k + 'ownSkill'] = p[k + 'skill'];
       for (const [mode, k] of MODES) {
         const own = p[k + 'ownSkill'];
         const toward = playedLevel(p, k);
         p[k + 'borrowAdjustment'] = own == null || toward == null ? null : round(BORROW[mode] * (toward - own));
-        if (own != null && toward != null) p[k + 'skill'] = round(bounded(own + BORROW[mode] * (toward - own)));
+        p[k + 'predSkill'] = own == null ? null : toward == null ? own : round(bounded(own + BORROW[mode] * (toward - own)));
       }
     }
     // Drivers from earlier seasons (carriedDrivers) and players found in the games (discoveredDrivers): last played is their
@@ -980,7 +999,7 @@
       if (!g || !(g.at >= from && g.at <= asOf) || (g.y !== 0 && g.y !== 1) || !Array.isArray(g.A) || !Array.isArray(g.B)) continue;
       const k = 'm' + String(g.mode)[0] + '_', size = Number(String(g.mode)[0]);
       if (!UPSET_LOGIT[size] || g.A.length !== size || g.B.length !== size) continue;
-      const side = (names) => { const v = names.map((x) => ovr.get(key(x))?.[k + 'skill']); return v.every((x) => Number.isFinite(x)) ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+      const side = (names) => { const v = names.map((x) => { const o = ovr.get(key(x)); return o ? o[k + 'predSkill'] ?? o[k + 'skill'] : undefined; }); return v.every((x) => Number.isFinite(x)) ? v.reduce((a, b) => a + b, 0) / v.length : null; };
       const a = side(g.A), b = side(g.B); if (a == null || b == null) continue;
       const [win, lose, w, l] = g.y === 1 ? [g.A, g.B, a, b] : [g.B, g.A, b, a];
       const chance = 1 / (1 + Math.exp((l - w) / UPSET_LOGIT[size]));
@@ -1087,7 +1106,7 @@
   const api = { VERSION, MODES, rankedModeWeights, MISSING_KEEP, MODE_PULL, BORROW, LOW_TARGET, AGE_PENALTY, AGE_CAP, ageAdjustment, rankedWeight, TOURNAMENT_PRIOR, TOURNAMENT_PULL, tournamentShare, RANKED_HALF_LIFE, TOURNAMENT_HALF_LIFE, TOURNAMENT_RECENT, RANKED_WINDOW,
     PART_PULL, FEED_PULL, RESULT_PULL, CLIP, MODE_MIN_GAMES, modeGames, OVERALL_MIN_GAMES, TOURNAMENT_MIN_GAMES, scoredGames, recentWindows, scoringOverall,
     actionShares, inactiveSplit, actionWeights, observed, validScore, completeGame, archiveGame, feedGame, fillScore, attachFeedStats, likelyRanked, REMATCH_MINUTES, robotId, scoreRows, scoringModel,
-    feedingModel, rateMode, applyRanked, carriedDrivers, discoveredDrivers, DISCOVER_GAMES, gamesInHand, peopleFromGames, handRecords, weeklyUpsets, UPSET_LOGIT, dropStaleRenames, aliasMap, WIN_WEIGHT, TOURNAMENT_WIN_WEIGHT, TOURNAMENT_OWN_SPLIT, DISPLAY_STRETCH, winStrength, EXPECT_SHARP, sharpen, XDEF_RHO, XDEF_PULL, ELITE_DEF, eliteInactive,
+    feedingModel, rateMode, applyRanked, carriedDrivers, discoveredDrivers, DISCOVER_GAMES, gamesInHand, peopleFromGames, handRecords, weeklyUpsets, UPSET_LOGIT, displayOvr, displayLinear, DISPLAY_KNEE, DISPLAY_CEIL, dropStaleRenames, aliasMap, WIN_WEIGHT, TOURNAMENT_WIN_WEIGHT, TOURNAMENT_OWN_SPLIT, DISPLAY_STRETCH, winStrength, EXPECT_SHARP, sharpen, XDEF_RHO, XDEF_PULL, ELITE_DEF, eliteInactive,
     rankPositions, rankedOverall, modeCounts, playedLevel, overall, tournamentBlend, archivedScale, weighted, round, recency };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else globalThis.FP_OVR = api;
