@@ -316,9 +316,10 @@ test('model 32: each mode OVR leans toward the driver\'s level in the modes they
   for (const [mode, k] of OVR.MODES) {
     if (ace[k + 'ownSkill'] == null) continue;
     assert.equal(ace[k + 'borrowAdjustment'], OVR.round(OVR.BORROW[mode] * (OVR.playedLevel(ace, k) - ace[k + 'ownSkill'])));
-    assert.ok(Math.abs(ace[k + 'skill'] - (ace[k + 'ownSkill'] + ace[k + 'borrowAdjustment'])) < 0.11);
+    assert.ok(Math.abs(ace[k + 'predSkill'] - (ace[k + 'ownSkill'] + ace[k + 'borrowAdjustment'])) < 0.11);
+    assert.equal(ace[k + 'skill'], ace[k + 'ownSkill']);   // model 48: the Mode OVR is the mode's own value
   }
-  assert.ok(ace.m1_skill < ace.m1_ownSkill && ace.m2_skill > ace.m2_ownSkill);
+  assert.ok(ace.m1_predSkill < ace.m1_ownSkill && ace.m2_predSkill > ace.m2_ownSkill);
   // Ranked OVR is the same whether read from the stored player (borrowed skills) or rebuilt: it uses ownSkill
   assert.equal(OVR.rankedOverall(ace), ace.rankedOverall);
   // A second run on the same objects gives the same values (no stale own OVR)

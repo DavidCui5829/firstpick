@@ -52,7 +52,7 @@
   // above 95 double (ELITE_DEF, model 34) is off. On 10 held-out days Chromey1714 won 146 of 191 1v1 games against 171.7
   // expected with it (142.8 without it); it gave Chromey about 9 points of 1v1 OVR. 1v1 error 0.5146 -> 0.5136, team
   // modes about the same.
-  const VERSION = 47;
+  const VERSION = 48;
   const MODES = [['1v1', 'm1_'], ['2v2', 'm2_'], ['3v3', 'm3_']];
   const rankedModeWeights = { '1v1': 1 / 3, '2v2': 1 / 3, '3v3': 1 / 3 };
   // Ranked share of Overall; tournaments get the rest. 0.70 until model 26, 1 (no tournaments) in models 26-36, 0.70 again
@@ -782,14 +782,17 @@
       }
       p.rankedOverall = rankedOverall(p);
       p.scoringOverall = scoringOverall(p);
-      // Each mode leans toward the driver's level in the modes they play (BORROW, playedLevel); ownSkill keeps the mode's
-      // own OVR, borrowAdjustment the change
+      /* Model 48 (Dec 13, the owner, after BossCamp asked why his 1v1 pulls his 3v3 down): the Mode OVR (skill) is the
+         mode's own value, so a mode board and card show that mode alone. Leaning each mode toward the driver's level in
+         the modes they play (BORROW, playedLevel) predicts that mode's games better (model 32: team-mode holdout error
+         0.4900 -> 0.4783), so that value is kept as predSkill and the match predictors read it; borrowAdjustment is the
+         difference. ownSkill stays, equal to skill. */
       for (const [, k] of MODES) p[k + 'ownSkill'] = p[k + 'skill'];
       for (const [mode, k] of MODES) {
         const own = p[k + 'ownSkill'];
         const toward = playedLevel(p, k);
         p[k + 'borrowAdjustment'] = own == null || toward == null ? null : round(BORROW[mode] * (toward - own));
-        if (own != null && toward != null) p[k + 'skill'] = round(bounded(own + BORROW[mode] * (toward - own)));
+        p[k + 'predSkill'] = own == null ? null : toward == null ? own : round(bounded(own + BORROW[mode] * (toward - own)));
       }
     }
     // Drivers from earlier seasons (carriedDrivers) and players found in the games (discoveredDrivers): last played is their
@@ -980,7 +983,7 @@
       if (!g || !(g.at >= from && g.at <= asOf) || (g.y !== 0 && g.y !== 1) || !Array.isArray(g.A) || !Array.isArray(g.B)) continue;
       const k = 'm' + String(g.mode)[0] + '_', size = Number(String(g.mode)[0]);
       if (!UPSET_LOGIT[size] || g.A.length !== size || g.B.length !== size) continue;
-      const side = (names) => { const v = names.map((x) => ovr.get(key(x))?.[k + 'skill']); return v.every((x) => Number.isFinite(x)) ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+      const side = (names) => { const v = names.map((x) => { const o = ovr.get(key(x)); return o ? o[k + 'predSkill'] ?? o[k + 'skill'] : undefined; }); return v.every((x) => Number.isFinite(x)) ? v.reduce((a, b) => a + b, 0) / v.length : null; };
       const a = side(g.A), b = side(g.B); if (a == null || b == null) continue;
       const [win, lose, w, l] = g.y === 1 ? [g.A, g.B, a, b] : [g.B, g.A, b, a];
       const chance = 1 / (1 + Math.exp((l - w) / UPSET_LOGIT[size]));
