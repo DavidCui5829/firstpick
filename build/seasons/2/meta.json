@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-14T13:16:39.609Z",
-    "fullAt":  "2026-12-14T13:16:39.609Z",
+    "lightAt":  "2026-12-14T14:36:17.252Z",
+    "fullAt":  "2026-12-14T14:36:17.252Z",
     "lightEveryMinutes":  180,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -18,7 +18,7 @@
                  ],
     "upsets":  [
                    {
-                       "at":  1796916135172,
+                       "at":  1796916135164,
                        "mode":  "1v1",
                        "winners":  [
                                        "verpoopenmax"
@@ -35,18 +35,18 @@
                                  ]
                    },
                    {
-                       "at":  1797149105348,
+                       "at":  1797149105359,
                        "mode":  "2v2",
                        "winners":  [
                                        "Avi",
                                        "connor2412"
                                    ],
                        "losers":  [
-                                      "eback09005",
-                                      "mowochi"
+                                      "mowochi",
+                                      "eback09005"
                                   ],
-                       "winOvr":  73.6,
-                       "loseOvr":  91.6,
+                       "winOvr":  73.5,
+                       "loseOvr":  91.4,
                        "chance":  0.006,
                        "score":  [
                                      1365,
@@ -65,7 +65,7 @@
                                       "eback09005"
                                   ],
                        "winOvr":  76.4,
-                       "loseOvr":  91.6,
+                       "loseOvr":  91.4,
                        "chance":  0.013,
                        "score":  [
                                      1447,
@@ -90,25 +90,6 @@
                                  ]
                    },
                    {
-                       "at":  1797151803728,
-                       "mode":  "2v2",
-                       "winners":  [
-                                       "jake",
-                                       "rickety"
-                                   ],
-                       "losers":  [
-                                      "mowochi",
-                                      "eback09005"
-                                  ],
-                       "winOvr":  78,
-                       "loseOvr":  91.6,
-                       "chance":  0.02,
-                       "score":  [
-                                     1429,
-                                     1193
-                                 ]
-                   },
-                   {
                        "at":  1796866357207,
                        "mode":  "2v2",
                        "winners":  [
@@ -128,6 +109,25 @@
                                  ]
                    },
                    {
+                       "at":  1797151803728,
+                       "mode":  "2v2",
+                       "winners":  [
+                                       "jake",
+                                       "rickety"
+                                   ],
+                       "losers":  [
+                                      "mowochi",
+                                      "eback09005"
+                                  ],
+                       "winOvr":  78,
+                       "loseOvr":  91.4,
+                       "chance":  0.021,
+                       "score":  [
+                                     1429,
+                                     1193
+                                 ]
+                   },
+                   {
                        "at":  1797218240076,
                        "mode":  "2v2",
                        "winners":  [
@@ -139,7 +139,7 @@
                                       "NV_"
                                   ],
                        "winOvr":  74.4,
-                       "loseOvr":  87.8,
+                       "loseOvr":  87.7,
                        "chance":  0.022,
                        "score":  [
                                      982,
@@ -147,7 +147,7 @@
                                  ]
                    },
                    {
-                       "at":  1796999216629,
+                       "at":  1796999216621,
                        "mode":  "1v1",
                        "winners":  [
                                        "7407mogsall"
@@ -194,8 +194,8 @@
                                       "Catzufatzu"
                                   ],
                        "winOvr":  65.8,
-                       "loseOvr":  84.4,
-                       "chance":  0.028,
+                       "loseOvr":  84.3,
+                       "chance":  0.029,
                        "score":  [
                                      871,
                                      814
