@@ -2306,5 +2306,14 @@
 {"id":"693a44ea151ca974","at":1797239648345,"m":"1v1","r":"win","s":[928,743],"a":["shu687"],"b":["Charalambis"],"ra":[254],"rb":[254],"mvp":"shu687"},
 {"id":"f94435baf65a9e8d","at":1797239789996,"m":"1v1","r":"win","s":[761,662],"a":["dragonfire"],"b":["AnthonyPPH"],"ra":[125],"rb":[125],"mvp":"dragonfire"},
 {"id":"c27f2b474dcf566b","at":1797239996803,"m":"1v1","r":"loss","s":[742,747],"a":["shu687"],"b":["Charalambis"],"ra":[581],"rb":[1114],"mvp":null},
-{"id":"b2bf998364a19aed","at":1797240274575,"m":"1v1","r":"win","s":[919,861],"a":["dragonfire"],"b":["Esarsjr1922"],"ra":[2046],"rb":[2046],"mvp":"dragonfire"}
+{"id":"b2bf998364a19aed","at":1797240274575,"m":"1v1","r":"win","s":[919,861],"a":["dragonfire"],"b":["Esarsjr1922"],"ra":[2046],"rb":[2046],"mvp":"dragonfire"},
+{"id":"1fa020dbfe3aa9ff","at":1797241391441,"m":"1v1","r":"win","s":[825,808],"a":["dragonfire"],"b":["utku6838"],"ra":[7558],"rb":[7558],"mvp":"dragonfire"},
+{"id":"746642aaadc140b2","at":1797241722316,"m":"1v1","r":"win","s":[913,769],"a":["dragonfire"],"b":["utku6838"],"ra":[2046],"rb":[2046],"mvp":"dragonfire"},
+{"id":"ea50d0c8a1496993","at":1797241948397,"m":"1v1","r":"win","s":[709,588],"a":["Crc841"],"b":["utku6838"],"ra":[1323],"rb":[2056],"mvp":"Crc841"},
+{"id":"b34395f4a2fdfbe9","at":1797242160637,"m":"1v1","r":"win","s":[785,755],"a":["dragonfire"],"b":["Crc841"],"ra":[1323],"rb":[1323],"mvp":"dragonfire"},
+{"id":"05db0b0a19d63b6f","at":1797242254453,"m":"1v1","r":"win","s":[772,751],"a":["PelegAdler"],"b":["utku6838"],"ra":[7558],"rb":[498],"mvp":"PelegAdler"},
+{"id":"e74d9dc769e8d040","at":1797242450870,"m":"1v1","r":"win","s":[709,590],"a":["Crc841"],"b":["kdcw"],"ra":[125],"rb":[6329],"mvp":"Crc841"},
+{"id":"0f77d3ae0ef33354","at":1797242462944,"m":"1v1","r":"win","s":[1067,810],"a":["dragonfire"],"b":["PelegAdler"],"ra":[254],"rb":[254],"mvp":"dragonfire"},
+{"id":"dd9ac1227d0ff731","at":1797242716363,"m":"1v1","r":"win","s":[761,529],"a":["dragonfire"],"b":["kdcw"],"ra":[2056],"rb":[2056],"mvp":"dragonfire"},
+{"id":"2493024dfff53f79","at":1797242733997,"m":"1v1","r":"win","s":[829,549],"a":["Crc841"],"b":["PelegAdler"],"ra":[4414],"rb":[4414],"mvp":"Crc841"}
 ]
