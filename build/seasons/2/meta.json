@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-14T00:07:15.006Z",
-    "fullAt":  "2026-12-14T00:07:15.006Z",
+    "lightAt":  "2026-12-14T00:37:13.791Z",
+    "fullAt":  "2026-12-14T00:37:13.791Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -26,8 +26,8 @@
                        "losers":  [
                                       "1833mentor"
                                   ],
-                       "winOvr":  52.1,
-                       "loseOvr":  81.3,
+                       "winOvr":  52.2,
+                       "loseOvr":  81.7,
                        "chance":  0.004,
                        "score":  [
                                      560,
@@ -62,29 +62,12 @@
                        "losers":  [
                                       "Marginofsafety"
                                   ],
-                       "winOvr":  54.9,
+                       "winOvr":  55,
                        "loseOvr":  80.4,
                        "chance":  0.008,
                        "score":  [
                                      701,
                                      678
-                                 ]
-                   },
-                   {
-                       "at":  1796999216621,
-                       "mode":  "1v1",
-                       "winners":  [
-                                       "7407mogsall"
-                                   ],
-                       "losers":  [
-                                      "Tin"
-                                  ],
-                       "winOvr":  59.7,
-                       "loseOvr":  80.6,
-                       "chance":  0.018,
-                       "score":  [
-                                     689,
-                                     676
                                  ]
                    },
                    {
@@ -107,6 +90,23 @@
                                  ]
                    },
                    {
+                       "at":  1796999216621,
+                       "mode":  "1v1",
+                       "winners":  [
+                                       "7407mogsall"
+                                   ],
+                       "losers":  [
+                                      "Tin"
+                                  ],
+                       "winOvr":  59.8,
+                       "loseOvr":  80.6,
+                       "chance":  0.019,
+                       "score":  [
+                                     689,
+                                     676
+                                 ]
+                   },
+                   {
                        "at":  1796761654882,
                        "mode":  "3v3",
                        "winners":  [
@@ -119,16 +119,16 @@
                                       "Connor1",
                                       "lucki"
                                   ],
-                       "winOvr":  68.4,
-                       "loseOvr":  81.6,
-                       "chance":  0.022,
+                       "winOvr":  68.6,
+                       "loseOvr":  81.7,
+                       "chance":  0.023,
                        "score":  [
                                      1501,
                                      1464
                                  ]
                    },
                    {
-                       "at":  1796921741635,
+                       "at":  1796921741628,
                        "mode":  "1v1",
                        "winners":  [
                                        "Starhawk713"
@@ -136,8 +136,8 @@
                        "losers":  [
                                       "dowookie"
                                   ],
-                       "winOvr":  67.8,
-                       "loseOvr":  86.9,
+                       "winOvr":  67.9,
+                       "loseOvr":  87,
                        "chance":  0.026,
                        "score":  [
                                      538,
@@ -154,30 +154,11 @@
                                       "Chromey1714"
                                   ],
                        "winOvr":  73.9,
-                       "loseOvr":  90,
-                       "chance":  0.045,
+                       "loseOvr":  90.1,
+                       "chance":  0.044,
                        "score":  [
                                      706,
                                      603
-                                 ]
-                   },
-                   {
-                       "at":  1797188741779,
-                       "mode":  "2v2",
-                       "winners":  [
-                                       "Vinny1261",
-                                       "Somebody_1261"
-                                   ],
-                       "losers":  [
-                                      "mowochi",
-                                      "eback09005"
-                                  ],
-                       "winOvr":  78.8,
-                       "loseOvr":  88.8,
-                       "chance":  0.054,
-                       "score":  [
-                                     1304,
-                                     1264
                                  ]
                    },
                    {
@@ -189,12 +170,29 @@
                        "losers":  [
                                       "evermore"
                                   ],
-                       "winOvr":  65,
+                       "winOvr":  64.9,
                        "loseOvr":  80,
-                       "chance":  0.054,
+                       "chance":  0.053,
                        "score":  [
                                      779,
                                      763
+                                 ]
+                   },
+                   {
+                       "at":  1796948142878,
+                       "mode":  "1v1",
+                       "winners":  [
+                                       "Chipotle"
+                                   ],
+                       "losers":  [
+                                      "Cube422"
+                                  ],
+                       "winOvr":  68.7,
+                       "loseOvr":  83.6,
+                       "chance":  0.055,
+                       "score":  [
+                                     815,
+                                     804
                                  ]
                    }
                ],
