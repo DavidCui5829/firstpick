@@ -57,6 +57,9 @@ const rowFor = (name) => {
   return D.get(k);
 };
 const better = (cur, v, extra) => (cur == null || v > cur.v ? { v, ...extra } : cur);
+// Feeder robots (model 49, 7415b): their drivers score 0 and teammates score the fed points, so a side with one has no
+// carry share (it would credit the teammate with the whole team)
+const feeders = O.supportRobots ? O.supportRobots(games) : new Set();
 for (const g of games) {
   const total = g.score[0] + g.score[1], date = day(g.at), size = Number(g.mode[0]);
   const pts = new Map((g.playerPoints || []).map(([n, v]) => [String(n).toLowerCase(), v]));
@@ -66,7 +69,8 @@ for (const g of games) {
   for (const [side, own, opp, y] of [[g.A, g.score[0], g.score[1], g.y], [g.B, g.score[1], g.score[0], 1 - g.y]]) {
     // The team's points from its drivers' own points, when all are known (for the carry share)
     const sidePts = side.map((n) => pts.get(String(n).toLowerCase()));
-    const teamPts = sidePts.every((v) => Number.isFinite(v)) ? sidePts.reduce((a, b) => a + b, 0) : null;
+    const fedSide = side.some((n) => feeders.has(String(rob.get(String(n).toLowerCase()))));
+    const teamPts = !fedSide && sidePts.every((v) => Number.isFinite(v)) ? sidePts.reduce((a, b) => a + b, 0) : null;
     for (const n of side) {
       const r = rowFor(n); if (!r) continue;
       const k = String(n).toLowerCase(), res = y === 1 ? 'W' : y === 0 ? 'L' : 'D';
