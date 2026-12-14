@@ -1,6 +1,6 @@
 ((window.FP_S = window.FP_S || {})['2'] = window.FP_S['2'] || {}).meta = {
-    "lightAt":  "2026-12-14T11:10:25.312Z",
-    "fullAt":  "2026-12-14T11:10:25.312Z",
+    "lightAt":  "2026-12-14T11:40:23.272Z",
+    "fullAt":  "2026-12-14T11:40:23.272Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -18,7 +18,7 @@
                  ],
     "upsets":  [
                    {
-                       "at":  1796916135164,
+                       "at":  1796916135172,
                        "mode":  "1v1",
                        "winners":  [
                                        "verpoopenmax"
@@ -140,7 +140,7 @@
                                   ],
                        "winOvr":  74.4,
                        "loseOvr":  87.7,
-                       "chance":  0.022,
+                       "chance":  0.023,
                        "score":  [
                                      982,
                                      977
