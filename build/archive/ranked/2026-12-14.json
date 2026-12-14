@@ -2324,5 +2324,7 @@
 {"id":"708a343ed1734a24","at":1797243824323,"m":"1v1","r":"win","s":[804,788],"a":["NV_"],"b":["dragonfire"],"ra":[5460],"rb":[5460],"mvp":"NV_"},
 {"id":"ad8a8b4da95a021b","at":1797243951046,"m":"1v1","r":"win","s":[963,753],"a":["Gl1tch"],"b":["PelegAdler"],"ra":[498],"rb":[4946],"mvp":"Gl1tch"},
 {"id":"3aff2af8d9d19c61","at":1797244241938,"m":"1v1","r":"win","s":[994,899],"a":["dragonfire"],"b":["Gl1tch"],"ra":[1678],"rb":[1678],"mvp":"dragonfire"},
-{"id":"c51d2863a40dc0c1","at":1797244511607,"m":"1v1","r":"win","s":[875,753],"a":["dragonfire"],"b":["zhr06"],"ra":[7558],"rb":[7558],"mvp":"dragonfire"}
+{"id":"c51d2863a40dc0c1","at":1797244511607,"m":"1v1","r":"win","s":[875,753],"a":["dragonfire"],"b":["zhr06"],"ra":[7558],"rb":[7558],"mvp":"dragonfire"},
+{"id":"a1048e1c8e6ae771","at":1797245641743,"m":"1v1","r":"loss","s":[394,804],"a":["serhazilla"],"b":["Gl1tch"],"ra":[9496],"rb":[1690],"mvp":null},
+{"id":"7d1a3ee75a00a750","at":1797246160175,"m":"2v2","r":"loss","s":[1252,1459],"a":["Giraffe","deterrence"],"b":["mclarenfan","Gl1tch"],"ra":[254,1678],"rb":[254,1678],"mvp":null}
 ]
