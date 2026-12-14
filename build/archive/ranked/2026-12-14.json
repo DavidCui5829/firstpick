@@ -2315,5 +2315,14 @@
 {"id":"e74d9dc769e8d040","at":1797242450870,"m":"1v1","r":"win","s":[709,590],"a":["Crc841"],"b":["kdcw"],"ra":[125],"rb":[6329],"mvp":"Crc841"},
 {"id":"0f77d3ae0ef33354","at":1797242462944,"m":"1v1","r":"win","s":[1067,810],"a":["dragonfire"],"b":["PelegAdler"],"ra":[254],"rb":[254],"mvp":"dragonfire"},
 {"id":"dd9ac1227d0ff731","at":1797242716363,"m":"1v1","r":"win","s":[761,529],"a":["dragonfire"],"b":["kdcw"],"ra":[2056],"rb":[2056],"mvp":"dragonfire"},
-{"id":"2493024dfff53f79","at":1797242733997,"m":"1v1","r":"win","s":[829,549],"a":["Crc841"],"b":["PelegAdler"],"ra":[4414],"rb":[4414],"mvp":"Crc841"}
+{"id":"2493024dfff53f79","at":1797242733997,"m":"1v1","r":"win","s":[829,549],"a":["Crc841"],"b":["PelegAdler"],"ra":[4414],"rb":[4414],"mvp":"Crc841"},
+{"id":"9398f17e079f69c9","at":1797243025566,"m":"1v1","r":"win","s":[1177,196],"a":["dragonfire"],"b":["KateAustenN"],"ra":[1678],"rb":[180],"mvp":"dragonfire"},
+{"id":"4554053f7baa5c57","at":1797243040611,"m":"1v1","r":"loss","s":[737,890],"a":["Gl1tch"],"b":["PelegAdler"],"ra":[581],"rb":[7558],"mvp":null},
+{"id":"63cc652e415d9dc4","at":1797243287471,"m":"1v1","r":"win","s":[801,678],"a":["dragonfire"],"b":["Gl1tch"],"ra":[125],"rb":[125],"mvp":"dragonfire"},
+{"id":"a026fff35be4418b","at":1797243430182,"m":"1v1","r":"win","s":[934,804],"a":["NV_"],"b":["PelegAdler"],"ra":[5460],"rb":[7558],"mvp":"NV_"},
+{"id":"ecd601701de86b37","at":1797243615343,"m":"1v1","r":"win","s":[768,702],"a":["dragonfire"],"b":["Gl1tch"],"ra":[125],"rb":[125],"mvp":"dragonfire"},
+{"id":"708a343ed1734a24","at":1797243824323,"m":"1v1","r":"win","s":[804,788],"a":["NV_"],"b":["dragonfire"],"ra":[5460],"rb":[5460],"mvp":"NV_"},
+{"id":"ad8a8b4da95a021b","at":1797243951046,"m":"1v1","r":"win","s":[963,753],"a":["Gl1tch"],"b":["PelegAdler"],"ra":[498],"rb":[4946],"mvp":"Gl1tch"},
+{"id":"3aff2af8d9d19c61","at":1797244241938,"m":"1v1","r":"win","s":[994,899],"a":["dragonfire"],"b":["Gl1tch"],"ra":[1678],"rb":[1678],"mvp":"dragonfire"},
+{"id":"c51d2863a40dc0c1","at":1797244511607,"m":"1v1","r":"win","s":[875,753],"a":["dragonfire"],"b":["zhr06"],"ra":[7558],"rb":[7558],"mvp":"dragonfire"}
 ]
