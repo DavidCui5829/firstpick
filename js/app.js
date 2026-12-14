@@ -236,7 +236,11 @@ FS.unrankedText = (p) => FS.shortText(p) ? 'Not ranked: ' + FS.shortText(p) : 'n
    change. Anything worked out from these fields later (Ranked OVR in the why-box, Overall) stays a straight stretch, since
    each is a weighted average around 75. */
 FS.OVR_STRETCH = (window.FP_OVR && window.FP_OVR.DISPLAY_STRETCH) || 1.15;   // shared with build/api.js
-FS.stretch = (v) => (Number.isFinite(v) ? Math.round(10 * (75 + (v - 75) * FS.OVR_STRETCH)) / 10 : v);
+// Since Dec 13 the shown value bends toward 99.9 above 95 (OVR.displayOvr; the owner: no 99+). FS.linear undoes the bend
+// for the predictors, whose OVR scale is fit for the straight stretch.
+FS.stretch = (v) => (Number.isFinite(v) ? Math.round(10 * (window.FP_OVR && window.FP_OVR.displayOvr ? window.FP_OVR.displayOvr(v) : 75 + (v - 75) * FS.OVR_STRETCH)) / 10 : v);
+FS.stretchLin = (v) => (Number.isFinite(v) ? Math.round(10 * (75 + (v - 75) * FS.OVR_STRETCH)) / 10 : v);
+FS.linear = (d) => (window.FP_OVR && window.FP_OVR.displayLinear ? window.FP_OVR.displayLinear(d) : d);
 FS.stretchGap = (v) => (Number.isFinite(v) ? Math.round(10 * v * FS.OVR_STRETCH) / 10 : v);
 FS.stretchRows = (P, T) => {
   const LEVEL = ['skill', 'predSkill', 'startingOvr', 'action', 'pointsScore', 'inactiveScore', 'defenseScore', 'stopsScore', 'feedsScore', 'winOvr', 'ownSkill', 'oppExp'];
@@ -244,7 +248,9 @@ FS.stretchRows = (P, T) => {
   for (const p of P) {
     if (p.__stretched) continue;
     Object.defineProperty(p, '__stretched', { value: true });
-    for (const k of ['m1_', 'm2_', 'm3_']) { for (const f of LEVEL) p[k + f] = FS.stretch(p[k + f]); for (const f of GAP) p[k + f] = FS.stretchGap(p[k + f]); }
+    // The predictors read the straight-stretched values (predLin, overallLin), exactly as before the top bend
+    for (const k of ['m1_', 'm2_', 'm3_']) { const pv = p[k + 'predSkill'] ?? p[k + 'skill']; if (Number.isFinite(pv)) p[k + 'predLin'] = FS.stretchLin(pv); for (const f of LEVEL) p[k + f] = FS.stretch(p[k + f]); for (const f of GAP) p[k + f] = FS.stretchGap(p[k + f]); }
+    if (Number.isFinite(p.overall)) p.overallLin = FS.stretchLin(p.overall); if (Number.isFinite(p.rankedOverall)) p.rankedLin = FS.stretchLin(p.rankedOverall);
     for (const f of ['scoringOverall', 'rankedOverall', 'raw_rankedOverall', 'overall', 'raw_overall', 'tourneyScore']) p[f] = FS.stretch(p[f]);
   }
   for (const t of T) {
@@ -403,7 +409,7 @@ FS.prep = () => {
       for (const [n, row] of Object.entries(snap)) {
         const p = byName[(window.FP_ALIASES || {})[n] || n];
         // Tournament weight: index 12 in a day's saved snapshot (index 9 there is 1v1 games), 9 in the all-seasons view
-        if (p && row[7] === OVR.VERSION && row[0] != null) p.ovrHist.push([d, OVR.overall(FS.stretch(row[0]), FS.stretch(row[8]), row.length > 12 ? row[12] : row[9])]);
+        if (p && row[7] === OVR.VERSION && row[0] != null) p.ovrHist.push([d, FS.stretch(OVR.overall(row[0], row[8], row.length > 12 ? row[12] : row[9]))]);
         // Each mode's OVR that day (indexes 1-3), for the profile's OVR-over-time chart
         if (p && row[7] === OVR.VERSION) ['m1_', 'm2_', 'm3_'].forEach((k, i) => { if (row[i + 1] != null) p.modeHist[k].push([d, FS.stretch(row[i + 1])]); });
       }
@@ -680,18 +686,20 @@ FS.signed = (d) => (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(Math.round(d * 
 // (when the mode mixes it in, what that moved; otherwise only the 40-99 bound can leave a gap here), game age and the
 // lean toward the driver's other modes
 FS.buildSteps = (p, k, m) => {
-  const start = p[k + 'startingOvr'], final = p[k + 'skill'];
+  const shown = p[k + 'skill'], L = FS.linear;
+  // Worked out on the straight-stretched scale; the bend at the top of the scale is its own last step
+  const start = L(p[k + 'startingOvr']), final = L(shown);
   if (p.wv !== window.FP_OVR.VERSION || start == null || final == null) return null;
   const w = p[k + 'shares'] || {};
-  const scoring = p[k + 'pointsScore'] != null ? (w.points || 0) * (p[k + 'pointsScore'] - 75) : 0;
+  const scoring = p[k + 'pointsScore'] != null ? (w.points || 0) * (L(p[k + 'pointsScore']) - 75) : 0;
   const res = p[k + 'resultAdjustment'] || 0, age = p[k + 'ageAdjustment'] || 0;
   // Since model 48 the Mode OVR is the mode alone; older rows (skill leaned toward other modes) show that step
   const lean = p[k + 'predSkill'] === undefined ? p[k + 'borrowAdjustment'] || 0 : 0;
-  const rest = (p[k + 'ownSkill'] ?? final - lean) - age - start - res;
+  const rest = (L(p[k + 'ownSkill']) ?? final - lean) - age - start - res;
   const steps = [['Active', scoring], ['Inactive', start - 75 - scoring], ['Results', res]];
   if (p[k + 'winOvr'] != null) steps.push(['Win strength', rest]); else if (Math.abs(rest) >= 0.3) steps.push(['Capped', rest]);
-  steps.push(['Age', age], ['Other modes', lean]);
-  return { steps: steps.filter(([, d]) => Math.abs(d) >= 0.05), final };
+  steps.push(['Age', age], ['Other modes', lean], ['Top of scale', shown - final]);
+  return { steps: steps.filter(([, d]) => Math.abs(d) >= 0.05), final: shown };
 };
 FS.waterfall = (p, k, m, color) => {
   const s = FS.buildSteps(p, k, m); if (!s) return null;
@@ -2226,7 +2234,11 @@ FS.deepText = () => {
     ],
     'Capped': [
       ['How it works', 'Mode OVRs stay between 40 and 99. If the steps add up past 99, or under 40, the extra is cut off here.'],
-      ['Good to know', 'Parts like Active can show 99+ on their own. The cap only applies to the final mode OVR.']
+      ['Good to know', 'Parts like Active can read high on their own. The cap only applies to the final mode OVR.']
+    ],
+    'Top of scale': [
+      ['How it works', 'Every OVR shown above 95 bends toward 99.9 and never reaches 100. The higher it goes, the less each extra point shows.'],
+      ['Good to know', 'Nobody changes places: a higher OVR still shows higher. Match predictions use the numbers before this bend.']
     ],
     'Results': [
       ['How it\'s worked out', 'For every game in your window, the site works out how likely your side was to win from both sides\' starting OVRs. A win you weren\'t expected to get adds a lot; a loss you weren\'t expected to take costs a lot. The adjustment adds up result minus expected over your games, newer games counting more.'],
@@ -2694,7 +2706,7 @@ FS.liveModel = (div, size) => {
   if (FS.liveModelCache.has(key)) return FS.liveModelCache.get(key);
   const W = FS.LIVE_W, k = 'm' + size + '_', baseMap = new Map();
   // fit on the Mode OVR leaned toward other modes (predSkill since model 48)
-  const baseOf = (n) => { const l = n.toLowerCase(); if (!baseMap.has(l)) { const p = FS.find(n); baseMap.set(l, p ? (p[k + 'predSkill'] ?? p[k + 'skill'] ?? p.overall ?? p.rankedOverall ?? null) : null); } return baseMap.get(l); };
+  const baseOf = (n) => { const l = n.toLowerCase(); if (!baseMap.has(l)) { const p = FS.find(n); baseMap.set(l, p ? (p[k + 'predLin'] ?? FS.linear(p[k + 'predSkill'] ?? p[k + 'skill']) ?? p.overallLin ?? p.rankedLin ?? null) : null); } return baseMap.get(l); };
   const known = (div.drivers || []).map((d) => baseOf(d.name)).filter((v) => v != null);
   const newBase = (known.length ? known.reduce((a, b) => a + b, 0) / known.length : 75) - W.newGap;
   const wb = W.base * FS.OVR_LOGIT[3] / (FS.OVR_LOGIT[size] || FS.OVR_LOGIT[3]);
@@ -3494,7 +3506,7 @@ FS.PRED_W = { rating: 0.1, ovr: 0.9 };
 FS.OVR_LOGIT = { 1: 5.25 * FS.OVR_STRETCH, 2: 3.5 * FS.OVR_STRETCH, 3: 3.5 * FS.OVR_STRETCH };
 // The OVR predictions use: the Mode OVR leaned toward the driver's other modes (predSkill, model 48), which predicts a
 // mode's games better than the mode alone; the boards and cards show the mode alone
-FS.predOvr = (p, k) => p[k + 'predSkill'] ?? p[k + 'skill'] ?? p.overall ?? 75;
+FS.predOvr = (p, k) => p[k + 'predLin'] ?? FS.linear(p[k + 'predSkill'] ?? p[k + 'skill']) ?? p.overallLin ?? FS.linear(p.overall) ?? 75;
 FS.predictP = (dRating, dOvr, size) => 1 / (1 + Math.exp(-(FS.PRED_W.rating * dRating * Math.LN10 / 400 + FS.PRED_W.ovr * dOvr / FS.OVR_LOGIT[size])));
 /* One driver against one driver in a mode: same blend as the match predictor */
 FS.duel = (a, b, k) => {

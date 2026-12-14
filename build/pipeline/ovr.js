@@ -52,7 +52,7 @@
   // above 95 double (ELITE_DEF, model 34) is off. On 10 held-out days Chromey1714 won 146 of 191 1v1 games against 171.7
   // expected with it (142.8 without it); it gave Chromey about 9 points of 1v1 OVR. 1v1 error 0.5146 -> 0.5136, team
   // modes about the same.
-  const VERSION = 48;
+  const VERSION = 49;
   const MODES = [['1v1', 'm1_'], ['2v2', 'm2_'], ['3v3', 'm3_']];
   const rankedModeWeights = { '1v1': 1 / 3, '2v2': 1 / 3, '3v3': 1 / 3 };
   // Ranked share of Overall; tournaments get the rest. 0.70 until model 26, 1 (no tournaments) in models 26-36, 0.70 again
@@ -171,6 +171,22 @@
   // Display only (Dec 8): the site and its API show every OVR as 75 + (OVR - 75) x DISPLAY_STRETCH; saved scores stay as
   // computed. Read by the page (FS.OVR_STRETCH) and build/api.js, so both show the same numbers.
   const DISPLAY_STRETCH = 1.15;
+  /* Top of the display scale (Dec 13, the owner: why does someone have 99+ in 2v2): the straight stretch has no ceiling, so a
+     saved 96.3 showed as 99.5 and 96.7 would show 100+. Above DISPLAY_KNEE the shown value bends smoothly toward
+     DISPLAY_CEIL and never reaches it (same slope at the knee, so nothing jumps). It only changes how numbers read: the
+     order of every board is the same, and the predictors read the straight-stretched value (displayLinear). */
+  const DISPLAY_KNEE = 95, DISPLAY_CEIL = 99.9;
+  const displayOvr = (v) => {
+    if (!Number.isFinite(v)) return v;
+    const lin = 75 + (v - 75) * DISPLAY_STRETCH, room = DISPLAY_CEIL - DISPLAY_KNEE;
+    return lin <= DISPLAY_KNEE ? lin : DISPLAY_KNEE + room * (1 - Math.exp(-(lin - DISPLAY_KNEE) / room));
+  };
+  // A shown value back on the straight-stretched scale (what the predictors' OVR_LOGIT is fit for)
+  const displayLinear = (d) => {
+    if (!Number.isFinite(d) || d <= DISPLAY_KNEE) return d;
+    const room = DISPLAY_CEIL - DISPLAY_KNEE;
+    return DISPLAY_KNEE - room * Math.log(Math.max(1e-6, 1 - (d - DISPLAY_KNEE) / room));
+  };
   // How hard the win-strength fit pulls a driver toward average (as a prior on the logit scale), so few games stay modest
   const WIN_PRIOR = 1;
   // How sharply the expected result of a game follows the gap between the lineups (1: as the scoring fit predicts). Above 1
@@ -327,11 +343,39 @@
     return true;
   }
 
+  /* Feeder robots (model 49, Dec 14, the owner: the new 7415b holds 190 fuel and only outtakes to teammates). Its drivers
+     score 0 own points in every game while their teammates score far more than usual (+256 a game in 2v2, +130 in 3v3 on
+     its first day), so splitting a side's total by own points handed the fed points to the teammate and nothing to the
+     feeder. A robot whose drivers average under SUPPORT_MAX own points in team games, with 0 in at least SUPPORT_ZERO of
+     them, over SUPPORT_ROWS+ rows, is a feeder (found from the games, so the next one is caught too; on Dec 14 only 7415b,
+     the next lowest robot averages 178). A side with a feeder is one row: its total is explained by all its drivers and
+     robots together, so a teammate isn't credited with fed points and the feeder is judged by what their alliance
+     scores. FRSim's feed has no outtake count yet (passing reads 0 for 7415b); once it has one, the split can credit it. */
+  const SUPPORT_MAX = 50, SUPPORT_ZERO = 0.8, SUPPORT_ROWS = 20;
+  const supportCache = new WeakMap();
+  function supportRobots(games) {
+    if (supportCache.has(games)) return supportCache.get(games);
+    const count = new Map();
+    for (const g of games) {
+      if (!g.robots || !g.playerPoints || !((g.A || []).length > 1)) continue;
+      const pts = new Map(g.playerPoints.map(([n, v]) => [key(n), v]));
+      for (const [n, t] of g.robots) {
+        const id = robotId(t), v = pts.get(key(n));
+        if (!id || !observed(v)) continue;
+        const c = count.get(id) ?? { rows: 0, sum: 0, zero: 0 }; c.rows++; c.sum += v; if (v === 0) c.zero++; count.set(id, c);
+      }
+    }
+    const out = new Set([...count].filter(([, c]) => c.rows >= SUPPORT_ROWS && c.sum / c.rows < SUPPORT_MAX && c.zero / c.rows >= SUPPORT_ZERO).map(([id]) => id));
+    supportCache.set(games, out);
+    return out;
+  }
+
   // Rows of every scored game. A side whose drivers' own points are all known gets one row per driver (the side's total
   // split by those points, each facing the opposing defense shared out); otherwise the side is one row. weightOf(game)
   // gives the game's weight (recency), or 0 to leave it out. With windows, offFit/defFit mark which drivers the game
   // counts for: the others are held at their values from their own recent games.
-  function scoreRows(games, mode, weightOf, windows) {
+  // feeders: the feeder robots, found over every team mode's games (a robot's role doesn't change with the mode)
+  function scoreRows(games, mode, weightOf, windows, feeders = supportRobots(games)) {
     const size = Number(mode[0]), rows = [], seen = new Set();
     for (const g of games) {
       if (!g.id || seen.has(g.id) || !completeGame(g, size) || !validScore(g.score)) continue;
@@ -345,7 +389,9 @@
       [[g.A, g.B, g.score[0], 0], [g.B, g.A, g.score[1], 1]].forEach(([own, other, total, side]) => {
         const def = other.map(key), defFit = other.map(fits), split = own.map((n) => points.get(key(n)));
         const sum = split.reduce((a, v) => a + (v ?? 0), 0);
-        if (size > 1 && split.every((v) => v != null) && sum > 0) {
+        // A side with a feeder robot stays one row (model 49): its own points don't show who made them
+        const fed = own.some((n) => feeders.has(robots.get(key(n))));
+        if (size > 1 && !fed && split.every((v) => v != null) && sum > 0) {
           own.forEach((n, i) => rows.push({ game: g.id, side, w, y: total * split[i] / sum, off: [scorer(n)], offFit: [fits(n)], def, defFit, defScale: 1 / size }));
         } else rows.push({ game: g.id, side, w, y: total, off: own.map(scorer), offFit: own.map(fits), def, defFit, defScale: 1 });
       });
@@ -683,13 +729,13 @@
   }
 
   function rankedModes(players, games, asOf) {
-    const plain = {};
+    const plain = {}, feeders = supportRobots(games);
     for (const [mode] of MODES) {
       const size = Number(mode[0]);
       const modeGames = games.filter((g) => g.mode === mode && completeGame(g, size));
       const weightOf = (g) => recency(g.at, asOf, RANKED_HALF_LIFE);
       const windows = recentWindows(modeGames, mode, RANKED_WINDOW[mode]);
-      const rows = scoreRows(modeGames, mode, weightOf, windows);
+      const rows = scoreRows(modeGames, mode, weightOf, windows, feeders);
       plain[mode] = { modeGames, weightOf, windows, rows, model: clippedModel(rows, { low: true }) };
     }
     const targetsFor = (mode) => {
@@ -1090,7 +1136,7 @@
   const api = { VERSION, MODES, rankedModeWeights, MISSING_KEEP, MODE_PULL, BORROW, LOW_TARGET, AGE_PENALTY, AGE_CAP, ageAdjustment, rankedWeight, TOURNAMENT_PRIOR, TOURNAMENT_PULL, tournamentShare, RANKED_HALF_LIFE, TOURNAMENT_HALF_LIFE, TOURNAMENT_RECENT, RANKED_WINDOW,
     PART_PULL, FEED_PULL, RESULT_PULL, CLIP, MODE_MIN_GAMES, modeGames, OVERALL_MIN_GAMES, TOURNAMENT_MIN_GAMES, scoredGames, recentWindows, scoringOverall,
     actionShares, inactiveSplit, actionWeights, observed, validScore, completeGame, archiveGame, feedGame, fillScore, attachFeedStats, likelyRanked, REMATCH_MINUTES, robotId, scoreRows, scoringModel,
-    feedingModel, rateMode, applyRanked, carriedDrivers, discoveredDrivers, DISCOVER_GAMES, gamesInHand, peopleFromGames, handRecords, weeklyUpsets, UPSET_LOGIT, dropStaleRenames, aliasMap, WIN_WEIGHT, TOURNAMENT_WIN_WEIGHT, TOURNAMENT_OWN_SPLIT, DISPLAY_STRETCH, winStrength, EXPECT_SHARP, sharpen, XDEF_RHO, XDEF_PULL, ELITE_DEF, eliteInactive,
+    feedingModel, rateMode, applyRanked, carriedDrivers, discoveredDrivers, DISCOVER_GAMES, gamesInHand, peopleFromGames, handRecords, weeklyUpsets, UPSET_LOGIT, supportRobots, displayOvr, displayLinear, DISPLAY_KNEE, DISPLAY_CEIL, dropStaleRenames, aliasMap, WIN_WEIGHT, TOURNAMENT_WIN_WEIGHT, TOURNAMENT_OWN_SPLIT, DISPLAY_STRETCH, winStrength, EXPECT_SHARP, sharpen, XDEF_RHO, XDEF_PULL, ELITE_DEF, eliteInactive,
     rankPositions, rankedOverall, modeCounts, playedLevel, overall, tournamentBlend, archivedScale, weighted, round, recency };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else globalThis.FP_OVR = api;
