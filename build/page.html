@@ -825,15 +825,22 @@ console.log(p.overall, p.rank, p.modes[&#x27;3v3&#x27;].ovr);</code></pre></div>
   document.body.replaceChildren(box);
   throw new Error('First Pick runs only at ' + url);
 })();
-/* Visit counts: GoatCounter (no cookies, no personal data), only on the real site and only when build/hosting.json has
-   a site code. Each page load counts once (path / or /preview/); switching pages counts as an event, not a visit.
+/* Visit counts: Vercel Web Analytics and GoatCounter (no cookies, no personal data), only on the real site; GoatCounter
+   only when build/hosting.json has a site code. Each page load counts once (path / or /preview/); switching pages counts as an event, not a visit.
    The script is GoatCounter's fixed v5 with the hash they publish, so the browser refuses it if it ever changes.
    A newer version means a new file name and hash (goatcounter.com/help/countjs-versions). */
 (() => {
   const code = window.FP_GOATCOUNTER;
   let home = 'firstpickranking.vercel.app';
   try { home = new URL(window.FP_SITE).hostname || home; } catch (e) { /* keep the default */ }
-  if (!code || location.hostname !== home) return;
+  if (location.hostname !== home) return;
+  // Vercel Web Analytics (page views, visitors, countries, devices, referrers): the script is served by Vercel on this
+  // site and counts nothing until Analytics is turned on in the Vercel project.
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  const va = document.createElement('script');
+  va.defer = true; va.src = '/_vercel/insights/script.js';
+  document.head.append(va);
+  if (!code) return;
   const s = document.createElement('script');
   s.async = true; s.src = 'https://gc.zgo.at/count.v5.js'; s.crossOrigin = 'anonymous';
   s.integrity = 'sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ';
