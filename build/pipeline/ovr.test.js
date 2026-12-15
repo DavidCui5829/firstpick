@@ -1124,3 +1124,11 @@ test('the season join maps a renamed-back driver one way and keeps the row under
   assert.equal(s2[0].m1_skill, 81);
   assert.equal(window.FP_S[1].players[0].player, 'Jester');
 });
+
+test('earlier seasons\' players only ever found under the boards do not set the scale (model 50)', () => {
+  const earlier = [{ player: 'WasFound', found: true }, { player: 'WasTop' }, { player: 'Both', found: true }, { player: 'both' }];
+  const players = [{ player: 'WasFound', carried: true }, { player: 'WasTop', carried: true }, { player: 'Both', carried: true }, { player: 'Now' }, { player: 'Under', found: true }];
+  OVR.markUnder(players, earlier);
+  assert.deepEqual(players.filter(OVR.setsScale).map((p) => p.player), ['WasTop', 'Both', 'Now']);
+  assert.equal(players[0].under, true);
+});

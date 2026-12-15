@@ -395,6 +395,8 @@ window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [
       out.players.push(...window.FP_OVR.carriedDrivers(out.players, window.FP_EARLIER || []));
       // Model 39: everyone else with 100+ ranked games in hand (archive and feed) too
       out.players.push(...window.FP_OVR.discoveredDrivers(out.players, out.games, window.FP_SEASON_START ? Date.parse(window.FP_SEASON_START + 'T00:00:00Z') : 0, out.excluded || []));
+      // Earlier seasons' drivers who were only ever found under the boards don't set the scale (model 50)
+      if (window.FP_OVR.markUnder) window.FP_OVR.markUnder(out.players, window.FP_EARLIER || []);
       window.FP_OVR.applyRanked(out.players, out.games, asOf);
       window.FP_OVR.handRecords(out.players, out.games);
       out.upsets = window.FP_OVR.weeklyUpsets(out.players, out.games, asOf);

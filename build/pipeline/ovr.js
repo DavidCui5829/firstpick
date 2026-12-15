@@ -52,7 +52,7 @@
   // above 95 double (ELITE_DEF, model 34) is off. On 10 held-out days Chromey1714 won 146 of 191 1v1 games against 171.7
   // expected with it (142.8 without it); it gave Chromey about 9 points of 1v1 OVR. 1v1 error 0.5146 -> 0.5136, team
   // modes about the same.
-  const VERSION = 49;
+  const VERSION = 50;
   const MODES = [['1v1', 'm1_'], ['2v2', 'm2_'], ['3v3', 'm3_']];
   const rankedModeWeights = { '1v1': 1 / 3, '2v2': 1 / 3, '3v3': 1 / 3 };
   // Ranked share of Overall; tournaments get the rest. 0.70 until model 26, 1 (no tournaments) in models 26-36, 0.70 again
@@ -761,7 +761,7 @@
         if (fit?.points) actions.points = fit.points;
         if (fit?.stops) actions.stops = fit.stops;
         if (fed) actions.feeds = { avg: fed.avg, n: fed.n, weight: fed.weight };
-        return { name: p.player, actions, ref: !p.discovered && !p.found };
+        return { name: p.player, actions, ref: setsScale(p) };
       });
       return [k, { model, feeding, rated: rateMode(mode, drivers, modeGames, {
         asOf, halfLife: RANKED_HALF_LIFE, windows, reference: (d) => d.ref,
@@ -775,7 +775,7 @@
     const modes = rankedModes(players, games, asOf);
     // Each mode's typical age: the median over drivers with a board's worth of games (all rated drivers if none); players
     // found in the games (model 39) don't move it, like the rest of the scale
-    const found = new Set(players.filter((p) => p.discovered || p.found).map((p) => key(p.player)));
+    const found = new Set(players.filter((p) => !setsScale(p)).map((p) => key(p.player)));
     const ageCenter = Object.fromEntries(MODES.map(([, k]) => {
       const rated = [...modes[k].rated.entries()].filter(([n, r]) => r.ovr != null && r.atN && !found.has(n)).map(([, r]) => r);
       const board = rated.filter((r) => r.games >= MODE_MIN_GAMES);
@@ -956,6 +956,21 @@
   // in the game archive and the match feed. earlier: their saved rows, newest season first, under current names. Records
   // start at 0 here; the site adds the saved seasons' records. FRSim resets ratings each season, so an earlier rating is
   // put on this season's scale: drivers who played both seasons show how the two line up (same place in the spread).
+  // Who sets the OVR scale (75 = their average): drivers on a top board now or on one in a saved season. Players found
+  // under the boards (model 39/40) don't, and since model 50 neither does an earlier season's driver who was only ever
+  // found there: when Season 3 began, Season 2's 665 found players became carried rows and set the scale with the board
+  // drivers, which lifted everyone about 3 points on Dec 14 (median Ranked OVR 70.2 -> 72.8).
+  const setsScale = (p) => !p.discovered && !p.found && !p.under;
+  // Marks carried rows (earlier seasons' drivers not on a board now) with `under` when no saved season had them on a board.
+  // earlier: every saved season's rows, under current names.
+  function markUnder(players, earlier) {
+    const top = new Set((earlier || []).filter((r) => r && r.player && setsScale(r)).map((r) => key(r.player)));
+    for (const p of players) {
+      if (p.carried && !top.has(key(p.player))) p.under = true; else delete p.under;
+    }
+    return players;
+  }
+
   function carriedDrivers(players, earlier) {
     const now = new Map(players.map((p) => [key(p.player), p]));
     const last = new Map();
@@ -1136,7 +1151,7 @@
   const api = { VERSION, MODES, rankedModeWeights, MISSING_KEEP, MODE_PULL, BORROW, LOW_TARGET, AGE_PENALTY, AGE_CAP, ageAdjustment, rankedWeight, TOURNAMENT_PRIOR, TOURNAMENT_PULL, tournamentShare, RANKED_HALF_LIFE, TOURNAMENT_HALF_LIFE, TOURNAMENT_RECENT, RANKED_WINDOW,
     PART_PULL, FEED_PULL, RESULT_PULL, CLIP, MODE_MIN_GAMES, modeGames, OVERALL_MIN_GAMES, TOURNAMENT_MIN_GAMES, scoredGames, recentWindows, scoringOverall,
     actionShares, inactiveSplit, actionWeights, observed, validScore, completeGame, archiveGame, feedGame, fillScore, attachFeedStats, likelyRanked, REMATCH_MINUTES, robotId, scoreRows, scoringModel,
-    feedingModel, rateMode, applyRanked, carriedDrivers, discoveredDrivers, DISCOVER_GAMES, gamesInHand, peopleFromGames, handRecords, weeklyUpsets, UPSET_LOGIT, supportRobots, displayOvr, displayLinear, DISPLAY_KNEE, DISPLAY_CEIL, dropStaleRenames, aliasMap, WIN_WEIGHT, TOURNAMENT_WIN_WEIGHT, TOURNAMENT_OWN_SPLIT, DISPLAY_STRETCH, winStrength, EXPECT_SHARP, sharpen, XDEF_RHO, XDEF_PULL, ELITE_DEF, eliteInactive,
+    feedingModel, rateMode, applyRanked, carriedDrivers, markUnder, setsScale, discoveredDrivers, DISCOVER_GAMES, gamesInHand, peopleFromGames, handRecords, weeklyUpsets, UPSET_LOGIT, supportRobots, displayOvr, displayLinear, DISPLAY_KNEE, DISPLAY_CEIL, dropStaleRenames, aliasMap, WIN_WEIGHT, TOURNAMENT_WIN_WEIGHT, TOURNAMENT_OWN_SPLIT, DISPLAY_STRETCH, winStrength, EXPECT_SHARP, sharpen, XDEF_RHO, XDEF_PULL, ELITE_DEF, eliteInactive,
     rankPositions, rankedOverall, modeCounts, playedLevel, overall, tournamentBlend, archivedScale, weighted, round, recency };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else globalThis.FP_OVR = api;
