@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-15T12:54:28.744Z",
-    "fullAt":  "2026-12-15T12:54:28.744Z",
+    "lightAt":  "2026-12-15T13:24:22.832Z",
+    "fullAt":  "2026-12-15T13:24:22.832Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -125,6 +125,23 @@
                                  ]
                    },
                    {
+                       "at":  1797273867515,
+                       "mode":  "1v1",
+                       "winners":  [
+                                       "FRCcoach"
+                                   ],
+                       "losers":  [
+                                      "shahjahan422"
+                                  ],
+                       "winOvr":  58.9,
+                       "loseOvr":  81.5,
+                       "chance":  0.013,
+                       "score":  [
+                                     760,
+                                     328
+                                 ]
+                   },
+                   {
                        "at":  1797117315985,
                        "mode":  "2v2",
                        "winners":  [
@@ -141,23 +158,6 @@
                        "score":  [
                                      1447,
                                      1428
-                                 ]
-                   },
-                   {
-                       "at":  1797273867515,
-                       "mode":  "1v1",
-                       "winners":  [
-                                       "FRCcoach"
-                                   ],
-                       "losers":  [
-                                      "shahjahan422"
-                                  ],
-                       "winOvr":  59.1,
-                       "loseOvr":  81.5,
-                       "chance":  0.014,
-                       "score":  [
-                                     760,
-                                     328
                                  ]
                    },
                    {
