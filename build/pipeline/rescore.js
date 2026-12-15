@@ -26,6 +26,7 @@ const currentName = EARLIER.currentName;
 function applyRanked(players, games, asOf) {
   const saved = players.map((p) => p.player);
   players.forEach((p) => { p.player = currentName(p.player); });
+  OVR.markUnder(players, EARLIER.players);
   try { OVR.applyRanked(players, games, asOf); } finally { players.forEach((p, i) => { p.player = saved[i]; }); }
 }
 const day = (d) => Date.parse(d + 'T00:00:00Z');

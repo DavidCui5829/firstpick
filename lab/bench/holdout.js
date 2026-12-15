@@ -80,7 +80,7 @@ for (const T of cuts) {
   const players = JSON.parse(JSON.stringify(lastFull.players)).filter((p) => !p.carried && !p.discovered);
   players.push(...OVR.carriedDrivers(players, E.players));
   addFound(OVR, players, games);
-  OVR.applyRanked(players, games, T);
+  OVR.markUnder && OVR.markUnder(players, E.players); OVR.applyRanked(players, games, T);
   const by = new Map(players.map((p) => [p.player.toLowerCase(), p]));
   // teammate concentration per mode: share of a driver's team games (before T, last 150) with their most frequent teammate
   const conc = new Map();
@@ -131,7 +131,7 @@ for (const T of cuts) {
 // list agreement at T0
 const players = JSON.parse(JSON.stringify(lastFull.players)).filter((p) => !p.carried && !p.discovered);
 players.push(...OVR.carriedDrivers(players, E.players));
-{ const g0 = gamesBefore(OVR, T0); addFound(OVR, players, g0); OVR.applyRanked(players, g0, T0); }
+{ const g0 = gamesBefore(OVR, T0); addFound(OVR, players, g0); OVR.markUnder && OVR.markUnder(players, E.players); OVR.applyRanked(players, g0, T0); }
 const by = new Map(players.map((p) => [p.player.toLowerCase(), p]));
 const val = (n) => by.get(n)?.rankedOverall;
 const L = [...listed.keys()].filter((n) => pool.has(n) && Number.isFinite(val(n)));
