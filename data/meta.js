@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-15T17:55:33.513Z",
-    "fullAt":  "2026-12-15T17:55:33.513Z",
+    "lightAt":  "2026-12-15T18:26:12.913Z",
+    "fullAt":  "2026-12-15T18:26:12.913Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -30,7 +30,7 @@
                                  ]
                    },
                    {
-                       "at":  1796916135164,
+                       "at":  1796916135172,
                        "mode":  "1v1",
                        "winners":  [
                                        "verpoopenmax"
@@ -76,7 +76,7 @@
                                       "eback09005",
                                       "mowochi"
                                   ],
-                       "winOvr":  72.6,
+                       "winOvr":  72.5,
                        "loseOvr":  90.4,
                        "chance":  0.006,
                        "score":  [
@@ -117,7 +117,7 @@
                                       "eatrocks31"
                                   ],
                        "winOvr":  71.4,
-                       "loseOvr":  87,
+                       "loseOvr":  86.9,
                        "chance":  0.012,
                        "score":  [
                                      1255,
@@ -173,7 +173,7 @@
                                   ],
                        "winOvr":  73.7,
                        "loseOvr":  88.2,
-                       "chance":  0.016,
+                       "chance":  0.015,
                        "score":  [
                                      982,
                                      977
@@ -191,7 +191,7 @@
                                       "Firebolt13"
                                   ],
                        "winOvr":  70,
-                       "loseOvr":  84.1,
+                       "loseOvr":  84.2,
                        "chance":  0.017,
                        "score":  [
                                      1031,
