@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-15T15:25:24.481Z",
-    "fullAt":  "2026-12-15T15:25:24.481Z",
+    "lightAt":  "2026-12-15T15:55:39.457Z",
+    "fullAt":  "2026-12-15T15:55:39.457Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -21,7 +21,7 @@
                                       "Matt",
                                       "eback09005"
                                   ],
-                       "winOvr":  64.7,
+                       "winOvr":  64.6,
                        "loseOvr":  88.4,
                        "chance":  0.001,
                        "score":  [
@@ -57,7 +57,7 @@
                        "losers":  [
                                       "1833mentor"
                                   ],
-                       "winOvr":  54.5,
+                       "winOvr":  54.4,
                        "loseOvr":  83.9,
                        "chance":  0.004,
                        "score":  [
@@ -116,7 +116,7 @@
                                       "Jester",
                                       "eatrocks31"
                                   ],
-                       "winOvr":  71.5,
+                       "winOvr":  71.4,
                        "loseOvr":  86.9,
                        "chance":  0.012,
                        "score":  [
@@ -152,7 +152,7 @@
                        "losers":  [
                                       "shahjahan422"
                                   ],
-                       "winOvr":  59.3,
+                       "winOvr":  59.2,
                        "loseOvr":  81.5,
                        "chance":  0.014,
                        "score":  [
@@ -180,7 +180,7 @@
                                  ]
                    },
                    {
-                       "at":  1797217009473,
+                       "at":  1797217009476,
                        "mode":  "1v1",
                        "winners":  [
                                        "1002RV"
