@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-15T21:57:24.772Z",
-    "fullAt":  "2026-12-15T21:57:24.772Z",
+    "lightAt":  "2026-12-15T22:27:38.362Z",
+    "fullAt":  "2026-12-15T22:27:38.362Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -21,7 +21,7 @@
                                       "Matt",
                                       "eback09005"
                                   ],
-                       "winOvr":  64.5,
+                       "winOvr":  64.4,
                        "loseOvr":  88.5,
                        "chance":  0.001,
                        "score":  [
@@ -38,8 +38,8 @@
                        "losers":  [
                                       "1833mentor"
                                   ],
-                       "winOvr":  54.4,
-                       "loseOvr":  84.4,
+                       "winOvr":  54.3,
+                       "loseOvr":  84.3,
                        "chance":  0.003,
                        "score":  [
                                      560,
@@ -76,8 +76,8 @@
                                       "eback09005",
                                       "mowochi"
                                   ],
-                       "winOvr":  72.6,
-                       "loseOvr":  90.6,
+                       "winOvr":  72.7,
+                       "loseOvr":  90.7,
                        "chance":  0.006,
                        "score":  [
                                      1365,
@@ -95,7 +95,7 @@
                                       "Matt",
                                       "eback09005"
                                   ],
-                       "winOvr":  72.4,
+                       "winOvr":  72.5,
                        "loseOvr":  88.5,
                        "chance":  0.01,
                        "score":  [
@@ -116,7 +116,7 @@
                                       "eatrocks31",
                                       "NV_"
                                   ],
-                       "winOvr":  71.7,
+                       "winOvr":  71.6,
                        "loseOvr":  87,
                        "chance":  0.012,
                        "score":  [
@@ -136,47 +136,11 @@
                                       "Firebolt13"
                                   ],
                        "winOvr":  70.1,
-                       "loseOvr":  84.5,
+                       "loseOvr":  84.6,
                        "chance":  0.016,
                        "score":  [
                                      1031,
                                      970
-                                 ]
-                   },
-                   {
-                       "at":  1796866357202,
-                       "mode":  "2v2",
-                       "winners":  [
-                                       "JDev44",
-                                       "Chron"
-                                   ],
-                       "losers":  [
-                                      "rex_kb_is_a_goon",
-                                      "Cube422"
-                                  ],
-                       "winOvr":  72.1,
-                       "loseOvr":  86,
-                       "chance":  0.018,
-                       "score":  [
-                                     1359,
-                                     1231
-                                 ]
-                   },
-                   {
-                       "at":  1797217009476,
-                       "mode":  "1v1",
-                       "winners":  [
-                                       "1002RV"
-                                   ],
-                       "losers":  [
-                                      "Catzufatzu"
-                                  ],
-                       "winOvr":  64.4,
-                       "loseOvr":  85.3,
-                       "chance":  0.018,
-                       "score":  [
-                                     871,
-                                     814
                                  ]
                    },
                    {
@@ -188,12 +152,50 @@
                        "losers":  [
                                       "shahjahan422"
                                   ],
-                       "winOvr":  59.5,
-                       "loseOvr":  80.6,
-                       "chance":  0.018,
+                       "winOvr":  59.3,
+                       "loseOvr":  80.5,
+                       "chance":  0.017,
                        "score":  [
                                      760,
                                      328
+                                 ]
+                   },
+                   {
+                       "at":  1797308676532,
+                       "mode":  "2v2",
+                       "winners":  [
+                                       "boos",
+                                       "Korvus"
+                                   ],
+                       "losers":  [
+                                      "Pongo",
+                                      "Curd343"
+                                  ],
+                       "winOvr":  72.9,
+                       "loseOvr":  86.9,
+                       "chance":  0.018,
+                       "score":  [
+                                     1514,
+                                     1512
+                                 ]
+                   },
+                   {
+                       "at":  1797218240078,
+                       "mode":  "2v2",
+                       "winners":  [
+                                       "dan",
+                                       "Ryan3173"
+                                   ],
+                       "losers":  [
+                                      "Matt",
+                                      "NV_"
+                                  ],
+                       "winOvr":  74.6,
+                       "loseOvr":  88.4,
+                       "chance":  0.019,
+                       "score":  [
+                                     982,
+                                     977
                                  ]
                    }
                ],
