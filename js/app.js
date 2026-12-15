@@ -22,15 +22,22 @@
   document.body.replaceChildren(box);
   throw new Error('First Pick runs only at ' + url);
 })();
-/* Visit counts: GoatCounter (no cookies, no personal data), only on the real site and only when build/hosting.json has
-   a site code. Each page load counts once (path / or /preview/); switching pages counts as an event, not a visit.
+/* Visit counts: Vercel Web Analytics and GoatCounter (no cookies, no personal data), only on the real site; GoatCounter
+   only when build/hosting.json has a site code. Each page load counts once (path / or /preview/); switching pages counts as an event, not a visit.
    The script is GoatCounter's fixed v5 with the hash they publish, so the browser refuses it if it ever changes.
    A newer version means a new file name and hash (goatcounter.com/help/countjs-versions). */
 (() => {
   const code = window.FP_GOATCOUNTER;
   let home = 'firstpickranking.vercel.app';
   try { home = new URL(window.FP_SITE).hostname || home; } catch (e) { /* keep the default */ }
-  if (!code || location.hostname !== home) return;
+  if (location.hostname !== home) return;
+  // Vercel Web Analytics (page views, visitors, countries, devices, referrers): the script is served by Vercel on this
+  // site and counts nothing until Analytics is turned on in the Vercel project.
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  const va = document.createElement('script');
+  va.defer = true; va.src = '/_vercel/insights/script.js';
+  document.head.append(va);
+  if (!code) return;
   const s = document.createElement('script');
   s.async = true; s.src = 'https://gc.zgo.at/count.v5.js'; s.crossOrigin = 'anonymous';
   s.integrity = 'sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ';
@@ -429,7 +436,10 @@ FS.prep = () => {
   }
   /* Places moved this week on the overall board: today's board ranked by each driver's Overall on the first saved day
      of the last 7 (the same day the OVR change counts from). A driver with no OVR that day is new. */
-  FS.weekBase = days.find((d) => d >= weekAgo) || null;
+  // Only a day with rows at the current model counts (a model change once left the week-old day with none, and every
+  // driver showed as new)
+  const atModel = (d) => !modern || Object.values(H[d] || {}).some((r) => r && r[7] === OVR.VERSION);
+  FS.weekBase = days.find((d) => d >= weekAgo && atModel(d)) || null;
   for (const p of P) p.rankDelta7 = null;
   if (FS.weekBase && FS.weekBase !== days[days.length - 1]) {
     const board = P.filter((p) => p.overallRank != null);
