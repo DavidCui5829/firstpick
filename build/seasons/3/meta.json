@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-15T09:01:31.373Z",
-    "fullAt":  "2026-12-15T09:01:31.373Z",
+    "lightAt":  "2026-12-15T11:59:33.120Z",
+    "fullAt":  "2026-12-15T11:59:33.120Z",
     "lightEveryMinutes":  180,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -22,7 +22,7 @@
                                       "eback09005"
                                   ],
                        "winOvr":  64.8,
-                       "loseOvr":  88.5,
+                       "loseOvr":  88.4,
                        "chance":  0.001,
                        "score":  [
                                      1190,
@@ -77,7 +77,7 @@
                                       "mowochi"
                                   ],
                        "winOvr":  72.6,
-                       "loseOvr":  90.6,
+                       "loseOvr":  90.5,
                        "chance":  0.006,
                        "score":  [
                                      1365,
@@ -95,8 +95,8 @@
                                       "Matt",
                                       "eback09005"
                                   ],
-                       "winOvr":  72.2,
-                       "loseOvr":  88.5,
+                       "winOvr":  72.1,
+                       "loseOvr":  88.4,
                        "chance":  0.009,
                        "score":  [
                                      1364,
@@ -116,8 +116,8 @@
                                       "Jester",
                                       "eatrocks31"
                                   ],
-                       "winOvr":  71.6,
-                       "loseOvr":  87,
+                       "winOvr":  71.5,
+                       "loseOvr":  86.9,
                        "chance":  0.012,
                        "score":  [
                                      1255,
@@ -125,18 +125,18 @@
                                  ]
                    },
                    {
-                       "at":  1797117315985,
+                       "at":  1797117315981,
                        "mode":  "2v2",
                        "winners":  [
-                                       "EEMAN2357",
-                                       "befitparsley"
+                                       "befitparsley",
+                                       "EEMAN2357"
                                    ],
                        "losers":  [
                                       "mowochi",
                                       "eback09005"
                                   ],
                        "winOvr":  75.6,
-                       "loseOvr":  90.6,
+                       "loseOvr":  90.5,
                        "chance":  0.014,
                        "score":  [
                                      1447,
