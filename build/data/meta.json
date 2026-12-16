@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-16T20:24:24.644Z",
-    "fullAt":  "2026-12-16T20:24:24.644Z",
+    "lightAt":  "2026-12-16T20:54:39.149Z",
+    "fullAt":  "2026-12-16T20:54:39.149Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -25,7 +25,7 @@
                                       "eback09005"
                                   ],
                        "winOvr":  64,
-                       "loseOvr":  88.9,
+                       "loseOvr":  89.1,
                        "chance":  0.001,
                        "score":  [
                                      1190,
@@ -44,7 +44,7 @@
                                       "Jester"
                                   ],
                        "winOvr":  65.5,
-                       "loseOvr":  85.2,
+                       "loseOvr":  85.3,
                        "chance":  0.004,
                        "score":  [
                                      1342,
@@ -63,7 +63,7 @@
                                       "RUBIXJPERM"
                                   ],
                        "winOvr":  65.2,
-                       "loseOvr":  84.2,
+                       "loseOvr":  84.3,
                        "chance":  0.004,
                        "score":  [
                                      1149,
@@ -79,9 +79,9 @@
                        "losers":  [
                                       "1833mentor"
                                   ],
-                       "winOvr":  54.1,
-                       "loseOvr":  82.5,
-                       "chance":  0.004,
+                       "winOvr":  54,
+                       "loseOvr":  82.2,
+                       "chance":  0.005,
                        "score":  [
                                      560,
                                      532
@@ -118,8 +118,8 @@
                                       "Matt"
                                   ],
                        "winOvr":  71.9,
-                       "loseOvr":  88.9,
-                       "chance":  0.008,
+                       "loseOvr":  89.1,
+                       "chance":  0.007,
                        "score":  [
                                      1364,
                                      843
@@ -137,7 +137,7 @@
                                       "Matt"
                                   ],
                        "winOvr":  73.6,
-                       "loseOvr":  89.2,
+                       "loseOvr":  89.3,
                        "chance":  0.011,
                        "score":  [
                                      982,
@@ -155,8 +155,8 @@
                                       "Matt",
                                       "SubTomic_1833"
                                   ],
-                       "winOvr":  72,
-                       "loseOvr":  87.3,
+                       "winOvr":  71.9,
+                       "loseOvr":  87.5,
                        "chance":  0.012,
                        "score":  [
                                      1481,
@@ -172,9 +172,9 @@
                        "losers":  [
                                       "shahjahan422"
                                   ],
-                       "winOvr":  58.1,
-                       "loseOvr":  81.1,
-                       "chance":  0.012,
+                       "winOvr":  58,
+                       "loseOvr":  80.9,
+                       "chance":  0.013,
                        "score":  [
                                      760,
                                      328
@@ -193,9 +193,9 @@
                                       "Jester",
                                       "NV_"
                                   ],
-                       "winOvr":  71.2,
-                       "loseOvr":  86.3,
-                       "chance":  0.013,
+                       "winOvr":  71.3,
+                       "loseOvr":  86.2,
+                       "chance":  0.014,
                        "score":  [
                                      1255,
                                      1243
