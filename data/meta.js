@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-16T05:14:16.091Z",
-    "fullAt":  "2026-12-16T05:14:16.091Z",
+    "lightAt":  "2026-12-16T05:44:24.606Z",
+    "fullAt":  "2026-12-16T05:44:24.606Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -24,8 +24,8 @@
                                       "Matt",
                                       "eback09005"
                                   ],
-                       "winOvr":  63.9,
-                       "loseOvr":  88.1,
+                       "winOvr":  64,
+                       "loseOvr":  88.2,
                        "chance":  0.001,
                        "score":  [
                                      1190,
@@ -61,7 +61,7 @@
                                       "Jester"
                                   ],
                        "winOvr":  65.6,
-                       "loseOvr":  85.1,
+                       "loseOvr":  85.3,
                        "chance":  0.004,
                        "score":  [
                                      1342,
@@ -98,7 +98,7 @@
                                       "eback09005",
                                       "mowochi"
                                   ],
-                       "winOvr":  71.7,
+                       "winOvr":  71.8,
                        "loseOvr":  89.7,
                        "chance":  0.006,
                        "score":  [
@@ -107,18 +107,18 @@
                                  ]
                    },
                    {
-                       "at":  1797310291264,
+                       "at":  1797310291262,
                        "mode":  "2v2",
                        "winners":  [
-                                       "7048",
-                                       "RZ1"
+                                       "RZ1",
+                                       "7048"
                                    ],
                        "losers":  [
                                       "eback09005",
                                       "Matt"
                                   ],
                        "winOvr":  71.7,
-                       "loseOvr":  88.1,
+                       "loseOvr":  88.2,
                        "chance":  0.009,
                        "score":  [
                                      1364,
@@ -156,7 +156,7 @@
                                       "NV_"
                                   ],
                        "winOvr":  71.2,
-                       "loseOvr":  86.2,
+                       "loseOvr":  86.3,
                        "chance":  0.013,
                        "score":  [
                                      1255,
@@ -175,8 +175,8 @@
                                       "Matt"
                                   ],
                        "winOvr":  73.7,
-                       "loseOvr":  88.4,
-                       "chance":  0.015,
+                       "loseOvr":  88.6,
+                       "chance":  0.014,
                        "score":  [
                                      982,
                                      977
@@ -194,7 +194,7 @@
                                       "Matt"
                                   ],
                        "winOvr":  72,
-                       "loseOvr":  86.2,
+                       "loseOvr":  86.3,
                        "chance":  0.017,
                        "score":  [
                                      1481,
