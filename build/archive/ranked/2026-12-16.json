@@ -1957,5 +1957,13 @@
 {"id":"2ed3fd29aa0eb8b9","at":1797424208543,"m":"1v1","r":"win","s":[745,615],"a":["Gl1tch"],"b":["77777"],"ra":[1706],"rb":[1706],"mvp":"Gl1tch"},
 {"id":"a7ac60d3d90812c3","at":1797424248004,"m":"1v1","r":"win","s":[864,669],"a":["TUNA8795"],"b":["Wrzey"],"ra":[1706],"rb":[1706],"mvp":"TUNA8795"},
 {"id":"daf6a99e828750d8","at":1797424621782,"m":"1v1","r":"win","s":[849,805],"a":["Robotgod"],"b":["TUNA8795"],"ra":[4414],"rb":[2481],"mvp":"Robotgod"},
-{"id":"ac11b60f59dd8e7d","at":1797425031698,"m":"1v1","r":"loss","s":[726,778],"a":["Robotgod"],"b":["TUNA8795"],"ra":[2056],"rb":[2056],"mvp":null}
+{"id":"ac11b60f59dd8e7d","at":1797425031698,"m":"1v1","r":"loss","s":[726,778],"a":["Robotgod"],"b":["TUNA8795"],"ra":[2056],"rb":[2056],"mvp":null},
+{"id":"0c6dc2b9ce7809b8","at":1797425565576,"m":"1v1","r":"win","s":[775,728],"a":["LA_LA_Jazz"],"b":["cunk"],"ra":[2056],"rb":[2056],"mvp":"LA_LA_Jazz"},
+{"id":"0766d869a045d562","at":1797426028005,"m":"1v1","r":"win","s":[978,832],"a":["thunderkhoi1903"],"b":["cunk"],"ra":[498],"rb":[498],"mvp":"thunderkhoi1903"},
+{"id":"562be3fd3660228a","at":1797426264470,"m":"1v1","r":"win","s":[805,667],"a":["YSAYYSAY"],"b":["cunk"],"ra":[5460],"rb":[125],"mvp":"YSAYYSAY"},
+{"id":"41c6ecf03dea06bf","at":1797426322912,"m":"1v1","r":"win","s":[905,685],"a":["Sushi"],"b":["Chosen117yt"],"ra":[254],"rb":[254],"mvp":"Sushi"},
+{"id":"e20b02bef3776a66","at":1797426341612,"m":"1v1","r":"loss","s":[643,667],"a":["thunderkhoi1903"],"b":["turnipdust"],"ra":[581],"rb":[581],"mvp":null},
+{"id":"a8a11165445ffa51","at":1797426480424,"m":"1v1","r":"win","s":[1064,709],"a":["SubTomic_1833"],"b":["cunk"],"ra":[254],"rb":[254],"mvp":"SubTomic_1833"},
+{"id":"fe2b8d47cae41ead","at":1797426546630,"m":"1v1","r":"win","s":[868,852],"a":["thunderkhoi1903"],"b":["YSAYYSAY"],"ra":[2910],"rb":[1678],"mvp":"thunderkhoi1903"},
+{"id":"2f7c8f49b9431f8b","at":1797426946447,"m":"2v2","r":"loss","s":[1080,1402],"a":["thunderkhoi1903","Chosen117yt"],"b":["OhadHirsch5987","itamar"],"ra":[498,1690],"rb":[498,1678],"mvp":null}
 ]
