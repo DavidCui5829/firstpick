@@ -1907,6 +1907,7 @@
 {"id":"a96286feb12148ad","at":1797412146722,"m":"1v1","r":"win","s":[895,733],"a":["featurescript"],"b":["deterrence"],"ra":[254],"rb":[254],"mvp":"featurescript"},
 {"id":"0ef5e5c89dba0da6","at":1797412342876,"m":"1v1","r":"loss","s":[874,928],"a":["Tiger322"],"b":["rickety"],"ra":[254],"rb":[254],"mvp":null},
 {"id":"3c134191b8245d0f","at":1797412376019,"m":"1v1","r":"loss","s":[418,583],"a":["featurescript"],"b":["yashk"],"ra":[2481],"rb":[2481],"mvp":null},
+{"id":"096bdfb90bb592b4","at":1797412548607,"m":"1v1","r":"win","s":[864,581],"a":["dyyll"],"b":["deterrence"],"ra":[498],"rb":[4414],"mvp":"dyyll"},
 {"id":"daa68323f033af2d","at":1797412576783,"m":"1v1","r":"win","s":[920,788],"a":["Unethical_Hoops"],"b":["Tiger322"],"ra":[2910],"rb":[2910],"mvp":"Unethical_Hoops"},
 {"id":"a4b53bf66f895ca3","at":1797412609150,"m":"1v1","r":"win","s":[868,853],"a":["rickety"],"b":["featurescript"],"ra":[2046],"rb":[2046],"mvp":"rickety"},
 {"id":"20844bdc507eb3e6","at":1797412625781,"m":"1v1","r":"loss","s":[643,808],"a":["cileklimilkshake"],"b":["yashk"],"ra":[2910],"rb":[2910],"mvp":null},
@@ -1914,6 +1915,7 @@
 {"id":"44d83797f6a52ed5","at":1797412815755,"m":"1v1","r":"win","s":[845,792],"a":["Sina_4253"],"b":["featurescript"],"ra":[7558],"rb":[7558],"mvp":"Sina_4253"},
 {"id":"795d48b407907a12","at":1797412818046,"m":"1v1","r":"win","s":[894,869],"a":["Unethical_Hoops"],"b":["rickety"],"ra":[1690],"rb":[1690],"mvp":"Unethical_Hoops"},
 {"id":"9e6c08756e8198b6","at":1797412981634,"m":"1v1","r":"win","s":[855,748],"a":["Tiger322"],"b":["yashk"],"ra":[254],"rb":[254],"mvp":"Tiger322"},
+{"id":"d625d31d3a5b724e","at":1797413041318,"m":"1v1","r":"loss","s":[659,810],"a":["dyyll"],"b":["featurescript"],"ra":[971],"rb":[971],"mvp":null},
 {"id":"053af53d3d9e623f","at":1797413086878,"m":"1v1","r":"win","s":[895,763],"a":["rickety"],"b":["Sina_4253"],"ra":[2046],"rb":[2046],"mvp":"rickety"},
 {"id":"16e893d30d37e0d6","at":1797413259486,"m":"1v1","r":"win","s":[806,610],"a":["Tiger322"],"b":["featurescript"],"ra":[9785],"rb":[581],"mvp":"Tiger322"},
 {"id":"2fdbe240ffbd9382","at":1797413323185,"m":"1v1","r":"win","s":[1041,928],"a":["Unethical_Hoops"],"b":["Sina_4253"],"ra":[254],"rb":[254],"mvp":"Unethical_Hoops"},
@@ -1921,5 +1923,13 @@
 {"id":"99791a131cee27cb","at":1797413588830,"m":"1v1","r":"win","s":[1067,865],"a":["Unethical_Hoops"],"b":["Sina_4253"],"ra":[254],"rb":[254],"mvp":"Unethical_Hoops"},
 {"id":"307b49b2cfe5287e","at":1797413721862,"m":"1v1","r":"win","s":[839,820],"a":["rickety"],"b":["featurescript"],"ra":[4414],"rb":[4414],"mvp":"rickety"},
 {"id":"7f853b7f1cfc623d","at":1797413921774,"m":"1v1","r":"win","s":[788,718],"a":["Sina_4253"],"b":["featurescript"],"ra":[4414],"rb":[4414],"mvp":"Sina_4253"},
-{"id":"2741820873a6d13a","at":1797414121096,"m":"1v1","r":"win","s":[922,850],"a":["Sina_4253"],"b":["Giraffe"],"ra":[4414],"rb":[4414],"mvp":"Sina_4253"}
+{"id":"2741820873a6d13a","at":1797414121096,"m":"1v1","r":"win","s":[922,850],"a":["Sina_4253"],"b":["Giraffe"],"ra":[4414],"rb":[4414],"mvp":"Sina_4253"},
+{"id":"c4d77da25978b547","at":1797414345289,"m":"1v1","r":"win","s":[853,734],"a":["featurescript"],"b":["cileklimilkshake"],"ra":[2046],"rb":[498],"mvp":"featurescript"},
+{"id":"d273bfeab6149139","at":1797414575745,"m":"1v1","r":"win","s":[796,691],"a":["featurescript"],"b":["Giraffe"],"ra":[2910],"rb":[2910],"mvp":"featurescript"},
+{"id":"3e9e6dda432448d6","at":1797414895305,"m":"1v1","r":"win","s":[982,848],"a":["rickety"],"b":["Giraffe"],"ra":[254],"rb":[254],"mvp":"rickety"},
+{"id":"b55be828df44ae56","at":1797415146355,"m":"1v1","r":"loss","s":[627,761],"a":["OnrGzbk"],"b":["Giraffe"],"ra":[9496],"rb":[6329],"mvp":null},
+{"id":"512914c7f7d856ed","at":1797415417499,"m":"1v1","r":"win","s":[795,608],"a":["rickety"],"b":["OnrGzbk"],"ra":[2046],"rb":[2046],"mvp":"rickety"},
+{"id":"2a1dfebd16f6a61b","at":1797415569076,"m":"1v1","r":"win","s":[925,754],"a":["AntPoison"],"b":["Giraffe"],"ra":[498],"rb":[2910],"mvp":"AntPoison"},
+{"id":"03e5d1b19a0f66fe","at":1797415678380,"m":"1v1","r":"win","s":[931,864],"a":["rickety"],"b":["OnrGzbk"],"ra":[254],"rb":[254],"mvp":"rickety"},
+{"id":"80aeb11cdd80c5d5","at":1797415886401,"m":"1v1","r":"loss","s":[792,816],"a":["rickety"],"b":["AntPoison"],"ra":[2046],"rb":[2046],"mvp":null}
 ]
