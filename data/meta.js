@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-16T06:14:25.301Z",
-    "fullAt":  "2026-12-16T06:14:25.301Z",
+    "lightAt":  "2026-12-16T06:44:34.183Z",
+    "fullAt":  "2026-12-16T06:44:34.183Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -25,30 +25,11 @@
                                       "eback09005"
                                   ],
                        "winOvr":  63.9,
-                       "loseOvr":  88.4,
+                       "loseOvr":  88.5,
                        "chance":  0.001,
                        "score":  [
                                      1190,
                                      1159
-                                 ]
-                   },
-                   {
-                       "at":  1797386475686,
-                       "mode":  "2v2",
-                       "winners":  [
-                                       "gbdhs12",
-                                       "Freelandia"
-                                   ],
-                       "losers":  [
-                                      "dani",
-                                      "Jester"
-                                  ],
-                       "winOvr":  65.5,
-                       "loseOvr":  85.3,
-                       "chance":  0.003,
-                       "score":  [
-                                     1342,
-                                     1329
                                  ]
                    },
                    {
@@ -66,6 +47,25 @@
                        "score":  [
                                      560,
                                      532
+                                 ]
+                   },
+                   {
+                       "at":  1797386475686,
+                       "mode":  "2v2",
+                       "winners":  [
+                                       "gbdhs12",
+                                       "Freelandia"
+                                   ],
+                       "losers":  [
+                                      "dani",
+                                      "Jester"
+                                  ],
+                       "winOvr":  65.5,
+                       "loseOvr":  85.2,
+                       "chance":  0.004,
+                       "score":  [
+                                     1342,
+                                     1329
                                  ]
                    },
                    {
@@ -99,7 +99,7 @@
                                       "mowochi"
                                   ],
                        "winOvr":  71.8,
-                       "loseOvr":  89.7,
+                       "loseOvr":  89.8,
                        "chance":  0.006,
                        "score":  [
                                      1365,
@@ -118,7 +118,7 @@
                                       "Matt"
                                   ],
                        "winOvr":  71.9,
-                       "loseOvr":  88.4,
+                       "loseOvr":  88.5,
                        "chance":  0.009,
                        "score":  [
                                      1364,
@@ -154,7 +154,7 @@
                                       "Matt"
                                   ],
                        "winOvr":  73.7,
-                       "loseOvr":  88.8,
+                       "loseOvr":  88.9,
                        "chance":  0.013,
                        "score":  [
                                      982,
@@ -194,7 +194,7 @@
                                       "Matt"
                                   ],
                        "winOvr":  71.9,
-                       "loseOvr":  86.5,
+                       "loseOvr":  86.6,
                        "chance":  0.015,
                        "score":  [
                                      1481,
