@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-16T18:54:10.167Z",
-    "fullAt":  "2026-12-16T18:54:10.167Z",
+    "lightAt":  "2026-12-16T19:24:28.912Z",
+    "fullAt":  "2026-12-16T19:24:28.912Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -79,8 +79,8 @@
                        "losers":  [
                                       "1833mentor"
                                   ],
-                       "winOvr":  54.2,
-                       "loseOvr":  83.4,
+                       "winOvr":  54.1,
+                       "loseOvr":  83.1,
                        "chance":  0.004,
                        "score":  [
                                      560,
@@ -138,7 +138,7 @@
                                   ],
                        "winOvr":  73.6,
                        "loseOvr":  89.2,
-                       "chance":  0.012,
+                       "chance":  0.011,
                        "score":  [
                                      982,
                                      977
@@ -155,9 +155,9 @@
                                       "Matt",
                                       "SubTomic_1833"
                                   ],
-                       "winOvr":  72,
-                       "loseOvr":  87.2,
-                       "chance":  0.013,
+                       "winOvr":  71.9,
+                       "loseOvr":  87.3,
+                       "chance":  0.012,
                        "score":  [
                                      1481,
                                      1381
@@ -172,7 +172,7 @@
                        "losers":  [
                                       "shahjahan422"
                                   ],
-                       "winOvr":  58.6,
+                       "winOvr":  58.5,
                        "loseOvr":  81.2,
                        "chance":  0.013,
                        "score":  [
