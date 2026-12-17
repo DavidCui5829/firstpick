@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-17T07:02:19.328Z",
-    "fullAt":  "2026-12-17T07:02:19.328Z",
+    "lightAt":  "2026-12-17T07:32:24.884Z",
+    "fullAt":  "2026-12-17T07:32:24.884Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -63,7 +63,7 @@
                                       "dani"
                                   ],
                        "winOvr":  66.4,
-                       "loseOvr":  85.3,
+                       "loseOvr":  85.4,
                        "chance":  0.004,
                        "score":  [
                                      1342,
@@ -98,7 +98,7 @@
                                       "eback09005",
                                       "mowochi"
                                   ],
-                       "winOvr":  72.4,
+                       "winOvr":  72.5,
                        "loseOvr":  89.7,
                        "chance":  0.007,
                        "score":  [
