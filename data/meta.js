@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-17T20:58:25.718Z",
-    "fullAt":  "2026-12-17T20:58:25.718Z",
+    "lightAt":  "2026-12-17T21:09:21.686Z",
+    "fullAt":  "2026-12-17T21:09:21.686Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -25,7 +25,7 @@
                                       "eback09005"
                                   ],
                        "winOvr":  64.1,
-                       "loseOvr":  88.8,
+                       "loseOvr":  88.9,
                        "chance":  0.001,
                        "score":  [
                                      1190,
@@ -101,11 +101,30 @@
                                       "Matt"
                                   ],
                        "winOvr":  72.1,
-                       "loseOvr":  88.8,
+                       "loseOvr":  88.9,
                        "chance":  0.008,
                        "score":  [
                                      1364,
                                      843
+                                 ]
+                   },
+                   {
+                       "at":  1797218240073,
+                       "mode":  "2v2",
+                       "winners":  [
+                                       "Ryan3173",
+                                       "dan"
+                                   ],
+                       "losers":  [
+                                      "NV_",
+                                      "Matt"
+                                  ],
+                       "winOvr":  73.7,
+                       "loseOvr":  88.9,
+                       "chance":  0.012,
+                       "score":  [
+                                     982,
+                                     977
                                  ]
                    },
                    {
@@ -145,25 +164,6 @@
                                  ]
                    },
                    {
-                       "at":  1797218240073,
-                       "mode":  "2v2",
-                       "winners":  [
-                                       "Ryan3173",
-                                       "dan"
-                                   ],
-                       "losers":  [
-                                      "NV_",
-                                      "Matt"
-                                  ],
-                       "winOvr":  73.7,
-                       "loseOvr":  88.9,
-                       "chance":  0.013,
-                       "score":  [
-                                     982,
-                                     977
-                                 ]
-                   },
-                   {
                        "at":  1797304365305,
                        "mode":  "3v3",
                        "winners":  [
@@ -185,7 +185,7 @@
                                  ]
                    },
                    {
-                       "at":  1797462196605,
+                       "at":  1797462196612,
                        "mode":  "1v1",
                        "winners":  [
                                        "i4N"
