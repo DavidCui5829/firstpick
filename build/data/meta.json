@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-17T03:17:25.459Z",
-    "fullAt":  "2026-12-17T03:17:25.459Z",
+    "lightAt":  "2026-12-17T03:31:33.445Z",
+    "fullAt":  "2026-12-17T03:31:33.445Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -33,25 +33,6 @@
                                  ]
                    },
                    {
-                       "at":  1797386475686,
-                       "mode":  "2v2",
-                       "winners":  [
-                                       "gbdhs12",
-                                       "Freelandia"
-                                   ],
-                       "losers":  [
-                                      "dani",
-                                      "Jester"
-                                  ],
-                       "winOvr":  66.6,
-                       "loseOvr":  85.5,
-                       "chance":  0.004,
-                       "score":  [
-                                     1342,
-                                     1329
-                                 ]
-                   },
-                   {
                        "at":  1797287185181,
                        "mode":  "2v2",
                        "winners":  [
@@ -64,7 +45,7 @@
                                   ],
                        "winOvr":  64.7,
                        "loseOvr":  84.4,
-                       "chance":  0.004,
+                       "chance":  0.003,
                        "score":  [
                                      1149,
                                      932
@@ -99,11 +80,30 @@
                                       "mowochi"
                                   ],
                        "winOvr":  71.4,
-                       "loseOvr":  89.7,
+                       "loseOvr":  89.8,
                        "chance":  0.005,
                        "score":  [
                                      1365,
                                      1353
+                                 ]
+                   },
+                   {
+                       "at":  1797386475686,
+                       "mode":  "2v2",
+                       "winners":  [
+                                       "gbdhs12",
+                                       "Freelandia"
+                                   ],
+                       "losers":  [
+                                      "dani",
+                                      "Jester"
+                                  ],
+                       "winOvr":  66.6,
+                       "loseOvr":  85.4,
+                       "chance":  0.005,
+                       "score":  [
+                                     1342,
+                                     1329
                                  ]
                    },
                    {
@@ -117,7 +117,7 @@
                                       "eback09005",
                                       "Matt"
                                   ],
-                       "winOvr":  72.1,
+                       "winOvr":  72.2,
                        "loseOvr":  88.7,
                        "chance":  0.009,
                        "score":  [
@@ -153,7 +153,7 @@
                                       "NV_",
                                       "Matt"
                                   ],
-                       "winOvr":  73.8,
+                       "winOvr":  73.9,
                        "loseOvr":  88.7,
                        "chance":  0.014,
                        "score":  [
@@ -194,7 +194,7 @@
                                       "NV_"
                                   ],
                        "winOvr":  71.2,
-                       "loseOvr":  86,
+                       "loseOvr":  86.1,
                        "chance":  0.014,
                        "score":  [
                                      1255,
