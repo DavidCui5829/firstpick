@@ -3918,6 +3918,7 @@
 {"id":"0c0febba69f59786","at":1797286614251,"m":"1v1","r":"loss","s":[14,1000],"a":["endkle"],"b":["parzival"],"ra":[2910],"rb":[2910],"mvp":null},
 {"id":"0bc8ff41e0513d34","at":1797286617217,"m":"1v1","r":"loss","s":[560,815],"a":["ozz"],"b":["Matt4522"],"ra":[9496],"rb":[6328],"mvp":null},
 {"id":"00c8695f115698d0","at":1797286660523,"m":"1v1","r":"win","s":[842,764],"a":["Ross"],"b":["Matthieu_gabriel"],"ra":[359],"rb":[581],"mvp":"Ross"},
+{"id":"f36c2a931960a02a","at":1797286663225,"m":"2v2","r":"win","s":[1192,918],"a":["Bad_Robot","sksmoove"],"b":["imass","CTRELover"],"ra":[2046,359],"rb":[971,1706],"mvp":"Bad_Robot"},
 {"id":"46c0ff8fb47bda3a","at":1797286673351,"m":"1v1","r":"win","s":[915,448],"a":["verpoopenmax"],"b":["ItsThaRealCuhJuh"],"ra":[498],"rb":[498],"mvp":"verpoopenmax"},
 {"id":"79551079014c8697","at":1797286675553,"m":"1v1","r":"loss","s":[601,654],"a":["Martin"],"b":["9496LYNK"],"ra":[581],"rb":[581],"mvp":null},
 {"id":"7fb218586d5a7255","at":1797286678615,"m":"1v1","r":"win","s":[648,533],"a":["misha"],"b":["mofasa"],"ra":[125],"rb":[125],"mvp":"misha"},
