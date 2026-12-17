@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-17T22:40:23.062Z",
-    "fullAt":  "2026-12-17T22:40:23.062Z",
+    "lightAt":  "2026-12-17T23:10:12.294Z",
+    "fullAt":  "2026-12-17T23:10:12.294Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -63,7 +63,7 @@
                                       "dani"
                                   ],
                        "winOvr":  66.4,
-                       "loseOvr":  85.3,
+                       "loseOvr":  85.2,
                        "chance":  0.005,
                        "score":  [
                                      1342,
@@ -81,7 +81,7 @@
                                       "eback09005",
                                       "mowochi"
                                   ],
-                       "winOvr":  72.6,
+                       "winOvr":  72.4,
                        "loseOvr":  89.7,
                        "chance":  0.007,
                        "score":  [
@@ -155,7 +155,7 @@
                        "losers":  [
                                       "shahjahan422"
                                   ],
-                       "winOvr":  57.3,
+                       "winOvr":  57.1,
                        "loseOvr":  80.3,
                        "chance":  0.012,
                        "score":  [
@@ -177,7 +177,7 @@
                                       "NV_"
                                   ],
                        "winOvr":  71.2,
-                       "loseOvr":  86,
+                       "loseOvr":  85.9,
                        "chance":  0.015,
                        "score":  [
                                      1255,
@@ -193,8 +193,8 @@
                        "losers":  [
                                       "rex_kb_is_a_goon"
                                   ],
-                       "winOvr":  64.4,
-                       "loseOvr":  85.8,
+                       "winOvr":  64.3,
+                       "loseOvr":  85.7,
                        "chance":  0.017,
                        "score":  [
                                      791,
