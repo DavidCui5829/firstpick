@@ -52,7 +52,7 @@
   // above 95 double (ELITE_DEF, model 34) is off. On 10 held-out days Chromey1714 won 146 of 191 1v1 games against 171.7
   // expected with it (142.8 without it); it gave Chromey about 9 points of 1v1 OVR. 1v1 error 0.5146 -> 0.5136, team
   // modes about the same.
-  const VERSION = 50;
+  const VERSION = 51;
   const MODES = [['1v1', 'm1_'], ['2v2', 'm2_'], ['3v3', 'm3_']];
   const rankedModeWeights = { '1v1': 1 / 3, '2v2': 1 / 3, '3v3': 1 / 3 };
   // Ranked share of Overall; tournaments get the rest. 0.70 until model 26, 1 (no tournaments) in models 26-36, 0.70 again
@@ -111,7 +111,7 @@
   // is built from each mode's own OVR (ownSkill), so Overall doesn't move. Since model 35 a missing mode doesn't pull
   // (Ranked OVR, the target until then, holds missing modes near 75) and a mode from few games pulls little.
   const BORROW = { '1v1': 0.4, '2v2': 0.6, '3v3': 0.6 };
-  const AGE_PENALTY = 0.5;
+  const AGE_PENALTY = 0.4;   // 0.5 in models 30-50 (the owner, Dec 17: a little less)
   const AGE_CAP = 30;
   // Since model 31 the age counts from the mode's typical age (center, the median over the mode's board drivers), so the
   // field stays centered near 75 like a missing mode's value: fresher games than usual earn a little, older ones cost
