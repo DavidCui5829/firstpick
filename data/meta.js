@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-18T22:25:33.119Z",
-    "fullAt":  "2026-12-18T22:25:33.119Z",
+    "lightAt":  "2026-12-18T22:56:13.361Z",
+    "fullAt":  "2026-12-18T22:56:13.361Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -24,7 +24,7 @@
                                       "Matt",
                                       "eback09005"
                                   ],
-                       "winOvr":  63.8,
+                       "winOvr":  63.7,
                        "loseOvr":  89.4,
                        "chance":  0.001,
                        "score":  [
@@ -43,8 +43,8 @@
                                       "MutantXD_6328",
                                       "RUBIXJPERM"
                                   ],
-                       "winOvr":  64.4,
-                       "loseOvr":  84.7,
+                       "winOvr":  64.3,
+                       "loseOvr":  84.9,
                        "chance":  0.003,
                        "score":  [
                                      1149,
@@ -63,7 +63,7 @@
                                       "dani"
                                   ],
                        "winOvr":  66.5,
-                       "loseOvr":  84.8,
+                       "loseOvr":  84.9,
                        "chance":  0.005,
                        "score":  [
                                      1342,
@@ -100,7 +100,7 @@
                                       "eback09005",
                                       "Matt"
                                   ],
-                       "winOvr":  72.2,
+                       "winOvr":  72.1,
                        "loseOvr":  89.4,
                        "chance":  0.007,
                        "score":  [
@@ -120,7 +120,7 @@
                                       "Matt"
                                   ],
                        "winOvr":  71.5,
-                       "loseOvr":  88.2,
+                       "loseOvr":  88.1,
                        "chance":  0.009,
                        "score":  [
                                      1481,
@@ -155,29 +155,12 @@
                                       "NV_",
                                       "Matt"
                                   ],
-                       "winOvr":  73.4,
+                       "winOvr":  73.3,
                        "loseOvr":  89.2,
                        "chance":  0.011,
                        "score":  [
                                      982,
                                      977
-                                 ]
-                   },
-                   {
-                       "at":  1797404974231,
-                       "mode":  "1v1",
-                       "winners":  [
-                                       "JETCIGENCLIK"
-                                   ],
-                       "losers":  [
-                                      "sachnnn_5199"
-                                  ],
-                       "winOvr":  63.3,
-                       "loseOvr":  85.5,
-                       "chance":  0.014,
-                       "score":  [
-                                     689,
-                                     584
                                  ]
                    },
                    {
@@ -193,12 +176,29 @@
                                       "Jester",
                                       "NV_"
                                   ],
-                       "winOvr":  70.5,
+                       "winOvr":  70.4,
                        "loseOvr":  85.4,
-                       "chance":  0.014,
+                       "chance":  0.013,
                        "score":  [
                                      1255,
                                      1243
+                                 ]
+                   },
+                   {
+                       "at":  1797404974231,
+                       "mode":  "1v1",
+                       "winners":  [
+                                       "JETCIGENCLIK"
+                                   ],
+                       "losers":  [
+                                      "sachnnn_5199"
+                                  ],
+                       "winOvr":  63.2,
+                       "loseOvr":  85.5,
+                       "chance":  0.014,
+                       "score":  [
+                                     689,
+                                     584
                                  ]
                    }
                ],
