@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-18T13:13:35.316Z",
-    "fullAt":  "2026-12-18T13:13:35.316Z",
+    "lightAt":  "2026-12-18T16:23:38.090Z",
+    "fullAt":  "2026-12-18T16:23:38.090Z",
     "lightEveryMinutes":  180,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -33,7 +33,7 @@
                                  ]
                    },
                    {
-                       "at":  1797287185181,
+                       "at":  1797287185188,
                        "mode":  "2v2",
                        "winners":  [
                                        "mr772",
@@ -43,8 +43,8 @@
                                       "MutantXD_6328",
                                       "RUBIXJPERM"
                                   ],
-                       "winOvr":  64.4,
-                       "loseOvr":  84.1,
+                       "winOvr":  64.3,
+                       "loseOvr":  84,
                        "chance":  0.004,
                        "score":  [
                                      1149,
@@ -81,7 +81,7 @@
                                       "eback09005",
                                       "Matt"
                                   ],
-                       "winOvr":  72,
+                       "winOvr":  71.9,
                        "loseOvr":  88.4,
                        "chance":  0.009,
                        "score":  [
@@ -100,31 +100,12 @@
                                       "eback09005",
                                       "mowochi"
                                   ],
-                       "winOvr":  72.9,
-                       "loseOvr":  89,
+                       "winOvr":  72.8,
+                       "loseOvr":  88.9,
                        "chance":  0.01,
                        "score":  [
                                      1365,
                                      1353
-                                 ]
-                   },
-                   {
-                       "at":  1797218240073,
-                       "mode":  "2v2",
-                       "winners":  [
-                                       "Ryan3173",
-                                       "dan"
-                                   ],
-                       "losers":  [
-                                      "NV_",
-                                      "Matt"
-                                  ],
-                       "winOvr":  72.9,
-                       "loseOvr":  88.3,
-                       "chance":  0.012,
-                       "score":  [
-                                     982,
-                                     977
                                  ]
                    },
                    {
@@ -138,9 +119,9 @@
                                       "SubTomic_1833",
                                       "Matt"
                                   ],
-                       "winOvr":  71.4,
-                       "loseOvr":  86.8,
-                       "chance":  0.012,
+                       "winOvr":  71.3,
+                       "loseOvr":  87.3,
+                       "chance":  0.01,
                        "score":  [
                                      1481,
                                      1381
@@ -155,12 +136,31 @@
                        "losers":  [
                                       "shahjahan422"
                                   ],
-                       "winOvr":  57.3,
-                       "loseOvr":  80.1,
-                       "chance":  0.013,
+                       "winOvr":  57.4,
+                       "loseOvr":  81,
+                       "chance":  0.011,
                        "score":  [
                                      760,
                                      328
+                                 ]
+                   },
+                   {
+                       "at":  1797218240073,
+                       "mode":  "2v2",
+                       "winners":  [
+                                       "Ryan3173",
+                                       "dan"
+                                   ],
+                       "losers":  [
+                                      "NV_",
+                                      "Matt"
+                                  ],
+                       "winOvr":  72.8,
+                       "loseOvr":  88.3,
+                       "chance":  0.012,
+                       "score":  [
+                                     982,
+                                     977
                                  ]
                    },
                    {
@@ -193,8 +193,8 @@
                        "losers":  [
                                       "rex_kb_is_a_goon"
                                   ],
-                       "winOvr":  63.8,
-                       "loseOvr":  85,
+                       "winOvr":  63.7,
+                       "loseOvr":  85.1,
                        "chance":  0.017,
                        "score":  [
                                      791,
