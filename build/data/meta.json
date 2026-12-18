@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-18T00:40:26.636Z",
-    "fullAt":  "2026-12-18T00:40:26.636Z",
+    "lightAt":  "2026-12-18T00:59:30.616Z",
+    "fullAt":  "2026-12-18T00:59:30.616Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -24,7 +24,7 @@
                                       "Matt",
                                       "eback09005"
                                   ],
-                       "winOvr":  64.2,
+                       "winOvr":  64.1,
                        "loseOvr":  89.2,
                        "chance":  0.001,
                        "score":  [
@@ -44,7 +44,7 @@
                                       "RUBIXJPERM"
                                   ],
                        "winOvr":  64.4,
-                       "loseOvr":  84.7,
+                       "loseOvr":  84.6,
                        "chance":  0.003,
                        "score":  [
                                      1149,
@@ -62,8 +62,8 @@
                                       "Jester",
                                       "dani"
                                   ],
-                       "winOvr":  66.5,
-                       "loseOvr":  85.2,
+                       "winOvr":  66.4,
+                       "loseOvr":  85.1,
                        "chance":  0.005,
                        "score":  [
                                      1342,
@@ -81,7 +81,7 @@
                                       "eback09005",
                                       "mowochi"
                                   ],
-                       "winOvr":  72.5,
+                       "winOvr":  72.4,
                        "loseOvr":  89.7,
                        "chance":  0.007,
                        "score":  [
@@ -109,6 +109,25 @@
                                  ]
                    },
                    {
+                       "at":  1797374948315,
+                       "mode":  "2v2",
+                       "winners":  [
+                                       "FishGod",
+                                       "jUNPANG"
+                                   ],
+                       "losers":  [
+                                      "SubTomic_1833",
+                                      "Matt"
+                                  ],
+                       "winOvr":  71.7,
+                       "loseOvr":  87.7,
+                       "chance":  0.01,
+                       "score":  [
+                                     1481,
+                                     1381
+                                 ]
+                   },
+                   {
                        "at":  1797218240073,
                        "mode":  "2v2",
                        "winners":  [
@@ -125,25 +144,6 @@
                        "score":  [
                                      982,
                                      977
-                                 ]
-                   },
-                   {
-                       "at":  1797374948315,
-                       "mode":  "2v2",
-                       "winners":  [
-                                       "FishGod",
-                                       "jUNPANG"
-                                   ],
-                       "losers":  [
-                                      "SubTomic_1833",
-                                      "Matt"
-                                  ],
-                       "winOvr":  71.8,
-                       "loseOvr":  87.7,
-                       "chance":  0.011,
-                       "score":  [
-                                     1481,
-                                     1381
                                  ]
                    },
                    {
@@ -176,7 +176,7 @@
                                       "Jester",
                                       "NV_"
                                   ],
-                       "winOvr":  71,
+                       "winOvr":  70.9,
                        "loseOvr":  85.8,
                        "chance":  0.014,
                        "score":  [
