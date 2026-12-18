@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-18T17:49:24.244Z",
-    "fullAt":  "2026-12-18T17:49:24.244Z",
+    "lightAt":  "2026-12-18T18:20:22.046Z",
+    "fullAt":  "2026-12-18T18:20:22.046Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -24,8 +24,8 @@
                                       "Matt",
                                       "eback09005"
                                   ],
-                       "winOvr":  63.8,
-                       "loseOvr":  89.1,
+                       "winOvr":  63.9,
+                       "loseOvr":  89.2,
                        "chance":  0.001,
                        "score":  [
                                      1190,
@@ -33,7 +33,7 @@
                                  ]
                    },
                    {
-                       "at":  1797287185181,
+                       "at":  1797287185188,
                        "mode":  "2v2",
                        "winners":  [
                                        "mr772",
@@ -43,7 +43,7 @@
                                       "MutantXD_6328",
                                       "RUBIXJPERM"
                                   ],
-                       "winOvr":  64.4,
+                       "winOvr":  64.3,
                        "loseOvr":  84.3,
                        "chance":  0.003,
                        "score":  [
@@ -62,7 +62,7 @@
                                       "Jester",
                                       "dani"
                                   ],
-                       "winOvr":  66.4,
+                       "winOvr":  66.5,
                        "loseOvr":  84.8,
                        "chance":  0.005,
                        "score":  [
@@ -81,9 +81,9 @@
                                       "eback09005",
                                       "mowochi"
                                   ],
-                       "winOvr":  72.7,
-                       "loseOvr":  89.7,
-                       "chance":  0.008,
+                       "winOvr":  72.6,
+                       "loseOvr":  89.8,
+                       "chance":  0.007,
                        "score":  [
                                      1365,
                                      1353
@@ -101,8 +101,8 @@
                                       "Matt"
                                   ],
                        "winOvr":  72.1,
-                       "loseOvr":  89.1,
-                       "chance":  0.008,
+                       "loseOvr":  89.2,
+                       "chance":  0.007,
                        "score":  [
                                      1364,
                                      843
@@ -136,7 +136,7 @@
                        "losers":  [
                                       "shahjahan422"
                                   ],
-                       "winOvr":  57.2,
+                       "winOvr":  57.1,
                        "loseOvr":  81.4,
                        "chance":  0.01,
                        "score":  [
@@ -185,20 +185,20 @@
                                  ]
                    },
                    {
-                       "at":  1797404974231,
+                       "at":  1797462196605,
                        "mode":  "1v1",
                        "winners":  [
-                                       "JETCIGENCLIK"
+                                       "i4N"
                                    ],
                        "losers":  [
-                                      "sachnnn_5199"
+                                      "rex_kb_is_a_goon"
                                   ],
-                       "winOvr":  63.3,
-                       "loseOvr":  85.1,
+                       "winOvr":  63.9,
+                       "loseOvr":  85.8,
                        "chance":  0.015,
                        "score":  [
-                                     689,
-                                     584
+                                     791,
+                                     709
                                  ]
                    }
                ],
