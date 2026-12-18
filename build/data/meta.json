@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-18T05:01:21.263Z",
-    "fullAt":  "2026-12-18T05:01:21.263Z",
+    "lightAt":  "2026-12-18T05:31:16.692Z",
+    "fullAt":  "2026-12-18T05:31:16.692Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -43,7 +43,7 @@
                                       "MutantXD_6328",
                                       "RUBIXJPERM"
                                   ],
-                       "winOvr":  64.3,
+                       "winOvr":  64.4,
                        "loseOvr":  84.4,
                        "chance":  0.003,
                        "score":  [
@@ -100,12 +100,31 @@
                                       "eback09005",
                                       "Matt"
                                   ],
-                       "winOvr":  71.8,
+                       "winOvr":  71.9,
                        "loseOvr":  89.2,
                        "chance":  0.007,
                        "score":  [
                                      1364,
                                      843
+                                 ]
+                   },
+                   {
+                       "at":  1797374948315,
+                       "mode":  "2v2",
+                       "winners":  [
+                                       "FishGod",
+                                       "jUNPANG"
+                                   ],
+                       "losers":  [
+                                      "SubTomic_1833",
+                                      "Matt"
+                                  ],
+                       "winOvr":  71.6,
+                       "loseOvr":  87.6,
+                       "chance":  0.01,
+                       "score":  [
+                                     1481,
+                                     1381
                                  ]
                    },
                    {
@@ -125,25 +144,6 @@
                        "score":  [
                                      982,
                                      977
-                                 ]
-                   },
-                   {
-                       "at":  1797374948315,
-                       "mode":  "2v2",
-                       "winners":  [
-                                       "FishGod",
-                                       "jUNPANG"
-                                   ],
-                       "losers":  [
-                                      "SubTomic_1833",
-                                      "Matt"
-                                  ],
-                       "winOvr":  71.7,
-                       "loseOvr":  87.6,
-                       "chance":  0.011,
-                       "score":  [
-                                     1481,
-                                     1381
                                  ]
                    },
                    {
@@ -193,9 +193,9 @@
                        "losers":  [
                                       "rex_kb_is_a_goon"
                                   ],
-                       "winOvr":  64.1,
+                       "winOvr":  64,
                        "loseOvr":  85.8,
-                       "chance":  0.016,
+                       "chance":  0.015,
                        "score":  [
                                      791,
                                      709
