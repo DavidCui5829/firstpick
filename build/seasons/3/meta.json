@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-18T19:56:29.606Z",
-    "fullAt":  "2026-12-18T19:56:29.606Z",
+    "lightAt":  "2026-12-18T20:26:10.929Z",
+    "fullAt":  "2026-12-18T20:26:10.929Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -63,7 +63,7 @@
                                       "dani"
                                   ],
                        "winOvr":  66.4,
-                       "loseOvr":  84.8,
+                       "loseOvr":  84.7,
                        "chance":  0.005,
                        "score":  [
                                      1342,
@@ -128,6 +128,23 @@
                                  ]
                    },
                    {
+                       "at":  1797273867515,
+                       "mode":  "1v1",
+                       "winners":  [
+                                       "FRCcoach"
+                                   ],
+                       "losers":  [
+                                      "shahjahan422"
+                                  ],
+                       "winOvr":  57.2,
+                       "loseOvr":  81.3,
+                       "chance":  0.01,
+                       "score":  [
+                                     760,
+                                     328
+                                 ]
+                   },
+                   {
                        "at":  1797218240073,
                        "mode":  "2v2",
                        "winners":  [
@@ -138,29 +155,12 @@
                                       "NV_",
                                       "Matt"
                                   ],
-                       "winOvr":  73.3,
-                       "loseOvr":  89.3,
-                       "chance":  0.01,
+                       "winOvr":  73.4,
+                       "loseOvr":  89.2,
+                       "chance":  0.011,
                        "score":  [
                                      982,
                                      977
-                                 ]
-                   },
-                   {
-                       "at":  1797273867515,
-                       "mode":  "1v1",
-                       "winners":  [
-                                       "FRCcoach"
-                                   ],
-                       "losers":  [
-                                      "shahjahan422"
-                                  ],
-                       "winOvr":  57.2,
-                       "loseOvr":  81.4,
-                       "chance":  0.01,
-                       "score":  [
-                                     760,
-                                     328
                                  ]
                    },
                    {
@@ -176,7 +176,7 @@
                                       "Jester",
                                       "NV_"
                                   ],
-                       "winOvr":  70.3,
+                       "winOvr":  70.4,
                        "loseOvr":  85.5,
                        "chance":  0.013,
                        "score":  [
