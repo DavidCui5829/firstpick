@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-19T12:49:11.397Z",
-    "fullAt":  "2026-12-19T12:49:11.397Z",
+    "lightAt":  "2026-12-19T13:19:16.522Z",
+    "fullAt":  "2026-12-19T13:19:16.522Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -33,7 +33,7 @@
                                  ]
                    },
                    {
-                       "at":  1797287185188,
+                       "at":  1797287185181,
                        "mode":  "2v2",
                        "winners":  [
                                        "mr772",
