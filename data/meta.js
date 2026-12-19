@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-19T06:41:28.476Z",
-    "fullAt":  "2026-12-19T06:41:28.476Z",
+    "lightAt":  "2026-12-19T07:11:17.369Z",
+    "fullAt":  "2026-12-19T07:11:17.369Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -8,7 +8,7 @@
                    ],
     "upcoming":  [
                      {
-                         "name":  "DOLPHIN DEEP FREEZE",
+                         "name":  "DOLPHIN DEEP DIVE",
                          "startsAt":  1797724800000
                      }
                  ],
@@ -24,7 +24,7 @@
                                       "Matt",
                                       "eback09005"
                                   ],
-                       "winOvr":  63.5,
+                       "winOvr":  63.4,
                        "loseOvr":  89.6,
                        "chance":  0.001,
                        "score":  [
@@ -33,7 +33,7 @@
                                  ]
                    },
                    {
-                       "at":  1797287185188,
+                       "at":  1797287185181,
                        "mode":  "2v2",
                        "winners":  [
                                        "mr772",
@@ -44,7 +44,7 @@
                                       "RUBIXJPERM"
                                   ],
                        "winOvr":  63.9,
-                       "loseOvr":  84.9,
+                       "loseOvr":  84.8,
                        "chance":  0.003,
                        "score":  [
                                      1149,
@@ -82,7 +82,7 @@
                                       "dani"
                                   ],
                        "winOvr":  66.3,
-                       "loseOvr":  84.2,
+                       "loseOvr":  84.3,
                        "chance":  0.006,
                        "score":  [
                                      1342,
@@ -100,7 +100,7 @@
                                       "eback09005",
                                       "mowochi"
                                   ],
-                       "winOvr":  72.7,
+                       "winOvr":  72.8,
                        "loseOvr":  90,
                        "chance":  0.007,
                        "score":  [
@@ -136,8 +136,8 @@
                        "losers":  [
                                       "shahjahan422"
                                   ],
-                       "winOvr":  56.6,
-                       "loseOvr":  80.5,
+                       "winOvr":  56.4,
+                       "loseOvr":  80.4,
                        "chance":  0.01,
                        "score":  [
                                      760,
@@ -174,7 +174,7 @@
                                       "SubTomic_1833",
                                       "Matt"
                                   ],
-                       "winOvr":  72.2,
+                       "winOvr":  72.3,
                        "loseOvr":  88,
                        "chance":  0.011,
                        "score":  [
@@ -183,20 +183,20 @@
                                  ]
                    },
                    {
-                       "at":  1797404974231,
+                       "at":  1797630306275,
                        "mode":  "1v1",
                        "winners":  [
-                                       "JETCIGENCLIK"
+                                       "The_Holy_Cows"
                                    ],
                        "losers":  [
-                                      "sachnnn_5199"
+                                      "Sword"
                                   ],
-                       "winOvr":  62.9,
-                       "loseOvr":  85.3,
-                       "chance":  0.014,
+                       "winOvr":  60.5,
+                       "loseOvr":  83.5,
+                       "chance":  0.012,
                        "score":  [
-                                     689,
-                                     584
+                                     806,
+                                     744
                                  ]
                    }
                ],
