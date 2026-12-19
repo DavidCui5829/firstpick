@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-19T16:34:18.642Z",
-    "fullAt":  "2026-12-19T16:34:18.642Z",
+    "lightAt":  "2026-12-19T17:04:26.459Z",
+    "fullAt":  "2026-12-19T17:04:26.459Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -43,9 +43,9 @@
                                       "MutantXD_6328",
                                       "RUBIXJPERM"
                                   ],
-                       "winOvr":  63.8,
+                       "winOvr":  64,
                        "loseOvr":  85,
-                       "chance":  0.002,
+                       "chance":  0.003,
                        "score":  [
                                      1149,
                                      932
@@ -62,8 +62,8 @@
                                       "Jester",
                                       "eatrocks31"
                                   ],
-                       "winOvr":  66.3,
-                       "loseOvr":  84.9,
+                       "winOvr":  66.4,
+                       "loseOvr":  84.8,
                        "chance":  0.005,
                        "score":  [
                                      1023,
@@ -81,7 +81,7 @@
                                       "Jester",
                                       "dani"
                                   ],
-                       "winOvr":  66.3,
+                       "winOvr":  66.4,
                        "loseOvr":  84.3,
                        "chance":  0.006,
                        "score":  [
@@ -119,29 +119,12 @@
                                       "eback09005",
                                       "Matt"
                                   ],
-                       "winOvr":  72.6,
+                       "winOvr":  72.7,
                        "loseOvr":  89.6,
                        "chance":  0.008,
                        "score":  [
                                      1364,
                                      843
-                                 ]
-                   },
-                   {
-                       "at":  1797273867515,
-                       "mode":  "1v1",
-                       "winners":  [
-                                       "FRCcoach"
-                                   ],
-                       "losers":  [
-                                      "shahjahan422"
-                                  ],
-                       "winOvr":  56,
-                       "loseOvr":  80.5,
-                       "chance":  0.009,
-                       "score":  [
-                                     760,
-                                     328
                                  ]
                    },
                    {
@@ -155,9 +138,9 @@
                                       "NV_",
                                       "Matt"
                                   ],
-                       "winOvr":  73.1,
+                       "winOvr":  73.2,
                        "loseOvr":  89.1,
-                       "chance":  0.01,
+                       "chance":  0.011,
                        "score":  [
                                      982,
                                      977
@@ -174,29 +157,48 @@
                                       "SubTomic_1833",
                                       "Matt"
                                   ],
-                       "winOvr":  72.2,
-                       "loseOvr":  88.2,
-                       "chance":  0.01,
+                       "winOvr":  72.4,
+                       "loseOvr":  88.1,
+                       "chance":  0.011,
                        "score":  [
                                      1481,
                                      1381
                                  ]
                    },
                    {
-                       "at":  1797630306275,
+                       "at":  1797273867515,
                        "mode":  "1v1",
                        "winners":  [
-                                       "The_Holy_Cows"
+                                       "FRCcoach"
                                    ],
                        "losers":  [
-                                      "Sword"
+                                      "shahjahan422"
                                   ],
-                       "winOvr":  60.6,
-                       "loseOvr":  83.7,
-                       "chance":  0.012,
+                       "winOvr":  56.7,
+                       "loseOvr":  80.5,
+                       "chance":  0.011,
                        "score":  [
-                                     806,
-                                     744
+                                     760,
+                                     328
+                                 ]
+                   },
+                   {
+                       "at":  1797580565683,
+                       "mode":  "2v2",
+                       "winners":  [
+                                       "bread",
+                                       "notphonk"
+                                   ],
+                       "losers":  [
+                                      "sachnnn_5199",
+                                      "dragonfire"
+                                  ],
+                       "winOvr":  71.4,
+                       "loseOvr":  86.3,
+                       "chance":  0.014,
+                       "score":  [
+                                     1278,
+                                     1212
                                  ]
                    }
                ],
