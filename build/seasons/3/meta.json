@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-19T14:03:23.434Z",
-    "fullAt":  "2026-12-19T14:03:23.434Z",
+    "lightAt":  "2026-12-19T14:33:37.089Z",
+    "fullAt":  "2026-12-19T14:33:37.089Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -174,7 +174,7 @@
                                       "SubTomic_1833",
                                       "Matt"
                                   ],
-                       "winOvr":  72.3,
+                       "winOvr":  72.2,
                        "loseOvr":  88.1,
                        "chance":  0.011,
                        "score":  [
@@ -192,7 +192,7 @@
                                       "Sword"
                                   ],
                        "winOvr":  60.6,
-                       "loseOvr":  83.7,
+                       "loseOvr":  83.6,
                        "chance":  0.012,
                        "score":  [
                                      806,
