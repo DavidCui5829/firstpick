@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-19T08:52:15.240Z",
-    "fullAt":  "2026-12-19T08:52:15.240Z",
+    "lightAt":  "2026-12-19T11:53:35.250Z",
+    "fullAt":  "2026-12-19T11:53:35.250Z",
     "lightEveryMinutes":  180,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -138,7 +138,7 @@
                                       "NV_",
                                       "Matt"
                                   ],
-                       "winOvr":  72.5,
+                       "winOvr":  72.6,
                        "loseOvr":  88.3,
                        "chance":  0.011,
                        "score":  [
@@ -155,7 +155,7 @@
                        "losers":  [
                                       "shahjahan422"
                                   ],
-                       "winOvr":  56.3,
+                       "winOvr":  56.5,
                        "loseOvr":  80.1,
                        "chance":  0.011,
                        "score":  [
@@ -183,22 +183,20 @@
                                  ]
                    },
                    {
-                       "at":  1797580565689,
-                       "mode":  "2v2",
+                       "at":  1797630306275,
+                       "mode":  "1v1",
                        "winners":  [
-                                       "notphonk",
-                                       "bread"
+                                       "The_Holy_Cows"
                                    ],
                        "losers":  [
-                                      "dragonfire",
-                                      "sachnnn_5199"
+                                      "Sword"
                                   ],
-                       "winOvr":  70.6,
-                       "loseOvr":  85.4,
+                       "winOvr":  60.8,
+                       "loseOvr":  83.2,
                        "chance":  0.014,
                        "score":  [
-                                     1278,
-                                     1212
+                                     806,
+                                     744
                                  ]
                    }
                ],
