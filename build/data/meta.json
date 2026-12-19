@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-19T12:18:25.666Z",
-    "fullAt":  "2026-12-19T12:18:25.666Z",
+    "lightAt":  "2026-12-19T12:49:11.397Z",
+    "fullAt":  "2026-12-19T12:49:11.397Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -33,7 +33,7 @@
                                  ]
                    },
                    {
-                       "at":  1797287185181,
+                       "at":  1797287185188,
                        "mode":  "2v2",
                        "winners":  [
                                        "mr772",
@@ -174,7 +174,7 @@
                                       "SubTomic_1833",
                                       "Matt"
                                   ],
-                       "winOvr":  72.3,
+                       "winOvr":  72.2,
                        "loseOvr":  88.1,
                        "chance":  0.011,
                        "score":  [
