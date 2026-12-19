@@ -1584,6 +1584,13 @@
 {"id":"c6d00f89b46fe4a7","at":1797665843083,"m":"1v1","r":"win","s":[744,739],"a":["Crc841"],"b":["rickety"],"ra":[1690],"rb":[1690],"mvp":"Crc841"},
 {"id":"cc3ca6d7d5d2754e","at":1797665997711,"m":"3v3","r":"win","s":[1970,1268],"a":["RUBIXJPERM","evermore","AntPoison"],"b":["aqphoenix","BadPing","Yoyo"],"ra":[2046,2910,1678],"rb":[1678,2056,2046],"mvp":"RUBIXJPERM"},
 {"id":"1b699ec0db10d328","at":1797665998312,"m":"1v1","r":"win","s":[854,822],"a":["visibice"],"b":["AnthonyPPH"],"ra":[2046],"rb":[2910],"mvp":"visibice"},
+{"id":"fbca82b36ebd9232","at":1797666057359,"m":"1v1","r":"win","s":[767,689],"a":["SFG2637"],"b":["RC7520"],"ra":[7769],"rb":[1114],"mvp":"SFG2637"},
 {"id":"b7dcb049d3800a93","at":1797666058173,"m":"2v2","r":"loss","s":[1077,1155],"a":["Exscape","notphonk"],"b":["Num1FalkonLover","AwesomeDuckDude"],"ra":[1678,7558],"rb":[1678,7558],"mvp":null},
-{"id":"d2c93b0d967cda2d","at":1797666066446,"m":"2v2","r":"loss","s":[1270,1277],"a":["Pepe09","NP9400"],"b":["Avi","Efilife54"],"ra":[6329,125],"rb":[125,6329],"mvp":null}
+{"id":"94c5bf39dc062243","at":1797666059198,"m":"1v1","r":"win","s":[843,791],"a":["jake"],"b":["Giraffe"],"ra":[7558],"rb":[7558],"mvp":"jake"},
+{"id":"d2c93b0d967cda2d","at":1797666066446,"m":"2v2","r":"loss","s":[1270,1277],"a":["Pepe09","NP9400"],"b":["Avi","Efilife54"],"ra":[6329,125],"rb":[125,6329],"mvp":null},
+{"id":"2255367fe68eb5bf","at":1797666233199,"m":"1v1","r":"win","s":[861,834],"a":["EinSteiner3"],"b":["visibice"],"ra":[6329],"rb":[6329],"mvp":"EinSteiner3"},
+{"id":"f55563367553a0b0","at":1797666297081,"m":"2v2","r":"win","s":[1460,1450],"a":["xstonker","aqphoenix"],"b":["Num1FalkonLover","AwesomeDuckDude"],"ra":[2046,254],"rb":[1678,254],"mvp":"xstonker"},
+{"id":"6561c343a04283d1","at":1797666310332,"m":"1v1","r":"win","s":[632,554],"a":["AnthonyPPH"],"b":["Pepe09"],"ra":[359],"rb":[9496],"mvp":"AnthonyPPH"},
+{"id":"f7419406ba6692fc","at":1797666329860,"m":"2v2","r":"loss","s":[1398,1493],"a":["Efilife54","Avi"],"b":["NP9400","whosgrant"],"ra":[498,125],"rb":[1690,498],"mvp":null},
+{"id":"c6c4b0b23ab07fe6","at":1797666371412,"m":"1v1","r":"win","s":[881,777],"a":["SFG2637"],"b":["Boom"],"ra":[7558],"rb":[7558],"mvp":"SFG2637"}
 ]
