@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-19T13:49:31.866Z",
-    "fullAt":  "2026-12-19T13:49:31.866Z",
+    "lightAt":  "2026-12-19T14:03:23.434Z",
+    "fullAt":  "2026-12-19T14:03:23.434Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -81,7 +81,7 @@
                                       "Jester",
                                       "dani"
                                   ],
-                       "winOvr":  66.3,
+                       "winOvr":  66.4,
                        "loseOvr":  84.3,
                        "chance":  0.006,
                        "score":  [
@@ -192,7 +192,7 @@
                                       "Sword"
                                   ],
                        "winOvr":  60.6,
-                       "loseOvr":  83.6,
+                       "loseOvr":  83.7,
                        "chance":  0.012,
                        "score":  [
                                      806,
