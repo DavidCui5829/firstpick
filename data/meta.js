@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-19T03:10:09.756Z",
-    "fullAt":  "2026-12-19T03:10:09.756Z",
+    "lightAt":  "2026-12-19T03:40:21.191Z",
+    "fullAt":  "2026-12-19T03:40:21.191Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -24,7 +24,7 @@
                                       "Matt",
                                       "eback09005"
                                   ],
-                       "winOvr":  63.7,
+                       "winOvr":  63.6,
                        "loseOvr":  89.4,
                        "chance":  0.001,
                        "score":  [
@@ -43,7 +43,7 @@
                                       "MutantXD_6328",
                                       "RUBIXJPERM"
                                   ],
-                       "winOvr":  64.3,
+                       "winOvr":  64.2,
                        "loseOvr":  84.7,
                        "chance":  0.003,
                        "score":  [
@@ -81,9 +81,9 @@
                                       "eback09005",
                                       "mowochi"
                                   ],
-                       "winOvr":  72.5,
-                       "loseOvr":  89.9,
-                       "chance":  0.007,
+                       "winOvr":  72.4,
+                       "loseOvr":  90,
+                       "chance":  0.006,
                        "score":  [
                                      1365,
                                      1353
@@ -100,7 +100,7 @@
                                       "eback09005",
                                       "Matt"
                                   ],
-                       "winOvr":  72.5,
+                       "winOvr":  72.6,
                        "loseOvr":  89.4,
                        "chance":  0.008,
                        "score":  [
@@ -137,7 +137,7 @@
                                       "shahjahan422"
                                   ],
                        "winOvr":  57.2,
-                       "loseOvr":  81.1,
+                       "loseOvr":  81.5,
                        "chance":  0.01,
                        "score":  [
                                      760,
@@ -155,12 +155,29 @@
                                       "NV_",
                                       "Matt"
                                   ],
-                       "winOvr":  73.2,
-                       "loseOvr":  89.1,
+                       "winOvr":  73.1,
+                       "loseOvr":  89,
                        "chance":  0.011,
                        "score":  [
                                      982,
                                      977
+                                 ]
+                   },
+                   {
+                       "at":  1797462196605,
+                       "mode":  "1v1",
+                       "winners":  [
+                                       "i4N"
+                                   ],
+                       "losers":  [
+                                      "rex_kb_is_a_goon"
+                                  ],
+                       "winOvr":  63.6,
+                       "loseOvr":  85.8,
+                       "chance":  0.014,
+                       "score":  [
+                                     791,
+                                     709
                                  ]
                    },
                    {
@@ -176,29 +193,12 @@
                                       "Jester",
                                       "NV_"
                                   ],
-                       "winOvr":  70.5,
-                       "loseOvr":  85.4,
+                       "winOvr":  70.4,
+                       "loseOvr":  85.3,
                        "chance":  0.014,
                        "score":  [
                                      1255,
                                      1243
-                                 ]
-                   },
-                   {
-                       "at":  1797462196605,
-                       "mode":  "1v1",
-                       "winners":  [
-                                       "i4N"
-                                   ],
-                       "losers":  [
-                                      "rex_kb_is_a_goon"
-                                  ],
-                       "winOvr":  63.6,
-                       "loseOvr":  85.7,
-                       "chance":  0.015,
-                       "score":  [
-                                     791,
-                                     709
                                  ]
                    }
                ],
