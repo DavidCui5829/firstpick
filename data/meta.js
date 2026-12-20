@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-20T17:44:19.910Z",
-    "fullAt":  "2026-12-20T17:44:19.910Z",
+    "lightAt":  "2026-12-20T18:14:23.619Z",
+    "fullAt":  "2026-12-20T18:14:23.619Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -22,7 +22,7 @@
                                       "eback09005"
                                   ],
                        "winOvr":  63.2,
-                       "loseOvr":  88.6,
+                       "loseOvr":  88.7,
                        "chance":  0.001,
                        "score":  [
                                      1190,
@@ -40,7 +40,7 @@
                                       "MutantXD_6328",
                                       "RUBIXJPERM"
                                   ],
-                       "winOvr":  63.5,
+                       "winOvr":  63.6,
                        "loseOvr":  85,
                        "chance":  0.002,
                        "score":  [
@@ -60,7 +60,7 @@
                                       "eatrocks31"
                                   ],
                        "winOvr":  62,
-                       "loseOvr":  83.4,
+                       "loseOvr":  83.3,
                        "chance":  0.002,
                        "score":  [
                                      1487,
@@ -79,7 +79,7 @@
                                       "eatrocks31"
                                   ],
                        "winOvr":  66.5,
-                       "loseOvr":  83.4,
+                       "loseOvr":  83.3,
                        "chance":  0.008,
                        "score":  [
                                      1023,
@@ -115,8 +115,8 @@
                                       "shahjahan422"
                                   ],
                        "winOvr":  56.4,
-                       "loseOvr":  80.2,
-                       "chance":  0.011,
+                       "loseOvr":  80.3,
+                       "chance":  0.01,
                        "score":  [
                                      760,
                                      328
@@ -151,7 +151,7 @@
                                       "Sword"
                                   ],
                        "winOvr":  60.5,
-                       "loseOvr":  83.7,
+                       "loseOvr":  83.6,
                        "chance":  0.012,
                        "score":  [
                                      806,
@@ -170,7 +170,7 @@
                                       "Matt"
                                   ],
                        "winOvr":  73.5,
-                       "loseOvr":  88.6,
+                       "loseOvr":  88.7,
                        "chance":  0.013,
                        "score":  [
                                      1364,
@@ -178,22 +178,20 @@
                                  ]
                    },
                    {
-                       "at":  1797580565683,
-                       "mode":  "2v2",
+                       "at":  1797441866788,
+                       "mode":  "1v1",
                        "winners":  [
-                                       "bread",
-                                       "notphonk"
+                                       "breadking"
                                    ],
                        "losers":  [
-                                      "sachnnn_5199",
-                                      "dragonfire"
+                                      "Jz4real"
                                   ],
-                       "winOvr":  70.4,
-                       "loseOvr":  85.2,
+                       "winOvr":  64.1,
+                       "loseOvr":  85.9,
                        "chance":  0.015,
                        "score":  [
-                                     1278,
-                                     1212
+                                     823,
+                                     779
                                  ]
                    }
                ],
@@ -202,7 +200,7 @@
                  "name":  "DOLPHIN DEEP DIVE",
                  "size":  3,
                  "startsAt":  1797724800000,
-                 "at":  1797788659909,
+                 "at":  1797790463618,
                  "phase":  "divisions",
                  "divisions":  [
                                    {
