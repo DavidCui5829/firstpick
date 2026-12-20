@@ -2887,6 +2887,8 @@ FS.livePlayoffView = (box, div, byName, size, stars) => {
   const toolbar = el('div', 'fp-br-toolbar');
   toolbar.append(el('h4', '', swiss ? 'Swiss playoffs' : 'Double-elimination bracket'));
   const viewport = el('div', 'fp-br-viewport'); viewport.tabIndex = 0; viewport.setAttribute('aria-label', 'Scrollable playoff diagram');
+  const stops = [];
+  let canvasEl = null, canvasWidth = 0;
   if (swiss) {
     const rounds = new Map();
     for (const s of series) {
@@ -2898,7 +2900,7 @@ FS.livePlayoffView = (box, div, byName, size, stars) => {
       const lane = el('div', 'fp-br-swiss-lane');
       lane.append(el('h5', '', 'Round ' + r));
       for (const s of matches) lane.append(cardFor(s));
-      lanes.append(lane);
+      lanes.append(lane); stops.push({ label: 'Round ' + r, node: lane });
     }
     viewport.append(lanes);
   } else {
@@ -2924,16 +2926,18 @@ FS.livePlayoffView = (box, div, byName, size, stars) => {
     const ns = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('width', width); svg.setAttribute('height', totalH);
     svg.setAttribute('aria-hidden', 'true'); svg.classList.add('fp-br-lines');
-    canvas.append(svg);
+    canvas.append(svg); canvasEl = canvas; canvasWidth = width;
     for (let d = 0; d <= maxD; d++) {
       const label = el('span', 'fp-br-column-label', 'Round ' + (d + 1));
       label.style.left = (PAD + d * (W + GX)) + 'px'; canvas.append(label);
+      stops.push({ label: 'Round ' + (d + 1), x: PAD + d * (W + GX), y: 0 });
     }
     const positions = new Map();
     for (const [kind, list, top, height] of [['upper', upper, upperTop, upperH], ['lower', lower, lowerY + 24, lowerH]]) {
       if (!list.length) continue;
       const label = el('span', 'fp-br-track-label', kind === 'upper' ? 'Upper bracket' : 'Lower bracket');
       label.style.left = PAD + 'px'; label.style.top = (top - 23) + 'px'; canvas.append(label);
+      stops.push({ label: kind === 'upper' ? 'Upper bracket' : 'Lower bracket', x: 0, y: top - 28, track: true });
       const ds = [...new Set(list.map(s => depths.get(s.id)))];
       for (const d of ds) {
         const col = list.filter(s => depths.get(s.id) === d);
@@ -2942,6 +2946,7 @@ FS.livePlayoffView = (box, div, byName, size, stars) => {
     }
     for (const s of series.filter(s => track(s) === 'final')) {
       positions.set(s.id, { x: PAD + depths.get(s.id) * (W + GX), y: totalH / 2 - H / 2 });
+      stops.push({ label: 'Finals', x: PAD + depths.get(s.id) * (W + GX), y: totalH / 2 - H / 2, track: true });
     }
     for (const s of series) {
       const to = positions.get(s.id); if (!to) continue;
@@ -2960,27 +2965,89 @@ FS.livePlayoffView = (box, div, byName, size, stars) => {
       const card = cardFor(s); card.style.left = pos.x + 'px'; card.style.top = pos.y + 'px'; canvas.append(card);
     }
     viewport.append(canvas);
-    const fit = el('button', 'fp-br-fit', 'Fit width'); fit.type = 'button'; fit.setAttribute('aria-pressed', 'false');
-    FS.liveBracketViews ||= new Map();
-    const viewKey = String(div.id || 'division');
-    const saved = FS.liveBracketViews.get(viewKey) || { fit: false, x: 0 };
-    const applyFit = () => {
-      canvas.style.zoom = saved.fit ? Math.min(1, viewport.clientWidth / width) : '';
-      fit.setAttribute('aria-pressed', String(saved.fit));
-      fit.textContent = saved.fit ? 'Actual size' : 'Fit width';
-    };
-    viewport.addEventListener('scroll', () => { saved.x = viewport.scrollLeft; });
-    requestAnimationFrame(() => { applyFit(); viewport.scrollLeft = saved.x; });
-    FS.liveBracketViews.set(viewKey, saved);
-    fit.addEventListener('click', () => {
-      const on = fit.getAttribute('aria-pressed') === 'true';
-      saved.fit = !on; applyFit();
-    });
-    toolbar.append(fit);
     const legend = el('div', 'fp-br-legend');
     legend.append(el('span', 'advance', 'Advances')); section.append(legend);
   }
-  section.prepend(toolbar); section.append(viewport); box.append(section);
+  FS.liveBracketViews ||= new Map();
+  const key = String(div.id || 'division') + (swiss ? ':swiss' : ':normal');
+  const saved = FS.liveBracketViews.get(key) || { x: 0, y: 0, zoom: 1, index: 0 };
+  FS.liveBracketViews.set(key, saved);
+  const nav = el('div', 'fp-br-nav');
+  const button = (label, aria) => {
+    const btn = el('button', 'fp-br-nav-btn', label); btn.type = 'button';
+    if (aria) btn.setAttribute('aria-label', aria); return btn;
+  };
+  const roundStops = stops.filter(s => !s.track);
+  const trackStops = stops.filter(s => s.track);
+  const prev = button('‹', 'Previous round'), next = button('›', 'Next round');
+  const select = el('select', 'fp-br-select'); select.setAttribute('aria-label', 'Jump to round');
+  roundStops.forEach((s, i) => { const o = el('option', '', s.label); o.value = String(i); select.append(o); });
+  const move = (s, smooth = true) => {
+    if (!s) return;
+    const z = saved.zoom || 1;
+    const x = s.node ? s.node.getBoundingClientRect().left - viewport.getBoundingClientRect().left + viewport.scrollLeft - 12 : s.x * z;
+    const y = s.node ? 0 : s.y * z;
+    viewport.scrollTo({ left: Math.max(0, x), top: Math.max(0, y), behavior: smooth && !FS.calm() ? 'smooth' : 'instant' });
+  };
+  const updateNav = () => {
+    let best = 0, distance = Infinity;
+    roundStops.forEach((s, i) => {
+      const x = s.node ? s.node.getBoundingClientRect().left - viewport.getBoundingClientRect().left + viewport.scrollLeft - 12 : s.x * saved.zoom;
+      const d = Math.abs(x - viewport.scrollLeft);
+      if (d < distance) { distance = d; best = i; }
+    });
+    saved.index = best; select.value = String(best);
+    prev.disabled = best <= 0; next.disabled = best >= roundStops.length - 1;
+    saved.x = viewport.scrollLeft; saved.y = viewport.scrollTop;
+  };
+  prev.addEventListener('click', () => move(roundStops[Math.max(0, saved.index - 1)]));
+  next.addEventListener('click', () => move(roundStops[Math.min(roundStops.length - 1, saved.index + 1)]));
+  select.addEventListener('change', () => move(roundStops[Number(select.value)]));
+  const roundsGroup = el('div', 'fp-br-nav-group');
+  roundsGroup.setAttribute('role', 'group'); roundsGroup.setAttribute('aria-label', 'Round navigation');
+  roundsGroup.append(prev, select, next); nav.append(roundsGroup);
+  const tracksGroup = el('div', 'fp-br-nav-group');
+  tracksGroup.setAttribute('role', 'group'); tracksGroup.setAttribute('aria-label', 'Bracket sections');
+  for (const s of trackStops) {
+    const btn = button(s.label); btn.addEventListener('click', () => move(s)); tracksGroup.append(btn);
+  }
+  if (trackStops.length) nav.append(tracksGroup);
+  if (canvasEl) {
+    const out = button('−', 'Zoom out'), into = button('+', 'Zoom in'), fit = button('Fit width');
+    const zoomTo = value => {
+      const old = saved.zoom || 1, x = viewport.scrollLeft / old, y = viewport.scrollTop / old;
+      saved.zoom = Math.max(.15, Math.min(1.5, value)); canvasEl.style.zoom = saved.zoom;
+      viewport.scrollLeft = x * saved.zoom; viewport.scrollTop = y * saved.zoom;
+      out.disabled = saved.zoom <= .15; into.disabled = saved.zoom >= 1.5;
+    };
+    out.addEventListener('click', () => zoomTo(saved.zoom - .15));
+    into.addEventListener('click', () => zoomTo(saved.zoom + .15));
+    fit.addEventListener('click', () => {
+      zoomTo(Math.min(1, viewport.clientWidth / canvasWidth));
+      viewport.scrollTo({ left: 0, top: 0, behavior: 'instant' });
+    });
+    const zoomGroup = el('div', 'fp-br-nav-group');
+    zoomGroup.setAttribute('role', 'group'); zoomGroup.setAttribute('aria-label', 'Zoom controls');
+    zoomGroup.append(out, into, fit); nav.append(zoomGroup);
+    canvasEl.style.zoom = saved.zoom;
+  }
+  viewport.addEventListener('scroll', updateNav, { passive: true });
+  // Drag empty space with a mouse. Touch devices retain native scrolling.
+  let drag = null;
+  viewport.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('button, select, .fp-br-match')) return;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, left: viewport.scrollLeft, top: viewport.scrollTop };
+    viewport.setPointerCapture(e.pointerId); viewport.classList.add('dragging');
+  });
+  viewport.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    viewport.scrollLeft = drag.left + drag.x - e.clientX; viewport.scrollTop = drag.top + drag.y - e.clientY;
+  });
+  const endDrag = () => { drag = null; viewport.classList.remove('dragging'); };
+  viewport.addEventListener('pointerup', endDrag); viewport.addEventListener('pointercancel', endDrag);
+  const restoreX = saved.x, restoreY = saved.y;
+  requestAnimationFrame(() => { viewport.scrollLeft = restoreX; viewport.scrollTop = restoreY; updateNav(); });
+  toolbar.append(nav); section.prepend(toolbar); section.append(viewport); box.append(section);
   if (P) FS.livePlayoffAlliances(box, P.alliances, byName, stars, P);
   else if (alliances.length) FS.livePlayoffAlliances(box, alliances, byName, stars, null);
 };
