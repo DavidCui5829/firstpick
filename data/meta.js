@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-20T16:05:12.535Z",
-    "fullAt":  "2026-12-20T16:05:12.535Z",
+    "lightAt":  "2026-12-20T16:35:13.758Z",
+    "fullAt":  "2026-12-20T16:35:13.758Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -21,7 +21,7 @@
                                       "Matt",
                                       "eback09005"
                                   ],
-                       "winOvr":  63.2,
+                       "winOvr":  63.1,
                        "loseOvr":  88.7,
                        "chance":  0.001,
                        "score":  [
@@ -41,7 +41,7 @@
                                       "RUBIXJPERM"
                                   ],
                        "winOvr":  63.6,
-                       "loseOvr":  85.1,
+                       "loseOvr":  85,
                        "chance":  0.002,
                        "score":  [
                                      1149,
@@ -59,8 +59,8 @@
                                       "Jester",
                                       "eatrocks31"
                                   ],
-                       "winOvr":  61.9,
-                       "loseOvr":  83.4,
+                       "winOvr":  62.1,
+                       "loseOvr":  83.3,
                        "chance":  0.002,
                        "score":  [
                                      1487,
@@ -79,7 +79,7 @@
                                       "eatrocks31"
                                   ],
                        "winOvr":  66.5,
-                       "loseOvr":  83.4,
+                       "loseOvr":  83.3,
                        "chance":  0.008,
                        "score":  [
                                      1023,
@@ -97,8 +97,8 @@
                                       "Jester",
                                       "dani"
                                   ],
-                       "winOvr":  66.6,
-                       "loseOvr":  82.9,
+                       "winOvr":  66.5,
+                       "loseOvr":  82.8,
                        "chance":  0.009,
                        "score":  [
                                      1342,
@@ -114,8 +114,8 @@
                        "losers":  [
                                       "shahjahan422"
                                   ],
-                       "winOvr":  56.3,
-                       "loseOvr":  80.1,
+                       "winOvr":  56.5,
+                       "loseOvr":  80,
                        "chance":  0.011,
                        "score":  [
                                      760,
@@ -151,7 +151,7 @@
                                       "Sword"
                                   ],
                        "winOvr":  60.6,
-                       "loseOvr":  83.8,
+                       "loseOvr":  83.7,
                        "chance":  0.012,
                        "score":  [
                                      806,
@@ -202,7 +202,7 @@
                  "name":  "DOLPHIN DEEP DIVE",
                  "size":  3,
                  "startsAt":  1797724800000,
-                 "at":  1797782712535,
+                 "at":  1797784513757,
                  "phase":  "divisions",
                  "divisions":  [
                                    {
