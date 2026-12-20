@@ -3781,13 +3781,24 @@ FS.livePlayoffView = (box, div, byName, size, stars) => {
   }
   const byAlliance = new Map(alliances.map(a => [a.n, a.members]));
   const ids = new Map(series.map(s => [s.id, s]));
+  const parse = s => {
+    const m = /^([wl])(\d+)-(\d+)$/i.exec(String(s.id));
+    return m ? { kind: m[1].toLowerCase(), round: +m[2], slot: +m[3] } : { kind: 'f', round: 1, slot: 1 };
+  };
+  const ordered = [...series].sort((a,b) => {
+    const x = parse(a), y = parse(b);
+    const rank = v => v.kind === 'f' ? 1e6 : 2 * (v.round - 1) + (v.kind === 'l' ? 1 : 0);
+    return rank(x) - rank(y) || x.slot - y.slot;
+  });
+  const numbers = new Map(ordered.map((s,i) => [s.id, i + 1]));
+  const matchName = id => numbers.has(id) ? 'M' + numbers.get(id) : String(id);
   const teamN = t => { const m = /(\d+)$/.exec(String(t || '')); return m ? Number(m[1]) : null; };
-  const source = v => v?.seed != null ? 'Alliance ' + v.seed : v?.winnerOf ? 'Winner of ' + v.winnerOf : v?.loserOf ? 'Loser of ' + v.loserOf : 'To be decided';
+  const source = v => v?.seed != null ? 'Alliance ' + v.seed : v?.winnerOf ? 'Winner of ' + matchName(v.winnerOf) : v?.loserOf ? 'Loser of ' + matchName(v.loserOf) : 'To be decided';
   const seats = s => P ? P.seatNow(s) : [teamN(s.teamA) ?? s.a?.seed ?? null, teamN(s.teamB) ?? s.b?.seed ?? null];
   const cardFor = s => {
     const card = el('article', 'fp-br-match' + (s.playing ? ' playing' : '') + (s.result ? ' finished' : ''));
     const head = el('div', 'fp-br-head');
-    head.append(el('strong', '', String(s.id || s.label).toUpperCase()), el('span', '', s.playing ? 'Live' : s.result ? 'Final' : 'Upcoming'));
+    head.append(el('strong', '', swiss ? String(s.id || s.label).toUpperCase() : parse(s).kind === 'f' ? 'Finals' : 'Match ' + numbers.get(s.id)), el('span', '', s.playing ? 'Live' : s.result ? 'Final' : 'Upcoming'));
     card.append(head);
     const ns = seats(s), games = (s.games || []).filter(g => Array.isArray(g.score));
     for (const i of [0, 1]) {
@@ -3835,55 +3846,53 @@ FS.livePlayoffView = (box, div, byName, size, stars) => {
     }
     viewport.append(lanes);
   } else {
-    // Depth follows dependencies, including loser drops, so the layout works for different bracket sizes.
-    const depths = new Map();
-    function depth(s, seen = new Set()) {
-      if (depths.has(s.id)) return depths.get(s.id);
-      if (seen.has(s.id)) return 0;
-      const next = new Set(seen); next.add(s.id);
-      const deps = [s.a, s.b].filter(Boolean).map(v => ids.get(v.winnerOf || v.loserOf)).filter(Boolean);
-      const d = deps.length ? 1 + Math.max(...deps.map(v => depth(v, next))) : 0;
-      depths.set(s.id, d); return d;
-    }
-    series.forEach(s => depth(s));
-    const W = 224, H = 184, GX = 38, GY = 16, PAD = 12, STEP = H + GY;
-    const track = s => s.bracket === 'w' ? 'upper' : s.bracket === 'l' ? 'lower' : 'final';
-    const upper = series.filter(s => track(s) === 'upper'), lower = series.filter(s => track(s) === 'lower');
-    const count = list => Math.max(1, ...[...new Set(list.map(s => depths.get(s.id)))].map(d => list.filter(s => depths.get(s.id) === d).length));
-    const upperH = count(upper) * STEP, lowerH = count(lower) * STEP;
-    const upperTop = PAD + 48, lowerY = upperTop + upperH + 22, totalH = lowerY + 24 + lowerH + PAD;
-    const maxD = Math.max(...depths.values()), width = PAD * 2 + (maxD + 1) * W + maxD * GX;
-    const canvas = el('div', 'fp-br-canvas'); canvas.style.width = width + 'px'; canvas.style.height = totalH + 'px';
+    const W = 224, H = 184, GX = 42, GAP = 20, PAD = 14;
+    const upper = series.filter(s => parse(s).kind === 'w');
+    const lower = series.filter(s => parse(s).kind === 'l');
+    const finals = series.filter(s => parse(s).kind === 'f');
+    const group = list => {
+      const groups = new Map();
+      for (const s of list) {
+        const r = parse(s).round;
+        if (!groups.has(r)) groups.set(r, []);
+        groups.get(r).push(s);
+      }
+      for (const col of groups.values()) col.sort((a,b) => parse(a).slot - parse(b).slot);
+      return groups;
+    };
+    const ug = group(upper), lg = group(lower);
+    const upperHeight = Math.max(1, ...[...ug.values()].map(c => c.length)) * (H + GAP);
+    const lowerHeight = Math.max(1, ...[...lg.values()].map(c => c.length)) * (H + GAP);
+    const top = 38, lowerTop = top + upperHeight + 30;
+    const finalCol = Math.max(0, ...[...ug.keys()], ...[...lg.keys()]) + 1;
+    const height = lowerTop + lowerHeight + PAD, width = PAD * 2 + (finalCol + 1) * W + finalCol * GX;
+    const canvas = el('div', 'fp-br-canvas'); canvas.style.width = width + 'px'; canvas.style.height = height + 'px';
+    canvasEl = canvas; canvasWidth = width;
     const ns = 'http://www.w3.org/2000/svg';
-    const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('width', width); svg.setAttribute('height', totalH);
-    svg.setAttribute('aria-hidden', 'true'); svg.classList.add('fp-br-lines');
-    canvas.append(svg); canvasEl = canvas; canvasWidth = width;
-    for (let d = 0; d <= maxD; d++) {
-      const label = el('span', 'fp-br-column-label', 'Round ' + (d + 1));
-      label.style.left = (PAD + d * (W + GX)) + 'px'; canvas.append(label);
-      stops.push({ label: 'Round ' + (d + 1), x: PAD + d * (W + GX), y: 0 });
-    }
+    const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('width', width); svg.setAttribute('height', height);
+    svg.setAttribute('aria-hidden', 'true'); svg.classList.add('fp-br-lines'); canvas.append(svg);
     const positions = new Map();
-    for (const [kind, list, top, height] of [['upper', upper, upperTop, upperH], ['lower', lower, lowerY + 24, lowerH]]) {
-      if (!list.length) continue;
-      const label = el('span', 'fp-br-track-label', kind === 'upper' ? 'Upper bracket' : 'Lower bracket');
-      label.style.left = PAD + 'px'; label.style.top = (top - 23) + 'px'; canvas.append(label);
-      stops.push({ label: kind === 'upper' ? 'Upper bracket' : 'Lower bracket', x: 0, y: top - 28, track: true });
-      const ds = [...new Set(list.map(s => depths.get(s.id)))];
-      for (const d of ds) {
-        const col = list.filter(s => depths.get(s.id) === d);
-        col.forEach((s, i) => positions.set(s.id, { x: PAD + d * (W + GX), y: top + (i + 0.5) * height / col.length - H / 2 }));
+    const place = (s, col, y) => positions.set(s.id, { x: PAD + col * (W + GX), y });
+    for (const [groups, y, h, offset] of [[ug, top, upperHeight, -1], [lg, lowerTop, lowerHeight, 0]]) {
+      for (const [r, col] of groups) {
+        col.forEach((s,i) => place(s, r + offset, y + (i + .5) * h / col.length - H / 2));
       }
     }
-    for (const s of series.filter(s => track(s) === 'final')) {
-      positions.set(s.id, { x: PAD + depths.get(s.id) * (W + GX), y: totalH / 2 - H / 2 });
-      stops.push({ label: 'Finals', x: PAD + depths.get(s.id) * (W + GX), y: totalH / 2 - H / 2, track: true });
+    finals.forEach(s => place(s, finalCol, (top + lowerTop + lowerHeight) / 2 - H / 2));
+    for (let col = 0; col <= finalCol; col++) {
+      const label = el('span', 'fp-br-column-label', col === finalCol ? 'Finals' : 'Round ' + (col + 1));
+      label.style.left = (PAD + col * (W + GX)) + 'px'; canvas.append(label);
+      stops.push({ label: label.textContent, x: PAD + col * (W + GX), y: 0 });
     }
+    stops.push({ label: 'Upper bracket', x: 0, y: 0, track: true });
+    if (lower.length) stops.push({ label: 'Lower bracket', x: 0, y: lowerTop - 20, track: true });
+    if (finals.length) stops.push({ label: 'Finals', ...positions.get(finals[0].id), track: true });
     for (const s of series) {
       const to = positions.get(s.id); if (!to) continue;
       for (const [i, src] of [s.a, s.b].entries()) {
         if (src?.loserOf) continue;
-        const from = src && positions.get(src.winnerOf); if (!from || from.x >= to.x) continue;
+        const from = src && positions.get(src.winnerOf);
+        if (!from || from.x >= to.x) continue;
         const x1 = from.x + W, y1 = from.y + H / 2, x2 = to.x, y2 = to.y + 65 + i * 76;
         const mid = x2 - GX / 2;
         const path = document.createElementNS(ns, 'path');
