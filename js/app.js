@@ -121,7 +121,7 @@ FS.enter = (el) => {
   el.classList.remove('fp-enter'); void el.offsetWidth; el.classList.add('fp-enter');
 };
 document.addEventListener('animationend', (e) => { if (e.animationName === 'fp-enter') e.target.classList.remove('fp-enter'); });
-FS.THUMBS = '#fs-nav, .fs .fs-seg:not(.big)';
+FS.THUMBS = '#fs-nav, .fs .fs-seg:not(.big), .fp-lvtabs';
 FS.thumb = (box) => {
   if (!box.offsetParent) return;
   let t = box.querySelector(':scope > .fp-thumb');
@@ -2833,56 +2833,156 @@ FS.livePlayoffs = (div, size) => {
   return res;
 };
 FS.livePlayoffView = (box, div, byName, size, stars) => {
-  const P = FS.livePlayoffs(div, size);
-  const sel = div.selection;
-  if (!P) {
-    const e = document.createElement('p'); e.className = 'fs-muted';
-    e.textContent = sel && (sel.alliances || []).length ? 'Alliance selection is on. Playoff chances show once all ' + (sel.alliances.length) + ' alliances are picked.' : 'Playoff chances show here once alliances are picked after qualification.';
-    box.append(e);
-    if (sel && (sel.alliances || []).length) FS.livePlayoffAlliances(box, sel.alliances.map((a) => ({ n: a.n, members: [a.captain, ...(a.picks || [])] })), byName, stars, null);
+  const swiss = /swiss/i.test(String(div.bracket?.format || ''));
+  const P = swiss ? null : FS.livePlayoffs(div, size);
+  const alliances = (div.selection?.alliances || []).filter(a => a && a.captain)
+    .map(a => ({ n: a.n, members: [a.captain, ...(a.picks || [])] }));
+  const series = swiss ? (div.bracket?.series || []) : P ? P.series.map(x => x.s) : [];
+  const el = (tag, cls, text) => {
+    const n = document.createElement(tag); n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  };
+  if (!series.length) {
+    if (alliances.length) FS.livePlayoffAlliances(box, alliances, byName, stars, null);
+    else box.append(el('p', 'fs-muted', 'Alliances have not been selected yet.'));
     return;
   }
-  const ex = document.createElement('p'); ex.className = 'fp-lvhot';
-  ex.textContent = 'Title and Final: the bracket played out 4,000 times with First Pick\'s match chances (each alliance\'s drivers, with how they played in qualification).' + (P.assumed ? ' FRSim hasn\'t posted the bracket yet, so this assumes the usual 8-alliance double elimination.' : '');
-  box.append(ex);
-  FS.livePlayoffAlliances(box, P.alliances, byName, stars, P);
-  // The bracket, in play order, like the matches table
-  const h = document.createElement('h4'); h.className = 'fp-lvm-t'; h.textContent = 'Bracket'; box.append(h);
-  const t = document.createElement('table'); t.className = 'fp-lvmt fp-lvbr';
-  const hd = document.createElement('thead'); const htr = document.createElement('tr');
-  for (const [txt, cls] of [['Series', 'q'], ['Alliance', 'al'], ['Alliance', 'al'], ['Games', 'sc']]) { const th = document.createElement('th'); th.className = cls; th.textContent = txt; htr.append(th); }
-  hd.append(htr); const tb = document.createElement('tbody'); t.append(hd, tb); box.append(t);
-  const disp = (n) => { const r = byName.get(String(n).toLowerCase()); return r && r.p ? r.p.player : n; };
-  // Where an empty side comes from: the source series' alliances when known (Winner of A1 v A8), else its name
-  const srcText = (v) => {
-    if (!v) return 'TBD'; if (v.seed != null) return 'Alliance ' + v.seed;
-    const id = v.winnerOf || v.loserOf, x = P.ids.get(id); if (!x) return 'TBD';
-    const [a, b] = P.seatNow(x);
-    return (v.winnerOf ? 'Winner of ' : 'Loser of ') + (a != null && b != null ? 'A' + a + ' v A' + b : x.label || id);
-  };
-  for (const { s } of P.series) {
-    const [a, b] = P.seatNow(s);
-    const tr = document.createElement('tr'); if (s.playing) tr.className = 'on';
-    const q = document.createElement('td'); q.className = 'q'; const qb = document.createElement('b'); qb.textContent = s.label || s.id; q.append(qb);
-    const qs = document.createElement('span'); qs.textContent = s.playing ? 'Playing' : s.result ? 'Done' : (s.bestOf > 1 ? 'Best of ' + s.bestOf : ''); if (s.playing) qs.className = 'live'; q.append(qs); tr.append(q);
-    const p = a != null && b != null ? P.pOf(a, b) : null;
-    for (const [side, n, pr, src] of [['red', a, p, s.a], ['blue', b, p == null ? null : 1 - p, s.b]]) {
-      const td = document.createElement('td'); td.className = 'al ' + side + ((s.result === 'a' && side === 'red') || (s.result === 'b' && side === 'blue') ? ' win' : '');
-      const who = document.createElement('span'); who.className = 'who';
-      if (n == null) { who.textContent = srcText(src); who.classList.add('tbd'); }
-      else {
-        const al = P.alliances.find((x) => x.n === n); const lab = document.createElement('b'); lab.textContent = 'A' + n + ' '; who.append(lab);
-        (al ? al.members : []).forEach((m, i) => { const sp = document.createElement('span'); sp.textContent = disp(m); if (FS.liveIsMe(m, byName)) sp.className = 'me'; else if (stars.has(m.toLowerCase())) sp.className = 'star'; who.append(i ? ', ' : '', sp); });
+  const byAlliance = new Map(alliances.map(a => [a.n, a.members]));
+  const ids = new Map(series.map(s => [s.id, s]));
+  const teamN = t => { const m = /(\d+)$/.exec(String(t || '')); return m ? Number(m[1]) : null; };
+  const source = v => v?.seed != null ? 'Alliance ' + v.seed : v?.winnerOf ? 'Winner of ' + v.winnerOf : v?.loserOf ? 'Loser of ' + v.loserOf : 'To be decided';
+  const seats = s => P ? P.seatNow(s) : [teamN(s.teamA) ?? s.a?.seed ?? null, teamN(s.teamB) ?? s.b?.seed ?? null];
+  const cardFor = s => {
+    const card = el('article', 'fp-br-match' + (s.playing ? ' playing' : '') + (s.result ? ' finished' : ''));
+    const head = el('div', 'fp-br-head');
+    head.append(el('strong', '', String(s.id || s.label).toUpperCase()), el('span', '', s.playing ? 'Live' : s.result ? 'Final' : 'Upcoming'));
+    card.append(head);
+    const ns = seats(s), games = (s.games || []).filter(g => Array.isArray(g.score));
+    for (const i of [0, 1]) {
+      const won = s.result === (i ? 'b' : 'a');
+      const row = el('div', 'fp-br-side ' + (i ? 'blue' : 'red') + (won ? ' won' : ''));
+      const n = ns[i], who = el('span', 'fp-br-name');
+      who.append(el('strong', '', n != null ? 'Alliance ' + n : source(s[i ? 'b' : 'a'])));
+      const members = byAlliance.get(n);
+      if (members?.length) {
+        const names = members.map(m => byName.get(String(m).toLowerCase())?.p?.player || m).join(' · ');
+        who.append(el('small', 'fp-br-players', names)); who.title = names;
       }
-      td.append(who);
-      if (pr != null && !s.result) { const pc = document.createElement('span'); pc.className = 'pct'; pc.textContent = Math.round(100 * pr) + '%'; td.append(pc); }
-      tr.append(td);
+      row.append(who);
+      if (won) { const win = el('span', 'fp-br-win', 'W'); win.setAttribute('aria-label', 'Winner'); row.append(win); }
+      if (games.length) {
+        const score = games.length === 1 && !(s.bestOf > 1) ? games[0].score[i] : games.filter(g => g.winner === (i ? 'b' : 'a')).length;
+        row.append(el('b', 'fp-br-score', score));
+      } else if (P && !s.result && ns.every(x => x != null)) {
+        const p = P.pOf(ns[0], ns[1]); row.append(el('span', 'fp-br-pct', Math.round(100 * (i ? 1 - p : p)) + '%'));
+      } else row.append(el('span', 'fp-br-empty', '–'));
+      card.append(row);
     }
-    const sc = document.createElement('td'); sc.className = 'sc';
-    const gs = (s.games || []).filter((g) => g.score);
-    if (gs.length) sc.textContent = gs.length === 1 ? gs[0].score[0] + '–' + gs[0].score[1] : gs.filter((g) => g.winner === 'a').length + '–' + gs.filter((g) => g.winner === 'b').length;
-    tr.append(sc); tb.append(tr);
+    card.title = s.label || String(s.id || 'Match');
+    card.setAttribute('aria-label', (s.label || s.id) + ', ' + (s.result ? 'final' : s.playing ? 'playing' : 'upcoming'));
+    return card;
+  };
+  const section = el('section', 'fp-br-section');
+  const toolbar = el('div', 'fp-br-toolbar');
+  toolbar.append(el('h4', '', swiss ? 'Swiss playoffs' : 'Double-elimination bracket'));
+  const viewport = el('div', 'fp-br-viewport'); viewport.tabIndex = 0; viewport.setAttribute('aria-label', 'Scrollable playoff diagram');
+  if (swiss) {
+    const rounds = new Map();
+    for (const s of series) {
+      const r = Number(s.round?.n ?? s.round ?? /(?:round|^s)(\d+)/i.exec(String(s.id || ''))?.[1]) || 1;
+      if (!rounds.has(r)) rounds.set(r, []); rounds.get(r).push(s);
+    }
+    const lanes = el('div', 'fp-br-swiss');
+    for (const [r, matches] of [...rounds].sort((a,b) => a[0] - b[0])) {
+      const lane = el('div', 'fp-br-swiss-lane');
+      lane.append(el('h5', '', 'Round ' + r));
+      for (const s of matches) lane.append(cardFor(s));
+      lanes.append(lane);
+    }
+    viewport.append(lanes);
+  } else {
+    // Depth follows dependencies, including loser drops, so the layout works for different bracket sizes.
+    const depths = new Map();
+    function depth(s, seen = new Set()) {
+      if (depths.has(s.id)) return depths.get(s.id);
+      if (seen.has(s.id)) return 0;
+      const next = new Set(seen); next.add(s.id);
+      const deps = [s.a, s.b].filter(Boolean).map(v => ids.get(v.winnerOf || v.loserOf)).filter(Boolean);
+      const d = deps.length ? 1 + Math.max(...deps.map(v => depth(v, next))) : 0;
+      depths.set(s.id, d); return d;
+    }
+    series.forEach(s => depth(s));
+    const W = 224, H = 184, GX = 38, GY = 16, PAD = 12, STEP = H + GY;
+    const track = s => s.bracket === 'w' ? 'upper' : s.bracket === 'l' ? 'lower' : 'final';
+    const upper = series.filter(s => track(s) === 'upper'), lower = series.filter(s => track(s) === 'lower');
+    const count = list => Math.max(1, ...[...new Set(list.map(s => depths.get(s.id)))].map(d => list.filter(s => depths.get(s.id) === d).length));
+    const upperH = count(upper) * STEP, lowerH = count(lower) * STEP;
+    const upperTop = PAD + 48, lowerY = upperTop + upperH + 22, totalH = lowerY + 24 + lowerH + PAD;
+    const maxD = Math.max(...depths.values()), width = PAD * 2 + (maxD + 1) * W + maxD * GX;
+    const canvas = el('div', 'fp-br-canvas'); canvas.style.width = width + 'px'; canvas.style.height = totalH + 'px';
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('width', width); svg.setAttribute('height', totalH);
+    svg.setAttribute('aria-hidden', 'true'); svg.classList.add('fp-br-lines');
+    canvas.append(svg);
+    for (let d = 0; d <= maxD; d++) {
+      const label = el('span', 'fp-br-column-label', 'Round ' + (d + 1));
+      label.style.left = (PAD + d * (W + GX)) + 'px'; canvas.append(label);
+    }
+    const positions = new Map();
+    for (const [kind, list, top, height] of [['upper', upper, upperTop, upperH], ['lower', lower, lowerY + 24, lowerH]]) {
+      if (!list.length) continue;
+      const label = el('span', 'fp-br-track-label', kind === 'upper' ? 'Upper bracket' : 'Lower bracket');
+      label.style.left = PAD + 'px'; label.style.top = (top - 23) + 'px'; canvas.append(label);
+      const ds = [...new Set(list.map(s => depths.get(s.id)))];
+      for (const d of ds) {
+        const col = list.filter(s => depths.get(s.id) === d);
+        col.forEach((s, i) => positions.set(s.id, { x: PAD + d * (W + GX), y: top + (i + 0.5) * height / col.length - H / 2 }));
+      }
+    }
+    for (const s of series.filter(s => track(s) === 'final')) {
+      positions.set(s.id, { x: PAD + depths.get(s.id) * (W + GX), y: totalH / 2 - H / 2 });
+    }
+    for (const s of series) {
+      const to = positions.get(s.id); if (!to) continue;
+      for (const [i, src] of [s.a, s.b].entries()) {
+        if (src?.loserOf) continue;
+        const from = src && positions.get(src.winnerOf); if (!from || from.x >= to.x) continue;
+        const x1 = from.x + W, y1 = from.y + H / 2, x2 = to.x, y2 = to.y + 65 + i * 76;
+        const mid = x2 - GX / 2;
+        const path = document.createElementNS(ns, 'path');
+        path.setAttribute('d', 'M ' + x1 + ' ' + y1 + ' H ' + mid + ' V ' + y2 + ' H ' + x2);
+        path.setAttribute('class', src.loserOf ? 'drop' : 'advance'); svg.append(path);
+      }
+    }
+    for (const s of series) {
+      const pos = positions.get(s.id); if (!pos) continue;
+      const card = cardFor(s); card.style.left = pos.x + 'px'; card.style.top = pos.y + 'px'; canvas.append(card);
+    }
+    viewport.append(canvas);
+    const fit = el('button', 'fp-br-fit', 'Fit width'); fit.type = 'button'; fit.setAttribute('aria-pressed', 'false');
+    FS.liveBracketViews ||= new Map();
+    const viewKey = String(div.id || 'division');
+    const saved = FS.liveBracketViews.get(viewKey) || { fit: false, x: 0 };
+    const applyFit = () => {
+      canvas.style.zoom = saved.fit ? Math.min(1, viewport.clientWidth / width) : '';
+      fit.setAttribute('aria-pressed', String(saved.fit));
+      fit.textContent = saved.fit ? 'Actual size' : 'Fit width';
+    };
+    viewport.addEventListener('scroll', () => { saved.x = viewport.scrollLeft; });
+    requestAnimationFrame(() => { applyFit(); viewport.scrollLeft = saved.x; });
+    FS.liveBracketViews.set(viewKey, saved);
+    fit.addEventListener('click', () => {
+      const on = fit.getAttribute('aria-pressed') === 'true';
+      saved.fit = !on; applyFit();
+    });
+    toolbar.append(fit);
+    const legend = el('div', 'fp-br-legend');
+    legend.append(el('span', 'advance', 'Advances')); section.append(legend);
   }
+  section.prepend(toolbar); section.append(viewport); box.append(section);
+  if (P) FS.livePlayoffAlliances(box, P.alliances, byName, stars, P);
+  else if (alliances.length) FS.livePlayoffAlliances(box, alliances, byName, stars, null);
 };
 FS.livePlayoffAlliances = (box, als, byName, stars, P) => {
   const t = document.createElement('table'); t.className = 'fs-table fp-lval';

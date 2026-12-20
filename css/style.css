@@ -205,6 +205,63 @@ section[id], [data-lb] { scroll-margin-top: 110px; }
 .fs-submit:disabled { opacity: .5; cursor: default; }
 .fs-submit:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
 
+.fp-br-section { min-width: 0; display: grid; gap: 10px; margin: 8px 0 18px; }
+.fp-br-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.fp-br-toolbar h4 { margin: 0; font-size: 17px; font-weight: 700; }
+.fp-br-fit { border: 1px solid var(--line-hi); border-radius: 8px; color: var(--ink); background: var(--tile); padding: 6px 12px; font: inherit; cursor: pointer; }
+.fp-br-fit:focus-visible, .fp-br-viewport:focus-visible { outline: 2px solid var(--you); outline-offset: 2px; }
+.fp-br-legend { display: flex; flex-wrap: wrap; gap: 16px; color: var(--ink-2); font-size: 12px; }
+.fp-br-legend span::before { content: ''; display: inline-block; width: 22px; margin-right: 6px; vertical-align: middle; border-top: 2px solid #8fa8c9; }
+.fp-br-legend .drop::before { border-top: 2px dashed #cfa966; }
+.fp-br-viewport { overflow: auto; max-width: 100%; border: 1px solid var(--line-hi); border-radius: 12px; background: var(--panel); }
+.fp-br-canvas { position: relative; }
+.fp-br-lines { position: absolute; inset: 0; pointer-events: none; }
+.fp-br-lines path { fill: none; stroke: #8fa8c9; stroke-width: 1.7; stroke-linejoin: round; }
+.fp-br-lines path.drop { stroke: #cfa966; stroke-dasharray: 5 4; opacity: .8; }
+.fp-br-column-label { position: absolute; top: 9px; color: var(--ink); font-size: 12px; font-weight: 700; border-bottom: 1px solid var(--line-hi); width: 196px; padding-bottom: 3px; }
+.fp-br-track-label { position: absolute; color: var(--ink-2); font-size: 12px; font-weight: 700; letter-spacing: .04em; }
+.fp-br-match { width: 196px; height: 94px; border: 1px solid var(--line-hi); border-radius: 9px; overflow: hidden; background: var(--tile); box-shadow: 0 3px 8px rgba(0,0,0,.2); }
+.fp-br-canvas > .fp-br-match { position: absolute; }
+.fp-br-match.playing { border-color: var(--you); }
+.fp-br-head { height: 27px; display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 0 8px; font-size: 11px; color: var(--ink-2); }
+.fp-br-head strong { color: var(--ink); font-size: 12px; }
+.fp-br-match.playing .fp-br-head span { color: var(--you); }
+.fp-br-side { height: 32px; display: flex; align-items: center; gap: 5px; padding: 0 8px; font-size: 13px; font-weight: 650; }
+.fp-br-side.red { background: rgba(241,68,69,.19); border-left: 3px solid var(--red); }
+.fp-br-side.blue { background: rgba(61,132,250,.19); border-left: 3px solid var(--blue); }
+.fp-br-side.won { font-weight: 800; }
+.fp-br-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fp-br-win { color: var(--you); font-size: 10px; font-weight: 800; }
+.fp-br-score, .fp-br-pct, .fp-br-empty { font-variant-numeric: tabular-nums; }
+.fp-br-pct, .fp-br-empty { color: var(--ink-2); font-size: 11px; }
+.fp-br-swiss { display: flex; gap: 16px; padding: 14px; align-items: flex-start; }
+.fp-br-swiss-lane { display: grid; gap: 8px; flex: 0 0 196px; }
+.fp-br-swiss-lane h5 { margin: 0; font-size: 14px; color: var(--ink); }
+@media (max-width: 560px) {
+  .fp-br-viewport { overscroll-behavior-x: contain; }
+  .fp-br-toolbar h4 { font-size: 15px; }
+}
+
+
+/* Match the navigation's surfaces and motion. */
+.fp-br-match { box-shadow: none; transition: border-color .15s, background-color .15s; }
+.fp-br-lines path { stroke: var(--line-hi); stroke-width: 1.5; }
+.fp-br-fit { border-radius: 999px; transition: background-color .15s, color .22s; }
+.fp-br-fit:hover { background: var(--glass-hi); }
+.fp-lvtabs.fp-has-thumb button[aria-pressed="true"] { background: transparent; color: var(--field); box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .fp-br-match, .fp-br-fit, .fp-lvtabs .fp-thumb { transition: none; } }
+
+/* Show alliance members on bracket and Swiss cards. */
+.fp-br-match, .fp-br-column-label { width: 224px; }
+.fp-br-match { height: 184px; }
+.fp-br-side { height: 76px; }
+.fp-br-name { display: grid; gap: 2px; white-space: normal; line-height: 1.2; }
+.fp-br-name strong { font-size: 13px; }
+.fp-br-players {
+  color: var(--ink-2); font-size: 11px; font-weight: 500;
+  overflow-wrap: anywhere; display: block;
+}
+.fp-br-swiss-lane { flex-basis: 224px; }
 
 /* ===== First Pick "Pit display" theme =====
    Solid panels on a calm dark field. Blue and red only where they mean an alliance, amber only for "you".
@@ -1738,3 +1795,8 @@ body { background: var(--field); }
 .fp-lvbar, .fp-lvbar > *, #view-live, #view-live .fs-head { min-width: 0; }
 .fp-lvpick { max-width: 100%; }
 .fs-scroll:has(> .fp-lval) { max-height: none; overflow: visible; }
+
+/* Playoff player-name experiments are published from the preview branch. */
+/* Publish preview player names. */
+/* Rebuild preview bracket navigation. */
+/* Publish preview Live styling cleanup. */
