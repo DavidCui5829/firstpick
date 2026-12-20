@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-20T10:10:15.886Z",
-    "fullAt":  "2026-12-20T10:10:15.886Z",
+    "lightAt":  "2026-12-20T10:40:24.269Z",
+    "fullAt":  "2026-12-20T10:40:24.269Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -78,7 +78,7 @@
                                       "Jester",
                                       "eatrocks31"
                                   ],
-                       "winOvr":  66.6,
+                       "winOvr":  66.5,
                        "loseOvr":  83.4,
                        "chance":  0.008,
                        "score":  [
@@ -202,7 +202,7 @@
                  "name":  "DOLPHIN DEEP DIVE",
                  "size":  3,
                  "startsAt":  1797724800000,
-                 "at":  1797761415885,
+                 "at":  1797763224268,
                  "phase":  "divisions",
                  "divisions":  [
                                    {
