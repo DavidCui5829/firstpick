@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-20T23:26:28.989Z",
-    "fullAt":  "2026-12-20T23:26:28.989Z",
+    "lightAt":  "2026-12-20T23:57:10.396Z",
+    "fullAt":  "2026-12-20T23:57:10.396Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -30,7 +30,7 @@
                                  ]
                    },
                    {
-                       "at":  1797287185188,
+                       "at":  1797287185181,
                        "mode":  "2v2",
                        "winners":  [
                                        "mr772",
@@ -40,8 +40,8 @@
                                       "MutantXD_6328",
                                       "RUBIXJPERM"
                                   ],
-                       "winOvr":  63.5,
-                       "loseOvr":  84.9,
+                       "winOvr":  63.4,
+                       "loseOvr":  84.8,
                        "chance":  0.002,
                        "score":  [
                                      1149,
@@ -49,11 +49,11 @@
                                  ]
                    },
                    {
-                       "at":  1797708590171,
+                       "at":  1797708590160,
                        "mode":  "2v2",
                        "winners":  [
-                                       "1153TIMBERWOLVES",
-                                       "COOLGUMMYGUY"
+                                       "COOLGUMMYGUY",
+                                       "1153TIMBERWOLVES"
                                    ],
                        "losers":  [
                                       "Jester",
@@ -78,7 +78,7 @@
                                       "Jester",
                                       "eatrocks31"
                                   ],
-                       "winOvr":  66.3,
+                       "winOvr":  66.2,
                        "loseOvr":  84.3,
                        "chance":  0.006,
                        "score":  [
@@ -133,31 +133,12 @@
                                       "NV_",
                                       "Matt"
                                   ],
-                       "winOvr":  72.2,
-                       "loseOvr":  87.6,
+                       "winOvr":  72.1,
+                       "loseOvr":  87.5,
                        "chance":  0.012,
                        "score":  [
                                      982,
                                      977
-                                 ]
-                   },
-                   {
-                       "at":  1797707552433,
-                       "mode":  "2v2",
-                       "winners":  [
-                                       "15ky",
-                                       "COOLGUMMYGUY"
-                                   ],
-                       "losers":  [
-                                      "Jester",
-                                      "eatrocks31"
-                                  ],
-                       "winOvr":  69,
-                       "loseOvr":  84.3,
-                       "chance":  0.012,
-                       "score":  [
-                                     1338,
-                                     1297
                                  ]
                    },
                    {
@@ -178,7 +159,26 @@
                                  ]
                    },
                    {
-                       "at":  1797304365311,
+                       "at":  1797707552433,
+                       "mode":  "2v2",
+                       "winners":  [
+                                       "15ky",
+                                       "COOLGUMMYGUY"
+                                   ],
+                       "losers":  [
+                                      "Jester",
+                                      "eatrocks31"
+                                  ],
+                       "winOvr":  69,
+                       "loseOvr":  84.3,
+                       "chance":  0.013,
+                       "score":  [
+                                     1338,
+                                     1297
+                                 ]
+                   },
+                   {
+                       "at":  1797304365317,
                        "mode":  "3v3",
                        "winners":  [
                                        "strixt17",
@@ -186,12 +186,12 @@
                                        "Gavin2337"
                                    ],
                        "losers":  [
-                                      "NV_",
                                       "Jester",
-                                      "eatrocks31"
+                                      "eatrocks31",
+                                      "NV_"
                                   ],
-                       "winOvr":  69.2,
-                       "loseOvr":  84.2,
+                       "winOvr":  69.1,
+                       "loseOvr":  84.1,
                        "chance":  0.013,
                        "score":  [
                                      1255,
@@ -204,7 +204,7 @@
                  "name":  "DOLPHIN DEEP DIVE",
                  "size":  3,
                  "startsAt":  1797724800000,
-                 "at":  1797809188988,
+                 "at":  1797811030395,
                  "phase":  "divisions",
                  "divisions":  [
                                    {
