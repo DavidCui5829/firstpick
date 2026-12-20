@@ -251,6 +251,62 @@ section[id], [data-lb] { scroll-margin-top: 110px; }
 .fp-br-viewport { max-height: min(72vh, 800px); overscroll-behavior: auto; scrollbar-color: var(--line-hi) var(--panel); cursor: grab; }
 .fp-br-viewport.dragging { cursor: grabbing; user-select: none; }
 @media (prefers-reduced-motion: reduce) { .fp-br-nav-btn { transition: none; } }
+
+/* Live section uses the site's shared surfaces, type and pill controls. */
+#view-live .fp-lvbar { gap: 12px 18px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+#view-live .fp-lvpick { gap: 6px; }
+#view-live .fp-lvpick button {
+  background: var(--tile); border: 1px solid var(--line); border-radius: 12px;
+  padding: 8px 13px; min-width: 106px; color: var(--ink-2);
+  transition: background-color .15s, border-color .15s, color .22s;
+}
+#view-live .fp-lvpick button:hover { background: var(--glass-hi); }
+#view-live .fp-lvpick button[aria-pressed="true"] {
+  color: var(--ink); background: var(--glass-hi); border-color: var(--ink-2); box-shadow: none;
+}
+#view-live .fp-lvfind input { background: var(--field); border-color: var(--line-hi); }
+#view-live .fp-lvtools { margin: 14px 0 10px; gap: 10px; }
+#view-live .fp-lvtabs { background: var(--tile); border-color: var(--line); }
+#view-live .fp-lvtabs button { padding: 7px 14px; }
+#view-live .fp-lv-age { font-size: 12px; line-height: 1.4; }
+#view-live .fp-livediv { margin-top: 12px; }
+#view-live .fp-livediv > h3 { margin-bottom: 10px; font-size: 18px; }
+#view-live .fp-br-section { gap: 8px; margin-top: 14px; }
+#view-live .fp-br-toolbar { align-items: center; gap: 10px 18px; }
+#view-live .fp-br-toolbar h4 { font-size: 17px; font-weight: 700; }
+#view-live .fp-br-nav { gap: 8px; }
+#view-live .fp-br-nav-group {
+  display: inline-flex; align-items: center; gap: 2px; padding: 3px;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--tile);
+}
+#view-live .fp-br-nav-btn, #view-live .fp-br-select {
+  border: 0; background: transparent; color: var(--ink-2);
+  padding: 5px 9px; font-size: 12px; font-weight: 600;
+}
+#view-live .fp-br-nav-btn:hover:not(:disabled), #view-live .fp-br-select:hover {
+  background: var(--glass-hi); color: var(--ink);
+}
+#view-live .fp-br-legend { font-size: 11px; color: var(--ink-2); }
+#view-live .fp-br-legend span::before { border-color: var(--line-hi); }
+#view-live .fp-br-viewport { background: var(--panel); border-color: var(--line); border-radius: 14px; }
+#view-live .fp-br-match { background: var(--tile); border-color: var(--line-hi); }
+#view-live .fp-br-head { padding: 0 11px; border-bottom: 1px solid var(--line); }
+#view-live .fp-br-side { padding: 0 10px; }
+#view-live .fp-br-side.red { background: rgba(241,68,69,.11); }
+#view-live .fp-br-side.blue { background: rgba(61,132,250,.11); }
+#view-live .fp-br-players { font-size: 11px; line-height: 1.35; }
+#view-live .fp-br-track-label, #view-live .fp-br-column-label { letter-spacing: 0; }
+#view-live .fp-lvnext { border-radius: 12px; }
+@media (max-width: 560px) {
+  #view-live .fp-lvbar { gap: 9px; padding-bottom: 10px; }
+  #view-live .fp-lvpick button { min-width: 0; padding: 6px 10px; border-radius: 999px; }
+  #view-live .fp-lvtools { margin: 10px 0 6px; }
+  #view-live .fp-br-toolbar { justify-content: flex-start; }
+  #view-live .fp-br-nav { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #view-live .fp-lvpick button { transition: none; }
+}
 </style>
 
 <div class="fs">
@@ -3878,10 +3934,15 @@ FS.livePlayoffView = (box, div, byName, size, stars) => {
   prev.addEventListener('click', () => move(roundStops[Math.max(0, saved.index - 1)]));
   next.addEventListener('click', () => move(roundStops[Math.min(roundStops.length - 1, saved.index + 1)]));
   select.addEventListener('change', () => move(roundStops[Number(select.value)]));
-  nav.append(prev, select, next);
+  const roundsGroup = el('div', 'fp-br-nav-group');
+  roundsGroup.setAttribute('role', 'group'); roundsGroup.setAttribute('aria-label', 'Round navigation');
+  roundsGroup.append(prev, select, next); nav.append(roundsGroup);
+  const tracksGroup = el('div', 'fp-br-nav-group');
+  tracksGroup.setAttribute('role', 'group'); tracksGroup.setAttribute('aria-label', 'Bracket sections');
   for (const s of trackStops) {
-    const btn = button(s.label); btn.addEventListener('click', () => move(s)); nav.append(btn);
+    const btn = button(s.label); btn.addEventListener('click', () => move(s)); tracksGroup.append(btn);
   }
+  if (trackStops.length) nav.append(tracksGroup);
   if (canvasEl) {
     const out = button('−', 'Zoom out'), into = button('+', 'Zoom in'), fit = button('Fit width');
     const zoomTo = value => {
@@ -3896,7 +3957,9 @@ FS.livePlayoffView = (box, div, byName, size, stars) => {
       zoomTo(Math.min(1, viewport.clientWidth / canvasWidth));
       viewport.scrollTo({ left: 0, top: 0, behavior: 'instant' });
     });
-    nav.append(out, into, fit);
+    const zoomGroup = el('div', 'fp-br-nav-group');
+    zoomGroup.setAttribute('role', 'group'); zoomGroup.setAttribute('aria-label', 'Zoom controls');
+    zoomGroup.append(out, into, fit); nav.append(zoomGroup);
     canvasEl.style.zoom = saved.zoom;
   }
   viewport.addEventListener('scroll', updateNav, { passive: true });
