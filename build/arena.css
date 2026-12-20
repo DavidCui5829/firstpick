@@ -1590,3 +1590,44 @@ body { background: var(--field); }
   box-shadow: 0 0 14px rgba(92,174,180,.08);
 }
 #view-live .fp-live-phases .current::before { opacity: 1; }
+
+/* Use the same surfaces and sliding selection as the main navigation. */
+#view-live .fp-lvtabs {
+  position: relative; isolation: isolate;
+  background: rgba(22,22,22,.82); border-color: var(--glass-edge);
+}
+#view-live .fp-lvtabs.fp-has-thumb button[aria-pressed="true"] {
+  background: transparent; color: var(--field); box-shadow: none;
+}
+#view-live .fp-lvtabs button {
+  transition: color .22s, background-color .15s;
+}
+#view-live .fp-lvtabs button:hover:not([aria-pressed="true"]) {
+  background: var(--glass-hi); color: var(--ink);
+}
+#view-live .fp-lvpick button, #view-live .fp-lvpick button[aria-pressed="true"] {
+  background: var(--tile); border-color: var(--line); color: var(--ink);
+}
+#view-live .fp-lvpick button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px var(--ink-2);
+}
+#view-live .fp-flow-match {
+  background: var(--tile); border-color: var(--line);
+  box-shadow: none; transform: none;
+  transition: border-color .15s, background-color .15s;
+}
+#view-live .fp-flow-match:hover {
+  transform: none; box-shadow: none; border-color: var(--glass-edge);
+}
+#view-live .fp-flow-match.playing { border-color: var(--ink-2); }
+#view-live .fp-flow-side.red { background: rgba(225,112,128,.10); }
+#view-live .fp-flow-side.blue { background: rgba(100,157,241,.10); }
+#view-live .fp-flow-round h6 { color: var(--ink-2); }
+#view-live .fp-live-phases .current {
+  color: var(--ink); background: var(--glass-hi); box-shadow: none;
+  border-color: var(--line);
+}
+@media (prefers-reduced-motion: reduce) {
+  #view-live .fp-lvtabs .fp-thumb, #view-live .fp-lvtabs button,
+  #view-live .fp-flow-match { transition: none; }
+}

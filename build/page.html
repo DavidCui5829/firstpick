@@ -965,7 +965,7 @@ FS.enter = (el) => {
   el.classList.remove('fp-enter'); void el.offsetWidth; el.classList.add('fp-enter');
 };
 document.addEventListener('animationend', (e) => { if (e.animationName === 'fp-enter') e.target.classList.remove('fp-enter'); });
-FS.THUMBS = '#fs-nav, .fs .fs-seg:not(.big)';
+FS.THUMBS = '#fs-nav, .fs .fs-seg:not(.big), .fp-lvtabs';
 FS.thumb = (box) => {
   if (!box.offsetParent) return;
   let t = box.querySelector(':scope > .fp-thumb');
