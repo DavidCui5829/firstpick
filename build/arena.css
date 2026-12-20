@@ -1568,3 +1568,25 @@ body { background: var(--field); }
   #view-live .fp-lvpick button, #view-live .fp-lvtabs, #view-live .fp-lvtabs button,
   #view-live .fp-lvfind input, #view-live .fp-flow-details summary, #view-live .fp-lvprog i { transition: none; }
 }
+
+/* Live event progress */
+#view-live .fp-live-phases {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  margin: 12px 0 8px;
+}
+#view-live .fp-live-phases span {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 10px; border: 1px solid rgba(139,184,203,.15);
+  border-radius: 20px; color: var(--ink-2); font-size: 11px;
+  line-height: 1.3; background: rgba(100,130,150,.05);
+}
+#view-live .fp-live-phases span::before {
+  content: ''; width: 6px; height: 6px; border-radius: 50%;
+  background: currentColor; opacity: .45;
+}
+#view-live .fp-live-phases .complete { color: #9bcac3; }
+#view-live .fp-live-phases .current {
+  color: #b4e4e5; background: rgba(92,174,180,.15);
+  box-shadow: 0 0 14px rgba(92,174,180,.08);
+}
+#view-live .fp-live-phases .current::before { opacity: 1; }
