@@ -1028,5 +1028,9 @@
 {"id":"a117e8192a3f46a8","at":1797758862104,"m":"1v1","r":"win","s":[573,511],"a":["AnthonyPPH"],"b":["blissklimp"],"ra":[7558],"rb":[7558],"mvp":"AnthonyPPH"},
 {"id":"93103d1aa70f6313","at":1797759102999,"m":"1v1","r":"win","s":[924,195],"a":["AnthonyPPH"],"b":["Astra"],"ra":[4946],"rb":[1323],"mvp":"AnthonyPPH"},
 {"id":"ff00625d62cd6912","at":1797759284539,"m":"2v2","r":"win","s":[1462,1207],"a":["caseworth_1833","AntPoison"],"b":["Adem","connor2412"],"ra":[1323,9785],"rb":[9785,1323],"mvp":"caseworth_1833"},
-{"id":"6f87ea9b492a5518","at":1797759320781,"m":"1v1","r":"win","s":[774,694],"a":["AnthonyPPH"],"b":["Trimigasi"],"ra":[2910],"rb":[2046],"mvp":"AnthonyPPH"}
+{"id":"6f87ea9b492a5518","at":1797759320781,"m":"1v1","r":"win","s":[774,694],"a":["AnthonyPPH"],"b":["Trimigasi"],"ra":[2910],"rb":[2046],"mvp":"AnthonyPPH"},
+{"id":"f1552cc7f680e173","at":1797759664012,"m":"2v2","r":"win","s":[1398,691],"a":["caseworth_1833","AntPoison"],"b":["connor2412","blissklimp"],"ra":[1323,9785],"rb":[1323,9785],"mvp":"caseworth_1833"},
+{"id":"05962acd68431d95","at":1797759736447,"m":"1v1","r":"loss","s":[960,962],"a":["pineappletwo1"],"b":["Kim_Dokja"],"ra":[4414],"rb":[4414],"mvp":null},
+{"id":"e6dea66f9a779204","at":1797760366423,"m":"1v1","r":"win","s":[942,16],"a":["Deadheat3267"],"b":["blissklimp"],"ra":[6329],"rb":[6329],"mvp":"Deadheat3267"},
+{"id":"dd48cb97ae84e5af","at":1797760682743,"m":"1v1","r":"win","s":[708,675],"a":["AnthonyPPH"],"b":["proto"],"ra":[2046],"rb":[2046],"mvp":"AnthonyPPH"}
 ]
