@@ -1530,3 +1530,41 @@ body { background: var(--field); }
 .fp-lvbar, .fp-lvbar > *, #view-live, #view-live .fs-head { min-width: 0; }
 .fp-lvpick { max-width: 100%; }
 .fs-scroll:has(> .fp-lval) { max-height: none; overflow: visible; }
+
+
+/* Softer controls and progress in the Live view */
+#view-live .fp-lvpick button, #view-live .fp-lvtabs, #view-live .fp-lvtabs button,
+#view-live .fp-lvfind input, #view-live .fp-flow-details summary {
+  transition: background .25s ease, color .25s ease, border-color .25s ease, box-shadow .3s ease;
+}
+#view-live .fp-lvpick button {
+  border-radius: 14px; border-color: rgba(139,184,203,.16);
+  background: linear-gradient(145deg, rgba(94,140,158,.10), rgba(63,83,112,.05));
+}
+#view-live .fp-lvpick button[aria-pressed="true"] {
+  border-color: rgba(125,218,218,.48);
+  background: linear-gradient(135deg, rgba(79,168,168,.20), rgba(93,119,177,.14));
+  color: var(--ink);
+}
+#view-live .fp-lvtabs { border-color: rgba(139,184,203,.20); background: rgba(90,129,153,.06); }
+#view-live .fp-lvtabs button[aria-pressed="true"] {
+  background: linear-gradient(135deg, #a0e1db, #a5c4ee); color: #142b34;
+}
+#view-live .fp-lvprog { height: 5px; border-radius: 8px; }
+#view-live .fp-lvprog i { background: linear-gradient(90deg, #65c7ba, #80a9e8); transition: width .5s ease; }
+#view-live .fp-live-phases .complete { border-color: #65b6ac; }
+#view-live .fp-live-phases .current { border-color: #8ecbd9; }
+#view-live .fp-flow-match {
+  background: linear-gradient(145deg, rgba(64,108,119,.19), rgba(42,55,80,.15) 58%, rgba(26,31,42,.60));
+  border-color: rgba(151,195,214,.16);
+}
+#view-live .fp-flow-side.red { background: linear-gradient(110deg, rgba(225,112,128,.15), rgba(225,112,128,.06)); }
+#view-live .fp-flow-side.blue { background: linear-gradient(110deg, rgba(100,157,241,.17), rgba(100,157,241,.06)); }
+#view-live .fp-flow-round h6 { color: #a5d8df; }
+.fp-flow-details { border: 1px solid rgba(139,184,203,.17); border-radius: 13px; padding: 0 12px; margin: 4px 0 14px; }
+.fp-flow-details summary { color: var(--ink-2); font-size: 13px; font-weight: 650; cursor: pointer; padding: 10px 2px; }
+.fp-flow-details[open] { padding-bottom: 10px; }
+@media (prefers-reduced-motion: reduce) {
+  #view-live .fp-lvpick button, #view-live .fp-lvtabs, #view-live .fp-lvtabs button,
+  #view-live .fp-lvfind input, #view-live .fp-flow-details summary, #view-live .fp-lvprog i { transition: none; }
+}
