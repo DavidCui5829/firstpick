@@ -186,9 +186,12 @@ if (at >= 0) {
   const iso = (t) => new Date(t).toISOString().slice(0, 10);
   const now = Date.now(), today = iso(now);
   const cur = season.seasons.find((s) => String(s.id) === String(season.current));
-  const first = Math.max(cur?.start ? day(cur.start) : 0, day(today) - HISTORY_DAYS * 864e5);
+  // Days saved before the season began count too (scoring runs over every season's games), so a model change early in a
+  // season doesn't leave the last week blank
+  const first = day(today) - HISTORY_DAYS * 864e5, start = cur?.start ? day(cur.start) : 0;
   const stale = [];
   for (let t = first; t < day(today); t += 864e5) {
+    if (t < start && !hist[iso(t)]) continue;
     const rows = Object.values(hist[iso(t)] || {});
     if (!rows.length || rows.some((r) => r[7] !== OVR.VERSION)) stale.push(iso(t));
   }

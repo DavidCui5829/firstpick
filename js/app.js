@@ -436,7 +436,10 @@ FS.prep = () => {
   }
   /* Places moved this week on the overall board: today's board ranked by each driver's Overall on the first saved day
      of the last 7 (the same day the OVR change counts from). A driver with no OVR that day is new. */
-  FS.weekBase = days.find((d) => d >= weekAgo) || null;
+  // Only a day with rows at the current model counts (a model change once left the week-old day with none, and every
+  // driver showed as new)
+  const atModel = (d) => !modern || Object.values(H[d] || {}).some((r) => r && r[7] === OVR.VERSION);
+  FS.weekBase = days.find((d) => d >= weekAgo && atModel(d)) || null;
   for (const p of P) p.rankDelta7 = null;
   if (FS.weekBase && FS.weekBase !== days[days.length - 1]) {
     const board = P.filter((p) => p.overallRank != null);
@@ -2089,7 +2092,7 @@ FS.HELP_LIST = [
   ['Mode stats', 'Capped', 'OVR stays between 40 and 99, so a little was cut off here.', []],
   ['Mode stats', 'Results', 'OVR gained or lost for winning more or less than expected. Beating a stronger side earns more. A few games count little.', ['Result adjustment']],
   ['Mode stats', 'Win strength', '2v2 and 3v3 only. Who wins, adjusted for teammates and opponents. On the same scale as the rest of the mode OVR. Winning with a strong teammate counts less. 15% of the mode OVR.', []],
-  ['Mode stats', 'Age', 'OVR lost when your games in this mode are older than usual, or gained when they\'re newer: 0.5 a day, up to 30 days. Players keep improving, so old games say less.', []],
+  ['Mode stats', 'Age', 'OVR lost when your games in this mode are older than usual, or gained when they\'re newer: 0.4 a day, up to 30 days. Players keep improving, so old games say less.', []],
   ['Mode stats', 'In predictions', 'The OVR match predictions use for this mode: moved part way toward your level in the modes you play (40% in 1v1, 60% in 2v2 and 3v3). The mode OVR shown doesn\'t include this.', []],
   ['Mode stats', 'This mode alone', 'This mode\'s OVR from its own games. It is the mode OVR shown.', ['Own mode OVR']],
   ['Mode stats', 'Confidence', 'How sure the numbers are, from how many games you\'ve played: Low under 50, Medium 50-149, High 150+.', []],
@@ -2204,7 +2207,7 @@ FS.deepText = () => {
     ],
     'Last played': [
       ['Where it comes from', 'The date of your latest ranked game in any mode.'],
-      ['Why it matters', 'If you stop playing, the Age step slowly lowers your mode OVRs: 0.5 a day older than usual, up to 30 days.']
+      ['Why it matters', 'If you stop playing, the Age step slowly lowers your mode OVRs: 0.4 a day older than usual, up to 30 days.']
     ],
     'Seasons combined': [
       ['How it works', 'Every season counts as one ranking. Records add up across seasons, and each mode uses your latest ' + W['1v1'] + ' / ' + W['2v2'] + ' games from any season. Renamed drivers are joined under their current name.']
