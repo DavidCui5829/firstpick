@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-20T03:22:29.796Z",
-    "fullAt":  "2026-12-20T03:22:29.796Z",
+    "lightAt":  "2026-12-20T03:53:10.291Z",
+    "fullAt":  "2026-12-20T03:53:10.291Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -21,8 +21,8 @@
                                       "Matt",
                                       "eback09005"
                                   ],
-                       "winOvr":  63.2,
-                       "loseOvr":  88.7,
+                       "winOvr":  63.3,
+                       "loseOvr":  88.6,
                        "chance":  0.001,
                        "score":  [
                                      1190,
@@ -40,7 +40,7 @@
                                       "MutantXD_6328",
                                       "RUBIXJPERM"
                                   ],
-                       "winOvr":  63.6,
+                       "winOvr":  63.7,
                        "loseOvr":  84.9,
                        "chance":  0.002,
                        "score":  [
@@ -60,7 +60,7 @@
                                       "eatrocks31"
                                   ],
                        "winOvr":  62.2,
-                       "loseOvr":  83.3,
+                       "loseOvr":  83.4,
                        "chance":  0.002,
                        "score":  [
                                      1487,
@@ -79,7 +79,7 @@
                                       "eatrocks31"
                                   ],
                        "winOvr":  66.6,
-                       "loseOvr":  83.3,
+                       "loseOvr":  83.4,
                        "chance":  0.008,
                        "score":  [
                                      1023,
@@ -98,7 +98,7 @@
                                       "dani"
                                   ],
                        "winOvr":  66.5,
-                       "loseOvr":  82.8,
+                       "loseOvr":  82.9,
                        "chance":  0.009,
                        "score":  [
                                      1342,
@@ -114,9 +114,9 @@
                        "losers":  [
                                       "shahjahan422"
                                   ],
-                       "winOvr":  55.8,
-                       "loseOvr":  80.3,
-                       "chance":  0.009,
+                       "winOvr":  55.9,
+                       "loseOvr":  80.1,
+                       "chance":  0.01,
                        "score":  [
                                      760,
                                      328
@@ -134,30 +134,11 @@
                                       "mowochi"
                                   ],
                        "winOvr":  72.6,
-                       "loseOvr":  88.5,
-                       "chance":  0.01,
+                       "loseOvr":  88.4,
+                       "chance":  0.011,
                        "score":  [
                                      1365,
                                      1353
-                                 ]
-                   },
-                   {
-                       "at":  1797310291264,
-                       "mode":  "2v2",
-                       "winners":  [
-                                       "7048",
-                                       "RZ1"
-                                   ],
-                       "losers":  [
-                                      "eback09005",
-                                      "Matt"
-                                  ],
-                       "winOvr":  73.3,
-                       "loseOvr":  88.7,
-                       "chance":  0.012,
-                       "score":  [
-                                     1364,
-                                     843
                                  ]
                    },
                    {
@@ -172,11 +153,30 @@
                                       "Matt"
                                   ],
                        "winOvr":  72.6,
-                       "loseOvr":  88.1,
+                       "loseOvr":  88,
                        "chance":  0.012,
                        "score":  [
                                      982,
                                      977
+                                 ]
+                   },
+                   {
+                       "at":  1797310291264,
+                       "mode":  "2v2",
+                       "winners":  [
+                                       "7048",
+                                       "RZ1"
+                                   ],
+                       "losers":  [
+                                      "eback09005",
+                                      "Matt"
+                                  ],
+                       "winOvr":  73.4,
+                       "loseOvr":  88.6,
+                       "chance":  0.013,
+                       "score":  [
+                                     1364,
+                                     843
                                  ]
                    },
                    {
@@ -202,7 +202,7 @@
                  "name":  "DOLPHIN DEEP DIVE",
                  "size":  3,
                  "startsAt":  1797724800000,
-                 "at":  1797736949795,
+                 "at":  1797738790290,
                  "phase":  "divisions",
                  "divisions":  [
                                    {
