@@ -3510,16 +3510,22 @@ FS.liveTab = 'standings';   // standings | matches
    win rate so far, both shrunk by games / (games + 16). Out of sample: log loss 0.538, Brier 0.182, 71.2% right; said
    85% right 86%, said 94% right 92%. Each finished match is predicted only from the matches before it, so the "Called"
    check can't use its own result; upcoming ones use every finished match. Weights from the fit on all 7 events; the OVR
-   weight is per point on the 3v3 scale and is scaled by OVR_LOGIT for other sizes. */
-FS.LIVE_W = { base: 0.1582, score: 5.2278, win: 2.3101, newGap: 12, K: 16 };
+   weight is per point on the 3v3 scale and is scaled by OVR_LOGIT for other sizes. 
+   Since Dec 20 (the owner: is Overall more accurate?) the OVR part is each driver's Overall (ranked and tournament), not
+   the event's mode: on 845 decided qualification matches of Subzero, Corgi Cup and Dolphin Deep Dive, each driver's OVRs
+   from the day before the event and Tournament OVR as saved before it, each event predicted from a fit on the others,
+   log loss 0.5054 -> 0.4941, right 74.2% -> 75.3% (lower log loss in all three events; better in 94% of 2,000 match
+   resamples). Ranked OVR alone did about as well (0.4950); Tournament OVR alone worse (0.5485). Weights refit on all three
+   events; the new-driver gap stays 12 (6-18 tried). */
+FS.LIVE_W = { base: 0.2016, score: 5.8637, win: 2.3746, newGap: 12, K: 16 };
 FS.liveModelCache = new Map();
 FS.liveModel = (div, size) => {
   const ms = (div.matches || []).filter((m) => m.result && m.score).sort((a, b) => a.n - b.n);
   const key = div.id + ':' + size + ':' + ms.length + ':' + ms.map((m) => m.score.join('-')).join(',');
   if (FS.liveModelCache.has(key)) return FS.liveModelCache.get(key);
   const W = FS.LIVE_W, k = 'm' + size + '_', baseMap = new Map();
-  // fit on the Mode OVR leaned toward other modes (predSkill since model 48)
-  const baseOf = (n) => { const l = n.toLowerCase(); if (!baseMap.has(l)) { const p = FS.find(n); baseMap.set(l, p ? (p[k + 'predLin'] ?? FS.linear(p[k + 'predSkill'] ?? p[k + 'skill']) ?? p.overallLin ?? p.rankedLin ?? null) : null); } return baseMap.get(l); };
+  // Overall OVR (Dec 20); the mode OVR only for a driver with no Overall
+  const baseOf = (n) => { const l = n.toLowerCase(); if (!baseMap.has(l)) { const p = FS.find(n); baseMap.set(l, p ? (p.overallLin ?? FS.linear(p.overall) ?? p.rankedLin ?? p[k + 'predLin'] ?? FS.linear(p[k + 'predSkill'] ?? p[k + 'skill']) ?? null) : null); } return baseMap.get(l); };
   const known = (div.drivers || []).map((d) => baseOf(d.name)).filter((v) => v != null);
   const newBase = (known.length ? known.reduce((a, b) => a + b, 0) / known.length : 75) - W.newGap;
   const wb = W.base * FS.OVR_LOGIT[3] / (FS.OVR_LOGIT[size] || FS.OVR_LOGIT[3]);
