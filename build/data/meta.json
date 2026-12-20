@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-20T09:10:15.653Z",
-    "fullAt":  "2026-12-20T09:10:15.653Z",
+    "lightAt":  "2026-12-20T09:40:18.548Z",
+    "fullAt":  "2026-12-20T09:40:18.548Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -21,7 +21,7 @@
                                       "Matt",
                                       "eback09005"
                                   ],
-                       "winOvr":  63.1,
+                       "winOvr":  63.2,
                        "loseOvr":  88.7,
                        "chance":  0.001,
                        "score":  [
@@ -49,7 +49,7 @@
                                  ]
                    },
                    {
-                       "at":  1797708590168,
+                       "at":  1797708590160,
                        "mode":  "2v2",
                        "winners":  [
                                        "COOLGUMMYGUY",
@@ -68,11 +68,11 @@
                                  ]
                    },
                    {
-                       "at":  1797655348041,
+                       "at":  1797655348011,
                        "mode":  "2v2",
                        "winners":  [
-                                       "FatAssBulldog",
-                                       "bargon"
+                                       "bargon",
+                                       "FatAssBulldog"
                                    ],
                        "losers":  [
                                       "Jester",
@@ -133,7 +133,7 @@
                                       "NV_",
                                       "Matt"
                                   ],
-                       "winOvr":  72.6,
+                       "winOvr":  72.5,
                        "loseOvr":  88,
                        "chance":  0.012,
                        "score":  [
@@ -169,7 +169,7 @@
                                       "eback09005",
                                       "Matt"
                                   ],
-                       "winOvr":  73.5,
+                       "winOvr":  73.6,
                        "loseOvr":  88.7,
                        "chance":  0.013,
                        "score":  [
@@ -178,15 +178,15 @@
                                  ]
                    },
                    {
-                       "at":  1797580565689,
+                       "at":  1797580565683,
                        "mode":  "2v2",
                        "winners":  [
-                                       "notphonk",
-                                       "bread"
+                                       "bread",
+                                       "notphonk"
                                    ],
                        "losers":  [
-                                      "dragonfire",
-                                      "sachnnn_5199"
+                                      "sachnnn_5199",
+                                      "dragonfire"
                                   ],
                        "winOvr":  70.4,
                        "loseOvr":  85.1,
@@ -202,7 +202,7 @@
                  "name":  "DOLPHIN DEEP DIVE",
                  "size":  3,
                  "startsAt":  1797724800000,
-                 "at":  1797757815652,
+                 "at":  1797759618547,
                  "phase":  "divisions",
                  "divisions":  [
                                    {
