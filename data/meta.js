@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-20T06:09:13.535Z",
-    "fullAt":  "2026-12-20T06:09:13.535Z",
+    "lightAt":  "2026-12-20T06:39:25.612Z",
+    "fullAt":  "2026-12-20T06:39:25.612Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -40,7 +40,7 @@
                                       "MutantXD_6328",
                                       "RUBIXJPERM"
                                   ],
-                       "winOvr":  63.7,
+                       "winOvr":  63.6,
                        "loseOvr":  84.9,
                        "chance":  0.002,
                        "score":  [
@@ -59,7 +59,7 @@
                                       "Jester",
                                       "eatrocks31"
                                   ],
-                       "winOvr":  62.2,
+                       "winOvr":  62.1,
                        "loseOvr":  83.4,
                        "chance":  0.002,
                        "score":  [
@@ -97,7 +97,7 @@
                                       "Jester",
                                       "dani"
                                   ],
-                       "winOvr":  66.6,
+                       "winOvr":  66.5,
                        "loseOvr":  82.9,
                        "chance":  0.009,
                        "score":  [
@@ -142,25 +142,6 @@
                                  ]
                    },
                    {
-                       "at":  1797310291264,
-                       "mode":  "2v2",
-                       "winners":  [
-                                       "7048",
-                                       "RZ1"
-                                   ],
-                       "losers":  [
-                                      "eback09005",
-                                      "Matt"
-                                  ],
-                       "winOvr":  73.4,
-                       "loseOvr":  88.7,
-                       "chance":  0.012,
-                       "score":  [
-                                     1364,
-                                     843
-                                 ]
-                   },
-                   {
                        "at":  1797218240073,
                        "mode":  "2v2",
                        "winners":  [
@@ -172,7 +153,7 @@
                                       "Matt"
                                   ],
                        "winOvr":  72.6,
-                       "loseOvr":  88.1,
+                       "loseOvr":  88,
                        "chance":  0.012,
                        "score":  [
                                      982,
@@ -189,11 +170,30 @@
                                       "Sword"
                                   ],
                        "winOvr":  60.7,
-                       "loseOvr":  83.7,
+                       "loseOvr":  83.8,
                        "chance":  0.012,
                        "score":  [
                                      806,
                                      744
+                                 ]
+                   },
+                   {
+                       "at":  1797310291264,
+                       "mode":  "2v2",
+                       "winners":  [
+                                       "7048",
+                                       "RZ1"
+                                   ],
+                       "losers":  [
+                                      "eback09005",
+                                      "Matt"
+                                  ],
+                       "winOvr":  73.5,
+                       "loseOvr":  88.7,
+                       "chance":  0.013,
+                       "score":  [
+                                     1364,
+                                     843
                                  ]
                    }
                ],
@@ -202,7 +202,7 @@
                  "name":  "DOLPHIN DEEP DIVE",
                  "size":  3,
                  "startsAt":  1797724800000,
-                 "at":  1797746953535,
+                 "at":  1797748765611,
                  "phase":  "divisions",
                  "divisions":  [
                                    {
