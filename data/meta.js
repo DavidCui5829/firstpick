@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-20T10:40:24.269Z",
-    "fullAt":  "2026-12-20T10:40:24.269Z",
+    "lightAt":  "2026-12-20T11:10:26.784Z",
+    "fullAt":  "2026-12-20T11:10:26.784Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -202,7 +202,7 @@
                  "name":  "DOLPHIN DEEP DIVE",
                  "size":  3,
                  "startsAt":  1797724800000,
-                 "at":  1797763224268,
+                 "at":  1797765026783,
                  "phase":  "divisions",
                  "divisions":  [
                                    {
