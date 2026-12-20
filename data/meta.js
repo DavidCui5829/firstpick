@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-20T08:09:20.317Z",
-    "fullAt":  "2026-12-20T08:09:20.317Z",
+    "lightAt":  "2026-12-20T08:40:17.553Z",
+    "fullAt":  "2026-12-20T08:40:17.553Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -114,7 +114,7 @@
                        "losers":  [
                                       "shahjahan422"
                                   ],
-                       "winOvr":  56.2,
+                       "winOvr":  56.1,
                        "loseOvr":  80.1,
                        "chance":  0.01,
                        "score":  [
@@ -202,7 +202,7 @@
                  "name":  "DOLPHIN DEEP DIVE",
                  "size":  3,
                  "startsAt":  1797724800000,
-                 "at":  1797754160316,
+                 "at":  1797756017553,
                  "phase":  "divisions",
                  "divisions":  [
                                    {
