@@ -224,6 +224,18 @@ section[id], [data-lb] { scroll-margin-top: 110px; }
 .fp-br-fit:hover { background: var(--glass-hi); }
 .fp-lvtabs.fp-has-thumb button[aria-pressed="true"] { background: transparent; color: var(--field); box-shadow: none; }
 @media (prefers-reduced-motion: reduce) { .fp-br-match, .fp-br-fit, .fp-lvtabs .fp-thumb { transition: none; } }
+
+/* Show alliance members on bracket and Swiss cards. */
+.fp-br-match, .fp-br-column-label { width: 224px; }
+.fp-br-match { height: 184px; }
+.fp-br-side { height: 76px; }
+.fp-br-name { display: grid; gap: 2px; white-space: normal; line-height: 1.2; }
+.fp-br-name strong { font-size: 13px; }
+.fp-br-players {
+  color: var(--ink-2); font-size: 11px; font-weight: 500;
+  overflow-wrap: anywhere; display: block;
+}
+.fp-br-swiss-lane { flex-basis: 224px; }
 </style>
 
 <div class="fs">
@@ -3710,9 +3722,13 @@ FS.livePlayoffView = (box, div, byName, size, stars) => {
     for (const i of [0, 1]) {
       const won = s.result === (i ? 'b' : 'a');
       const row = el('div', 'fp-br-side ' + (i ? 'blue' : 'red') + (won ? ' won' : ''));
-      const n = ns[i], who = el('span', 'fp-br-name', n != null ? 'Alliance ' + n : source(s[i ? 'b' : 'a']));
+      const n = ns[i], who = el('span', 'fp-br-name');
+      who.append(el('strong', '', n != null ? 'Alliance ' + n : source(s[i ? 'b' : 'a'])));
       const members = byAlliance.get(n);
-      if (members) { const names = members.map(m => byName.get(String(m).toLowerCase())?.p?.player || m).join(', '); who.title = names; }
+      if (members?.length) {
+        const names = members.map(m => byName.get(String(m).toLowerCase())?.p?.player || m).join(' · ');
+        who.append(el('small', 'fp-br-players', names)); who.title = names;
+      }
       row.append(who);
       if (won) { const win = el('span', 'fp-br-win', 'W'); win.setAttribute('aria-label', 'Winner'); row.append(win); }
       if (games.length) {
@@ -3757,7 +3773,7 @@ FS.livePlayoffView = (box, div, byName, size, stars) => {
       depths.set(s.id, d); return d;
     }
     series.forEach(s => depth(s));
-    const W = 196, H = 94, GX = 42, GY = 18, PAD = 12, STEP = H + GY;
+    const W = 224, H = 184, GX = 38, GY = 16, PAD = 12, STEP = H + GY;
     const track = s => s.bracket === 'w' ? 'upper' : s.bracket === 'l' ? 'lower' : 'final';
     const upper = series.filter(s => track(s) === 'upper'), lower = series.filter(s => track(s) === 'lower');
     const count = list => Math.max(1, ...[...new Set(list.map(s => depths.get(s.id)))].map(d => list.filter(s => depths.get(s.id) === d).length));
@@ -3792,7 +3808,7 @@ FS.livePlayoffView = (box, div, byName, size, stars) => {
       for (const [i, src] of [s.a, s.b].entries()) {
         if (src?.loserOf) continue;
         const from = src && positions.get(src.winnerOf); if (!from || from.x >= to.x) continue;
-        const x1 = from.x + W, y1 = from.y + H / 2, x2 = to.x, y2 = to.y + 43 + i * 30;
+        const x1 = from.x + W, y1 = from.y + H / 2, x2 = to.x, y2 = to.y + 65 + i * 76;
         const mid = x2 - GX / 2;
         const path = document.createElementNS(ns, 'path');
         path.setAttribute('d', 'M ' + x1 + ' ' + y1 + ' H ' + mid + ' V ' + y2 + ' H ' + x2);
