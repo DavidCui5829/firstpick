@@ -121,7 +121,7 @@ FS.enter = (el) => {
   el.classList.remove('fp-enter'); void el.offsetWidth; el.classList.add('fp-enter');
 };
 document.addEventListener('animationend', (e) => { if (e.animationName === 'fp-enter') e.target.classList.remove('fp-enter'); });
-FS.THUMBS = '#fs-nav, .fs .fs-seg:not(.big)';
+FS.THUMBS = '#fs-nav, .fs .fs-seg:not(.big), .fp-lvtabs';
 FS.thumb = (box) => {
   if (!box.offsetParent) return;
   let t = box.querySelector(':scope > .fp-thumb');
@@ -2833,56 +2833,232 @@ FS.livePlayoffs = (div, size) => {
   return res;
 };
 FS.livePlayoffView = (box, div, byName, size, stars) => {
-  const P = FS.livePlayoffs(div, size);
-  const sel = div.selection;
-  if (!P) {
-    const e = document.createElement('p'); e.className = 'fs-muted';
-    e.textContent = sel && (sel.alliances || []).length ? 'Alliance selection is on. Playoff chances show once all ' + (sel.alliances.length) + ' alliances are picked.' : 'Playoff chances show here once alliances are picked after qualification.';
-    box.append(e);
-    if (sel && (sel.alliances || []).length) FS.livePlayoffAlliances(box, sel.alliances.map((a) => ({ n: a.n, members: [a.captain, ...(a.picks || [])] })), byName, stars, null);
+  const swiss = /swiss/i.test(String(div.bracket?.format || ''));
+  const P = swiss ? null : FS.livePlayoffs(div, size);
+  const alliances = (div.selection?.alliances || []).filter(a => a && a.captain)
+    .map(a => ({ n: a.n, members: [a.captain, ...(a.picks || [])] }));
+  const series = swiss ? (div.bracket?.series || []) : P ? P.series.map(x => x.s) : [];
+  const el = (tag, cls, text) => {
+    const n = document.createElement(tag); n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  };
+  if (!series.length) {
+    if (alliances.length) FS.livePlayoffAlliances(box, alliances, byName, stars, null);
+    else box.append(el('p', 'fs-muted', 'Alliances have not been selected yet.'));
     return;
   }
-  const ex = document.createElement('p'); ex.className = 'fp-lvhot';
-  ex.textContent = 'Title and Final: the bracket played out 4,000 times with First Pick\'s match chances (each alliance\'s drivers, with how they played in qualification).' + (P.assumed ? ' FRSim hasn\'t posted the bracket yet, so this assumes the usual 8-alliance double elimination.' : '');
-  box.append(ex);
-  FS.livePlayoffAlliances(box, P.alliances, byName, stars, P);
-  // The bracket, in play order, like the matches table
-  const h = document.createElement('h4'); h.className = 'fp-lvm-t'; h.textContent = 'Bracket'; box.append(h);
-  const t = document.createElement('table'); t.className = 'fp-lvmt fp-lvbr';
-  const hd = document.createElement('thead'); const htr = document.createElement('tr');
-  for (const [txt, cls] of [['Series', 'q'], ['Alliance', 'al'], ['Alliance', 'al'], ['Games', 'sc']]) { const th = document.createElement('th'); th.className = cls; th.textContent = txt; htr.append(th); }
-  hd.append(htr); const tb = document.createElement('tbody'); t.append(hd, tb); box.append(t);
-  const disp = (n) => { const r = byName.get(String(n).toLowerCase()); return r && r.p ? r.p.player : n; };
-  // Where an empty side comes from: the source series' alliances when known (Winner of A1 v A8), else its name
-  const srcText = (v) => {
-    if (!v) return 'TBD'; if (v.seed != null) return 'Alliance ' + v.seed;
-    const id = v.winnerOf || v.loserOf, x = P.ids.get(id); if (!x) return 'TBD';
-    const [a, b] = P.seatNow(x);
-    return (v.winnerOf ? 'Winner of ' : 'Loser of ') + (a != null && b != null ? 'A' + a + ' v A' + b : x.label || id);
+  const byAlliance = new Map(alliances.map(a => [a.n, a.members]));
+  const ids = new Map(series.map(s => [s.id, s]));
+  const parse = s => {
+    const m = /^([wl])(\d+)-(\d+)$/i.exec(String(s.id));
+    return m ? { kind: m[1].toLowerCase(), round: +m[2], slot: +m[3] } : { kind: 'f', round: 1, slot: 1 };
   };
-  for (const { s } of P.series) {
-    const [a, b] = P.seatNow(s);
-    const tr = document.createElement('tr'); if (s.playing) tr.className = 'on';
-    const q = document.createElement('td'); q.className = 'q'; const qb = document.createElement('b'); qb.textContent = s.label || s.id; q.append(qb);
-    const qs = document.createElement('span'); qs.textContent = s.playing ? 'Playing' : s.result ? 'Done' : (s.bestOf > 1 ? 'Best of ' + s.bestOf : ''); if (s.playing) qs.className = 'live'; q.append(qs); tr.append(q);
-    const p = a != null && b != null ? P.pOf(a, b) : null;
-    for (const [side, n, pr, src] of [['red', a, p, s.a], ['blue', b, p == null ? null : 1 - p, s.b]]) {
-      const td = document.createElement('td'); td.className = 'al ' + side + ((s.result === 'a' && side === 'red') || (s.result === 'b' && side === 'blue') ? ' win' : '');
-      const who = document.createElement('span'); who.className = 'who';
-      if (n == null) { who.textContent = srcText(src); who.classList.add('tbd'); }
-      else {
-        const al = P.alliances.find((x) => x.n === n); const lab = document.createElement('b'); lab.textContent = 'A' + n + ' '; who.append(lab);
-        (al ? al.members : []).forEach((m, i) => { const sp = document.createElement('span'); sp.textContent = disp(m); if (FS.liveIsMe(m, byName)) sp.className = 'me'; else if (stars.has(m.toLowerCase())) sp.className = 'star'; who.append(i ? ', ' : '', sp); });
+  const ordered = [...series].sort((a,b) => {
+    const x = parse(a), y = parse(b);
+    const rank = v => v.kind === 'f' ? 1e6 : 2 * (v.round - 1) + (v.kind === 'l' ? 1 : 0);
+    return rank(x) - rank(y) || x.slot - y.slot;
+  });
+  const numbers = new Map(ordered.map((s,i) => [s.id, i + 1]));
+  const matchName = id => numbers.has(id) ? 'M' + numbers.get(id) : String(id);
+  const teamN = t => { const m = /(\d+)$/.exec(String(t || '')); return m ? Number(m[1]) : null; };
+  const source = v => v?.seed != null ? 'Alliance ' + v.seed : v?.winnerOf ? 'Winner of ' + matchName(v.winnerOf) : v?.loserOf ? 'Loser of ' + matchName(v.loserOf) : 'To be decided';
+  const seats = s => P ? P.seatNow(s) : [teamN(s.teamA) ?? s.a?.seed ?? null, teamN(s.teamB) ?? s.b?.seed ?? null];
+  const cardFor = s => {
+    const card = el('article', 'fp-br-match' + (s.playing ? ' playing' : '') + (s.result ? ' finished' : ''));
+    const head = el('div', 'fp-br-head');
+    head.append(el('strong', '', swiss ? String(s.id || s.label).toUpperCase() : parse(s).kind === 'f' ? 'Finals' : 'Match ' + numbers.get(s.id)), el('span', '', s.playing ? 'Live' : s.result ? 'Final' : 'Upcoming'));
+    card.append(head);
+    const ns = seats(s), games = (s.games || []).filter(g => Array.isArray(g.score));
+    for (const i of [0, 1]) {
+      const won = s.result === (i ? 'b' : 'a');
+      const row = el('div', 'fp-br-side ' + (i ? 'blue' : 'red') + (won ? ' won' : ''));
+      const n = ns[i], who = el('span', 'fp-br-name');
+      who.append(el('strong', '', n != null ? 'Alliance ' + n : source(s[i ? 'b' : 'a'])));
+      const members = byAlliance.get(n);
+      if (members?.length) {
+        const names = members.map(m => byName.get(String(m).toLowerCase())?.p?.player || m).join(' · ');
+        who.append(el('small', 'fp-br-players', names)); who.title = names;
       }
-      td.append(who);
-      if (pr != null && !s.result) { const pc = document.createElement('span'); pc.className = 'pct'; pc.textContent = Math.round(100 * pr) + '%'; td.append(pc); }
-      tr.append(td);
+      row.append(who);
+      if (won) { const win = el('span', 'fp-br-win', 'W'); win.setAttribute('aria-label', 'Winner'); row.append(win); }
+      if (games.length) {
+        const score = games.length === 1 && !(s.bestOf > 1) ? games[0].score[i] : games.filter(g => g.winner === (i ? 'b' : 'a')).length;
+        row.append(el('b', 'fp-br-score', score));
+      } else if (P && !s.result && ns.every(x => x != null)) {
+        const p = P.pOf(ns[0], ns[1]); row.append(el('span', 'fp-br-pct', Math.round(100 * (i ? 1 - p : p)) + '%'));
+      } else row.append(el('span', 'fp-br-empty', '–'));
+      card.append(row);
     }
-    const sc = document.createElement('td'); sc.className = 'sc';
-    const gs = (s.games || []).filter((g) => g.score);
-    if (gs.length) sc.textContent = gs.length === 1 ? gs[0].score[0] + '–' + gs[0].score[1] : gs.filter((g) => g.winner === 'a').length + '–' + gs.filter((g) => g.winner === 'b').length;
-    tr.append(sc); tb.append(tr);
+    card.title = s.label || String(s.id || 'Match');
+    card.setAttribute('aria-label', (s.label || s.id) + ', ' + (s.result ? 'final' : s.playing ? 'playing' : 'upcoming'));
+    return card;
+  };
+  const section = el('section', 'fp-br-section');
+  const toolbar = el('div', 'fp-br-toolbar');
+  toolbar.append(el('h4', '', swiss ? 'Swiss playoffs' : 'Double-elimination bracket'));
+  const viewport = el('div', 'fp-br-viewport'); viewport.tabIndex = 0; viewport.setAttribute('aria-label', 'Scrollable playoff diagram');
+  const stops = [];
+  let canvasEl = null, canvasWidth = 0;
+  if (swiss) {
+    const rounds = new Map();
+    for (const s of series) {
+      const r = Number(s.round?.n ?? s.round ?? /(?:round|^s)(\d+)/i.exec(String(s.id || ''))?.[1]) || 1;
+      if (!rounds.has(r)) rounds.set(r, []); rounds.get(r).push(s);
+    }
+    const lanes = el('div', 'fp-br-swiss');
+    for (const [r, matches] of [...rounds].sort((a,b) => a[0] - b[0])) {
+      const lane = el('div', 'fp-br-swiss-lane');
+      lane.append(el('h5', '', 'Round ' + r));
+      for (const s of matches) lane.append(cardFor(s));
+      lanes.append(lane); stops.push({ label: 'Round ' + r, node: lane });
+    }
+    viewport.append(lanes);
+  } else {
+    const W = 224, H = 184, GX = 42, GAP = 20, PAD = 14;
+    const upper = series.filter(s => parse(s).kind === 'w');
+    const lower = series.filter(s => parse(s).kind === 'l');
+    const finals = series.filter(s => parse(s).kind === 'f');
+    const group = list => {
+      const groups = new Map();
+      for (const s of list) {
+        const r = parse(s).round;
+        if (!groups.has(r)) groups.set(r, []);
+        groups.get(r).push(s);
+      }
+      for (const col of groups.values()) col.sort((a,b) => parse(a).slot - parse(b).slot);
+      return groups;
+    };
+    const ug = group(upper), lg = group(lower);
+    const upperHeight = Math.max(1, ...[...ug.values()].map(c => c.length)) * (H + GAP);
+    const lowerHeight = Math.max(1, ...[...lg.values()].map(c => c.length)) * (H + GAP);
+    const top = 38, lowerTop = top + upperHeight + 30;
+    const finalCol = Math.max(0, ...[...ug.keys()], ...[...lg.keys()]) + 1;
+    const height = lowerTop + lowerHeight + PAD, width = PAD * 2 + (finalCol + 1) * W + finalCol * GX;
+    const canvas = el('div', 'fp-br-canvas'); canvas.style.width = width + 'px'; canvas.style.height = height + 'px';
+    canvasEl = canvas; canvasWidth = width;
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('width', width); svg.setAttribute('height', height);
+    svg.setAttribute('aria-hidden', 'true'); svg.classList.add('fp-br-lines'); canvas.append(svg);
+    const positions = new Map();
+    const place = (s, col, y) => positions.set(s.id, { x: PAD + col * (W + GX), y });
+    for (const [groups, y, h, offset] of [[ug, top, upperHeight, -1], [lg, lowerTop, lowerHeight, 0]]) {
+      for (const [r, col] of groups) {
+        col.forEach((s,i) => place(s, r + offset, y + (i + .5) * h / col.length - H / 2));
+      }
+    }
+    finals.forEach(s => place(s, finalCol, (top + lowerTop + lowerHeight) / 2 - H / 2));
+    for (let col = 0; col <= finalCol; col++) {
+      const label = el('span', 'fp-br-column-label', col === finalCol ? 'Finals' : 'Round ' + (col + 1));
+      label.style.left = (PAD + col * (W + GX)) + 'px'; canvas.append(label);
+      stops.push({ label: label.textContent, x: PAD + col * (W + GX), y: 0 });
+    }
+    stops.push({ label: 'Upper bracket', x: 0, y: 0, track: true });
+    if (lower.length) stops.push({ label: 'Lower bracket', x: 0, y: lowerTop - 20, track: true });
+    if (finals.length) stops.push({ label: 'Finals', ...positions.get(finals[0].id), track: true });
+    for (const s of series) {
+      const to = positions.get(s.id); if (!to) continue;
+      for (const [i, src] of [s.a, s.b].entries()) {
+        if (src?.loserOf) continue;
+        const from = src && positions.get(src.winnerOf);
+        if (!from || from.x >= to.x) continue;
+        const x1 = from.x + W, y1 = from.y + H / 2, x2 = to.x, y2 = to.y + 65 + i * 76;
+        const mid = x2 - GX / 2;
+        const path = document.createElementNS(ns, 'path');
+        path.setAttribute('d', 'M ' + x1 + ' ' + y1 + ' H ' + mid + ' V ' + y2 + ' H ' + x2);
+        path.setAttribute('class', src.loserOf ? 'drop' : 'advance'); svg.append(path);
+      }
+    }
+    for (const s of series) {
+      const pos = positions.get(s.id); if (!pos) continue;
+      const card = cardFor(s); card.style.left = pos.x + 'px'; card.style.top = pos.y + 'px'; canvas.append(card);
+    }
+    viewport.append(canvas);
+    const legend = el('div', 'fp-br-legend');
+    legend.append(el('span', 'advance', 'Advances')); section.append(legend);
   }
+  FS.liveBracketViews ||= new Map();
+  const key = String(div.id || 'division') + (swiss ? ':swiss' : ':normal');
+  const saved = FS.liveBracketViews.get(key) || { x: 0, y: 0, zoom: 1, index: 0 };
+  FS.liveBracketViews.set(key, saved);
+  const nav = el('div', 'fp-br-nav');
+  const button = (label, aria) => {
+    const btn = el('button', 'fp-br-nav-btn', label); btn.type = 'button';
+    if (aria) btn.setAttribute('aria-label', aria); return btn;
+  };
+  const roundStops = stops.filter(s => !s.track);
+  const trackStops = stops.filter(s => s.track);
+  const prev = button('‹', 'Previous round'), next = button('›', 'Next round');
+  const select = el('select', 'fp-br-select'); select.setAttribute('aria-label', 'Jump to round');
+  roundStops.forEach((s, i) => { const o = el('option', '', s.label); o.value = String(i); select.append(o); });
+  const move = (s, smooth = true) => {
+    if (!s) return;
+    const z = saved.zoom || 1;
+    const x = s.node ? s.node.getBoundingClientRect().left - viewport.getBoundingClientRect().left + viewport.scrollLeft - 12 : s.x * z;
+    const y = s.node ? 0 : s.y * z;
+    viewport.scrollTo({ left: Math.max(0, x), top: Math.max(0, y), behavior: smooth && !FS.calm() ? 'smooth' : 'instant' });
+  };
+  const updateNav = () => {
+    let best = 0, distance = Infinity;
+    roundStops.forEach((s, i) => {
+      const x = s.node ? s.node.getBoundingClientRect().left - viewport.getBoundingClientRect().left + viewport.scrollLeft - 12 : s.x * saved.zoom;
+      const d = Math.abs(x - viewport.scrollLeft);
+      if (d < distance) { distance = d; best = i; }
+    });
+    saved.index = best; select.value = String(best);
+    prev.disabled = best <= 0; next.disabled = best >= roundStops.length - 1;
+    saved.x = viewport.scrollLeft; saved.y = viewport.scrollTop;
+  };
+  prev.addEventListener('click', () => move(roundStops[Math.max(0, saved.index - 1)]));
+  next.addEventListener('click', () => move(roundStops[Math.min(roundStops.length - 1, saved.index + 1)]));
+  select.addEventListener('change', () => move(roundStops[Number(select.value)]));
+  const roundsGroup = el('div', 'fp-br-nav-group');
+  roundsGroup.setAttribute('role', 'group'); roundsGroup.setAttribute('aria-label', 'Round navigation');
+  roundsGroup.append(prev, select, next); nav.append(roundsGroup);
+  const tracksGroup = el('div', 'fp-br-nav-group');
+  tracksGroup.setAttribute('role', 'group'); tracksGroup.setAttribute('aria-label', 'Bracket sections');
+  for (const s of trackStops) {
+    const btn = button(s.label); btn.addEventListener('click', () => move(s)); tracksGroup.append(btn);
+  }
+  if (trackStops.length) nav.append(tracksGroup);
+  if (canvasEl) {
+    const out = button('−', 'Zoom out'), into = button('+', 'Zoom in'), fit = button('Fit width');
+    const zoomTo = value => {
+      const old = saved.zoom || 1, x = viewport.scrollLeft / old, y = viewport.scrollTop / old;
+      saved.zoom = Math.max(.15, Math.min(1.5, value)); canvasEl.style.zoom = saved.zoom;
+      viewport.scrollLeft = x * saved.zoom; viewport.scrollTop = y * saved.zoom;
+      out.disabled = saved.zoom <= .15; into.disabled = saved.zoom >= 1.5;
+    };
+    out.addEventListener('click', () => zoomTo(saved.zoom - .15));
+    into.addEventListener('click', () => zoomTo(saved.zoom + .15));
+    fit.addEventListener('click', () => {
+      zoomTo(Math.min(1, viewport.clientWidth / canvasWidth));
+      viewport.scrollTo({ left: 0, top: 0, behavior: 'instant' });
+    });
+    const zoomGroup = el('div', 'fp-br-nav-group');
+    zoomGroup.setAttribute('role', 'group'); zoomGroup.setAttribute('aria-label', 'Zoom controls');
+    zoomGroup.append(out, into, fit); nav.append(zoomGroup);
+    canvasEl.style.zoom = saved.zoom;
+  }
+  viewport.addEventListener('scroll', updateNav, { passive: true });
+  // Drag empty space with a mouse. Touch devices retain native scrolling.
+  let drag = null;
+  viewport.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('button, select, .fp-br-match')) return;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, left: viewport.scrollLeft, top: viewport.scrollTop };
+    viewport.setPointerCapture(e.pointerId); viewport.classList.add('dragging');
+  });
+  viewport.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    viewport.scrollLeft = drag.left + drag.x - e.clientX; viewport.scrollTop = drag.top + drag.y - e.clientY;
+  });
+  const endDrag = () => { drag = null; viewport.classList.remove('dragging'); };
+  viewport.addEventListener('pointerup', endDrag); viewport.addEventListener('pointercancel', endDrag);
+  const restoreX = saved.x, restoreY = saved.y;
+  requestAnimationFrame(() => { viewport.scrollLeft = restoreX; viewport.scrollTop = restoreY; updateNav(); });
+  toolbar.append(nav); section.prepend(toolbar); section.append(viewport); box.append(section);
+  if (P) FS.livePlayoffAlliances(box, P.alliances, byName, stars, P);
+  else if (alliances.length) FS.livePlayoffAlliances(box, alliances, byName, stars, null);
 };
 FS.livePlayoffAlliances = (box, als, byName, stars, P) => {
   const t = document.createElement('table'); t.className = 'fs-table fp-lval';
