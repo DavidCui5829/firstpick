@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-20T22:56:23.377Z",
-    "fullAt":  "2026-12-20T22:56:23.377Z",
+    "lightAt":  "2026-12-20T23:26:28.989Z",
+    "fullAt":  "2026-12-20T23:26:28.989Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -21,8 +21,8 @@
                                       "Matt",
                                       "eback09005"
                                   ],
-                       "winOvr":  62.9,
-                       "loseOvr":  88.7,
+                       "winOvr":  62.8,
+                       "loseOvr":  88.6,
                        "chance":  0.001,
                        "score":  [
                                      1190,
@@ -30,7 +30,7 @@
                                  ]
                    },
                    {
-                       "at":  1797287185181,
+                       "at":  1797287185188,
                        "mode":  "2v2",
                        "winners":  [
                                        "mr772",
@@ -49,11 +49,11 @@
                                  ]
                    },
                    {
-                       "at":  1797708590160,
+                       "at":  1797708590171,
                        "mode":  "2v2",
                        "winners":  [
-                                       "COOLGUMMYGUY",
-                                       "1153TIMBERWOLVES"
+                                       "1153TIMBERWOLVES",
+                                       "COOLGUMMYGUY"
                                    ],
                        "losers":  [
                                       "Jester",
@@ -98,7 +98,7 @@
                                       "dani"
                                   ],
                        "winOvr":  66.2,
-                       "loseOvr":  83.6,
+                       "loseOvr":  83.5,
                        "chance":  0.007,
                        "score":  [
                                      1342,
@@ -134,7 +134,7 @@
                                       "Matt"
                                   ],
                        "winOvr":  72.2,
-                       "loseOvr":  87.7,
+                       "loseOvr":  87.6,
                        "chance":  0.012,
                        "score":  [
                                      982,
@@ -178,20 +178,24 @@
                                  ]
                    },
                    {
-                       "at":  1797441866788,
-                       "mode":  "1v1",
+                       "at":  1797304365311,
+                       "mode":  "3v3",
                        "winners":  [
-                                       "breadking"
+                                       "strixt17",
+                                       "Ball_4392",
+                                       "Gavin2337"
                                    ],
                        "losers":  [
-                                      "Jz4real"
+                                      "NV_",
+                                      "Jester",
+                                      "eatrocks31"
                                   ],
-                       "winOvr":  63.9,
-                       "loseOvr":  86.1,
-                       "chance":  0.014,
+                       "winOvr":  69.2,
+                       "loseOvr":  84.2,
+                       "chance":  0.013,
                        "score":  [
-                                     823,
-                                     779
+                                     1255,
+                                     1243
                                  ]
                    }
                ],
@@ -200,7 +204,7 @@
                  "name":  "DOLPHIN DEEP DIVE",
                  "size":  3,
                  "startsAt":  1797724800000,
-                 "at":  1797807383376,
+                 "at":  1797809188988,
                  "phase":  "divisions",
                  "divisions":  [
                                    {
