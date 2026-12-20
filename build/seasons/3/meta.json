@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-20T11:40:23.048Z",
-    "fullAt":  "2026-12-20T11:40:23.048Z",
+    "lightAt":  "2026-12-20T12:03:54.093Z",
+    "fullAt":  "2026-12-20T12:03:54.093Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -202,7 +202,7 @@
                  "name":  "DOLPHIN DEEP DIVE",
                  "size":  3,
                  "startsAt":  1797724800000,
-                 "at":  1797766823047,
+                 "at":  1797768234093,
                  "phase":  "divisions",
                  "divisions":  [
                                    {
