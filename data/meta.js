@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-21T23:00:30.156Z",
-    "fullAt":  "2026-12-21T23:00:30.156Z",
+    "lightAt":  "2026-12-21T23:31:14.604Z",
+    "fullAt":  "2026-12-21T23:31:14.604Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -24,7 +24,7 @@
                                       "Matt",
                                       "eback09005"
                                   ],
-                       "winOvr":  63,
+                       "winOvr":  62.9,
                        "loseOvr":  89,
                        "chance":  0.001,
                        "score":  [
@@ -43,7 +43,7 @@
                                       "Jester",
                                       "eatrocks31"
                                   ],
-                       "winOvr":  61.5,
+                       "winOvr":  61.4,
                        "loseOvr":  84.9,
                        "chance":  0.001,
                        "score":  [
@@ -81,9 +81,9 @@
                                       "Jester",
                                       "dani"
                                   ],
-                       "winOvr":  66.1,
+                       "winOvr":  66,
                        "loseOvr":  83.7,
-                       "chance":  0.007,
+                       "chance":  0.006,
                        "score":  [
                                      1342,
                                      1329
@@ -107,7 +107,7 @@
                                  ]
                    },
                    {
-                       "at":  1797304365317,
+                       "at":  1797304365311,
                        "mode":  "3v3",
                        "winners":  [
                                        "strixt17",
@@ -115,12 +115,12 @@
                                        "Gavin2337"
                                    ],
                        "losers":  [
+                                      "NV_",
                                       "Jester",
-                                      "eatrocks31",
-                                      "NV_"
+                                      "eatrocks31"
                                   ],
-                       "winOvr":  68.6,
-                       "loseOvr":  84.1,
+                       "winOvr":  68.5,
+                       "loseOvr":  84,
                        "chance":  0.012,
                        "score":  [
                                      1255,
@@ -157,7 +157,7 @@
                                       "Jester",
                                       "eatrocks31"
                                   ],
-                       "winOvr":  69.9,
+                       "winOvr":  69.8,
                        "loseOvr":  84.9,
                        "chance":  0.013,
                        "score":  [
@@ -193,7 +193,7 @@
                                       "Jester",
                                       "eatrocks31"
                                   ],
-                       "winOvr":  69.9,
+                       "winOvr":  70.1,
                        "loseOvr":  84.9,
                        "chance":  0.014,
                        "score":  [
