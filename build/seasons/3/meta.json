@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-21T02:54:35.770Z",
-    "fullAt":  "2026-12-21T02:54:35.770Z",
+    "lightAt":  "2026-12-21T03:24:34.616Z",
+    "fullAt":  "2026-12-21T03:24:34.616Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -25,7 +25,7 @@
                                       "eback09005"
                                   ],
                        "winOvr":  62.8,
-                       "loseOvr":  88.7,
+                       "loseOvr":  88.6,
                        "chance":  0.001,
                        "score":  [
                                      1190,
@@ -63,7 +63,7 @@
                                       "RUBIXJPERM"
                                   ],
                        "winOvr":  63.4,
-                       "loseOvr":  84.8,
+                       "loseOvr":  84.9,
                        "chance":  0.002,
                        "score":  [
                                      1149,
@@ -117,8 +117,8 @@
                        "losers":  [
                                       "shahjahan422"
                                   ],
-                       "winOvr":  55.8,
-                       "loseOvr":  81.4,
+                       "winOvr":  56,
+                       "loseOvr":  81.2,
                        "chance":  0.008,
                        "score":  [
                                      760,
@@ -134,31 +134,12 @@
                        "losers":  [
                                       "Sword"
                                   ],
-                       "winOvr":  60,
+                       "winOvr":  60.1,
                        "loseOvr":  83.6,
                        "chance":  0.011,
                        "score":  [
                                      806,
                                      744
-                                 ]
-                   },
-                   {
-                       "at":  1797218240073,
-                       "mode":  "2v2",
-                       "winners":  [
-                                       "Ryan3173",
-                                       "dan"
-                                   ],
-                       "losers":  [
-                                      "NV_",
-                                      "Matt"
-                                  ],
-                       "winOvr":  72.1,
-                       "loseOvr":  87.6,
-                       "chance":  0.012,
-                       "score":  [
-                                     982,
-                                     977
                                  ]
                    },
                    {
@@ -174,7 +155,7 @@
                                   ],
                        "winOvr":  69.1,
                        "loseOvr":  84.4,
-                       "chance":  0.013,
+                       "chance":  0.012,
                        "score":  [
                                      1338,
                                      1297
@@ -199,6 +180,23 @@
                        "score":  [
                                      1255,
                                      1243
+                                 ]
+                   },
+                   {
+                       "at":  1797441866788,
+                       "mode":  "1v1",
+                       "winners":  [
+                                       "breadking"
+                                   ],
+                       "losers":  [
+                                      "Jz4real"
+                                  ],
+                       "winOvr":  63.7,
+                       "loseOvr":  86.2,
+                       "chance":  0.014,
+                       "score":  [
+                                     823,
+                                     779
                                  ]
                    }
                ],
