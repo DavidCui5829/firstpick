@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-21T00:23:21.230Z",
-    "fullAt":  "2026-12-21T00:23:21.230Z",
+    "lightAt":  "2026-12-21T00:53:20.019Z",
+    "fullAt":  "2026-12-21T00:53:20.019Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -22,7 +22,7 @@
                                       "eback09005"
                                   ],
                        "winOvr":  62.9,
-                       "loseOvr":  88.7,
+                       "loseOvr":  88.6,
                        "chance":  0.001,
                        "score":  [
                                      1190,
@@ -59,7 +59,7 @@
                                       "Jester",
                                       "eatrocks31"
                                   ],
-                       "winOvr":  61.6,
+                       "winOvr":  61.7,
                        "loseOvr":  84.2,
                        "chance":  0.002,
                        "score":  [
@@ -68,7 +68,7 @@
                                  ]
                    },
                    {
-                       "at":  1797655348035,
+                       "at":  1797655348011,
                        "mode":  "2v2",
                        "winners":  [
                                        "bargon",
@@ -78,7 +78,7 @@
                                       "Jester",
                                       "eatrocks31"
                                   ],
-                       "winOvr":  66.5,
+                       "winOvr":  66.4,
                        "loseOvr":  84.2,
                        "chance":  0.006,
                        "score":  [
@@ -98,7 +98,7 @@
                                       "dani"
                                   ],
                        "winOvr":  66.2,
-                       "loseOvr":  83.4,
+                       "loseOvr":  83.5,
                        "chance":  0.007,
                        "score":  [
                                      1342,
@@ -115,7 +115,7 @@
                                       "shahjahan422"
                                   ],
                        "winOvr":  56.1,
-                       "loseOvr":  81.4,
+                       "loseOvr":  81.6,
                        "chance":  0.008,
                        "score":  [
                                      760,
@@ -150,7 +150,7 @@
                        "losers":  [
                                       "Sword"
                                   ],
-                       "winOvr":  60.3,
+                       "winOvr":  60.2,
                        "loseOvr":  83.5,
                        "chance":  0.012,
                        "score":  [
@@ -178,20 +178,24 @@
                                  ]
                    },
                    {
-                       "at":  1797441866788,
-                       "mode":  "1v1",
+                       "at":  1797304365311,
+                       "mode":  "3v3",
                        "winners":  [
-                                       "breadking"
+                                       "strixt17",
+                                       "Ball_4392",
+                                       "Gavin2337"
                                    ],
                        "losers":  [
-                                      "Jz4real"
+                                      "NV_",
+                                      "Jester",
+                                      "eatrocks31"
                                   ],
-                       "winOvr":  63.8,
-                       "loseOvr":  86.2,
-                       "chance":  0.014,
+                       "winOvr":  68.9,
+                       "loseOvr":  84.1,
+                       "chance":  0.013,
                        "score":  [
-                                     823,
-                                     779
+                                     1255,
+                                     1243
                                  ]
                    }
                ],
@@ -200,7 +204,7 @@
                  "name":  "DOLPHIN DEEP DIVE",
                  "size":  3,
                  "startsAt":  1797724800000,
-                 "at":  1797812601229,
+                 "at":  1797814400018,
                  "phase":  "divisions",
                  "divisions":  [
                                    {
@@ -960,7 +964,7 @@
                                                            "avgOwn":  532
                                                        },
                                                        {
-                                                           "name":  "eatrocks31",
+                                                           "name":  "Curd343",
                                                            "rank":  19,
                                                            "played":  12,
                                                            "wins":  7,
