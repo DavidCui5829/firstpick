@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-21T19:38:10.745Z",
-    "fullAt":  "2026-12-21T19:38:10.745Z",
+    "lightAt":  "2026-12-21T20:08:08.408Z",
+    "fullAt":  "2026-12-21T20:08:08.408Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -43,8 +43,8 @@
                                       "Jester",
                                       "eatrocks31"
                                   ],
-                       "winOvr":  61.6,
-                       "loseOvr":  85.1,
+                       "winOvr":  61.5,
+                       "loseOvr":  85,
                        "chance":  0.001,
                        "score":  [
                                      1487,
@@ -82,7 +82,7 @@
                                       "eatrocks31"
                                   ],
                        "winOvr":  66.3,
-                       "loseOvr":  85.1,
+                       "loseOvr":  85,
                        "chance":  0.005,
                        "score":  [
                                      1023,
@@ -118,7 +118,7 @@
                                       "Sword"
                                   ],
                        "winOvr":  60,
-                       "loseOvr":  83.6,
+                       "loseOvr":  83.5,
                        "chance":  0.011,
                        "score":  [
                                      806,
@@ -136,8 +136,8 @@
                                       "Jester",
                                       "eatrocks31"
                                   ],
-                       "winOvr":  69.5,
-                       "loseOvr":  85.1,
+                       "winOvr":  69.7,
+                       "loseOvr":  85,
                        "chance":  0.012,
                        "score":  [
                                      1338,
@@ -183,17 +183,17 @@
                                  ]
                    },
                    {
-                       "at":  1797580565683,
+                       "at":  1797580565686,
                        "mode":  "2v2",
                        "winners":  [
                                        "bread",
                                        "notphonk"
                                    ],
                        "losers":  [
-                                      "sachnnn_5199",
-                                      "dragonfire"
+                                      "dragonfire",
+                                      "sachnnn_5199"
                                   ],
-                       "winOvr":  69.9,
+                       "winOvr":  70,
                        "loseOvr":  85.2,
                        "chance":  0.013,
                        "score":  [
