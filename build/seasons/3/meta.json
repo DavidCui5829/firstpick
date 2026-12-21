@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-21T14:16:13.169Z",
-    "fullAt":  "2026-12-21T14:16:13.169Z",
+    "lightAt":  "2026-12-21T14:46:14.136Z",
+    "fullAt":  "2026-12-21T14:46:14.136Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -24,7 +24,7 @@
                                       "Matt",
                                       "eback09005"
                                   ],
-                       "winOvr":  62.8,
+                       "winOvr":  62.7,
                        "loseOvr":  88.7,
                        "chance":  0.001,
                        "score":  [
@@ -71,11 +71,11 @@
                                  ]
                    },
                    {
-                       "at":  1797655348041,
+                       "at":  1797655348011,
                        "mode":  "2v2",
                        "winners":  [
-                                       "FatAssBulldog",
-                                       "bargon"
+                                       "bargon",
+                                       "FatAssBulldog"
                                    ],
                        "losers":  [
                                       "Jester",
@@ -118,8 +118,8 @@
                                       "shahjahan422"
                                   ],
                        "winOvr":  55.9,
-                       "loseOvr":  81.5,
-                       "chance":  0.008,
+                       "loseOvr":  81.7,
+                       "chance":  0.007,
                        "score":  [
                                      760,
                                      328
