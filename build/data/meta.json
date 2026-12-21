@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-21T01:23:14.168Z",
-    "fullAt":  "2026-12-21T01:23:14.168Z",
+    "lightAt":  "2026-12-21T01:53:32.043Z",
+    "fullAt":  "2026-12-21T01:53:32.043Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -60,7 +60,7 @@
                                       "eatrocks31"
                                   ],
                        "winOvr":  61.6,
-                       "loseOvr":  84.2,
+                       "loseOvr":  84.3,
                        "chance":  0.002,
                        "score":  [
                                      1487,
@@ -68,18 +68,18 @@
                                  ]
                    },
                    {
-                       "at":  1797655348011,
+                       "at":  1797655348041,
                        "mode":  "2v2",
                        "winners":  [
-                                       "bargon",
-                                       "FatAssBulldog"
+                                       "FatAssBulldog",
+                                       "bargon"
                                    ],
                        "losers":  [
                                       "Jester",
                                       "eatrocks31"
                                   ],
-                       "winOvr":  66.5,
-                       "loseOvr":  84.2,
+                       "winOvr":  66.4,
+                       "loseOvr":  84.3,
                        "chance":  0.006,
                        "score":  [
                                      1023,
@@ -98,7 +98,7 @@
                                       "dani"
                                   ],
                        "winOvr":  66.2,
-                       "loseOvr":  83.5,
+                       "loseOvr":  83.6,
                        "chance":  0.007,
                        "score":  [
                                      1342,
@@ -114,9 +114,9 @@
                        "losers":  [
                                       "shahjahan422"
                                   ],
-                       "winOvr":  55.8,
+                       "winOvr":  55.6,
                        "loseOvr":  81.4,
-                       "chance":  0.008,
+                       "chance":  0.007,
                        "score":  [
                                      760,
                                      328
@@ -131,8 +131,8 @@
                        "losers":  [
                                       "Sword"
                                   ],
-                       "winOvr":  60.1,
-                       "loseOvr":  83.5,
+                       "winOvr":  60,
+                       "loseOvr":  83.6,
                        "chance":  0.011,
                        "score":  [
                                      806,
@@ -170,8 +170,8 @@
                                       "eatrocks31"
                                   ],
                        "winOvr":  69,
-                       "loseOvr":  84.2,
-                       "chance":  0.013,
+                       "loseOvr":  84.3,
+                       "chance":  0.012,
                        "score":  [
                                      1338,
                                      1297
@@ -204,8 +204,8 @@
                  "name":  "DOLPHIN DEEP DIVE",
                  "size":  3,
                  "startsAt":  1797724800000,
-                 "at":  1797816194167,
-                 "phase":  "divisions",
+                 "at":  1797818012043,
+                 "phase":  "playoffs",
                  "divisions":  [
                                    {
                                        "id":  "bLf5lEQ",
