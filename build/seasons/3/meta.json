@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-21T19:08:25.479Z",
-    "fullAt":  "2026-12-21T19:08:25.479Z",
+    "lightAt":  "2026-12-21T19:38:10.745Z",
+    "fullAt":  "2026-12-21T19:38:10.745Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -43,7 +43,7 @@
                                       "Jester",
                                       "eatrocks31"
                                   ],
-                       "winOvr":  61.5,
+                       "winOvr":  61.6,
                        "loseOvr":  85.1,
                        "chance":  0.001,
                        "score":  [
@@ -63,7 +63,7 @@
                                       "RUBIXJPERM"
                                   ],
                        "winOvr":  63.5,
-                       "loseOvr":  84.9,
+                       "loseOvr":  84.8,
                        "chance":  0.002,
                        "score":  [
                                      1149,
@@ -109,6 +109,23 @@
                                  ]
                    },
                    {
+                       "at":  1797630306275,
+                       "mode":  "1v1",
+                       "winners":  [
+                                       "The_Holy_Cows"
+                                   ],
+                       "losers":  [
+                                      "Sword"
+                                  ],
+                       "winOvr":  60,
+                       "loseOvr":  83.6,
+                       "chance":  0.011,
+                       "score":  [
+                                     806,
+                                     744
+                                 ]
+                   },
+                   {
                        "at":  1797707552433,
                        "mode":  "2v2",
                        "winners":  [
@@ -119,29 +136,12 @@
                                       "Jester",
                                       "eatrocks31"
                                   ],
-                       "winOvr":  69.4,
+                       "winOvr":  69.5,
                        "loseOvr":  85.1,
-                       "chance":  0.011,
+                       "chance":  0.012,
                        "score":  [
                                      1338,
                                      1297
-                                 ]
-                   },
-                   {
-                       "at":  1797630306275,
-                       "mode":  "1v1",
-                       "winners":  [
-                                       "The_Holy_Cows"
-                                   ],
-                       "losers":  [
-                                      "Sword"
-                                  ],
-                       "winOvr":  60.1,
-                       "loseOvr":  83.6,
-                       "chance":  0.011,
-                       "score":  [
-                                     806,
-                                     744
                                  ]
                    },
                    {
