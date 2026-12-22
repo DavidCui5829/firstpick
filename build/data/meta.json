@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-22T14:30:12.607Z",
-    "fullAt":  "2026-12-22T14:30:12.607Z",
+    "lightAt":  "2026-12-22T15:00:28.339Z",
+    "fullAt":  "2026-12-22T15:00:28.339Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -81,7 +81,7 @@
                                       "sachnnn_5199",
                                       "dragonfire"
                                   ],
-                       "winOvr":  69.8,
+                       "winOvr":  69.7,
                        "loseOvr":  85.6,
                        "chance":  0.011,
                        "score":  [
@@ -98,7 +98,7 @@
                        "losers":  [
                                       "Sword"
                                   ],
-                       "winOvr":  60.2,
+                       "winOvr":  60.1,
                        "loseOvr":  83.2,
                        "chance":  0.012,
                        "score":  [
@@ -162,22 +162,22 @@
                                  ]
                    },
                    {
-                       "at":  1797787434223,
+                       "at":  1797787161499,
                        "mode":  "2v2",
                        "winners":  [
-                                       "Zachalateur",
-                                       "7426_tj"
+                                       "7426_tj",
+                                       "Zachalateur"
                                    ],
                        "losers":  [
-                                      "Jester",
-                                      "eatrocks31"
+                                      "eatrocks31",
+                                      "Jester"
                                   ],
                        "winOvr":  70.4,
                        "loseOvr":  84.9,
                        "chance":  0.016,
                        "score":  [
-                                     1258,
-                                     1195
+                                     1121,
+                                     952
                                  ]
                    },
                    {
