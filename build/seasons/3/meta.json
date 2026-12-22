@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-22T07:53:23.904Z",
-    "fullAt":  "2026-12-22T07:53:23.904Z",
+    "lightAt":  "2026-12-22T08:23:24.374Z",
+    "fullAt":  "2026-12-22T08:23:24.374Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -63,7 +63,7 @@
                                       "dani"
                                   ],
                        "winOvr":  66.1,
-                       "loseOvr":  83.9,
+                       "loseOvr":  84,
                        "chance":  0.006,
                        "score":  [
                                      1342,
@@ -71,18 +71,18 @@
                                  ]
                    },
                    {
-                       "at":  1797580565683,
+                       "at":  1797580565686,
                        "mode":  "2v2",
                        "winners":  [
                                        "bread",
                                        "notphonk"
                                    ],
                        "losers":  [
-                                      "sachnnn_5199",
-                                      "dragonfire"
+                                      "dragonfire",
+                                      "sachnnn_5199"
                                   ],
-                       "winOvr":  69.8,
-                       "loseOvr":  85.7,
+                       "winOvr":  69.7,
+                       "loseOvr":  85.6,
                        "chance":  0.01,
                        "score":  [
                                      1278,
