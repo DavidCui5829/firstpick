@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-23T03:33:32.112Z",
-    "fullAt":  "2026-12-23T03:33:32.112Z",
+    "lightAt":  "2026-12-23T03:39:12.500Z",
+    "fullAt":  "2026-12-23T03:39:12.500Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -10,7 +10,10 @@
                        }
                    ],
     "upcoming":  [
-
+                     {
+                         "name":  "Candy Cane Clash",
+                         "startsAt":  1798416000000
+                     }
                  ],
     "upsets":  [
                    {
@@ -88,25 +91,6 @@
                                  ]
                    },
                    {
-                       "at":  1797658157981,
-                       "mode":  "2v2",
-                       "winners":  [
-                                       "Deadheat3267",
-                                       "FishGod"
-                                   ],
-                       "losers":  [
-                                      "Jester",
-                                      "eatrocks31"
-                                  ],
-                       "winOvr":  69.4,
-                       "loseOvr":  84.8,
-                       "chance":  0.012,
-                       "score":  [
-                                     1350,
-                                     1245
-                                 ]
-                   },
-                   {
                        "at":  1797441866788,
                        "mode":  "1v1",
                        "winners":  [
@@ -121,6 +105,25 @@
                        "score":  [
                                      823,
                                      779
+                                 ]
+                   },
+                   {
+                       "at":  1797658157981,
+                       "mode":  "2v2",
+                       "winners":  [
+                                       "Deadheat3267",
+                                       "FishGod"
+                                   ],
+                       "losers":  [
+                                      "Jester",
+                                      "eatrocks31"
+                                  ],
+                       "winOvr":  69.5,
+                       "loseOvr":  84.8,
+                       "chance":  0.013,
+                       "score":  [
+                                     1350,
+                                     1245
                                  ]
                    },
                    {
