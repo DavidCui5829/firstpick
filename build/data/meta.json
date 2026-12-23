@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-23T03:03:16.190Z",
-    "fullAt":  "2026-12-23T03:03:16.190Z",
+    "lightAt":  "2026-12-23T03:33:32.112Z",
+    "fullAt":  "2026-12-23T03:33:32.112Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -151,7 +151,7 @@
                        "losers":  [
                                       "sachnnn_5199"
                                   ],
-                       "winOvr":  62.9,
+                       "winOvr":  63,
                        "loseOvr":  84.2,
                        "chance":  0.017,
                        "score":  [
@@ -168,8 +168,8 @@
                        "losers":  [
                                       "landshark7250"
                                   ],
-                       "winOvr":  60.7,
-                       "loseOvr":  82,
+                       "winOvr":  60.6,
+                       "loseOvr":  81.9,
                        "chance":  0.017,
                        "score":  [
                                      823,
@@ -187,7 +187,7 @@
                                       "Jester",
                                       "eatrocks31"
                                   ],
-                       "winOvr":  70.8,
+                       "winOvr":  70.7,
                        "loseOvr":  84.8,
                        "chance":  0.018,
                        "score":  [
