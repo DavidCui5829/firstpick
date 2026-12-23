@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-23T16:31:21.090Z",
-    "fullAt":  "2026-12-23T16:31:21.090Z",
+    "lightAt":  "2026-12-23T19:12:23.954Z",
+    "fullAt":  "2026-12-23T19:12:23.954Z",
     "lightEveryMinutes":  180,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -17,7 +17,7 @@
                  ],
     "upsets":  [
                    {
-                       "at":  1797708590168,
+                       "at":  1797708590160,
                        "mode":  "2v2",
                        "winners":  [
                                        "COOLGUMMYGUY",
@@ -27,7 +27,7 @@
                                       "Jester",
                                       "eatrocks31"
                                   ],
-                       "winOvr":  61.4,
+                       "winOvr":  61.3,
                        "loseOvr":  84.9,
                        "chance":  0.001,
                        "score":  [
@@ -55,6 +55,25 @@
                                  ]
                    },
                    {
+                       "at":  1797657350324,
+                       "mode":  "2v2",
+                       "winners":  [
+                                       "RZ1",
+                                       "The"
+                                   ],
+                       "losers":  [
+                                      "Jester",
+                                      "eatrocks31"
+                                  ],
+                       "winOvr":  66,
+                       "loseOvr":  84.9,
+                       "chance":  0.004,
+                       "score":  [
+                                     1122,
+                                     1022
+                                 ]
+                   },
+                   {
                        "at":  1797580565683,
                        "mode":  "2v2",
                        "winners":  [
@@ -65,29 +84,12 @@
                                       "sachnnn_5199",
                                       "dragonfire"
                                   ],
-                       "winOvr":  69.6,
-                       "loseOvr":  85.6,
-                       "chance":  0.01,
+                       "winOvr":  69.7,
+                       "loseOvr":  85.5,
+                       "chance":  0.011,
                        "score":  [
                                      1278,
                                      1212
-                                 ]
-                   },
-                   {
-                       "at":  1797630306275,
-                       "mode":  "1v1",
-                       "winners":  [
-                                       "The_Holy_Cows"
-                                   ],
-                       "losers":  [
-                                      "Sword"
-                                  ],
-                       "winOvr":  59.8,
-                       "loseOvr":  83.3,
-                       "chance":  0.011,
-                       "score":  [
-                                     806,
-                                     744
                                  ]
                    },
                    {
@@ -110,32 +112,32 @@
                                  ]
                    },
                    {
-                       "at":  1797441866788,
+                       "at":  1797630306275,
                        "mode":  "1v1",
                        "winners":  [
-                                       "breadking"
+                                       "The_Holy_Cows"
                                    ],
                        "losers":  [
-                                      "Jz4real"
+                                      "Sword"
                                   ],
-                       "winOvr":  63.5,
-                       "loseOvr":  86.2,
-                       "chance":  0.013,
+                       "winOvr":  59.8,
+                       "loseOvr":  83.1,
+                       "chance":  0.012,
                        "score":  [
-                                     823,
-                                     779
+                                     806,
+                                     744
                                  ]
                    },
                    {
-                       "at":  1797707552460,
+                       "at":  1797707552433,
                        "mode":  "2v2",
                        "winners":  [
-                                       "COOLGUMMYGUY",
-                                       "15ky"
+                                       "15ky",
+                                       "COOLGUMMYGUY"
                                    ],
                        "losers":  [
-                                      "eatrocks31",
-                                      "Jester"
+                                      "Jester",
+                                      "eatrocks31"
                                   ],
                        "winOvr":  70.7,
                        "loseOvr":  84.9,
@@ -146,22 +148,22 @@
                                  ]
                    },
                    {
-                       "at":  1797787434268,
+                       "at":  1797787161486,
                        "mode":  "2v2",
                        "winners":  [
-                                       "7426_tj",
-                                       "Zachalateur"
+                                       "Zachalateur",
+                                       "7426_tj"
                                    ],
                        "losers":  [
-                                      "eatrocks31",
-                                      "Jester"
+                                      "Jester",
+                                      "eatrocks31"
                                   ],
-                       "winOvr":  70.8,
+                       "winOvr":  70.7,
                        "loseOvr":  84.9,
                        "chance":  0.017,
                        "score":  [
-                                     1258,
-                                     1195
+                                     1121,
+                                     952
                                  ]
                    },
                    {
