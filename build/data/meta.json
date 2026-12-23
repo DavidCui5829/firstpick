@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-23T14:26:10.770Z",
-    "fullAt":  "2026-12-23T14:26:10.770Z",
+    "lightAt":  "2026-12-23T14:56:18.422Z",
+    "fullAt":  "2026-12-23T14:56:18.422Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -17,11 +17,11 @@
                  ],
     "upsets":  [
                    {
-                       "at":  1797708590171,
+                       "at":  1797708590160,
                        "mode":  "2v2",
                        "winners":  [
-                                       "1153TIMBERWOLVES",
-                                       "COOLGUMMYGUY"
+                                       "COOLGUMMYGUY",
+                                       "1153TIMBERWOLVES"
                                    ],
                        "losers":  [
                                       "Jester",
