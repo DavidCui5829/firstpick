@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-23T00:35:14.634Z",
-    "fullAt":  "2026-12-23T00:35:14.634Z",
+    "lightAt":  "2026-12-23T01:03:18.968Z",
+    "fullAt":  "2026-12-23T01:03:18.968Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -24,8 +24,8 @@
                                       "Jester",
                                       "eatrocks31"
                                   ],
-                       "winOvr":  61.5,
-                       "loseOvr":  84.9,
+                       "winOvr":  61.4,
+                       "loseOvr":  84.8,
                        "chance":  0.001,
                        "score":  [
                                      1487,
@@ -44,7 +44,7 @@
                                       "eatrocks31"
                                   ],
                        "winOvr":  66.1,
-                       "loseOvr":  84.9,
+                       "loseOvr":  84.8,
                        "chance":  0.005,
                        "score":  [
                                      1023,
@@ -71,18 +71,18 @@
                                  ]
                    },
                    {
-                       "at":  1797580565683,
+                       "at":  1797580565689,
                        "mode":  "2v2",
                        "winners":  [
-                                       "bread",
-                                       "notphonk"
+                                       "notphonk",
+                                       "bread"
                                    ],
                        "losers":  [
-                                      "sachnnn_5199",
-                                      "dragonfire"
+                                      "dragonfire",
+                                      "sachnnn_5199"
                                   ],
-                       "winOvr":  69.8,
-                       "loseOvr":  85.4,
+                       "winOvr":  69.7,
+                       "loseOvr":  85.3,
                        "chance":  0.011,
                        "score":  [
                                      1278,
@@ -98,7 +98,7 @@
                        "losers":  [
                                       "Sword"
                                   ],
-                       "winOvr":  59.7,
+                       "winOvr":  59.8,
                        "loseOvr":  83.3,
                        "chance":  0.011,
                        "score":  [
@@ -117,8 +117,8 @@
                                       "Jester",
                                       "eatrocks31"
                                   ],
-                       "winOvr":  69.6,
-                       "loseOvr":  84.9,
+                       "winOvr":  69.5,
+                       "loseOvr":  84.8,
                        "chance":  0.012,
                        "score":  [
                                      1350,
@@ -135,7 +135,7 @@
                                       "Jz4real"
                                   ],
                        "winOvr":  63.6,
-                       "loseOvr":  86.4,
+                       "loseOvr":  86.5,
                        "chance":  0.013,
                        "score":  [
                                      823,
@@ -153,9 +153,9 @@
                                       "Jester",
                                       "eatrocks31"
                                   ],
-                       "winOvr":  70.6,
-                       "loseOvr":  84.9,
-                       "chance":  0.016,
+                       "winOvr":  70.5,
+                       "loseOvr":  84.8,
+                       "chance":  0.017,
                        "score":  [
                                      1338,
                                      1297
@@ -179,7 +179,7 @@
                                  ]
                    },
                    {
-                       "at":  1797606966461,
+                       "at":  1797606966467,
                        "mode":  "1v1",
                        "winners":  [
                                        "Loozer"
