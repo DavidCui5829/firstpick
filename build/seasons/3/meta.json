@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-23T02:03:28.915Z",
-    "fullAt":  "2026-12-23T02:03:28.915Z",
+    "lightAt":  "2026-12-23T02:33:22.506Z",
+    "fullAt":  "2026-12-23T02:33:22.506Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -14,17 +14,17 @@
                  ],
     "upsets":  [
                    {
-                       "at":  1797708590171,
+                       "at":  1797708590160,
                        "mode":  "2v2",
                        "winners":  [
-                                       "1153TIMBERWOLVES",
-                                       "COOLGUMMYGUY"
+                                       "COOLGUMMYGUY",
+                                       "1153TIMBERWOLVES"
                                    ],
                        "losers":  [
                                       "Jester",
                                       "eatrocks31"
                                   ],
-                       "winOvr":  61.2,
+                       "winOvr":  61.3,
                        "loseOvr":  84.8,
                        "chance":  0.001,
                        "score":  [
@@ -79,7 +79,7 @@
                        "losers":  [
                                       "Sword"
                                   ],
-                       "winOvr":  59.7,
+                       "winOvr":  59.8,
                        "loseOvr":  83.2,
                        "chance":  0.011,
                        "score":  [
@@ -115,8 +115,8 @@
                        "losers":  [
                                       "Jz4real"
                                   ],
-                       "winOvr":  63.4,
-                       "loseOvr":  86.3,
+                       "winOvr":  63.6,
+                       "loseOvr":  86.4,
                        "chance":  0.013,
                        "score":  [
                                      823,
@@ -170,7 +170,7 @@
                        "losers":  [
                                       "sachnnn_5199"
                                   ],
-                       "winOvr":  62.8,
+                       "winOvr":  62.9,
                        "loseOvr":  84.1,
                        "chance":  0.017,
                        "score":  [
@@ -187,8 +187,8 @@
                        "losers":  [
                                       "landshark7250"
                                   ],
-                       "winOvr":  60.4,
-                       "loseOvr":  81.8,
+                       "winOvr":  60.6,
+                       "loseOvr":  81.9,
                        "chance":  0.017,
                        "score":  [
                                      823,
