@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-23T19:01:14.629Z",
-    "fullAt":  "2026-12-23T19:01:14.629Z",
+    "lightAt":  "2026-12-23T19:31:12.256Z",
+    "fullAt":  "2026-12-23T19:31:12.256Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -67,22 +67,22 @@
                                   ],
                        "winOvr":  66,
                        "loseOvr":  84.9,
-                       "chance":  0.004,
+                       "chance":  0.005,
                        "score":  [
                                      1122,
                                      1022
                                  ]
                    },
                    {
-                       "at":  1797580565683,
+                       "at":  1797580565689,
                        "mode":  "2v2",
                        "winners":  [
-                                       "bread",
-                                       "notphonk"
+                                       "notphonk",
+                                       "bread"
                                    ],
                        "losers":  [
-                                      "sachnnn_5199",
-                                      "dragonfire"
+                                      "dragonfire",
+                                      "sachnnn_5199"
                                   ],
                        "winOvr":  69.7,
                        "loseOvr":  85.5,
@@ -90,6 +90,23 @@
                        "score":  [
                                      1278,
                                      1212
+                                 ]
+                   },
+                   {
+                       "at":  1797630306275,
+                       "mode":  "1v1",
+                       "winners":  [
+                                       "The_Holy_Cows"
+                                   ],
+                       "losers":  [
+                                      "Sword"
+                                  ],
+                       "winOvr":  59.7,
+                       "loseOvr":  83.1,
+                       "chance":  0.011,
+                       "score":  [
+                                     806,
+                                     744
                                  ]
                    },
                    {
@@ -109,23 +126,6 @@
                        "score":  [
                                      1350,
                                      1245
-                                 ]
-                   },
-                   {
-                       "at":  1797630306275,
-                       "mode":  "1v1",
-                       "winners":  [
-                                       "The_Holy_Cows"
-                                   ],
-                       "losers":  [
-                                      "Sword"
-                                  ],
-                       "winOvr":  59.8,
-                       "loseOvr":  83.1,
-                       "chance":  0.012,
-                       "score":  [
-                                     806,
-                                     744
                                  ]
                    },
                    {
