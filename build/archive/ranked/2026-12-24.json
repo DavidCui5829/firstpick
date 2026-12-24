@@ -1367,5 +1367,7 @@
 {"id":"7ca23f3fe8bcef40","at":1798105206606,"m":"1v1","r":"win","s":[717,485],"a":["midnight229"],"b":["Rad"],"ra":[9496],"rb":[9496],"mvp":"midnight229"},
 {"id":"da9fcf34a7eaf75c","at":1798105422519,"m":"1v1","r":"win","s":[1062,961],"a":["Unethical_Hoops"],"b":["midnight229"],"ra":[254],"rb":[254],"mvp":"Unethical_Hoops"},
 {"id":"82b04d2b82881532","at":1798105931681,"m":"1v1","r":"win","s":[704,176],"a":["midnight229"],"b":["Rustworks"],"ra":[1678],"rb":[1678],"mvp":"midnight229"},
-{"id":"c184c4d5da72070a","at":1798108994402,"m":"1v1","r":"win","s":[844,530],"a":["LaggCom"],"b":["DarkR"],"ra":[5460],"rb":[9496],"mvp":"LaggCom"}
+{"id":"c184c4d5da72070a","at":1798108994402,"m":"1v1","r":"win","s":[844,530],"a":["LaggCom"],"b":["DarkR"],"ra":[5460],"rb":[9496],"mvp":"LaggCom"},
+{"id":"015ac46b8eecb15e","at":1798109229992,"m":"1v1","r":"win","s":[770,722],"a":["LaggCom"],"b":["karthik114"],"ra":[7769],"rb":[7769],"mvp":"LaggCom"},
+{"id":"d05c2ed6ea5401ed","at":1798111627633,"m":"1v1","r":"loss","s":[607,695],"a":["kdcw"],"b":["mclarenfan"],"ra":[359],"rb":[7769],"mvp":null}
 ]

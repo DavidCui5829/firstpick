@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-24T11:24:23.015Z",
-    "fullAt":  "2026-12-24T11:24:23.015Z",
+    "lightAt":  "2026-12-24T11:55:30.317Z",
+    "fullAt":  "2026-12-24T11:55:30.317Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -167,7 +167,7 @@
                                  ]
                    },
                    {
-                       "at":  1797924944003,
+                       "at":  1797924943997,
                        "mode":  "1v1",
                        "winners":  [
                                        "bricklain"
