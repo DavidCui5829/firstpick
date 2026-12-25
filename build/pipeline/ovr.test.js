@@ -254,9 +254,10 @@ test('model 29: a mode from few games counts partly as a missing mode in Ranked 
   assert.equal(OVR.MODE_PULL, 10);
   const full = { m1_skill: 80, m1_resultGames: 75, m2_skill: 80, m2_resultGames: 150, m3_skill: 95, m3_resultGames: 150 };
   // Each mode keeps games / (games + 10) of its distance from the missing-mode value (75 + (85 - 75) * 0.3 = 78)
-  const keep = (v, g) => 78 + (v - 78) * g / (g + 10);
-  assert.equal(OVR.rankedOverall(full), OVR.round((keep(80, 75) + keep(80, 150) + keep(95, 150)) / 3));
-  assert.equal(OVR.rankedOverall({ ...full, m3_resultGames: 10 }), OVR.round((keep(80, 75) + keep(80, 150) + keep(95, 10)) / 3));
+  // scaled so a full window (75 in 1v1, 150 in 2v2 and 3v3) counts in full (model 52)
+  const keep = (v, g, full = 150) => 78 + (v - 78) * g / (g + 10) * (full + 10) / full;
+  assert.equal(OVR.rankedOverall(full), 85);
+  assert.equal(OVR.rankedOverall({ ...full, m3_resultGames: 10 }), OVR.round((80 + 80 + keep(95, 10)) / 3));
   assert.ok(OVR.rankedOverall({ ...full, m3_resultGames: 10 }) < OVR.rankedOverall(full));
   // A weak thin mode costs less too
   assert.ok(OVR.rankedOverall({ ...full, m3_skill: 60, m3_resultGames: 10 }) > OVR.rankedOverall({ ...full, m3_skill: 60 }));
@@ -454,10 +455,10 @@ test('a mode with no measured games gets no score, even with a rating', () => {
   OVR.applyRanked(players, games, 0);
   assert.equal(players[0].m1_skill, null);
   assert.ok(players[0].m2_skill != null);
-  // The modes without a score count 30% of the way from 75 to the one mode played; 2v2 from 6 games keeps 6 / 16 of its
-  // distance from that (MODE_PULL)
+  // The modes without a score count 30% of the way from 75 to the one mode played; 2v2 from 6 games keeps part of its
+  // distance from that (modeKeep), and as the only mode played it is half the mix (0.25 + PLAY_MIX)
   const m2 = players[0].m2_ownSkill, miss = 75 + (m2 - 75) * 0.3;
-  assert.equal(players[0].rankedOverall, OVR.round((miss + (m2 - miss) * 6 / 16 + 2 * miss) / 3));
+  assert.equal(players[0].rankedOverall, OVR.round(miss + (m2 - miss) * OVR.modeKeep('2v2', 6) * 0.5));
 });
 
 test('each driver counts only their last 75 games in 1v1 and last 150 in 2v2 and 3v3', () => {
@@ -1131,4 +1132,22 @@ test('earlier seasons\' players only ever found under the boards do not set the 
   OVR.markUnder(players, earlier);
   assert.deepEqual(players.filter(OVR.setsScale).map((p) => p.player), ['WasTop', 'Both', 'Now']);
   assert.equal(players[0].under, true);
+});
+
+test('model 52: a quarter of the mode mix follows how much each mode is played', () => {
+  assert.equal(OVR.PLAY_MIX, 0.25);
+  const p = { m1_skill: 80, m2_skill: 95, m3_skill: 95, m1_playShare: 0, m2_playShare: 0.4, m3_playShare: 0.6 };
+  assert.equal(OVR.rankedOverall(p), OVR.round(0.25 * 80 + 0.75 * 95));
+  // Even play is the even mix, and three equal modes give that OVR whatever is played
+  assert.equal(OVR.rankedOverall({ m1_skill: 90, m2_skill: 80, m3_skill: 70, m1_playShare: 1 / 3, m2_playShare: 1 / 3, m3_playShare: 1 / 3 }), 80);
+  assert.equal(OVR.rankedOverall({ ...p, m1_skill: 95 }), 95);
+  // The per-mode gaps between two drivers add up to the whole gap
+  const q = { m1_skill: 88, m2_skill: 84, m3_skill: 79, m1_playShare: 0.7, m2_playShare: 0.2, m3_playShare: 0.1 };
+  const a = OVR.modeCounts(p), b = OVR.modeCounts(q), sum = (c) => c.reduce((s, x) => s + x.weight * x.counted, 0);
+  assert.ok(Math.abs(OVR.modeGaps(a, b).reduce((s, d) => s + d, 0) - (sum(a) - sum(b))) < 1e-9);
+  // From games: newer ones count more
+  const day = 864e5, now = 100 * day, g = (id, mode, A, B, at) => ({ id, mode, A, B, y: 1, score: [600, 500], at });
+  const players = [{ player: 'P', m1_games: 1, m2_games: 1 }];
+  OVR.applyRanked(players, [g('a', '1v1', ['P'], ['x'], now - 21 * day), g('b', '2v2', ['P', 'y'], ['x', 'z'], now)], now);
+  assert.deepEqual([players[0].m1_playShare, players[0].m2_playShare, players[0].m3_playShare], [0.333, 0.667, 0]);
 });
