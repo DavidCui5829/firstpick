@@ -176,8 +176,19 @@ jobs:
           git add -A $paths
           git diff --cached --quiet
           if ($LASTEXITCODE -ne 0) {
-            git commit -m "Data update $(Get-Date -AsUTC -Format 'yyyy-MM-dd HH:mm') UTC" | Out-Null
-            for ($i = 0; $i -lt 3; $i++) { git pull --rebase -X theirs origin main; git push origin HEAD:main; if ($LASTEXITCODE -eq 0) { break } }
+            git commit -m "Data update $(Get-Date -AsUTC -Format 'yyyy-MM-dd HH:mm') UTC"
+            if ($LASTEXITCODE -ne 0) { throw 'Could not commit generated data.' }
+            # The disposable runner may have unstaged build outputs outside the saved paths.
+            git restore --worktree -- .
+            if ($LASTEXITCODE -ne 0) { throw 'Could not clean unstaged build outputs.' }
+            $pushed = $false
+            for ($i = 0; $i -lt 3; $i++) {
+              git pull --rebase -X theirs origin main
+              if ($LASTEXITCODE -ne 0) { throw 'Could not rebase generated data.' }
+              git push origin HEAD:main
+              if ($LASTEXITCODE -eq 0) { $pushed = $true; break }
+            }
+            if (-not $pushed) { throw 'Could not push generated data.' }
           }
           exit 0
       - name: Package the site
