@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-25T01:20:11.580Z",
-    "fullAt":  "2026-12-25T01:20:11.580Z",
+    "lightAt":  "2026-12-25T01:50:16.927Z",
+    "fullAt":  "2026-12-25T01:50:16.927Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -28,7 +28,7 @@
                                       "eatrocks31"
                                   ],
                        "winOvr":  61.1,
-                       "loseOvr":  86.4,
+                       "loseOvr":  86.3,
                        "chance":  0.001,
                        "score":  [
                                      1487,
@@ -47,7 +47,7 @@
                                       "eatrocks31"
                                   ],
                        "winOvr":  66.1,
-                       "loseOvr":  86.4,
+                       "loseOvr":  86.3,
                        "chance":  0.003,
                        "score":  [
                                      1023,
@@ -66,7 +66,7 @@
                                       "eatrocks31"
                                   ],
                        "winOvr":  67.1,
-                       "loseOvr":  86.4,
+                       "loseOvr":  86.3,
                        "chance":  0.004,
                        "score":  [
                                      1122,
@@ -85,7 +85,7 @@
                                       "eatrocks31"
                                   ],
                        "winOvr":  69.4,
-                       "loseOvr":  86.4,
+                       "loseOvr":  86.3,
                        "chance":  0.008,
                        "score":  [
                                      1350,
@@ -103,7 +103,7 @@
                                       "sachnnn_5199",
                                       "dragonfire"
                                   ],
-                       "winOvr":  69.3,
+                       "winOvr":  69.2,
                        "loseOvr":  85.1,
                        "chance":  0.011,
                        "score":  [
@@ -140,7 +140,7 @@
                                       "rickety"
                                   ],
                        "winOvr":  68.9,
-                       "loseOvr":  84.1,
+                       "loseOvr":  84,
                        "chance":  0.013,
                        "score":  [
                                      1461,
@@ -157,7 +157,7 @@
                                       "midnight229"
                                   ],
                        "winOvr":  57.8,
-                       "loseOvr":  80.5,
+                       "loseOvr":  80.6,
                        "chance":  0.013,
                        "score":  [
                                      798,
@@ -176,7 +176,7 @@
                                       "eatrocks31"
                                   ],
                        "winOvr":  71.7,
-                       "loseOvr":  86.4,
+                       "loseOvr":  86.3,
                        "chance":  0.015,
                        "score":  [
                                      1338,
@@ -195,7 +195,7 @@
                                       "eatrocks31"
                                   ],
                        "winOvr":  71.6,
-                       "loseOvr":  86.4,
+                       "loseOvr":  86.3,
                        "chance":  0.015,
                        "score":  [
                                      1258,
