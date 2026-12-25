@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-24T22:18:37.302Z",
-    "fullAt":  "2026-12-24T22:18:37.302Z",
+    "lightAt":  "2026-12-25T01:25:34.331Z",
+    "fullAt":  "2026-12-25T01:25:34.331Z",
     "lightEveryMinutes":  180,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -46,7 +46,7 @@
                                       "Jester",
                                       "eatrocks31"
                                   ],
-                       "winOvr":  66.2,
+                       "winOvr":  66.1,
                        "loseOvr":  86.4,
                        "chance":  0.003,
                        "score":  [
@@ -65,7 +65,7 @@
                                       "Jester",
                                       "eatrocks31"
                                   ],
-                       "winOvr":  67,
+                       "winOvr":  67.1,
                        "loseOvr":  86.4,
                        "chance":  0.004,
                        "score":  [
@@ -84,26 +84,26 @@
                                       "Jester",
                                       "eatrocks31"
                                   ],
-                       "winOvr":  69.3,
+                       "winOvr":  69.4,
                        "loseOvr":  86.4,
-                       "chance":  0.007,
+                       "chance":  0.008,
                        "score":  [
                                      1350,
                                      1245
                                  ]
                    },
                    {
-                       "at":  1797580565683,
+                       "at":  1797580565689,
                        "mode":  "2v2",
                        "winners":  [
-                                       "bread",
-                                       "notphonk"
+                                       "notphonk",
+                                       "bread"
                                    ],
                        "losers":  [
-                                      "sachnnn_5199",
-                                      "dragonfire"
+                                      "dragonfire",
+                                      "sachnnn_5199"
                                   ],
-                       "winOvr":  69.2,
+                       "winOvr":  69.3,
                        "loseOvr":  85.1,
                        "chance":  0.011,
                        "score":  [
@@ -121,7 +121,7 @@
                                       "Sword"
                                   ],
                        "winOvr":  59.3,
-                       "loseOvr":  83,
+                       "loseOvr":  82.9,
                        "chance":  0.011,
                        "score":  [
                                      806,
@@ -156,8 +156,8 @@
                        "losers":  [
                                       "midnight229"
                                   ],
-                       "winOvr":  57.9,
-                       "loseOvr":  80.7,
+                       "winOvr":  57.8,
+                       "loseOvr":  80.5,
                        "chance":  0.013,
                        "score":  [
                                      798,
@@ -175,9 +175,9 @@
                                       "eatrocks31",
                                       "Jester"
                                   ],
-                       "winOvr":  71.5,
+                       "winOvr":  71.7,
                        "loseOvr":  86.4,
-                       "chance":  0.014,
+                       "chance":  0.015,
                        "score":  [
                                      1338,
                                      1297
@@ -194,9 +194,9 @@
                                       "Jester",
                                       "eatrocks31"
                                   ],
-                       "winOvr":  71.4,
+                       "winOvr":  71.6,
                        "loseOvr":  86.4,
-                       "chance":  0.014,
+                       "chance":  0.015,
                        "score":  [
                                      1258,
                                      1195
