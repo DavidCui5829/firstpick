@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-25T22:42:09.639Z",
-    "fullAt":  "2026-12-25T22:42:09.639Z",
+    "lightAt":  "2026-12-25T23:12:16.297Z",
+    "fullAt":  "2026-12-25T23:12:16.297Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -17,11 +17,11 @@
                  ],
     "upsets":  [
                    {
-                       "at":  1797708590160,
+                       "at":  1797708590171,
                        "mode":  "2v2",
                        "winners":  [
-                                       "COOLGUMMYGUY",
-                                       "1153TIMBERWOLVES"
+                                       "1153TIMBERWOLVES",
+                                       "COOLGUMMYGUY"
                                    ],
                        "losers":  [
                                       "Jester",
@@ -87,7 +87,7 @@
                                       "eatrocks31"
                                   ],
                        "winOvr":  68.6,
-                       "loseOvr":  87.4,
+                       "loseOvr":  87.5,
                        "chance":  0.005,
                        "score":  [
                                      1562,
@@ -114,7 +114,7 @@
                                  ]
                    },
                    {
-                       "at":  1797787434223,
+                       "at":  1797787161486,
                        "mode":  "2v2",
                        "winners":  [
                                        "Zachalateur",
@@ -128,27 +128,8 @@
                        "loseOvr":  86.8,
                        "chance":  0.012,
                        "score":  [
-                                     1258,
-                                     1195
-                                 ]
-                   },
-                   {
-                       "at":  1797716399690,
-                       "mode":  "2v2",
-                       "winners":  [
-                                       "Kashif_11722",
-                                       "Not_Carloline"
-                                   ],
-                       "losers":  [
-                                      "Jester",
-                                      "rickety"
-                                  ],
-                       "winOvr":  68.5,
-                       "loseOvr":  84,
-                       "chance":  0.012,
-                       "score":  [
-                                     1461,
-                                     1300
+                                     1121,
+                                     952
                                  ]
                    },
                    {
@@ -171,20 +152,22 @@
                                  ]
                    },
                    {
-                       "at":  1797924943997,
-                       "mode":  "1v1",
+                       "at":  1797716399690,
+                       "mode":  "2v2",
                        "winners":  [
-                                       "bricklain"
+                                       "Kashif_11722",
+                                       "Not_Carloline"
                                    ],
                        "losers":  [
-                                      "midnight229"
+                                      "Jester",
+                                      "rickety"
                                   ],
-                       "winOvr":  58.2,
-                       "loseOvr":  80.7,
-                       "chance":  0.014,
+                       "winOvr":  68.8,
+                       "loseOvr":  83.9,
+                       "chance":  0.013,
                        "score":  [
-                                     798,
-                                     768
+                                     1461,
+                                     1300
                                  ]
                    },
                    {
@@ -199,11 +182,28 @@
                                       "Jester"
                                   ],
                        "winOvr":  69.2,
-                       "loseOvr":  84,
+                       "loseOvr":  83.9,
                        "chance":  0.015,
                        "score":  [
                                      1303,
                                      1186
+                                 ]
+                   },
+                   {
+                       "at":  1797924943997,
+                       "mode":  "1v1",
+                       "winners":  [
+                                       "bricklain"
+                                   ],
+                       "losers":  [
+                                      "midnight229"
+                                  ],
+                       "winOvr":  58.1,
+                       "loseOvr":  80.2,
+                       "chance":  0.015,
+                       "score":  [
+                                     798,
+                                     768
                                  ]
                    }
                ],
