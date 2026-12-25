@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-25T09:33:25.316Z",
-    "fullAt":  "2026-12-25T09:33:25.316Z",
+    "lightAt":  "2026-12-25T10:04:11.825Z",
+    "fullAt":  "2026-12-25T10:04:11.825Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -36,11 +36,11 @@
                                  ]
                    },
                    {
-                       "at":  1797655348041,
+                       "at":  1797655348011,
                        "mode":  "2v2",
                        "winners":  [
-                                       "FatAssBulldog",
-                                       "bargon"
+                                       "bargon",
+                                       "FatAssBulldog"
                                    ],
                        "losers":  [
                                       "Jester",
