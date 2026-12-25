@@ -163,7 +163,9 @@ window.FP_SCORE_RANKED = function (names, PRall, PEall, boards, now = Date.now()
     for (const c of L) { c.s = sc(c, null); c.sm = MODES.map(([m]) => sc(c, m)); }
     const eligible = L.some((c) => (c.use || 0) >= 10) ? L.filter((c) => (c.use || 0) >= 10) : L;
     bestBot[n] = {}; MODES.forEach(([m], i) => { if (!M[n][m].g) { bestBot[n][m] = null; return; } const b = eligible.slice().sort((a, b2) => b2.sm[i] - a.sm[i] || b2.use - a.use)[0]; bestBot[n][m] = b ? { bot: bot(b.team), score: b.sm[i] } : null; });
-    L.sort((a, b) => b.s - a.s || b.use - a.use).slice(0, 5).forEach((c, j) => robots.push({ player: n, pick: j + 1, robot: bot(c.team), timesPlayed: c.use, personalBest: c.pb, pbVsField: c.rel ? Math.round(c.rel * 100) : null,
+    // The five best, and every other robot with 10+ games: the Robots page ranks a driver on each robot they play that much
+    // (EinSteiner3 had 50+ games on 1690, their eighth most-played, and wasn't on its list)
+    L.sort((a, b) => b.s - a.s || b.use - a.use).filter((c, j) => j < 5 || c.use >= 10).forEach((c, j) => robots.push({ player: n, pick: j + 1, robot: bot(c.team), timesPlayed: c.use, personalBest: c.pb, pbVsField: c.rel ? Math.round(c.rel * 100) : null,
       w1v1: c.r['1v1'][0], l1v1: c.r['1v1'][1], w2v2: c.r['2v2'][0], l2v2: c.r['2v2'][1], w3v3: c.r['3v3'][0], l3v3: c.r['3v3'][1], score: c.s, score1v1: c.sm[0], score2v2: c.sm[1], score3v3: c.sm[2] }));
   }
 

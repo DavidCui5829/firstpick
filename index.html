@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=6e6b21a55c">
+  <link rel="stylesheet" href="css/style.css?v=9cbc177d6a">
 </head>
 <body>
 <div class="fs">
@@ -62,9 +62,10 @@
           </div>
         </div>
         <div class="fp-dd">
-          <button type="button" class="fp-ddbtn" data-view="about" data-views="about api suggestions" aria-pressed="false" aria-haspopup="true" aria-expanded="false">More<i aria-hidden="true"></i></button>
+          <button type="button" class="fp-ddbtn" data-view="about" data-views="about changelog api suggestions" aria-pressed="false" aria-haspopup="true" aria-expanded="false">More<i aria-hidden="true"></i></button>
           <div class="fp-ddmenu right" role="menu">
             <button type="button" role="menuitem" data-go="about"><b>How it works</b><span>Every score explained</span></button>
+            <button type="button" role="menuitem" data-go="changelog"><b>Change log</b><span>What changed, and when</span></button>
             <button type="button" role="menuitem" data-go="api"><b>API</b><span>Data for Discord bots</span></button>
             <button type="button" role="menuitem" data-go="suggestions"><b>Suggestions</b><span>Send an idea or report a bug</span></button>
           </div>
@@ -428,7 +429,7 @@
         <div class="fp-how-row"><h3>Who you play<small>Each game is judged against what both sides were expected to do.</small><a href="#about" class="fp-deeplink" data-deep="Results">Go more in depth</a></h3><div data-draw="howresults" data-source="meta"></div></div>
         <div class="fp-how-row"><h3>Step by step</h3><div data-draw="howexample" data-source="players"></div></div>
         <div class="fp-how-row"><h3>Overall<small>The most complete driver.</small><a href="#about" class="fp-deeplink" data-deep="Overall OVR">Go more in depth</a></h3><div>
-          <p class="fp-how-note">1v1, 2v2 and 3v3 are three different games, so each counts the same: a third of your Ranked OVR. No mode counts more than another. A high Overall means you are strong in all three. Great at one mode only? Look at that mode's board, where you rank on that mode alone. A mode with few games counts closer to 75.</p>
+          <p class="fp-how-note">1v1, 2v2 and 3v3 are three different games, so each counts in your Ranked OVR. Three quarters of the mix is an even split. The last quarter follows how much you play each mode, so the modes you play most count a bit more. A high Overall still means you are strong in all three. Great at one mode only? Look at that mode's board, where you rank on that mode alone. A mode with few games counts closer to 75.</p>
           <div data-draw="howoverall" data-source="meta"></div>
         </div></div>
         <div class="fp-how-row"><h3>Newer games count more<a href="#about" class="fp-deeplink" data-deep="Age">Go more in depth</a></h3><div data-draw="howdecay" data-source="meta"></div></div>
@@ -632,6 +633,27 @@ console.log(p.overall, p.rank, p.modes[&#x27;3v3&#x27;].ovr);</code></pre></div>
       <div class="fs-scroll short"><table class="fs-table fp-apitable"><thead><tr><th>Field</th><th>Meaning</th></tr></thead><tbody><tr><td><code>player</code></td><td>Name as FRSim shows it now.</td></tr><tr><td><code>rank</code></td><td>Place on the overall board. null if not ranked.</td></tr><tr><td><code>overall</code></td><td>Overall OVR: ranked play and tournaments together.</td></tr><tr><td><code>rankedOvr</code></td><td>Ranked OVR: the three modes together.</td></tr><tr><td><code>tournamentOvr</code></td><td>Tournament OVR. null if no tournaments.</td></tr><tr><td><code>scoringOvr</code></td><td>Scoring only, across the modes.</td></tr><tr><td><code>notRanked</code></td><td>Why there is no rank, like "45 of 60 scored games". null when ranked.</td></tr><tr><td><code>was</code></td><td>An earlier FRSim name, if known.</td></tr><tr><td><code>lastPlayed</code></td><td>Date of the last ranked game (YYYY-MM-DD).</td></tr><tr><td><code>modes[&quot;1v1&quot;|&quot;2v2&quot;|&quot;3v3&quot;]</code></td><td>null if no OVR in that mode. Otherwise <code>ovr</code>, <code>rank</code> (null under 20 games), <code>games</code> (games counted), <code>scoring</code>, <code>defense</code>, <code>winStrength</code> (team modes), <code>results</code> and <code>age</code> (adjustments in <code>ovr</code>, in OVR points), and <code>predictionOvr</code>: the OVR match predictions use, which leans toward the driver's other modes by <code>otherModes</code> (not part of <code>ovr</code>).</td></tr><tr><td><code>tournament</code></td><td>null if none. Otherwise <code>ovr</code>, <code>rank</code> (null under 8 recent games), <code>points</code>, <code>wins</code>, <code>recentGames</code>, <code>events</code>, <code>titles</code>.</td></tr><tr><td><code>updated</code>, <code>model</code></td><td>When the data was made, and the model version. On every file.</td></tr></tbody></table></div>
     </section>
   </div>
+  <!-- Change log: newest first, one row per day something went live that visitors notice. Dates are US Central. Plain, short
+       sentences; no driver names. "OVRs changed" marks a day the scoring changed. Add to it with every promote. -->
+  <div class="fs-view" id="view-changelog" data-view-panel="changelog" hidden>
+    <section class="fp-pagehead"><div><h2>Change log</h2><p class="fs-muted">What changed on First Pick, newest first. If your OVR jumped, look for a day marked "OVRs changed".</p></div></section>
+    <section class="fs-card fp-log">
+      <div class="fp-log-row"><h3><time datetime="2026-12-25">Dec 25</time><small>OVRs changed</small></h3><ul><li><b>One-mode drivers lose less in Overall.</b> A quarter of Ranked OVR now follows how much you play each mode. The rest is still split evenly.</li><li><b>A full set of games counts in full.</b> Before, it was pulled a little toward 75, so Ranked OVR could sit below all three of your modes.</li><li><b>Old games in a mode fade.</b> A few old games in a mode you rarely play now count less in Overall.</li><li><b>Every robot you play is ranked.</b> The Robots page now ranks you on each robot with 10+ games. It used to keep only your five best.</li></ul></div>
+      <div class="fp-log-row"><h3><time datetime="2026-12-20">Dec 20</time></h3><ul><li><b>Playoff brackets in Live.</b> See the whole bracket, zoom in, and jump between rounds. Each alliance lists its players.</li></ul></div>
+      <div class="fp-log-row"><h3><time datetime="2026-12-19">Dec 19</time><small>OVRs changed</small></h3><ul><li><b>Time away costs less.</b> Games older than usual now cost 0.4 OVR a day, down from 0.5.</li><li><b>Tournament match chances use Overall OVR.</b> It picked more winners than the 3v3 OVR did.</li></ul></div>
+      <div class="fp-log-row"><h3><time datetime="2026-12-14">Dec 14</time><small>OVRs changed</small></h3><ul><li><b>Season 3 started.</b> Season 2 is saved as it ended, and your record still adds up across seasons.</li><li><b>Fixed: OVRs were about 3 points too high.</b> The season change moved the average that 75 stands for, so everyone went up overnight. That is undone.</li><li><b>Feeder robots are handled.</b> When a robot feeds its teammates instead of scoring, the whole side now shares the credit for the points.</li><li><b>No more 99+.</b> The top of the scale now bends toward 99.9. The order of drivers didn't change.</li></ul></div>
+      <div class="fp-log-row"><h3><time datetime="2026-12-13">Dec 13</time><small>OVRs changed</small></h3><ul><li><b>Mode OVRs show that mode alone.</b> Your 1v1 no longer moves your 2v2 or 3v3 OVR. Match predictions still look at all your modes.</li></ul></div>
+      <div class="fp-log-row"><h3><time datetime="2026-12-12">Dec 12</time></h3><ul><li><b>More in Live.</b> Match chances, projected rank, top 8 chances, a driver search and a shortlist you can copy.</li></ul></div>
+      <div class="fp-log-row"><h3><time datetime="2026-12-10">Dec 10</time></h3><ul><li><b>New address.</b> First Pick moved to firstpickranking.vercel.app.</li></ul></div>
+      <div class="fp-log-row"><h3><time datetime="2026-12-09">Dec 9</time></h3><ul><li><b>API for Discord bots.</b> Rankings and driver scores as free JSON files, with example bots on the API page.</li></ul></div>
+      <div class="fp-log-row"><h3><time datetime="2026-12-07">Dec 7</time><small>OVRs changed</small></h3><ul><li><b>Winning counts in Tournament OVR.</b> It is now 65% points and 35% wins. Points are split by what each driver scored, not shared evenly by the alliance.</li><li><b>Win strength is 15% of 2v2 and 3v3.</b> It was 25% and counted for more than it should.</li><li><b>Very high 1v1 defense no longer counts double.</b> It made the best defenders look stronger than their results.</li><li><b>Wider scale.</b> OVRs are spread out a little more, so top scores read higher. The order didn't change.</li></ul></div>
+      <div class="fp-log-row"><h3><time datetime="2026-12-05">Dec 5</time><small>OVRs changed</small></h3><ul><li><b>Live tournaments.</b> While an official tournament is on, see each division's standings and every driver's Live OVR.</li><li><b>Every official tournament counts.</b> Tournament OVR used only the latest three. Newer ones still count more. A place on the board needs enough recent games.</li></ul></div>
+      <div class="fp-log-row"><h3><time datetime="2026-12-04">Dec 4</time></h3><ul><li><b>This week on Home.</b> Biggest climbs and drops, upsets and the closest races.</li><li><b>OVR over time.</b> Each profile has a chart of how its OVRs moved.</li></ul></div>
+      <div class="fp-log-row"><h3><time datetime="2026-12-03">Dec 3</time><small>OVRs changed</small></h3><ul><li><b>New look.</b> A new Home page, driver cards you can download, and Fun stats.</li><li><b>New scoring.</b> OVR now comes from the points you score and stop, who you play, and your robot. FRSim rating is not part of it.</li><li><b>One ranking for every season.</b> Everyone with 100+ ranked games gets an OVR, not only drivers on FRSim's top boards.</li></ul></div>
+      <div class="fp-log-row"><h3><time datetime="2026-11-29">Nov 29</time></h3><ul><li><b>Updates every 30 minutes.</b> Rankings refresh on their own through the day.</li><li><b>Your robots.</b> The Robots page shows the robots you play best.</li></ul></div>
+    </section>
+  </div>
+
   <div class="fs-view" id="view-suggestions" data-view-panel="suggestions" hidden>
     <section class="fp-pagehead"><div><h2>Suggestions</h2><p class="fs-muted">Spot a wrong number, want a new stat, or have an idea? Send it here. Every suggestion gets read.</p></div></section>
     <section class="fs-card fs-suggest" id="suggest">
@@ -641,7 +663,7 @@ console.log(p.overall, p.rank, p.modes[&#x27;3v3&#x27;].ovr);</code></pre></div>
     </section>
   </div>
 
-  <p class="fs-foot">First Pick · Fan-made scouting board for FRSim Rebuilt · Data from rebuilt.frsim.com<span data-draw="datadate" data-source="meta"></span> · Not affiliated with FRSim · © 2026 First Pick. All rights reserved. Don't copy or rehost this site.</p>
+  <p class="fs-foot">First Pick · Fan-made scouting board for FRSim Rebuilt · Data from rebuilt.frsim.com<span data-draw="datadate" data-source="meta"></span> · Not affiliated with FRSim · <a href="#changelog">Change log</a> · © 2026 First Pick. All rights reserved. Don't copy or rehost this site.</p>
 </div>
   <script>
   (function () {
@@ -651,14 +673,14 @@ console.log(p.overall, p.rank, p.modes[&#x27;3v3&#x27;].ovr);</code></pre></div>
   })();
   </script>
   <script src="js/config.js?v=b36beb3568"></script>
-  <script src="js/data.js?v=4dd0020d13"></script>
-  <script src="js/aliases.js?v=8537a57036"></script>
-  <script src="pipeline/ovr.js?v=849f73b758"></script>
-  <script src="js/seasons.js?v=99cd775673"></script>
-  <script src="js/predictions.js?v=ff4a4d1cd8"></script>
-  <script src="js/feed-stats.js?v=ad8b558790"></script>
+  <script src="js/data.js?v=bc500a15c0"></script>
+  <script src="js/aliases.js?v=558705381d"></script>
+  <script src="pipeline/ovr.js?v=089970cacf"></script>
+  <script src="js/seasons.js?v=09a44b6870"></script>
+  <script src="js/predictions.js?v=a845935147"></script>
+  <script src="js/feed-stats.js?v=92ada28eaa"></script>
   <script src="js/runtime.js?v=7766702bf3"></script>
-  <script src="js/app.js?v=af31372b42"></script>
+  <script src="js/app.js?v=e89b67e790"></script>
   <script>FP_START();</script>
 </body>
 </html>
