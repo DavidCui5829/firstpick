@@ -52,7 +52,7 @@
   // above 95 double (ELITE_DEF, model 34) is off. On 10 held-out days Chromey1714 won 146 of 191 1v1 games against 171.7
   // expected with it (142.8 without it); it gave Chromey about 9 points of 1v1 OVR. 1v1 error 0.5146 -> 0.5136, team
   // modes about the same.
-  const VERSION = 51;
+  const VERSION = 53;
   const MODES = [['1v1', 'm1_'], ['2v2', 'm2_'], ['3v3', 'm3_']];
   const rankedModeWeights = { '1v1': 1 / 3, '2v2': 1 / 3, '3v3': 1 / 3 };
   // Ranked share of Overall; tournaments get the rest. 0.70 until model 26, 1 (no tournaments) in models 26-36, 0.70 again
@@ -104,6 +104,9 @@
   // A mode from few games counts partly as a missing mode in Ranked OVR: its score keeps games / (games + this) of its
   // distance from the missing-mode value (0: every mode counts in full)
   const MODE_PULL = 10;
+  // This much of the mode mix in Ranked and Scoring OVR follows how much the driver plays each mode (their share of ranked
+  // games, halving every RANKED_HALF_LIFE days); the rest stays equal, a third each (model 52)
+  const PLAY_MIX = 0.25;
   // A mode OVR loses this much per day of its games' average age (days from their mean time to now), counting up to
   // AGE_CAP days: the field keeps improving, so older results overstate where a driver stands now
   // A mode OVR leans this share of the way toward the driver's level in the modes they play (playedLevel): one mode's
@@ -776,6 +779,13 @@
     // Each mode's typical age: the median over drivers with a board's worth of games (all rated drivers if none); players
     // found in the games (model 39) don't move it, like the rest of the scale
     const found = new Set(players.filter((p) => !setsScale(p)).map((p) => key(p.player)));
+    // Each driver's ranked games per mode, newer ones counting more, for PLAY_MIX
+    const plays = new Map(players.map((p) => [key(p.player), [0, 0, 0]]));
+    for (const g of games) {
+      const i = MODES.findIndex(([mode]) => mode === g.mode); if (i < 0) continue;
+      const w = recency(g.at, asOf, RANKED_HALF_LIFE);
+      for (const n of [...g.A, ...g.B]) { const x = plays.get(key(n)); if (x) x[i] += w; }
+    }
     const ageCenter = Object.fromEntries(MODES.map(([, k]) => {
       const rated = [...modes[k].rated.entries()].filter(([n, r]) => r.ovr != null && r.atN && !found.has(n)).map(([, r]) => r);
       const board = rated.filter((r) => r.games >= MODE_MIN_GAMES);
@@ -826,6 +836,14 @@
         p[k + 'oppExp'] = row?.expected ?? null;
         p[k + 'oppExpGames'] = row?.games ?? 0;
       }
+      // The games a mode counts as in that mix: halved for every RANKED_HALF_LIFE days its games are older than usual for the
+      // mode, so a few old games weigh little (Firebolt13: ten 1v1 games, 18 days older than usual, cost about 3 points)
+      for (const [, k] of MODES) {
+        const old = ageDays(p[k + 'gamesAt'], asOf), n = p[k + 'resultGames'];
+        p[k + 'countGames'] = old == null ? n : Math.round(10 * n * 2 ** (-Math.max(0, old - ageCenter[k]) / RANKED_HALF_LIFE)) / 10;
+      }
+      const played = plays.get(key(p.player)), total = played.reduce((s, x) => s + x, 0);
+      MODES.forEach(([, k], i) => { p[k + 'playShare'] = total > 0 ? Math.round(1000 * played[i] / total) / 1000 : null; });
       p.rankedOverall = rankedOverall(p);
       p.scoringOverall = scoringOverall(p);
       /* Model 48 (Dec 13, the owner, after BossCamp asked why his 1v1 pulls his 3v3 down): the Mode OVR (skill) is the
@@ -882,7 +900,7 @@
   }
 
   // The three modes with rankedModeWeights. A mode the driver has no score in counts 30% of the way from average (75) toward
-  // their own average in the modes they play (a mode from few games keeps games / (games + MODE_PULL) of its distance from that), so playing every mode well still ranks above skipping one; with no score
+  // their own average in the modes they play (a mode from few games keeps part of its distance from that, modeKeep), so playing every mode well still ranks above skipping one; with no score
   // in any mode there is none.
   // What each mode counts as in that mix: { mode, k, own (the mode's value, null if missing), counted, weight }. The page's
   // "why is X ahead" box reads it too.
@@ -892,10 +910,26 @@
     const played = MODES.map(([, k]) => read(k)).filter(Number.isFinite);
     if (!played.length) return null;
     const missing = 75 + (played.reduce((a, b) => a + b, 0) / played.length - 75) * MISSING_KEEP;
-    const value = (k) => { const v = read(k), g = player[k + 'resultGames'];
+    const value = (mode, k) => { const v = read(k), g = player[k + 'countGames'] ?? player[k + 'resultGames'];
       if (!Number.isFinite(v)) return missing;
-      return MODE_PULL > 0 && Number.isFinite(g) ? missing + (v - missing) * g / (g + MODE_PULL) : v; };
-    return MODES.map(([mode, k]) => ({ mode, k, own: Number.isFinite(read(k)) ? read(k) : null, counted: value(k), weight: rankedModeWeights[mode] }));
+      return MODE_PULL > 0 && Number.isFinite(g) ? missing + (v - missing) * modeKeep(mode, g) : v; };
+    const share = MODES.map(([, k]) => player[k + 'playShare']), shared = share.every(Number.isFinite);
+    return MODES.map(([mode, k], i) => ({ mode, k, own: Number.isFinite(read(k)) ? read(k) : null, counted: value(mode, k),
+      weight: shared ? (1 - PLAY_MIX) * rankedModeWeights[mode] + PLAY_MIX * share[i] : rankedModeWeights[mode] }));
+  }
+  // How much of a mode's own OVR counts: games / (games + MODE_PULL), scaled so a full window counts in full. Until model
+  // 52 a full window kept only 88% (1v1) or 94%, so Ranked OVR sat under the average of three full modes.
+  // games: the mode's games, fewer when they are old (countGames, model 53).
+  function modeKeep(mode, games) {
+    const full = RANKED_WINDOW[mode];
+    return Math.min(1, games / (games + MODE_PULL) * (full + MODE_PULL) / full);
+  }
+  // What each mode adds to the Ranked OVR gap between two drivers (modeCounts of each), adding up to the whole gap: the
+  // difference in the mode at their average weight, plus what playing that mode more or less does for them
+  function modeGaps(ca, cb) {
+    const level = [...ca, ...cb].reduce((s, c) => s + c.weight * c.counted, 0) / 2;
+    return ca.map((x, i) => (x.weight + cb[i].weight) / 2 * (x.counted - cb[i].counted)
+      + (x.weight - cb[i].weight) * ((x.counted + cb[i].counted) / 2 - level));
   }
   // The level a mode leans toward (BORROW): the driver's own OVRs in the modes they play, this mode in full and each
   // other mode by games / (games + MODE_PULL). With one mode played it is that mode, so nothing moves.
@@ -1148,7 +1182,7 @@
     return [...byId.values()];
   }
 
-  const api = { VERSION, MODES, rankedModeWeights, MISSING_KEEP, MODE_PULL, BORROW, LOW_TARGET, AGE_PENALTY, AGE_CAP, ageAdjustment, rankedWeight, TOURNAMENT_PRIOR, TOURNAMENT_PULL, tournamentShare, RANKED_HALF_LIFE, TOURNAMENT_HALF_LIFE, TOURNAMENT_RECENT, RANKED_WINDOW,
+  const api = { VERSION, MODES, rankedModeWeights, MISSING_KEEP, MODE_PULL, PLAY_MIX, modeKeep, modeGaps, BORROW, LOW_TARGET, AGE_PENALTY, AGE_CAP, ageAdjustment, rankedWeight, TOURNAMENT_PRIOR, TOURNAMENT_PULL, tournamentShare, RANKED_HALF_LIFE, TOURNAMENT_HALF_LIFE, TOURNAMENT_RECENT, RANKED_WINDOW,
     PART_PULL, FEED_PULL, RESULT_PULL, CLIP, MODE_MIN_GAMES, modeGames, OVERALL_MIN_GAMES, TOURNAMENT_MIN_GAMES, scoredGames, recentWindows, scoringOverall,
     actionShares, inactiveSplit, actionWeights, observed, validScore, completeGame, archiveGame, feedGame, fillScore, attachFeedStats, likelyRanked, REMATCH_MINUTES, robotId, scoreRows, scoringModel,
     feedingModel, rateMode, applyRanked, carriedDrivers, markUnder, setsScale, discoveredDrivers, DISCOVER_GAMES, gamesInHand, peopleFromGames, handRecords, weeklyUpsets, UPSET_LOGIT, supportRobots, displayOvr, displayLinear, DISPLAY_KNEE, DISPLAY_CEIL, dropStaleRenames, aliasMap, WIN_WEIGHT, TOURNAMENT_WIN_WEIGHT, TOURNAMENT_OWN_SPLIT, DISPLAY_STRETCH, winStrength, EXPECT_SHARP, sharpen, XDEF_RHO, XDEF_PULL, ELITE_DEF, eliteInactive,

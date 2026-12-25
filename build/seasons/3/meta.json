@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-25T18:56:23.391Z",
-    "fullAt":  "2026-12-25T18:56:23.391Z",
+    "lightAt":  "2026-12-25T19:09:09.987Z",
+    "fullAt":  "2026-12-25T19:09:09.987Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -17,7 +17,7 @@
                  ],
     "upsets":  [
                    {
-                       "at":  1797708590168,
+                       "at":  1797708590160,
                        "mode":  "2v2",
                        "winners":  [
                                        "COOLGUMMYGUY",
@@ -105,7 +105,7 @@
                                       "Jester",
                                       "eatrocks31"
                                   ],
-                       "winOvr":  69.5,
+                       "winOvr":  69.4,
                        "loseOvr":  86.9,
                        "chance":  0.007,
                        "score":  [
@@ -169,15 +169,15 @@
                                  ]
                    },
                    {
-                       "at":  1797707552460,
+                       "at":  1797707552433,
                        "mode":  "2v2",
                        "winners":  [
-                                       "COOLGUMMYGUY",
-                                       "15ky"
+                                       "15ky",
+                                       "COOLGUMMYGUY"
                                    ],
                        "losers":  [
-                                      "eatrocks31",
-                                      "Jester"
+                                      "Jester",
+                                      "eatrocks31"
                                   ],
                        "winOvr":  71.7,
                        "loseOvr":  86.9,
