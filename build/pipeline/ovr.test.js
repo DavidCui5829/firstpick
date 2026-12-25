@@ -1151,3 +1151,16 @@ test('model 52: a quarter of the mode mix follows how much each mode is played',
   OVR.applyRanked(players, [g('a', '1v1', ['P'], ['x'], now - 21 * day), g('b', '2v2', ['P', 'y'], ['x', 'z'], now)], now);
   assert.deepEqual([players[0].m1_playShare, players[0].m2_playShare, players[0].m3_playShare], [0.333, 0.667, 0]);
 });
+
+test('model 53: a mode from few old games counts less in Ranked OVR', () => {
+  const p = { m1_skill: 60, m1_resultGames: 10, m2_skill: 85, m2_resultGames: 150, m3_skill: 85, m3_resultGames: 150 };
+  assert.ok(OVR.rankedOverall({ ...p, m1_countGames: 5 }) > OVR.rankedOverall(p));
+  assert.equal(OVR.rankedOverall({ ...p, m1_countGames: 10 }), OVR.rankedOverall(p));
+  // From games: the count halves for every 21 days past the mode's typical age; newer games never count extra
+  const day = 864e5, now = 100 * day, games = [];
+  const add = (n, ago) => { for (let i = 0; i < 20; i++) games.push({ id: n + i, mode: '1v1', A: [n], B: ['Opp' + (i % 4)], y: i % 3 ? 1 : 0, score: [600 + i, 590], at: now - ago * day }); };
+  add('New', 1); add('Mid', 2); add('Old', 23);
+  const players = ['New', 'Mid', 'Old'].map((player) => ({ player, m1_games: 20 }));
+  OVR.applyRanked(players, games, now);
+  assert.deepEqual(players.map((x) => x.m1_countGames), [20, 20, 10]);
+});

@@ -52,7 +52,7 @@
   // above 95 double (ELITE_DEF, model 34) is off. On 10 held-out days Chromey1714 won 146 of 191 1v1 games against 171.7
   // expected with it (142.8 without it); it gave Chromey about 9 points of 1v1 OVR. 1v1 error 0.5146 -> 0.5136, team
   // modes about the same.
-  const VERSION = 52;
+  const VERSION = 53;
   const MODES = [['1v1', 'm1_'], ['2v2', 'm2_'], ['3v3', 'm3_']];
   const rankedModeWeights = { '1v1': 1 / 3, '2v2': 1 / 3, '3v3': 1 / 3 };
   // Ranked share of Overall; tournaments get the rest. 0.70 until model 26, 1 (no tournaments) in models 26-36, 0.70 again
@@ -836,6 +836,12 @@
         p[k + 'oppExp'] = row?.expected ?? null;
         p[k + 'oppExpGames'] = row?.games ?? 0;
       }
+      // The games a mode counts as in that mix: halved for every RANKED_HALF_LIFE days its games are older than usual for the
+      // mode, so a few old games weigh little (Firebolt13: ten 1v1 games, 18 days older than usual, cost about 3 points)
+      for (const [, k] of MODES) {
+        const old = ageDays(p[k + 'gamesAt'], asOf), n = p[k + 'resultGames'];
+        p[k + 'countGames'] = old == null ? n : Math.round(10 * n * 2 ** (-Math.max(0, old - ageCenter[k]) / RANKED_HALF_LIFE)) / 10;
+      }
       const played = plays.get(key(p.player)), total = played.reduce((s, x) => s + x, 0);
       MODES.forEach(([, k], i) => { p[k + 'playShare'] = total > 0 ? Math.round(1000 * played[i] / total) / 1000 : null; });
       p.rankedOverall = rankedOverall(p);
@@ -904,7 +910,7 @@
     const played = MODES.map(([, k]) => read(k)).filter(Number.isFinite);
     if (!played.length) return null;
     const missing = 75 + (played.reduce((a, b) => a + b, 0) / played.length - 75) * MISSING_KEEP;
-    const value = (mode, k) => { const v = read(k), g = player[k + 'resultGames'];
+    const value = (mode, k) => { const v = read(k), g = player[k + 'countGames'] ?? player[k + 'resultGames'];
       if (!Number.isFinite(v)) return missing;
       return MODE_PULL > 0 && Number.isFinite(g) ? missing + (v - missing) * modeKeep(mode, g) : v; };
     const share = MODES.map(([, k]) => player[k + 'playShare']), shared = share.every(Number.isFinite);
@@ -913,6 +919,7 @@
   }
   // How much of a mode's own OVR counts: games / (games + MODE_PULL), scaled so a full window counts in full. Until model
   // 52 a full window kept only 88% (1v1) or 94%, so Ranked OVR sat under the average of three full modes.
+  // games: the mode's games, fewer when they are old (countGames, model 53).
   function modeKeep(mode, games) {
     const full = RANKED_WINDOW[mode];
     return Math.min(1, games / (games + MODE_PULL) * (full + MODE_PULL) / full);
