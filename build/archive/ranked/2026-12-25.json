@@ -958,5 +958,13 @@
 {"id":"d7985a59667659b6","at":1798198668304,"m":"1v1","r":"win","s":[876,729],"a":["Giraffe"],"b":["6038_efe"],"ra":[498],"rb":[1833],"mvp":"Giraffe"},
 {"id":"39589163c594e42b","at":1798198907667,"m":"1v1","r":"win","s":[736,618],"a":["dguywhoknows"],"b":["Parth_9408"],"ra":[1114],"rb":[581],"mvp":"dguywhoknows"},
 {"id":"57d75807548043e1","at":1798199015135,"m":"1v1","r":"win","s":[813,750],"a":["Giraffe"],"b":["6038_efe"],"ra":[6329],"rb":[6329],"mvp":"Giraffe"},
-{"id":"bc7cd78c7f57995c","at":1798199260570,"m":"1v1","r":"win","s":[963,668],"a":["Giraffe"],"b":["Parth_9408"],"ra":[4414],"rb":[4414],"mvp":"Giraffe"}
+{"id":"bc7cd78c7f57995c","at":1798199260570,"m":"1v1","r":"win","s":[963,668],"a":["Giraffe"],"b":["Parth_9408"],"ra":[4414],"rb":[4414],"mvp":"Giraffe"},
+{"id":"ebfb950221284849","at":1798199863045,"m":"1v1","r":"win","s":[822,792],"a":["tung_tung"],"b":["Palpatine7563"],"ra":[7558],"rb":[7558],"mvp":"tung_tung"},
+{"id":"28a3df99ee636db7","at":1798200159635,"m":"1v1","r":"win","s":[824,661],"a":["tung_tung"],"b":["Palpatine7563"],"ra":[7769],"rb":[7769],"mvp":"tung_tung"},
+{"id":"6ad6ad528299807d","at":1798200442368,"m":"1v1","r":"win","s":[783,681],"a":["AntPoison"],"b":["tung_tung"],"ra":[7769],"rb":[1323],"mvp":"AntPoison"},
+{"id":"6a807d6f36bcccb5","at":1798200674705,"m":"1v1","r":"win","s":[812,738],"a":["AntPoison"],"b":["liron1942"],"ra":[2056],"rb":[2056],"mvp":"AntPoison"},
+{"id":"c09849fd9b49b5e8","at":1798200813034,"m":"1v1","r":"win","s":[691,603],"a":["Yoyo"],"b":["rami19066"],"ra":[1690],"rb":[1690],"mvp":"Yoyo"},
+{"id":"0c1b1cfabbd6cc0f","at":1798200946438,"m":"1v1","r":"win","s":[766,718],"a":["AntPoison"],"b":["liron1942"],"ra":[125],"rb":[125],"mvp":"AntPoison"},
+{"id":"bcb8721f19c9a8b9","at":1798201055451,"m":"1v1","r":"win","s":[838,552],"a":["tung_tung"],"b":["rami19066"],"ra":[971],"rb":[604],"mvp":"tung_tung"},
+{"id":"ecebd6edbda2ebad","at":1798201066979,"m":"1v1","r":"win","s":[842,796],"a":["Yoyo"],"b":["Giraffe"],"ra":[4414],"rb":[4414],"mvp":"Yoyo"}
 ]
