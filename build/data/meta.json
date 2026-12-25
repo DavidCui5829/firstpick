@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-25T05:02:17.377Z",
-    "fullAt":  "2026-12-25T05:02:17.377Z",
+    "lightAt":  "2026-12-25T05:32:17.134Z",
+    "fullAt":  "2026-12-25T05:32:17.134Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -27,7 +27,7 @@
                                       "Jester",
                                       "eatrocks31"
                                   ],
-                       "winOvr":  61,
+                       "winOvr":  61.1,
                        "loseOvr":  86.6,
                        "chance":  0.001,
                        "score":  [
@@ -65,7 +65,7 @@
                                       "Jester",
                                       "eatrocks31"
                                   ],
-                       "winOvr":  67.3,
+                       "winOvr":  67.4,
                        "loseOvr":  86.6,
                        "chance":  0.004,
                        "score":  [
@@ -103,9 +103,9 @@
                                       "sachnnn_5199",
                                       "dragonfire"
                                   ],
-                       "winOvr":  69.2,
+                       "winOvr":  69.1,
                        "loseOvr":  85.1,
-                       "chance":  0.011,
+                       "chance":  0.01,
                        "score":  [
                                      1278,
                                      1212
@@ -129,25 +129,6 @@
                                  ]
                    },
                    {
-                       "at":  1797716399690,
-                       "mode":  "2v2",
-                       "winners":  [
-                                       "Kashif_11722",
-                                       "Not_Carloline"
-                                   ],
-                       "losers":  [
-                                      "Jester",
-                                      "rickety"
-                                  ],
-                       "winOvr":  68.7,
-                       "loseOvr":  84.1,
-                       "chance":  0.012,
-                       "score":  [
-                                     1461,
-                                     1300
-                                 ]
-                   },
-                   {
                        "at":  1797787161486,
                        "mode":  "2v2",
                        "winners":  [
@@ -167,6 +148,25 @@
                                  ]
                    },
                    {
+                       "at":  1797716399690,
+                       "mode":  "2v2",
+                       "winners":  [
+                                       "Kashif_11722",
+                                       "Not_Carloline"
+                                   ],
+                       "losers":  [
+                                      "Jester",
+                                      "rickety"
+                                  ],
+                       "winOvr":  68.7,
+                       "loseOvr":  84,
+                       "chance":  0.013,
+                       "score":  [
+                                     1461,
+                                     1300
+                                 ]
+                   },
+                   {
                        "at":  1797924943997,
                        "mode":  "1v1",
                        "winners":  [
@@ -176,7 +176,7 @@
                                       "midnight229"
                                   ],
                        "winOvr":  57.9,
-                       "loseOvr":  80.5,
+                       "loseOvr":  80.6,
                        "chance":  0.013,
                        "score":  [
                                      798,
@@ -196,7 +196,7 @@
                                   ],
                        "winOvr":  71.8,
                        "loseOvr":  86.6,
-                       "chance":  0.014,
+                       "chance":  0.015,
                        "score":  [
                                      1338,
                                      1297
