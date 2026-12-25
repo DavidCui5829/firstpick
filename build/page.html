@@ -712,7 +712,7 @@ section[id], [data-lb] { scroll-margin-top: 110px; }
         <div class="fp-how-row"><h3>Who you play<small>Each game is judged against what both sides were expected to do.</small><a href="#about" class="fp-deeplink" data-deep="Results">Go more in depth</a></h3><div data-draw="howresults" data-source="meta"></div></div>
         <div class="fp-how-row"><h3>Step by step</h3><div data-draw="howexample" data-source="players"></div></div>
         <div class="fp-how-row"><h3>Overall<small>The most complete driver.</small><a href="#about" class="fp-deeplink" data-deep="Overall OVR">Go more in depth</a></h3><div>
-          <p class="fp-how-note">1v1, 2v2 and 3v3 are three different games, so each counts the same: a third of your Ranked OVR. No mode counts more than another. A high Overall means you are strong in all three. Great at one mode only? Look at that mode's board, where you rank on that mode alone. A mode with few games counts closer to 75.</p>
+          <p class="fp-how-note">1v1, 2v2 and 3v3 are three different games, so each counts in your Ranked OVR. Three quarters of the mix is an even split. The last quarter follows how much you play each mode, so the modes you play most count a bit more. A high Overall still means you are strong in all three. Great at one mode only? Look at that mode's board, where you rank on that mode alone. A mode with few games counts closer to 75.</p>
           <div data-draw="howoverall" data-source="meta"></div>
         </div></div>
         <div class="fp-how-row"><h3>Newer games count more<a href="#about" class="fp-deeplink" data-deep="Age">Go more in depth</a></h3><div data-draw="howdecay" data-source="meta"></div></div>
@@ -2089,13 +2089,13 @@ FS.modeRankingShares = (p, k) => {
 };
 FS.overallRankingShares = (p) => {
   if (!FS.modern) return {};
-  const { tournamentShare, rankedModeWeights } = window.FP_OVR;
-  // Every mode keeps its weight: one not played counts 30% of the way from 75 to the driver's other modes (one from few games
+  const { tournamentShare, rankedModeWeights, modeCounts } = window.FP_OVR;
+  // Mode weights lean a quarter toward the modes the driver plays (PLAY_MIX, model 52). A mode not played counts 30% of the way from 75 to the driver's other modes (one from few games
   // partly so, MODE_PULL; the shares shown stay the mode weights). Tournaments take tournamentShare (30% at most since
   // model 37, less with few tournament games).
-  const t = p.tourneyScore == null ? 0 : tournamentShare(p.tourneyGames);
+  const t = p.tourneyScore == null ? 0 : tournamentShare(p.tourneyGames), weights = modeCounts(p) || [];
   return { rankedOverall: 1 - t, tourneyScore: t,
-    ...Object.fromEntries(FS.MODES.map(([mode, k]) => [k + 'skill', rankedModeWeights[mode]])) };
+    ...Object.fromEntries(FS.MODES.map(([mode, k]) => [k + 'skill', weights.find((c) => c.k === k)?.weight ?? rankedModeWeights[mode]])) };
 };
 
 FS.lb = (tb, mode, draw) => {
@@ -2143,7 +2143,7 @@ FS.lb = (tb, mode, draw) => {
         const asAverage = value == null && !k && FS.modern && /^m[123]_skill$/.test(field) && p.rankedOverall != null;
         const counted = asAverage ? (window.FP_OVR.modeCounts(p) || []).find((c) => c.k === field.slice(0, 3))?.counted : null;
         const as = counted == null ? '75' : String(Math.round(counted * 10) / 10);
-        // The weight is the same for every driver, so it sits in the tooltip; a mode with no score shows what it counts as
+        // The weight sits in the tooltip; a mode with no score shows what it counts as
         if ((value != null || asAverage) && share > 0) {
           const pct = Math.round(share * 1000) / 10 + '%';
           cell.title = asAverage ? pct + ' weight. No score in this mode, so it counts as ' + as + ': 30% of the way from 75 to their average in the other modes.' : pct + ' weight';
@@ -2179,7 +2179,7 @@ dash.draw('lb-note', (el) => {
   // What this board means (Overall: the most complete driver, every mode counting the same; a mode tab: that mode alone),
   // who is on it (How it works has the other game counts), and that a search finds everyone else
   const what = (FS.mode || 'overall') === 'overall'
-    ? 'Overall ranks the most complete drivers: 1v1, 2v2 and 3v3 are different games, so each counts a third. For the best at one mode, pick its tab.'
+    ? 'Overall ranks the most complete drivers: 1v1, 2v2 and 3v3 all count, and the modes a driver plays most count a bit more. For the best at one mode, pick its tab.'
     : 'The best at ' + FS.mode + ' alone. A ' + FS.mode + ' rank needs ' + window.FP_OVR.MODE_MIN_GAMES + ' ' + FS.mode + ' games.';
   el.textContent = P.length ? what + ' Drivers with ' + FS.MIN_GAMES + '+ ranked games.' + (out ? ' Search finds the ' + out + ' others.' : '') : '';
 });
@@ -2928,11 +2928,13 @@ dash.draw('howexample', (el) => {
   cap.textContent = (p === me ? 'Your' : p.player + '\'s') + ' 2v2 OVR';
   el.append(cap, FS.waterfall(p, 'm2_', '2v2', FS.color(p)));
 });
-// Overall: Ranked OVR and Tournament OVR (model 37: 70/30), and Ranked OVR is the three modes, equal
+// Overall: Ranked OVR and Tournament OVR (model 37: 70/30), and Ranked OVR is the three modes: a third each,
+// with a quarter of the mix following how much the driver plays each (PLAY_MIX)
 dash.draw('howoverall', (el) => {
   el.replaceChildren();
   const rw = window.FP_OVR.rankedWeight;
-  const rows = [['Ranked', [['1v1', 1 / 3, 'm1'], ['2v2', 1 / 3, 'm2'], ['3v3', 1 / 3, 'm3']]]];
+  const even = (1 - window.FP_OVR.PLAY_MIX) / 3;
+  const rows = [['Ranked', [['1v1', even, 'm1'], ['2v2', even, 'm2'], ['3v3', even, 'm3'], ['Modes you play most', window.FP_OVR.PLAY_MIX, 'a']]]];
   if (rw < 1) rows.unshift(['Overall', [['Ranked', rw, 'a', 'the three modes'], ['Tournaments', 1 - rw, 'g', 'less with few games']]]);
   for (const [label, parts] of rows) {
     const r = document.createElement('div'); r.className = 'fp-mixrow';
@@ -3007,8 +3009,8 @@ dash.draw('howcheck', (el) => {
 FS.HELP_LIST = [
   ['Overall', 'Overall OVR', 'The most complete driver: strong in 1v1, 2v2 and 3v3 together. For the best at one mode, see that mode\'s board. Ranked OVR 70%, Tournament OVR 30%. With few tournament games, tournaments count less. No tournaments: Overall is your Ranked OVR.', ['Overall', 'Overall OVR', 'Average skill']],
   ['Overall', 'Overall rank', 'Your place among ranked drivers. You need 100+ ranked games to get a rank.', ['#']],
-  ['Overall', 'Ranked', 'Your three mode OVRs mixed equally. They are three different games, so none counts more than another. A mode with few games counts closer to average: 10 games count half. 70% of Overall.', ['Ranked OVR', 'Ranked skill']],
-  ['Overall', 'Scoring OVR', 'Your scoring (Active) across the three modes, mixed equally.', ['Scoring overall']],
+  ['Overall', 'Ranked', 'Your three mode OVRs mixed. Three quarters is an even split, and a quarter follows how much you play each mode. A mode with few games counts closer to average: 10 games count about half. 70% of Overall.', ['Ranked OVR', 'Ranked skill']],
+  ['Overall', 'Scoring OVR', 'Your scoring (Active) across the three modes, mixed like Ranked OVR.', ['Scoring overall']],
   ['Overall', 'Tournaments', 'OVR from official tournament games: 65% the points you add and stop, 35% who wins, with opponents and partners taken into account. Newer tournaments count more. 30% of Overall, less with few tournament games.', ['Tournament OVR', 'Event score']],
   ['Overall', '1v1 / 2v2 / 3v3', 'Your OVR in that mode, from your last 75 games in 1v1 or your last 150 in 2v2 and 3v3.', ['1v1', '2v2', '3v3', '1v1 OVR', '2v2 OVR', '3v3 OVR', 'Skill', 'Mode OVR', 'Average Mode OVR']],
   ['Overall', 'This week', 'How much your Overall OVR moved in the last 7 days.', ['7 days', 'Change in 7 days']],
@@ -3102,7 +3104,7 @@ FS.deepText = () => {
   return {
     'Overall OVR': [
       ['How it\'s worked out', 'Overall mixes your Ranked OVR (' + rPct + '%) and your Tournament OVR (' + tPct + '%). The tournament share shrinks when you have few tournament games: it is ' + tPct + '% x games / (games + ' + tPull + '), with newer tournaments counting more. With no tournaments, Overall is just your Ranked OVR.'],
-      ['What it means', 'Overall shows the most complete driver. 1v1, 2v2 and 3v3 are different games, so each counts the same. A high Overall means you are strong in all three. A driver who is the best at one mode can sit lower here and still top that mode\'s board.'],
+      ['What it means', 'Overall shows the most complete driver. All three modes count, and the ones you play most count a bit more. A high Overall means you are strong in all three. A driver who is the best at one mode can sit lower here and still top that mode\'s board.'],
       ['Example', 'Ranked OVR 90 and Tournament OVR 80, with plenty of tournament games: 0.' + rPct + ' x 90 + 0.' + tPct + ' x 80 = ' + (rw * 90 + (1 - rw) * 80).toFixed(0) + '. With only ' + tPull + ' tournament games, tournaments count half as much (' + tPct / 2 + '%), so Overall is ' + ((1 - (1 - rw) / 2) * 90 + (1 - rw) / 2 * 80).toFixed(1) + '.']
     ],
     'Overall rank': [
@@ -3110,13 +3112,13 @@ FS.deepText = () => {
       ['Why', 'A few lucky games shouldn\'t put anyone on the board, and an OVR built on very few games can swing a lot. Drivers without a rank still have a card: search finds them.']
     ],
     'Ranked': [
-      ['How it\'s worked out', 'Ranked OVR is your 1v1, 2v2 and 3v3 OVRs, a third each. Each mode counts with the OVR shown for it.'],
-      ['Few games and missing modes', 'A mode with few games counts less: it keeps games / (games + ' + O.MODE_PULL + ') of its distance from your missing-mode value, so ' + O.MODE_PULL + ' games count half. A mode you don\'t play counts as 75 plus ' + Math.round(100 * O.MISSING_KEEP) + '% of the way from 75 to your average in the modes you do play.'],
-      ['Example', 'You are 90 in 1v1 and 2v2 and never play 3v3. Your 3v3 counts as 75 + ' + O.MISSING_KEEP + ' x (90 - 75) = ' + (75 + O.MISSING_KEEP * 15) + ', so Ranked OVR is (90 + 90 + ' + (75 + O.MISSING_KEEP * 15) + ') / 3 = ' + ((180 + 75 + O.MISSING_KEEP * 15) / 3).toFixed(1) + '. Playing every mode well ranks above skipping one.'],
-      ['Why equal', 'They are three different games. None counts more than another.']
+      ['How it\'s worked out', 'Ranked OVR is your 1v1, 2v2 and 3v3 OVRs mixed. ' + Math.round(100 * (1 - O.PLAY_MIX)) + '% of the mix is a third per mode. The other ' + Math.round(100 * O.PLAY_MIX) + '% follows how much you play each mode, with newer games counting more. So a mode counts from ' + Math.round(100 * (1 - O.PLAY_MIX) / 3) + '% (never played) to ' + Math.round(100 * ((1 - O.PLAY_MIX) / 3 + O.PLAY_MIX)) + '% (the only one you play).'],
+      ['Few games and missing modes', 'A mode with few games counts partly as a mode you don\'t play: ' + O.MODE_PULL + ' games count about half, and a full window (' + O.RANKED_WINDOW['1v1'] + ' games in 1v1, ' + O.RANKED_WINDOW['3v3'] + ' in 2v2 and 3v3) counts in full. Old games fade: a mode\'s game count halves for every ' + O.RANKED_HALF_LIFE + ' days its games are older than usual. A mode you don\'t play counts as 75 plus ' + Math.round(100 * O.MISSING_KEEP) + '% of the way from 75 to your average in the modes you do play.'],
+      ['Example', 'You are 90 in 1v1 and 2v2 and never play 3v3. Your 3v3 counts as 75 + ' + O.MISSING_KEEP + ' x (90 - 75) = ' + (75 + O.MISSING_KEEP * 15) + ', at ' + Math.round(100 * (1 - O.PLAY_MIX) / 3) + '% of the mix, so Ranked OVR is ' + (90 - (15 - O.MISSING_KEEP * 15) * (1 - O.PLAY_MIX) / 3).toFixed(1) + '. Playing every mode well ranks above skipping one.'],
+      ['Why not fully even', 'A driver who mostly plays one mode was pulled down a lot by the modes they rarely play. Most of the mix stays even, so being strong everywhere still ranks highest.']
     ],
     'Scoring OVR': [
-      ['How it\'s worked out', 'Your Active part (scoring) from each mode, mixed like Ranked OVR: a third per mode, with a mode from few games counting less.'],
+      ['How it\'s worked out', 'Your Active part (scoring) from each mode, mixed like Ranked OVR, with a mode from few games counting less.'],
       ['What it shows', 'Who puts up the most points across all three modes, with robots and opponents taken out. Defense, results and win strength are left out.']
     ],
     'Tournaments': [
@@ -4444,7 +4446,7 @@ FS.whyReasons = (a, b) => {
     const OVR = window.FP_OVR, r1 = (v) => Math.round(v * 10) / 10;
     const ca = OVR.modeCounts(a), cb = OVR.modeCounts(b);
     if (ca && cb) {
-      const total = ca.reduce((t, c) => t + c.weight, 0) || 1;
+      const gaps = OVR.modeGaps(ca, cb);
       // The parts of a Mode OVR, roughly what each adds: the two action parts at their shares (less win strength's
       // share while a mode mixes it in), then results, win strength, age
       const parts = (k, mode) => {
@@ -4460,7 +4462,7 @@ FS.whyReasons = (a, b) => {
         ].filter(([, d]) => d != null && d >= 0.5).sort((x, y) => y[1] - x[1]).slice(0, 2);
       };
       ca.forEach((x, i) => {
-        const y = cb[i], d = (x.counted - y.counted) * x.weight / total, m = x.mode, k = x.k;
+        const y = cb[i], d = gaps[i], m = x.mode, k = x.k;
         if (Math.abs(d) < 0.3) return;
         if (d < 0) { youAhead.push(m + ' (you ' + r1(y.own ?? y.counted) + ', them ' + r1(x.own ?? x.counted) + ')'); return; }
         let text;
@@ -4473,7 +4475,7 @@ FS.whyReasons = (a, b) => {
           if (gb < 30 && y.counted < y.own) text += ' You have only ' + gb + ' ' + m + ' games, so yours counts partly like a missing mode (' + r1(y.counted) + ').';
         }
         // Overall = Ranked + the tournament impact below (share x (Tournament - Ranked)), so a mode's part of the gap is d itself
-        reasons.push({ impact: d, text: text + ' Each mode is a third of Ranked OVR, so this is ' + r1(d) + ' of the gap.' });
+        reasons.push({ impact: d, text: text + ' This is ' + r1(d) + ' of the gap in Ranked OVR.' });
       });
     } else {
       const match = (text, av, bv) => {
@@ -4525,9 +4527,9 @@ FS.WHY_PARTS = { pointsScore: 'scores more points', inactiveScore: 'stops more p
 FS.whyRows = (a, b) => {
   const OVR = window.FP_OVR; if (!FS.modern || !OVR || !OVR.modeCounts) return null;
   const ca = OVR.modeCounts(a), cb = OVR.modeCounts(b); if (!ca || !cb) return null;
-  const total = ca.reduce((t, c) => t + c.weight, 0) || 1, r1 = (v) => Math.round(v * 10) / 10, show = (v) => v == null ? 'none' : String(r1(v));
+  const gaps = OVR.modeGaps(ca, cb), r1 = (v) => Math.round(v * 10) / 10, show = (v) => v == null ? 'none' : String(r1(v));
   const rows = ca.map((x, i) => {
-    const y = cb[i], k = x.k, m = x.mode, d = (x.counted - y.counted) * x.weight / total, ww = OVR.WIN_WEIGHT[m] || 0, gb = OVR.modeGames(b, k), ga = OVR.modeGames(a, k);
+    const y = cb[i], k = x.k, m = x.mode, d = gaps[i], ww = OVR.WIN_WEIGHT[m] || 0, gb = OVR.modeGames(b, k), ga = OVR.modeGames(a, k);
     const vs = 'Them ' + show(a[k + 'skill'] ?? x.own) + ', you ' + show(b[k + 'skill'] ?? y.own);
     let note;
     if (y.own == null) note = 'You haven\'t played enough ' + m + ' yet, so it counts close to average.';
@@ -4579,7 +4581,7 @@ FS.showWhy = (name) => {
     const gap = document.createElement('div'); gap.className = 'fp-why-gap'; gap.textContent = (Math.round((a.overall - b.overall) * 10) / 10).toFixed(1) + ' ahead';
     score.append(side(a.player, a, 'them'), gap, side('You', b, 'you'));
     const lead = document.createElement('p'); lead.className = 'fp-why-sum'; lead.textContent = 'Where the gap comes from. Bars to the right help ' + a.player + '. Bars to the left help you.';
-    const foot = document.createElement('p'); foot.className = 'fs-muted fp-why-foot'; foot.textContent = 'Each mode is a third of Ranked OVR. Tournaments count for up to 30% of Overall.';
+    const foot = document.createElement('p'); foot.className = 'fs-muted fp-why-foot'; foot.textContent = 'All three modes count in Ranked OVR, the ones each driver plays most a bit more. Tournaments count for up to 30% of Overall.';
     card.append(close, h, score, lead, FS.whyChart(a, b, rows), foot);
     box.replaceChildren(card); box.hidden = false; close.focus(); return;
   }

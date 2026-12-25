@@ -160,9 +160,11 @@
   const gTot = (r) => ['m1_', 'm2_', 'm3_'].reduce((s, k) => s + (r[k + 'games'] || 0), 0);
   const mainPart = {};
   parts.forEach((p, pi) => (p.players || []).forEach((r) => { const g = gTot(r); if (!mainPart[r.player] || g > mainPart[r.player][1]) mainPart[r.player] = [pi, g]; }));
+  // Robots come from the newest season with a list: FRSim's robot games and best scores are all-time totals, so it holds the
+  // older ones too (EinSteiner3's list stayed as it was at the end of Season 2)
   for (const k of ['robots', 'teammates', 'rivals']) {
     const out = [], have = new Set();
-    parts.forEach((p, pi) => (p[k] || []).forEach((r) => { if (mainPart[r.player] && mainPart[r.player][0] === pi) { out.push(r); have.add(r.player); } }));
+    if (k !== 'robots') parts.forEach((p, pi) => (p[k] || []).forEach((r) => { if (mainPart[r.player] && mainPart[r.player][0] === pi) { out.push(r); have.add(r.player); } }));
     for (const p of parts.slice().reverse()) { const rows = (p[k] || []).filter((r) => !have.has(r.player)); rows.forEach((r) => out.push(r)); rows.forEach((r) => have.add(r.player)); }
     D[k] = out;
   }
