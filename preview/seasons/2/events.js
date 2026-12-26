@@ -1,0 +1,10 @@
+((window.FP_S = window.FP_S || {})['2'] = window.FP_S['2'] || {}).events = [
+{"event":"WCP CORGI CUP · Charlie","eventId":"H-puwHo","date":"2026-12-12","game":"rebuilt","mode":"3v3","official":true,"teams":8,"quals":136,"fieldStrength":1281,"weight":1.48,"champion":"Kiet, Jz4real, 1360plastigbag","championFromLower":false},
+{"event":"WCP CORGI CUP · Winston","eventId":"s6YNk-g","date":"2026-12-12","game":"rebuilt","mode":"3v3","official":true,"teams":8,"quals":136,"fieldStrength":1321,"weight":1.52,"champion":"OM60, q7763, Matt","championFromLower":false},
+{"event":"WCP CORGI CUP · Moose","eventId":"sejQcUA","date":"2026-12-12","game":"rebuilt","mode":"3v3","official":true,"teams":8,"quals":136,"fieldStrength":1203,"weight":1.39,"champion":"kr_117, next, Asterism","championFromLower":false},
+{"event":"WCP CORGI CUP · Domino","eventId":"PLhOnp8","date":"2026-12-12","game":"rebuilt","mode":"3v3","official":true,"teams":8,"quals":136,"fieldStrength":1210,"weight":1.4,"champion":"Kaiju_Jones, caseworth_1833, belugaxl","championFromLower":true},
+{"event":"WCP CORGI CUP · Super finals","eventId":"lZrkCOI","date":"2026-12-12","game":"rebuilt","mode":"3v3","official":true,"teams":4,"quals":0,"fieldStrength":1336,"weight":1.54,"champion":"kr_117, next, Asterism","championFromLower":true},
+{"event":"FRS PRESENTS: SUBZERO SHOWDOWN · Glacier","eventId":"3heSUcc","date":"2026-12-06","game":"rebuilt","mode":"3v3","official":true,"teams":8,"quals":130,"fieldStrength":1476,"weight":1.45,"champion":"caseworth_1833, BossCamp, Pancake","championFromLower":false},
+{"event":"FRS PRESENTS: SUBZERO SHOWDOWN · Avalanche","eventId":"ZWCrBc8","date":"2026-12-06","game":"rebuilt","mode":"3v3","official":true,"teams":8,"quals":130,"fieldStrength":1271,"weight":1.25,"champion":"Kaiju_Jones, EinSteiner3, Connor1","championFromLower":false},
+{"event":"FRS PRESENTS: SUBZERO SHOWDOWN · Super finals","eventId":"s8loZnU","date":"2026-12-06","game":"rebuilt","mode":"3v3","official":true,"teams":4,"quals":0,"fieldStrength":1822,"weight":1.79,"champion":"Kaiju_Jones, EinSteiner3, Connor1","championFromLower":false}
+];
