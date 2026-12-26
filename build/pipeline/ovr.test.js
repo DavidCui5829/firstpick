@@ -1164,3 +1164,21 @@ test('model 53: a mode from few old games counts less in Ranked OVR', () => {
   OVR.applyRanked(players, games, now);
   assert.deepEqual(players.map((x) => x.m1_countGames), [20, 20, 10]);
 });
+
+test('casual games never count: only matches marked ranked are kept once FRSim marks them', async () => {
+  const { keepMatch } = await import('../cloud/feed.mjs');
+  const dec26 = Date.UTC(2026, 11, 26, 5), nov20 = Date.UTC(2026, 10, 20), names = ['A', 'B', 'C', 'D', 'E', 'F'];
+  const m = (o) => ({ id: 'x', at: dec26, game: 'rebuilt', mode: '3v3', kind: 'ranked', score: { red: { total: 900 }, blue: { total: 800 } },
+    drivers: names.map((name, i) => ({ name, alliance: i < 3 ? 'red' : 'blue' })), ...o });
+  assert.equal(keepMatch(m({})), true);
+  // How FRSim marks 3v3 casual, and other ways it could show up
+  assert.equal(keepMatch(m({ kind: 'room', mode: 'casual' })), false);
+  assert.equal(keepMatch(m({ kind: 'casual' })), false);
+  assert.equal(keepMatch(m({ casual: true })), false);
+  assert.equal(keepMatch(m({ kind: null })), false);
+  // Before Dec 1 nothing was marked, so those days are still judged by likelyRanked
+  assert.equal(keepMatch(m({ kind: null, at: nov20 })), true);
+  const row = (id, at) => ({ id, at, m: '3v3', k: null, s: [900, 800], d: names.map((n, i) => [n, i < 3 ? 'r' : 'b']) });
+  assert.deepEqual([...OVR.likelyRanked([row('old', nov20), row('new', dec26)])], ['old']);
+  assert.equal(OVR.archiveGame({ id: 'y', at: dec26, m: 'casual', r: 'win', s: [900, 800], a: ['A', 'B', 'C'], b: ['D', 'E', 'F'] }), null);
+});
