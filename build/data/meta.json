@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-26T14:09:27.397Z",
-    "fullAt":  "2026-12-26T14:09:27.397Z",
+    "lightAt":  "2026-12-26T14:38:32.455Z",
+    "fullAt":  "2026-12-26T14:38:32.455Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -67,7 +67,7 @@
                                       "Jester",
                                       "eatrocks31"
                                   ],
-                       "winOvr":  71.3,
+                       "winOvr":  71.4,
                        "loseOvr":  86.8,
                        "chance":  0.012,
                        "score":  [
@@ -162,7 +162,7 @@
                                       "eback09005",
                                       "mowochi"
                                   ],
-                       "winOvr":  73.4,
+                       "winOvr":  73.3,
                        "loseOvr":  87.6,
                        "chance":  0.017,
                        "score":  [
