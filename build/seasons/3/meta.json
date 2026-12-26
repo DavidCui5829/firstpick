@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-26T01:25:25.647Z",
-    "fullAt":  "2026-12-26T01:25:25.647Z",
+    "lightAt":  "2026-12-26T04:44:19.324Z",
+    "fullAt":  "2026-12-26T04:44:19.324Z",
     "lightEveryMinutes":  180,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -17,7 +17,7 @@
                  ],
     "upsets":  [
                    {
-                       "at":  1797708590168,
+                       "at":  1797708590160,
                        "mode":  "2v2",
                        "winners":  [
                                        "COOLGUMMYGUY",
@@ -27,31 +27,12 @@
                                       "Jester",
                                       "eatrocks31"
                                   ],
-                       "winOvr":  60.9,
+                       "winOvr":  60.8,
                        "loseOvr":  86.8,
                        "chance":  0.001,
                        "score":  [
                                      1487,
                                      1123
-                                 ]
-                   },
-                   {
-                       "at":  1797655348011,
-                       "mode":  "2v2",
-                       "winners":  [
-                                       "bargon",
-                                       "FatAssBulldog"
-                                   ],
-                       "losers":  [
-                                      "Jester",
-                                      "eatrocks31"
-                                  ],
-                       "winOvr":  65.9,
-                       "loseOvr":  86.8,
-                       "chance":  0.003,
-                       "score":  [
-                                     1023,
-                                     969
                                  ]
                    },
                    {
@@ -87,7 +68,7 @@
                                       "eatrocks31"
                                   ],
                        "winOvr":  68.6,
-                       "loseOvr":  87.5,
+                       "loseOvr":  87.3,
                        "chance":  0.005,
                        "score":  [
                                      1562,
@@ -105,7 +86,7 @@
                                       "Jester",
                                       "eatrocks31"
                                   ],
-                       "winOvr":  69.3,
+                       "winOvr":  69.5,
                        "loseOvr":  86.8,
                        "chance":  0.007,
                        "score":  [
@@ -144,30 +125,11 @@
                                       "rickety"
                                   ],
                        "winOvr":  68.8,
-                       "loseOvr":  84.2,
+                       "loseOvr":  84.1,
                        "chance":  0.012,
                        "score":  [
                                      1461,
                                      1300
-                                 ]
-                   },
-                   {
-                       "at":  1797707552460,
-                       "mode":  "2v2",
-                       "winners":  [
-                                       "COOLGUMMYGUY",
-                                       "15ky"
-                                   ],
-                       "losers":  [
-                                      "eatrocks31",
-                                      "Jester"
-                                  ],
-                       "winOvr":  71.8,
-                       "loseOvr":  86.8,
-                       "chance":  0.014,
-                       "score":  [
-                                     1338,
-                                     1297
                                  ]
                    },
                    {
@@ -182,7 +144,7 @@
                                       "Jester"
                                   ],
                        "winOvr":  69.2,
-                       "loseOvr":  84.2,
+                       "loseOvr":  84.1,
                        "chance":  0.014,
                        "score":  [
                                      1303,
@@ -198,12 +160,52 @@
                        "losers":  [
                                       "midnight229"
                                   ],
-                       "winOvr":  58.1,
-                       "loseOvr":  80.2,
-                       "chance":  0.015,
+                       "winOvr":  58,
+                       "loseOvr":  80.3,
+                       "chance":  0.014,
                        "score":  [
                                      798,
                                      768
+                                 ]
+                   },
+                   {
+                       "at":  1797707552433,
+                       "mode":  "2v2",
+                       "winners":  [
+                                       "15ky",
+                                       "COOLGUMMYGUY"
+                                   ],
+                       "losers":  [
+                                      "Jester",
+                                      "eatrocks31"
+                                  ],
+                       "winOvr":  72,
+                       "loseOvr":  86.8,
+                       "chance":  0.015,
+                       "score":  [
+                                     1338,
+                                     1297
+                                 ]
+                   },
+                   {
+                       "at":  1798255438208,
+                       "mode":  "3v3",
+                       "winners":  [
+                                       "barkov",
+                                       "pineappletwo1",
+                                       "RZ1"
+                                   ],
+                       "losers":  [
+                                      "Kaiju_Jones",
+                                      "eback09005",
+                                      "mowochi"
+                                  ],
+                       "winOvr":  73.2,
+                       "loseOvr":  87.6,
+                       "chance":  0.016,
+                       "score":  [
+                                     1719,
+                                     1580
                                  ]
                    }
                ],
