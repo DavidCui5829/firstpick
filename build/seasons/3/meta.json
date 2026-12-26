@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-26T10:23:20.866Z",
-    "fullAt":  "2026-12-26T10:23:20.866Z",
+    "lightAt":  "2026-12-26T13:43:36.189Z",
+    "fullAt":  "2026-12-26T13:43:36.189Z",
     "lightEveryMinutes":  180,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -133,7 +133,7 @@
                                  ]
                    },
                    {
-                       "at":  1797924944003,
+                       "at":  1797924943997,
                        "mode":  "1v1",
                        "winners":  [
                                        "bricklain"
