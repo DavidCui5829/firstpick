@@ -35,7 +35,7 @@ window.FP_SCORE_RANKED = function (names, PRall, PEall, boards, now = Date.now()
   const addApp = (name, mode, game, team, won, margin, draw) => { if (!name || team == null) return; const k = game + '|' + name; if (seen.has(k)) return; seen.add(k); (app[name] = app[name] || []).push({ mode, team: String(team), won, draw, margin }); };
   const seenM = new Set(); const addM = (m, n, g, v) => { const k = m + g + n; if (seenM.has(k)) return; seenM.add(k); (mar[m][n] = mar[m][n] || []).push(v); };
   for (const n of N0) for (const r0 of (PR[n].rebuiltRanked && PR[n].rebuiltRanked.recent) || []) {
-    if (r0.forfeit || !r0.game || !G[r0.mode] || !['win', 'loss', 'draw'].includes(r0.outcome)) continue;
+    if (r0.casual || r0.forfeit || !r0.game || !G[r0.mode] || !['win', 'loss', 'draw'].includes(r0.outcome)) continue;
     const r = { ...r0, mates: renamed(r0.mates), opponents: renamed(r0.opponents) };
     const [a, b] = r.score || [0, 0]; const w = r.outcome === 'win', d = r.outcome === 'draw'; const v = (a - b) / Math.max(1, a + b);
     addApp(n, r.mode, r.game, r.team, w, a - b, d); (r.mates || []).forEach((x) => addApp(x.name, r.mode, r.game, x.team, w, a - b, d)); (r.opponents || []).forEach((x) => addApp(x.name, r.mode, r.game, x.team, r.outcome === 'loss', b - a, d));
