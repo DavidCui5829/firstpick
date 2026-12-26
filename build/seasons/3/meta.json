@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-26T08:07:24.443Z",
-    "fullAt":  "2026-12-26T08:07:24.443Z",
+    "lightAt":  "2026-12-26T10:23:20.866Z",
+    "fullAt":  "2026-12-26T10:23:20.866Z",
     "lightEveryMinutes":  180,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -133,7 +133,7 @@
                                  ]
                    },
                    {
-                       "at":  1797924943997,
+                       "at":  1797924944003,
                        "mode":  "1v1",
                        "winners":  [
                                        "bricklain"
@@ -182,8 +182,8 @@
                                       "landshark7250"
                                   ],
                        "winOvr":  70.9,
-                       "loseOvr":  84.2,
-                       "chance":  0.022,
+                       "loseOvr":  84.1,
+                       "chance":  0.023,
                        "score":  [
                                      1334,
                                      1239
@@ -201,8 +201,8 @@
                                       "Sword"
                                   ],
                        "winOvr":  71.3,
-                       "loseOvr":  83.6,
-                       "chance":  0.029,
+                       "loseOvr":  83.7,
+                       "chance":  0.028,
                        "score":  [
                                      1468,
                                      1464
