@@ -10,6 +10,8 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, unlink
 import { join } from 'node:path';
 
 const MODES = new Set(['1v1', '2v2', '3v3']);
+// FRSim marks every match ranked or room from this day on
+const MARKED_FROM = Date.UTC(2026, 11, 1);
 
 // Compact form: s = [red total, blue total]; d = [name, side ('r' or 'b'), robot, points, blocks, fed]
 export function compactMatch(m) {
@@ -25,7 +27,9 @@ export function keepMatch(m) {
   const size = Number(m.mode[0]);
   if (m.drivers.length !== 2 * size || m.drivers.some((x) => x.left || x.guest || !x.name)) return false;
   if (m.drivers.filter((x) => x.alliance === 'red').length !== size) return false;
-  return m.kind === 'ranked' || m.kind == null;
+  // Casual games (3v3 casual, Dec 26: kind 'room', mode 'casual') never count, and from Dec 1 a match must be marked ranked
+  if (m.casual) return false;
+  return m.kind === 'ranked' || (m.kind == null && m.at < MARKED_FROM);
 }
 
 const nextDay = (day) => new Date(Date.parse(day + 'T00:00:00Z') + 864e5).toISOString().slice(0, 10);

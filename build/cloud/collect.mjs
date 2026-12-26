@@ -168,7 +168,7 @@ try {
     // build/archive/ranked/<day>.json (one file per UTC day, one game per line).
     const fromProfile = Object.values((ctx.__FP && ctx.__FP.profiles) || {}).filter(Boolean).map((pr) => ({ name: pr.name, lastOnline: pr.lastOnline || 0, recent: (pr.rebuiltRanked && pr.rebuiltRanked.recent) || [] }));
     const dir = join(here, '..', 'archive', 'ranked'); mkdirSync(dir, { recursive: true });
-    const toGames = (name, recent) => recent.filter((g) => g.game && !g.forfeit && Array.isArray(g.score)).map((g) => ({
+    const toGames = (name, recent) => recent.filter((g) => g.game && !g.casual && !g.forfeit && Array.isArray(g.score)).map((g) => ({
       // a/b: drivers on each side (a[0] is the profile's driver); ra/rb: the robot (team number) each of them used
       id: g.game, at: g.at, m: g.mode, r: g.outcome, s: g.score, a: [name, ...(g.mates || []).map((x) => x.name)], b: (g.opponents || []).map((x) => x.name),
       ra: [g.team ?? null, ...(g.mates || []).map((x) => x.team ?? null)], rb: (g.opponents || []).map((x) => x.team ?? null), mvp: g.mvp ? name : null }));

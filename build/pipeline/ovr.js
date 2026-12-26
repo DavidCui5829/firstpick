@@ -294,10 +294,13 @@
   // kept 94% of ranked matches and let in 60 of 309 room matches; games already in the archive count as ranked anyway.
   // Returns the ids of unmarked matches to treat as ranked.
   const REMATCH_MINUTES = 8;
+  // Only days before FRSim marked matches (Dec 1, 2026) are judged: a later match with no mark is never taken as ranked, so
+  // casual games (3v3 casual, from Dec 26) can't come in that way.
+  const MARKED_FROM = Date.UTC(2026, 11, 1);
   function likelyRanked(feed) {
     const lineup = (f) => f.d.map((x) => key(x[0])).sort().join('\n');
     const by = new Map();
-    for (const f of feed || []) if (f && f.k == null && Array.isArray(f.d)) {
+    for (const f of feed || []) if (f && f.k == null && !(f.at >= MARKED_FROM) && Array.isArray(f.d)) {
       const l = f.m + '\n' + lineup(f); if (!by.has(l)) by.set(l, []); by.get(l).push(f);
     }
     const ids = new Set();
