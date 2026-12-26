@@ -805,5 +805,13 @@
 {"id":"ec7db437ec0b286d","at":1798277264629,"m":"1v1","r":"loss","s":[775,850],"a":["caseworth_1833"],"b":["Sword"],"ra":[1323],"rb":[1323],"mvp":null},
 {"id":"e022c3a0fcabcb6f","at":1798277404019,"m":"1v1","r":"win","s":[950,945],"a":["Gavin2337"],"b":["ocean"],"ra":[498],"rb":[498],"mvp":"Gavin2337"},
 {"id":"81ccaca6f3f491d5","at":1798277597618,"m":"1v1","r":"win","s":[967,683],"a":["Sword"],"b":["Matan10"],"ra":[4414],"rb":[4414],"mvp":"Sword"},
-{"id":"3e7f40df99839497","at":1798277670226,"m":"1v1","r":"win","s":[884,770],"a":["caseworth_1833"],"b":["ocean"],"ra":[5940],"rb":[5940],"mvp":"caseworth_1833"}
+{"id":"3e7f40df99839497","at":1798277670226,"m":"1v1","r":"win","s":[884,770],"a":["caseworth_1833"],"b":["ocean"],"ra":[5940],"rb":[5940],"mvp":"caseworth_1833"},
+{"id":"a69a3971fbb4601e","at":1798277872558,"m":"1v1","r":"loss","s":[696,834],"a":["TehChesyPofs"],"b":["ocean"],"ra":[1323],"rb":[1323],"mvp":null},
+{"id":"8c51c3fa1f742cd3","at":1798277948620,"m":"1v1","r":"win","s":[978,887],"a":["caseworth_1833"],"b":["Sword"],"ra":[4414],"rb":[4414],"mvp":"caseworth_1833"},
+{"id":"4579bb3285287951","at":1798278146255,"m":"1v1","r":"win","s":[860,694],"a":["TehChesyPofs"],"b":["Matan10"],"ra":[7769],"rb":[7769],"mvp":"TehChesyPofs"},
+{"id":"eedfdba02b0e3265","at":1798278415706,"m":"1v1","r":"win","s":[919,832],"a":["Sword"],"b":["ocean"],"ra":[2046],"rb":[2046],"mvp":"Sword"},
+{"id":"f7bc457fbb862380","at":1798278535974,"m":"1v1","r":"loss","s":[898,980],"a":["Margin"],"b":["TehChesyPofs"],"ra":[4414],"rb":[4414],"mvp":null},
+{"id":"6046ccfda1d04223","at":1798278939509,"m":"1v1","r":"win","s":[934,895],"a":["TehChesyPofs"],"b":["ocean"],"ra":[5940],"rb":[5940],"mvp":"TehChesyPofs"},
+{"id":"42867f887e50788b","at":1798279331157,"m":"1v1","r":"loss","s":[812,891],"a":["liron1942"],"b":["TehChesyPofs"],"ra":[2910],"rb":[2910],"mvp":null},
+{"id":"587112f568267c2b","at":1798279614629,"m":"1v1","r":"win","s":[944,868],"a":["liron1942"],"b":["TehChesyPofs"],"ra":[2046],"rb":[2046],"mvp":"liron1942"}
 ]
