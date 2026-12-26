@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-26T23:07:22.595Z",
-    "fullAt":  "2026-12-26T23:07:22.595Z",
+    "lightAt":  "2026-12-26T23:37:26.100Z",
+    "fullAt":  "2026-12-26T23:37:26.100Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -30,7 +30,7 @@
                                       "eatrocks31"
                                   ],
                        "winOvr":  69,
-                       "loseOvr":  87.5,
+                       "loseOvr":  87.6,
                        "chance":  0.005,
                        "score":  [
                                      1562,
@@ -46,8 +46,8 @@
                        "losers":  [
                                       "midnight229"
                                   ],
-                       "winOvr":  57.6,
-                       "loseOvr":  80.2,
+                       "winOvr":  57.7,
+                       "loseOvr":  80.3,
                        "chance":  0.013,
                        "score":  [
                                      798,
@@ -86,8 +86,8 @@
                                       "eback09005",
                                       "mowochi"
                                   ],
-                       "winOvr":  73.4,
-                       "loseOvr":  87.7,
+                       "winOvr":  73.5,
+                       "loseOvr":  87.8,
                        "chance":  0.017,
                        "score":  [
                                      1719,
@@ -106,47 +106,11 @@
                                       "landshark7250"
                                   ],
                        "winOvr":  71,
-                       "loseOvr":  84.1,
+                       "loseOvr":  84.2,
                        "chance":  0.023,
                        "score":  [
                                      1334,
                                      1239
-                                 ]
-                   },
-                   {
-                       "at":  1797722641227,
-                       "mode":  "2v2",
-                       "winners":  [
-                                       "xstonker",
-                                       "eNBee"
-                                   ],
-                       "losers":  [
-                                      "RUBIXJPERM",
-                                      "Sword"
-                                  ],
-                       "winOvr":  71.3,
-                       "loseOvr":  83.7,
-                       "chance":  0.028,
-                       "score":  [
-                                     1468,
-                                     1464
-                                 ]
-                   },
-                   {
-                       "at":  1797810219019,
-                       "mode":  "1v1",
-                       "winners":  [
-                                       "Siri"
-                                   ],
-                       "losers":  [
-                                      "birbstein"
-                                  ],
-                       "winOvr":  65.8,
-                       "loseOvr":  83.9,
-                       "chance":  0.031,
-                       "score":  [
-                                     820,
-                                     809
                                  ]
                    },
                    {
@@ -163,11 +127,28 @@
                                       "mowochi"
                                   ],
                        "winOvr":  73.8,
-                       "loseOvr":  85.6,
-                       "chance":  0.033,
+                       "loseOvr":  85.7,
+                       "chance":  0.032,
                        "score":  [
                                      1690,
                                      1431
+                                 ]
+                   },
+                   {
+                       "at":  1797810219019,
+                       "mode":  "1v1",
+                       "winners":  [
+                                       "Siri"
+                                   ],
+                       "losers":  [
+                                      "birbstein"
+                                  ],
+                       "winOvr":  65.9,
+                       "loseOvr":  83.8,
+                       "chance":  0.032,
+                       "score":  [
+                                     820,
+                                     809
                                  ]
                    },
                    {
@@ -180,11 +161,28 @@
                                       "Tin"
                                   ],
                        "winOvr":  65.6,
-                       "loseOvr":  83.3,
+                       "loseOvr":  83.4,
                        "chance":  0.033,
                        "score":  [
                                      720,
                                      699
+                                 ]
+                   },
+                   {
+                       "at":  1797883684430,
+                       "mode":  "1v1",
+                       "winners":  [
+                                       "NSQK"
+                                   ],
+                       "losers":  [
+                                      "Acer"
+                                  ],
+                       "winOvr":  62.4,
+                       "loseOvr":  80,
+                       "chance":  0.034,
+                       "score":  [
+                                     634,
+                                     431
                                  ]
                    },
                    {
@@ -196,9 +194,9 @@
                        "losers":  [
                                       "Catzufatzu"
                                   ],
-                       "winOvr":  64.6,
+                       "winOvr":  64.9,
                        "loseOvr":  81.6,
-                       "chance":  0.038,
+                       "chance":  0.04,
                        "score":  [
                                      790,
                                      782
