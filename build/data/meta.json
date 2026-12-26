@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-26T12:08:18.782Z",
-    "fullAt":  "2026-12-26T12:08:18.782Z",
+    "lightAt":  "2026-12-26T12:38:23.181Z",
+    "fullAt":  "2026-12-26T12:38:23.181Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -17,11 +17,11 @@
                  ],
     "upsets":  [
                    {
-                       "at":  1797708590171,
+                       "at":  1797708590160,
                        "mode":  "2v2",
                        "winners":  [
-                                       "1153TIMBERWOLVES",
-                                       "COOLGUMMYGUY"
+                                       "COOLGUMMYGUY",
+                                       "1153TIMBERWOLVES"
                                    ],
                        "losers":  [
                                       "Jester",
@@ -49,7 +49,7 @@
                                       "eatrocks31"
                                   ],
                        "winOvr":  68.9,
-                       "loseOvr":  87.4,
+                       "loseOvr":  87.5,
                        "chance":  0.005,
                        "score":  [
                                      1562,
@@ -86,7 +86,7 @@
                                       "Jester",
                                       "rickety"
                                   ],
-                       "winOvr":  69.1,
+                       "winOvr":  69.2,
                        "loseOvr":  84.2,
                        "chance":  0.013,
                        "score":  [
@@ -162,8 +162,8 @@
                                       "eback09005",
                                       "mowochi"
                                   ],
-                       "winOvr":  73.3,
-                       "loseOvr":  87.6,
+                       "winOvr":  73.4,
+                       "loseOvr":  87.7,
                        "chance":  0.016,
                        "score":  [
                                      1719,
@@ -183,7 +183,7 @@
                                   ],
                        "winOvr":  70.9,
                        "loseOvr":  84.1,
-                       "chance":  0.023,
+                       "chance":  0.022,
                        "score":  [
                                      1334,
                                      1239
@@ -200,9 +200,9 @@
                                       "RUBIXJPERM",
                                       "Sword"
                                   ],
-                       "winOvr":  71.3,
+                       "winOvr":  71.4,
                        "loseOvr":  83.7,
-                       "chance":  0.028,
+                       "chance":  0.029,
                        "score":  [
                                      1468,
                                      1464
