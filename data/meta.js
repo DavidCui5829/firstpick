@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-26T16:46:10.871Z",
-    "fullAt":  "2026-12-26T16:46:10.871Z",
+    "lightAt":  "2026-12-26T17:16:13.613Z",
+    "fullAt":  "2026-12-26T17:16:13.613Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -57,7 +57,7 @@
                                  ]
                    },
                    {
-                       "at":  1797787434223,
+                       "at":  1797787161486,
                        "mode":  "2v2",
                        "winners":  [
                                        "Zachalateur",
@@ -67,12 +67,31 @@
                                       "Jester",
                                       "eatrocks31"
                                   ],
-                       "winOvr":  71.3,
+                       "winOvr":  71.4,
                        "loseOvr":  86.8,
                        "chance":  0.012,
                        "score":  [
-                                     1258,
-                                     1195
+                                     1121,
+                                     952
+                                 ]
+                   },
+                   {
+                       "at":  1797707552433,
+                       "mode":  "2v2",
+                       "winners":  [
+                                       "15ky",
+                                       "COOLGUMMYGUY"
+                                   ],
+                       "losers":  [
+                                      "Jester",
+                                      "eatrocks31"
+                                  ],
+                       "winOvr":  71.9,
+                       "loseOvr":  86.8,
+                       "chance":  0.014,
+                       "score":  [
+                                     1338,
+                                     1297
                                  ]
                    },
                    {
@@ -87,8 +106,8 @@
                                       "rickety"
                                   ],
                        "winOvr":  69.1,
-                       "loseOvr":  84.2,
-                       "chance":  0.013,
+                       "loseOvr":  84.1,
+                       "chance":  0.014,
                        "score":  [
                                      1461,
                                      1300
@@ -106,30 +125,11 @@
                                       "Jester"
                                   ],
                        "winOvr":  69.1,
-                       "loseOvr":  84.2,
-                       "chance":  0.013,
+                       "loseOvr":  84.1,
+                       "chance":  0.014,
                        "score":  [
                                      1303,
                                      1186
-                                 ]
-                   },
-                   {
-                       "at":  1797707552433,
-                       "mode":  "2v2",
-                       "winners":  [
-                                       "15ky",
-                                       "COOLGUMMYGUY"
-                                   ],
-                       "losers":  [
-                                      "Jester",
-                                      "eatrocks31"
-                                  ],
-                       "winOvr":  72,
-                       "loseOvr":  86.8,
-                       "chance":  0.014,
-                       "score":  [
-                                     1338,
-                                     1297
                                  ]
                    },
                    {
@@ -142,7 +142,7 @@
                                       "midnight229"
                                   ],
                        "winOvr":  57.8,
-                       "loseOvr":  80.1,
+                       "loseOvr":  80.2,
                        "chance":  0.014,
                        "score":  [
                                      798,
@@ -162,9 +162,9 @@
                                       "eback09005",
                                       "mowochi"
                                   ],
-                       "winOvr":  73.3,
-                       "loseOvr":  87.6,
-                       "chance":  0.016,
+                       "winOvr":  73.4,
+                       "loseOvr":  87.7,
+                       "chance":  0.017,
                        "score":  [
                                      1719,
                                      1580
@@ -201,8 +201,8 @@
                                       "Sword"
                                   ],
                        "winOvr":  71.3,
-                       "loseOvr":  83.7,
-                       "chance":  0.028,
+                       "loseOvr":  83.6,
+                       "chance":  0.029,
                        "score":  [
                                      1468,
                                      1464
