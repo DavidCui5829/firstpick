@@ -1487,6 +1487,7 @@
 {"id":"8060cb982ab3fe5c","at":1797791964848,"m":"1v1","r":"loss","s":[601,832],"a":["ShahafAdler"],"b":["Souklopath"],"ra":[4946],"rb":[2046],"mvp":null},
 {"id":"c9b4143d3a1d5292","at":1797791972589,"m":"2v2","r":"win","s":[1138,949],"a":["FishGod","Theonematt"],"b":["beastofbonneylak","Acin"],"ra":[1690,9785],"rb":[1690,74152],"mvp":"FishGod"},
 {"id":"f316b34564b52a04","at":1797791981251,"m":"3v3","r":"win","s":[2045,788],"a":["rex_kb_is_a_goon","BossCamp","strudel"],"b":["Blubbily","IDK314","Copper_Narwhal"],"ra":[2910,5460,498],"rb":[359,498,2910],"mvp":null},
+{"id":"408ced357df46d50","at":1797791997406,"m":"1v1","r":"win","s":[840,569],"a":["bromine10063"],"b":["kyan"],"ra":[4946],"rb":[4946],"mvp":"bromine10063"},
 {"id":"1a93ed4d97b34a41","at":1797792004747,"m":"1v1","r":"win","s":[902,859],"a":["ambro"],"b":["7426_tj"],"ra":[498],"rb":[498],"mvp":"ambro"},
 {"id":"245c1c591507415e","at":1797792011291,"m":"1v1","r":"loss","s":[741,767],"a":["EinSteiner"],"b":["shahjahan422"],"ra":[2481],"rb":[2481],"mvp":null},
 {"id":"81661dace79cfef0","at":1797792035505,"m":"1v1","r":"loss","s":[867,958],"a":["dowookie"],"b":["ethanolc"],"ra":[2910],"rb":[2910],"mvp":null},
