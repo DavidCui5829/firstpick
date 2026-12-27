@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-27T06:05:34.662Z",
-    "fullAt":  "2026-12-27T06:05:34.662Z",
+    "lightAt":  "2026-12-27T09:00:34.499Z",
+    "fullAt":  "2026-12-27T09:00:34.499Z",
     "lightEveryMinutes":  180,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -29,8 +29,8 @@
                                       "eback09005",
                                       "eatrocks31"
                                   ],
-                       "winOvr":  69.2,
-                       "loseOvr":  88,
+                       "winOvr":  69,
+                       "loseOvr":  87.8,
                        "chance":  0.005,
                        "score":  [
                                      1562,
@@ -38,7 +38,7 @@
                                  ]
                    },
                    {
-                       "at":  1797787161486,
+                       "at":  1797787434223,
                        "mode":  "2v2",
                        "winners":  [
                                        "Zachalateur",
@@ -50,10 +50,10 @@
                                   ],
                        "winOvr":  71.7,
                        "loseOvr":  86.7,
-                       "chance":  0.013,
+                       "chance":  0.014,
                        "score":  [
-                                     1121,
-                                     952
+                                     1258,
+                                     1195
                                  ]
                    },
                    {
@@ -66,7 +66,7 @@
                                       "midnight229"
                                   ],
                        "winOvr":  57.7,
-                       "loseOvr":  80.2,
+                       "loseOvr":  80,
                        "chance":  0.014,
                        "score":  [
                                      798,
@@ -86,8 +86,8 @@
                                       "eback09005",
                                       "mowochi"
                                   ],
-                       "winOvr":  73.9,
-                       "loseOvr":  87.7,
+                       "winOvr":  73.8,
+                       "loseOvr":  87.6,
                        "chance":  0.019,
                        "score":  [
                                      1719,
@@ -105,9 +105,9 @@
                                       "7048",
                                       "landshark7250"
                                   ],
-                       "winOvr":  71.1,
+                       "winOvr":  70.8,
                        "loseOvr":  84.3,
-                       "chance":  0.023,
+                       "chance":  0.021,
                        "score":  [
                                      1334,
                                      1239
@@ -139,29 +139,12 @@
                        "losers":  [
                                       "birbstein"
                                   ],
-                       "winOvr":  65.4,
+                       "winOvr":  65.2,
                        "loseOvr":  83.8,
-                       "chance":  0.029,
+                       "chance":  0.028,
                        "score":  [
                                      820,
                                      809
-                                 ]
-                   },
-                   {
-                       "at":  1797883684430,
-                       "mode":  "1v1",
-                       "winners":  [
-                                       "NSQK"
-                                   ],
-                       "losers":  [
-                                      "Acer"
-                                  ],
-                       "winOvr":  62.3,
-                       "loseOvr":  80.3,
-                       "chance":  0.031,
-                       "score":  [
-                                     634,
-                                     431
                                  ]
                    },
                    {
@@ -177,12 +160,29 @@
                                       "Firebolt13",
                                       "mowochi"
                                   ],
-                       "winOvr":  74.2,
-                       "loseOvr":  86.1,
+                       "winOvr":  74,
+                       "loseOvr":  86,
                        "chance":  0.032,
                        "score":  [
                                      1690,
                                      1431
+                                 ]
+                   },
+                   {
+                       "at":  1797883684430,
+                       "mode":  "1v1",
+                       "winners":  [
+                                       "NSQK"
+                                   ],
+                       "losers":  [
+                                      "Acer"
+                                  ],
+                       "winOvr":  62.3,
+                       "loseOvr":  80.1,
+                       "chance":  0.033,
+                       "score":  [
+                                     634,
+                                     431
                                  ]
                    },
                    {
@@ -194,8 +194,8 @@
                        "losers":  [
                                       "Catzufatzu"
                                   ],
-                       "winOvr":  65.2,
-                       "loseOvr":  81.7,
+                       "winOvr":  65.1,
+                       "loseOvr":  81.6,
                        "chance":  0.041,
                        "score":  [
                                      790,
