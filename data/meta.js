@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-27T19:58:22.610Z",
-    "fullAt":  "2026-12-27T19:58:22.610Z",
+    "lightAt":  "2026-12-27T20:28:15.223Z",
+    "fullAt":  "2026-12-27T20:28:15.223Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -29,7 +29,7 @@
                                       "eback09005",
                                       "eatrocks31"
                                   ],
-                       "winOvr":  69.1,
+                       "winOvr":  69,
                        "loseOvr":  87.6,
                        "chance":  0.005,
                        "score":  [
@@ -46,7 +46,7 @@
                        "losers":  [
                                       "midnight229"
                                   ],
-                       "winOvr":  57.6,
+                       "winOvr":  57.5,
                        "loseOvr":  80.6,
                        "chance":  0.012,
                        "score":  [
@@ -87,7 +87,7 @@
                                       "landshark7250"
                                   ],
                        "winOvr":  70.8,
-                       "loseOvr":  84.1,
+                       "loseOvr":  84,
                        "chance":  0.022,
                        "score":  [
                                      1334,
@@ -104,8 +104,8 @@
                                       "Tin"
                                   ],
                        "winOvr":  65.3,
-                       "loseOvr":  84.9,
-                       "chance":  0.023,
+                       "loseOvr":  84.7,
+                       "chance":  0.024,
                        "score":  [
                                      720,
                                      699
@@ -181,14 +181,14 @@
                                   ],
                        "winOvr":  77.5,
                        "loseOvr":  88.2,
-                       "chance":  0.044,
+                       "chance":  0.045,
                        "score":  [
                                      1737,
                                      1731
                                  ]
                    },
                    {
-                       "at":  1797956955031,
+                       "at":  1797956955024,
                        "mode":  "1v1",
                        "winners":  [
                                        "Pickle"
