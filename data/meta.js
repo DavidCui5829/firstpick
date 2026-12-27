@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-27T11:35:34.474Z",
-    "fullAt":  "2026-12-27T11:35:34.474Z",
+    "lightAt":  "2026-12-27T12:05:36.091Z",
+    "fullAt":  "2026-12-27T12:05:36.091Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -38,6 +38,23 @@
                                  ]
                    },
                    {
+                       "at":  1797924943997,
+                       "mode":  "1v1",
+                       "winners":  [
+                                       "bricklain"
+                                   ],
+                       "losers":  [
+                                      "midnight229"
+                                  ],
+                       "winOvr":  57.7,
+                       "loseOvr":  80.6,
+                       "chance":  0.013,
+                       "score":  [
+                                     798,
+                                     768
+                                 ]
+                   },
+                   {
                        "at":  1797787434223,
                        "mode":  "2v2",
                        "winners":  [
@@ -54,23 +71,6 @@
                        "score":  [
                                      1258,
                                      1195
-                                 ]
-                   },
-                   {
-                       "at":  1797924943997,
-                       "mode":  "1v1",
-                       "winners":  [
-                                       "bricklain"
-                                   ],
-                       "losers":  [
-                                      "midnight229"
-                                  ],
-                       "winOvr":  57.7,
-                       "loseOvr":  80.2,
-                       "chance":  0.014,
-                       "score":  [
-                                     798,
-                                     768
                                  ]
                    },
                    {
@@ -162,14 +162,14 @@
                                   ],
                        "winOvr":  74,
                        "loseOvr":  86,
-                       "chance":  0.031,
+                       "chance":  0.032,
                        "score":  [
                                      1690,
                                      1431
                                  ]
                    },
                    {
-                       "at":  1797883684436,
+                       "at":  1797883684430,
                        "mode":  "1v1",
                        "winners":  [
                                        "NSQK"
