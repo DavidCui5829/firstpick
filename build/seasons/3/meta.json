@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-27T00:13:31.499Z",
-    "fullAt":  "2026-12-27T00:13:31.499Z",
+    "lightAt":  "2026-12-27T00:43:31.396Z",
+    "fullAt":  "2026-12-27T00:43:31.396Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -65,7 +65,7 @@
                                       "Jester",
                                       "eatrocks31"
                                   ],
-                       "winOvr":  71.8,
+                       "winOvr":  71.7,
                        "loseOvr":  86.7,
                        "chance":  0.014,
                        "score":  [
@@ -88,7 +88,7 @@
                                   ],
                        "winOvr":  73.5,
                        "loseOvr":  87.8,
-                       "chance":  0.017,
+                       "chance":  0.016,
                        "score":  [
                                      1719,
                                      1580
@@ -106,7 +106,7 @@
                                       "landshark7250"
                                   ],
                        "winOvr":  71,
-                       "loseOvr":  84.1,
+                       "loseOvr":  84.2,
                        "chance":  0.023,
                        "score":  [
                                      1334,
@@ -123,8 +123,8 @@
                                       "birbstein"
                                   ],
                        "winOvr":  65.3,
-                       "loseOvr":  83.8,
-                       "chance":  0.029,
+                       "loseOvr":  83.9,
+                       "chance":  0.028,
                        "score":  [
                                      820,
                                      809
@@ -144,15 +144,15 @@
                                       "mowochi"
                                   ],
                        "winOvr":  73.9,
-                       "loseOvr":  85.7,
-                       "chance":  0.033,
+                       "loseOvr":  85.8,
+                       "chance":  0.032,
                        "score":  [
                                      1690,
                                      1431
                                  ]
                    },
                    {
-                       "at":  1798051103544,
+                       "at":  1798051103540,
                        "mode":  "1v1",
                        "winners":  [
                                        "Korvus"
@@ -161,7 +161,7 @@
                                       "Tin"
                                   ],
                        "winOvr":  65.6,
-                       "loseOvr":  83.4,
+                       "loseOvr":  83.3,
                        "chance":  0.033,
                        "score":  [
                                      720,
@@ -195,8 +195,8 @@
                                       "Catzufatzu"
                                   ],
                        "winOvr":  64.9,
-                       "loseOvr":  81.6,
-                       "chance":  0.04,
+                       "loseOvr":  81.7,
+                       "chance":  0.039,
                        "score":  [
                                      790,
                                      782
