@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-27T10:05:10.429Z",
-    "fullAt":  "2026-12-27T10:05:10.429Z",
+    "lightAt":  "2026-12-27T10:35:24.154Z",
+    "fullAt":  "2026-12-27T10:35:24.154Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -57,7 +57,7 @@
                                  ]
                    },
                    {
-                       "at":  1797924943997,
+                       "at":  1797924944003,
                        "mode":  "1v1",
                        "winners":  [
                                        "bricklain"
@@ -195,8 +195,8 @@
                                       "Catzufatzu"
                                   ],
                        "winOvr":  65.1,
-                       "loseOvr":  81.6,
-                       "chance":  0.041,
+                       "loseOvr":  81.5,
+                       "chance":  0.042,
                        "score":  [
                                      790,
                                      782
