@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-27T16:07:15.710Z",
-    "fullAt":  "2026-12-27T16:07:15.710Z",
+    "lightAt":  "2026-12-27T16:37:20.129Z",
+    "fullAt":  "2026-12-27T16:37:20.129Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -29,7 +29,7 @@
                                       "eback09005",
                                       "eatrocks31"
                                   ],
-                       "winOvr":  69.1,
+                       "winOvr":  69,
                        "loseOvr":  87.8,
                        "chance":  0.005,
                        "score":  [
@@ -38,7 +38,7 @@
                                  ]
                    },
                    {
-                       "at":  1797924943997,
+                       "at":  1797924944003,
                        "mode":  "1v1",
                        "winners":  [
                                        "bricklain"
@@ -55,7 +55,7 @@
                                  ]
                    },
                    {
-                       "at":  1797787434223,
+                       "at":  1797787161486,
                        "mode":  "2v2",
                        "winners":  [
                                        "Zachalateur",
@@ -65,12 +65,12 @@
                                       "Jester",
                                       "eatrocks31"
                                   ],
-                       "winOvr":  71.7,
+                       "winOvr":  71.5,
                        "loseOvr":  86.7,
-                       "chance":  0.014,
+                       "chance":  0.013,
                        "score":  [
-                                     1258,
-                                     1195
+                                     1121,
+                                     952
                                  ]
                    },
                    {
@@ -105,9 +105,9 @@
                                       "7048",
                                       "landshark7250"
                                   ],
-                       "winOvr":  70.9,
+                       "winOvr":  70.8,
                        "loseOvr":  84.2,
-                       "chance":  0.022,
+                       "chance":  0.021,
                        "score":  [
                                      1334,
                                      1239
@@ -123,8 +123,8 @@
                                       "Tin"
                                   ],
                        "winOvr":  65.4,
-                       "loseOvr":  84.1,
-                       "chance":  0.028,
+                       "loseOvr":  84.2,
+                       "chance":  0.027,
                        "score":  [
                                      720,
                                      699
@@ -162,7 +162,7 @@
                                   ],
                        "winOvr":  74,
                        "loseOvr":  86,
-                       "chance":  0.032,
+                       "chance":  0.031,
                        "score":  [
                                      1690,
                                      1431
@@ -178,7 +178,7 @@
                                       "Acer"
                                   ],
                        "winOvr":  62.4,
-                       "loseOvr":  80.2,
+                       "loseOvr":  80.1,
                        "chance":  0.033,
                        "score":  [
                                      634,
