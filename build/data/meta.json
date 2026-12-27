@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-27T11:05:38.093Z",
-    "fullAt":  "2026-12-27T11:05:38.093Z",
+    "lightAt":  "2026-12-27T11:35:34.474Z",
+    "fullAt":  "2026-12-27T11:35:34.474Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -30,7 +30,7 @@
                                       "eatrocks31"
                                   ],
                        "winOvr":  69,
-                       "loseOvr":  87.8,
+                       "loseOvr":  87.7,
                        "chance":  0.005,
                        "score":  [
                                      1562,
@@ -49,7 +49,7 @@
                                       "eatrocks31"
                                   ],
                        "winOvr":  71.7,
-                       "loseOvr":  86.7,
+                       "loseOvr":  86.6,
                        "chance":  0.014,
                        "score":  [
                                      1258,
@@ -66,7 +66,7 @@
                                       "midnight229"
                                   ],
                        "winOvr":  57.7,
-                       "loseOvr":  80.1,
+                       "loseOvr":  80.2,
                        "chance":  0.014,
                        "score":  [
                                      798,
@@ -169,7 +169,7 @@
                                  ]
                    },
                    {
-                       "at":  1797883684430,
+                       "at":  1797883684436,
                        "mode":  "1v1",
                        "winners":  [
                                        "NSQK"
