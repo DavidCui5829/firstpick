@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-27T17:57:20.576Z",
-    "fullAt":  "2026-12-27T17:57:20.576Z",
+    "lightAt":  "2026-12-27T18:27:15.904Z",
+    "fullAt":  "2026-12-27T18:27:15.904Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -46,7 +46,7 @@
                        "losers":  [
                                       "midnight229"
                                   ],
-                       "winOvr":  57.5,
+                       "winOvr":  57.4,
                        "loseOvr":  80.7,
                        "chance":  0.012,
                        "score":  [
@@ -67,7 +67,7 @@
                                       "eback09005",
                                       "mowochi"
                                   ],
-                       "winOvr":  73.7,
+                       "winOvr":  73.8,
                        "loseOvr":  87.6,
                        "chance":  0.019,
                        "score":  [
@@ -87,7 +87,7 @@
                                       "landshark7250"
                                   ],
                        "winOvr":  70.8,
-                       "loseOvr":  84.2,
+                       "loseOvr":  84.3,
                        "chance":  0.021,
                        "score":  [
                                      1334,
@@ -141,7 +141,7 @@
                                       "Firebolt13",
                                       "mowochi"
                                   ],
-                       "winOvr":  74,
+                       "winOvr":  74.1,
                        "loseOvr":  85.9,
                        "chance":  0.033,
                        "score":  [
@@ -150,7 +150,7 @@
                                  ]
                    },
                    {
-                       "at":  1797883684436,
+                       "at":  1797883684430,
                        "mode":  "1v1",
                        "winners":  [
                                        "NSQK"
@@ -158,9 +158,9 @@
                        "losers":  [
                                       "Acer"
                                   ],
-                       "winOvr":  62.3,
+                       "winOvr":  62.4,
                        "loseOvr":  80,
-                       "chance":  0.033,
+                       "chance":  0.034,
                        "score":  [
                                      634,
                                      431
@@ -197,8 +197,8 @@
                                       "Firebolt13"
                                   ],
                        "winOvr":  77.5,
-                       "loseOvr":  88.1,
-                       "chance":  0.045,
+                       "loseOvr":  88.3,
+                       "chance":  0.044,
                        "score":  [
                                      1737,
                                      1731
