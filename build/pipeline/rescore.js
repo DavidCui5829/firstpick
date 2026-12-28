@@ -20,36 +20,49 @@ const dir = process.env.FP_ARCHIVE_DIR || path.join(root, 'archive', 'ranked');
 // Renamed drivers (old names become the current one before scoring, e.g. Pongo -> Homeless_Gamer) and earlier seasons'
 // saved drivers, newest season first
 const EARLIER = require('./earlier').earlierSeasons(root);
-const currentName = EARLIER.currentName;
+const { currentName, book } = EARLIER;
 // Games carry current names, so saved rows are scored under their current name too, then keep the name they were saved
 // with (an ended season's rows can still hold the old name, e.g. AidoPotatoe in Season 1 for Burgers)
-function applyRanked(players, games, asOf) {
+// namesAt: when the rows were named (a season's end, or the last collection)
+function applyRanked(players, games, asOf, namesAt = asOf) {
   const saved = players.map((p) => p.player);
-  players.forEach((p) => { p.player = currentName(p.player); });
-  OVR.markUnder(players, EARLIER.players);
+  players.forEach((p) => { p.player = currentName(p.player, namesAt); });
+  // (as of the collection for every re-scored day too, so the trend line keeps one scale)
+  const live = EARLIER.season.seasons.find((s) => String(s.id) === String(EARLIER.season.current));
+  OVR.markUnder(players, EARLIER.players, { seasonStart: live?.start ? day(live.start) : null, asOf: namesAt });
   try { OVR.applyRanked(players, games, asOf); } finally { players.forEach((p, i) => { p.player = saved[i]; }); }
 }
 const day = (d) => Date.parse(d + 'T00:00:00Z');
 
-// A game saved under old names (last-full.json's games come from main's collector, which doesn't rename) carries
-// current names, like the archive and the feed, or a renamed driver is split in two and the feed's points don't line up
+// Tournament OVRs as of a time, from the scored tournament games saved for every season (model 54) and the given drivers'
+// Ranked OVRs (nameOf: a row's current name)
+const EVENTS_OVR = require('./event-ovr');
+let eventGames = null;
+function tournamentsAsOf(players, asOf, nameOf) {
+  eventGames ??= EVENTS_OVR.savedGames(EARLIER.season.seasons.map((s) => String(s.id) === String(EARLIER.season.current) ? path.join(root, 'data') : path.join(root, 'seasons', String(s.id)))
+    .map((d) => path.join(d, 'eventGames.json')).filter((f) => fs.existsSync(f)).map((f) => JSON.parse(fs.readFileSync(f, 'utf8').replace(/^\uFEFF/, ''))), currentName);
+  const ranked = new Map(players.filter((p) => p.rankedOverall != null && OVR.scoredGames(p) >= OVR.OVERALL_MIN_GAMES).map((p) => [nameOf(p).toLowerCase(), p.rankedOverall]));
+  return EVENTS_OVR.rate(eventGames, { asOf, rankedOf: (n) => ranked.get(n.toLowerCase()) ?? null });
+}
+
+// A game from last-full.json carries the names of that collection (at); it gets current names, like the archive and the feed, or a renamed driver is split in two and the feed's points don't line up
 const NAME_LISTS = ['playerPoints', 'playerBlocks', 'playerFed', 'robots'];
-function renamed(g) {
-  const r = { ...g, A: (g.A || []).map(currentName), B: (g.B || []).map(currentName) };
-  for (const k of NAME_LISTS) if (Array.isArray(g[k])) r[k] = g[k].map((x) => (Array.isArray(x) ? [currentName(x[0]), ...x.slice(1)] : x));
+function renamed(g, at) {
+  const cur = (n) => currentName(n, at), r = { ...g, A: (g.A || []).map(cur), B: (g.B || []).map(cur) };
+  for (const k of NAME_LISTS) if (Array.isArray(g[k])) r[k] = g[k].map((x) => (Array.isArray(x) ? [cur(x[0]), ...x.slice(1)] : x));
   return r;
 }
 
 // Games from the archive between two times (from inclusive, to exclusive), plus any extra games already in hand
-function archiveGames(from, to, extra = []) {
-  const games = new Map(extra.map((g) => [g.id, renamed(g)]));
+function archiveGames(from, to, extra = [], extraAt) {
+  const games = new Map(extra.map((g) => [g.id, renamed(g, extraAt)]));
   let added = 0;
   if (fs.existsSync(dir)) {
     for (const f of fs.readdirSync(dir).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f))) {
       const d = day(f.slice(0, 10));
       if (d + 864e5 <= from || d >= to) continue;
       for (const row of JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'))) {
-        const r = Array.isArray(row?.a) && Array.isArray(row?.b) ? { ...row, a: row.a.map(currentName), b: row.b.map(currentName) } : row;
+        const r = Array.isArray(row?.a) && Array.isArray(row?.b) ? { ...row, a: row.a.map((n) => currentName(n, row.at)), b: row.b.map((n) => currentName(n, row.at)) } : row;
         const g = OVR.archiveGame(r);
         if (!g || !(g.at >= from && g.at < to)) continue;
         const have = games.get(g.id);
@@ -79,13 +92,12 @@ async function rescoreEvents(id, players, asOf, rows) {
   };
   const entries = [];
   for (const e of read('events').filter((e) => e.game === 'rebuilt')) entries.push({ id: e.eventId, mode: e.mode, event: (await get('/events/' + encodeURIComponent(e.eventId))).event });
-  const byName = new Map(players.map((p) => [p.player.toLowerCase(), p]));
-  const ratingOf = (name, mode) => {
-    const p = byName.get(name.toLowerCase());
-    if (!p) return null;
-    return p['m' + mode[0] + '_rating'] ?? (Math.max(0, ...['m1_', 'm2_', 'm3_'].map((k) => p[k + 'rating'] || 0)) || null);
-  };
-  const data = await EVENTS.collect(entries, (eid, sid) => get('/events/' + encodeURIComponent(eid) + '/match/' + encodeURIComponent(sid)).then((j) => j.match), asOf, {}, ratingOf);
+  // FRSim's event data gives current names; the season's rows have the names of its end
+  const byName = new Map(players.map((p) => [currentName(p.player, asOf).toLowerCase(), p]));
+  const rankedOf = (name) => byName.get(name.toLowerCase())?.rankedOverall ?? null;
+  const data = await EVENTS.collect(entries, (eid, sid) => get('/events/' + encodeURIComponent(eid) + '/match/' + encodeURIComponent(sid)).then((j) => j.match), asOf, {}, rankedOf);
+  // The season's scored games, for rating every season's tournaments together
+  fs.writeFileSync(path.join(sdir, 'eventGames.json'), JSON.stringify({ savedAt: Date.now(), games: data.games }));
   // Old tournament OVRs are cleared first, so nobody keeps a score from the earlier formula
   const out = {
     tournament: read('tournament').map(({ ovr, ovrGames, ovrScoringGames, ...r }) => r),
@@ -97,7 +109,7 @@ async function rescoreEvents(id, players, asOf, rows) {
   // file, the name FRSim now gives at the same qualification rank in that event, when the saved name is gone from it.
   const renames = new Map();
   for (const r of [...out.tournament, ...out.eventQuals, ...out.playerEvents]) {
-    const now = currentName(r.player);
+    const now = currentName(r.player, asOf);
     if (now.toLowerCase() !== r.player.toLowerCase()) renames.set(r.player.toLowerCase(), now.toLowerCase());
   }
   for (const { id: eventId, event } of entries) {
@@ -111,16 +123,18 @@ async function rescoreEvents(id, players, asOf, rows) {
       renames.set(old, now);
     }
   }
-  const under = (map, key, oldName, nowName) => {
-    if (!map.has(key(oldName)) && map.has(key(nowName))) map.set(key(oldName), map.get(key(nowName)));
+  // Read from a copy and overwritten: the old name can be someone else's current one (EinSteiner3, Dec 28)
+  const copyOf = { ratings: new Map(data.ratings), qualifications: new Map(data.qualifications), playerEvents: new Map(data.playerEvents) };
+  const under = (field, key, oldName, nowName) => {
+    if (copyOf[field].has(key(nowName))) data[field].set(key(oldName), copyOf[field].get(key(nowName))); else if (book.isCurrent(oldName)) data[field].delete(key(oldName));
   };
-  for (const [old, now] of renames) under(data.ratings, (n) => n, old, now);
+  for (const [old, now] of renames) under('ratings', (n) => n, old, now);
   for (const r of [...out.eventQuals, ...out.playerEvents]) {
     const now = renames.get(r.player.toLowerCase());
     if (!now) continue;
     const key = (n) => r.eventId + '/' + n;
-    under(data.qualifications, key, r.player.toLowerCase(), now);
-    under(data.playerEvents, key, r.player.toLowerCase(), now);
+    under('qualifications', key, r.player.toLowerCase(), now);
+    under('playerEvents', key, r.player.toLowerCase(), now);
   }
   if (renames.size) console.log('Renamed since: ' + [...renames].map(([a, b]) => a + ' -> ' + b).join(', '));
   const next = EVENTS.enrich(out, data);
@@ -142,7 +156,7 @@ function withFeed(games, from, to) {
   const likely = OVR.likelyRanked(all);
   for (const match of all) {
     if (!(match.at >= from && match.at < to)) continue;
-    const m = Array.isArray(match.d) ? { ...match, d: match.d.map((x) => [currentName(x[0]), ...x.slice(1)]) } : match;
+    const m = Array.isArray(match.d) ? { ...match, d: match.d.map((x) => [currentName(x[0], match.at), ...x.slice(1)]) } : match;
     const have = byId.get(m.id);
     if (have) { if (OVR.attachFeedStats(have, m)) joined++; }
     else if (m.k === 'ranked' || likely.has(m.id)) { const g = OVR.feedGame(m); if (g) { byId.set(g.id, g); added++; } }
@@ -198,23 +212,23 @@ if (at >= 0) {
   if (!stale.length) { console.log(`History: every day since ${iso(first)} is at model ${OVR.VERSION}.`); process.exit(0); }
   const out = JSON.parse(fs.readFileSync(path.join(__dirname, 'last-full.json'), 'utf8').replace(/^﻿/, ''));
   if (!Array.isArray(out.players)) throw new Error('last-full.json has no drivers to re-score');
-  const { games: archived } = archiveGames(0, now, out.games || []);
+  const namedAt = Date.parse(out.generatedAt);
+  const { games: archived } = archiveGames(0, now, out.games || [], namedAt);
   const { games: all } = withFeed(archived, 0, now);
   const base = OVR.dropStaleRenames(out.players.filter((p) => !(p.carried && !p.profileAt) && !p.discovered)).players;
   base.push(...OVR.carriedDrivers(base, EARLIER.players));
   const seasonFrom = cur?.start ? day(cur.start) : 0;
-  const tfile = path.join(root, 'data', 'tournament.json');
-  const tournaments = new Map((fs.existsSync(tfile) ? JSON.parse(fs.readFileSync(tfile, 'utf8').replace(/^﻿/, '') || '[]') : []).map((t) => [t.player, t]));
   for (const d of stale) {
     const asOf = Math.min(day(d) + 864e5, now);
     const players = JSON.parse(JSON.stringify(base)), before = all.filter((g) => g.at < asOf);
     players.push(...OVR.discoveredDrivers(players, before, seasonFrom, out.excluded || []));
-    applyRanked(players, before, asOf);
-    const snap = {};
+    applyRanked(players, before, asOf, namedAt);
+    const nameNow = (p) => currentName(p.player, namedAt), rated = tournamentsAsOf(players, asOf, nameNow).ratings, snap = {};
     for (const p of players) {
       // Same row as history.ps1; a tournament counts only once it had been played by then
-      const t = tournaments.get(p.player), tk = t && Number.isFinite(t.ovrAt) && t.ovrAt < asOf ? t : null;
-      snap[p.player] = [p.rankedOverall ?? null, p.m1_skill ?? null, p.m2_skill ?? null, p.m3_skill ?? null, p.m1_rating ?? null, p.m2_rating ?? null,
+      const tk = rated.get(nameNow(p).toLowerCase());
+      // Under the name the driver had that day, as a day saved then has it
+      snap[book.nameAt(currentName(p.player, namedAt), Math.min(asOf, namedAt))] = [p.rankedOverall ?? null, p.m1_skill ?? null, p.m2_skill ?? null, p.m3_skill ?? null, p.m1_rating ?? null, p.m2_rating ?? null,
         p.m3_rating ?? null, OVR.VERSION, tk?.ovr ?? null, p.m1_games ?? null, p.m2_games ?? null, p.m3_games ?? null, tk?.ovrWeight ?? null, tk?.ovrAt ?? null];
     }
     hist[d] = snap;
@@ -229,7 +243,7 @@ if (at >= 0) {
   if (out.mode !== 'full' || !Array.isArray(out.players)) throw new Error('last-full.json has no full collection to re-score');
   const asOf = Date.parse(out.generatedAt);
   // Model 11: games from every season; each driver's last 50 / 70 count back from the collection's time
-  const { games: archived, added } = archiveGames(0, asOf + 1, out.games || []);
+  const { games: archived, added } = archiveGames(0, asOf + 1, out.games || [], asOf);
   const { games, joined, added: fromFeed } = withFeed(archived, 0, asOf + 1);
   // Earlier rows saved by an older re-score are replaced, then drivers from earlier seasons not on a top board are added
   // Earlier seasons' drivers with a profile read (profileAt) keep their row; carriedDrivers fills in the rest
@@ -244,6 +258,7 @@ if (at >= 0) {
   applyRanked(out.players, games, asOf);
   OVR.handRecords(out.players, games);
   out.upsets = OVR.weeklyUpsets(out.players, games, asOf);
+  if (Array.isArray(out.tournament)) out.tournament = EVENTS_OVR.rerate(out.tournament, tournamentsAsOf(out.players, asOf, (p) => currentName(p.player, asOf)));
   // Partners and matchups from the games for drivers without a People tab read (found, discovered, earlier seasons)
   out.teammates = (out.teammates || []).filter((r) => !r.fromGames); out.rivals = (out.rivals || []).filter((r) => !r.fromGames);
   { const hasT = new Set(out.teammates.map((r) => r.player)), hasR = new Set(out.rivals.map((r) => r.player));

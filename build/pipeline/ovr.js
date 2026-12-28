@@ -52,7 +52,7 @@
   // above 95 double (ELITE_DEF, model 34) is off. On 10 held-out days Chromey1714 won 146 of 191 1v1 games against 171.7
   // expected with it (142.8 without it); it gave Chromey about 9 points of 1v1 OVR. 1v1 error 0.5146 -> 0.5136, team
   // modes about the same.
-  const VERSION = 53;
+  const VERSION = 54;
   const MODES = [['1v1', 'm1_'], ['2v2', 'm2_'], ['3v3', 'm3_']];
   const rankedModeWeights = { '1v1': 1 / 3, '2v2': 1 / 3, '3v3': 1 / 3 };
   // Ranked share of Overall; tournaments get the rest. 0.70 until model 26, 1 (no tournaments) in models 26-36, 0.70 again
@@ -98,6 +98,12 @@
   // A tournament OVR from little recent evidence counts less in Overall: its share (none since model 26) is scaled by w / (w + this), where w
   // is the driver's tournament games weighted by recency (ovrWeight: a game 21 days before the latest tournament counts half)
   const TOURNAMENT_PULL = 8;
+  // Tournament OVR is pulled toward the driver's Ranked OVR as if by this many tournament games (event-ovr.js rate, model 54);
+  // a driver without one is pulled toward TOURNAMENT_NO_RANKED, a little under the ranked average
+  const TOURNAMENT_RANKED_PULL = 20;
+  const TOURNAMENT_NO_RANKED = 70;
+  // From this model on a Tournament OVR covers every season's tournaments, so seasons' values aren't blended any more
+  const TOURNAMENT_ALL = 54;
   // A mode with no score counts this far from average (75) toward the driver's own average in the modes they play
   // (0: counts as 75; 1: counts as their own average). Used in Ranked OVR and Scoring OVR.
   const MISSING_KEEP = 0.3;
@@ -998,12 +1004,16 @@
   // found there: when Season 3 began, Season 2's 665 found players became carried rows and set the scale with the board
   // drivers, which lifted everyone about 3 points on Dec 14 (median Ranked OVR 70.2 -> 72.8).
   const setsScale = (p) => !p.discovered && !p.found && !p.under;
-  // Marks carried rows (earlier seasons' drivers not on a board now) with `under` when no saved season had them on a board.
-  // earlier: every saved season's rows, under current names.
-  function markUnder(players, earlier) {
+  // Marks rows that don't set the scale with `under`: carried rows (earlier seasons' drivers not on a board now) that no saved
+  // season had on a board, and in a season's first BOARD_DAYS days its new board drivers too. Boards start empty, so at
+  // first they list whoever has finished placement: on Season 4's first day that lifted everyone about 2 points.
+  // earlier: every saved season's rows, under current names. seasonStart, asOf: ms.
+  const BOARD_DAYS = 7;
+  function markUnder(players, earlier, { seasonStart = null, asOf = Date.now() } = {}) {
     const top = new Set((earlier || []).filter((r) => r && r.player && setsScale(r)).map((r) => key(r.player)));
+    const young = Number.isFinite(seasonStart) && asOf - seasonStart < BOARD_DAYS * 864e5 && top.size > 0;
     for (const p of players) {
-      if (p.carried && !top.has(key(p.player))) p.under = true; else delete p.under;
+      if ((p.carried || (young && !p.found && !p.discovered)) && !top.has(key(p.player))) p.under = true; else delete p.under;
     }
     return players;
   }
@@ -1098,30 +1108,77 @@
   // name (reused until its own turn comes). Rows are the same driver when one lists the other's name as an old name ("was");
   // the freshest wins (top-board rows are read every run; others by profileAt). Jester / NotJEster renamed back and forth and
   // had a row under each name, each listing the other.
+  // A driver can take a name someone else just gave up (Dec 28: EinSteiner3 became Aiden, and eight seconds later
+  // Unethical_Hoops became EinSteiner3), so with dates a row under an old name only goes when it was saved before the rename.
   function dropStaleRenames(players) {
     const fresh = (p) => (p.profileAt != null ? p.profileAt : (p.carried || p.found || p.discovered) ? 0 : Infinity);
     const byName = new Map(players.map((p) => [key(p.player), p])), drop = new Set();
     for (const p of [...players].sort((a, b) => fresh(b) - fresh(a))) {
       if (drop.has(p)) continue;
-      for (const w of [].concat(p.was || [])) {
-        const q = typeof w === 'string' && byName.get(key(w));
-        if (q && q !== p && !drop.has(q) && fresh(q) <= fresh(p)) drop.add(q);
+      for (const [w, until] of oldNamesOf(p)) {
+        const q = byName.get(key(w));
+        if (q && q !== p && !drop.has(q) && (until == null ? fresh(q) <= fresh(p) : fresh(q) < until)) drop.add(q);
       }
     }
     return { players: players.filter((p) => !drop.has(p)), dropped: [...drop].map((p) => p.player) };
   }
+  // A driver's old names as [name, when they gave it up (ms) or null]: oldNames from FRSim's profile, or the plain "was"
+  // list of rows saved before Dec 28. A row's own name can be in oldNames (Jester -> NotJEster -> Jester).
+  function oldNamesOf(p) {
+    const dated = (p.oldNames || []).filter((x) => Array.isArray(x) && typeof x[0] === 'string' && x[0]);
+    if (dated.length) return dated.map(([w, u]) => [w, Number.isFinite(u) ? u : null]);
+    return [].concat(p.was || []).filter((w) => typeof w === 'string' && w && key(w) !== key(p.player)).map((w) => [w, null]);
+  }
 
-  // Old name -> current name from the drivers' "was" lists. Newer evidence wins: earlier seasons' rows in order, then the
-  // current rows by how fresh they are, where a current row's own name is never an old name. Without that, a driver who
-  // renamed back and forth (Jester -> NotJEster -> Jester) got each name pointing at the other.
-  function aliasMap(earlierRows, currentRows) {
-    const al = new Map(), fresh = (p) => (p.profileAt != null ? p.profileAt : (p.carried || p.found || p.discovered) ? 0 : Infinity);
-    for (const p of earlierRows) for (const w of [].concat(p.was || [])) if (typeof w === 'string' && w && key(w) !== key(p.player)) al.set(key(w), p.player);
-    for (const p of [...currentRows].sort((a, b) => fresh(a) - fresh(b))) {
-      al.delete(key(p.player));
-      for (const w of [].concat(p.was || [])) if (typeof w === 'string' && w && key(w) !== key(p.player)) al.set(key(w), p.player);
+  // Who a name meant at a given time, as the driver's current name. Games, saved days and ended seasons carry the name
+  // used then, and names get reused, so a plain old -> current list mixes two people up.
+  //   current: { rows, at }: the newest rows and when they were read. earlier: [{ rows, at }]: ended seasons, oldest first.
+  // resolve(name, at): the driver who gave the name up first after that time, else the driver who has it now, else the
+  // last one who had it; names known only from undated lists are followed as before (newest evidence wins).
+  function nameBook(current = { rows: [] }, earlier = []) {
+    const held = new Map(), now = new Map(), loose = new Map(), spell = new Map(), olds = new Map();
+    const readAt = (p, at) => (p.profileAt != null ? p.profileAt : (p.carried || p.found || p.discovered) ? 0 : at ?? Infinity);
+    // A driver's profile, read at `at`: replaces what was known about them
+    function add(player, names, at = Infinity) {
+      const k = key(player); spell.set(k, player);
+      for (const list of held.values()) for (let i = list.length - 1; i >= 0; i--) if (key(list[i].to) === k) list.splice(i, 1);
+      const had = now.get(k); if (!had || at >= had.at) now.set(k, { player, at });
+      loose.delete(k);
+      for (const [w, until] of names || []) {
+        const o = key(w); if (!spell.has(o)) spell.set(o, w);
+        if (o !== k) { if (!olds.has(k)) olds.set(k, new Set()); olds.get(k).add(w); }
+        if (until == null) { if (o !== k && !now.has(o)) loose.set(o, { to: player, at: Infinity }); continue; }
+        if (!held.has(o)) held.set(o, []);
+        held.get(o).push({ until, to: player }); held.get(o).sort((a, b) => a.until - b.until);
+        const holder = now.get(o); if (o !== k && holder && holder.at < until) now.delete(o);
+      }
     }
-    return al;
+    for (const { rows, at } of earlier) for (const p of rows || []) if (p && p.player) {
+      if (!spell.has(key(p.player))) spell.set(key(p.player), p.player);
+      for (const [w] of oldNamesOf(p)) if (key(w) !== key(p.player)) { loose.set(key(w), { to: p.player, at }); if (!spell.has(key(w))) spell.set(key(w), w); }
+    }
+    for (const p of [...(current.rows || [])].filter((p) => p && p.player).sort((a, b) => readAt(a, current.at) - readAt(b, current.at))) add(p.player, oldNamesOf(p), readAt(p, current.at));
+    function resolve(name, at = Infinity) {
+      if (typeof name !== 'string' || !name) return name;
+      let n = name, t = at ?? Infinity; const seen = new Set();
+      for (;;) {
+        const k = key(n); if (seen.has(k)) return n; seen.add(k);
+        const list = held.get(k), hit = list && list.find((x) => x.until >= t);
+        if (hit) return hit.to;
+        if (now.has(k)) return now.get(k).player;
+        if (list && list.length) return list[list.length - 1].to;
+        const l = loose.get(k); if (!l) return n;
+        n = l.to; t = l.at ?? t;
+      }
+    }
+    // The name a driver went by at a time (the other way round), for rows saved about an earlier day or season
+    function nameAt(player, at) {
+      let best = null; const k = key(player);
+      for (const [o, list] of held) for (const x of list) if (key(x.to) === k && x.until >= at && (!best || x.until < best.until)) best = { until: x.until, name: spell.get(o) };
+      return best ? best.name : player;
+    }
+    return { add, resolve, nameAt, names: () => [...spell.values()], isCurrent: (n) => now.has(key(n)),
+      oldNames: (player) => [...(olds.get(key(player)) || [])] };
   }
 
   // Every season's record from the games in hand (archive and feed, every mode, current names): handWins / handLosses /
@@ -1175,20 +1232,21 @@
 
   // Model 40: the games in hand (raw archive rows and feed matches) under current names, for finding players to read
   // before scoring. alias: old name -> current (lowercase keys). Unmarked feed matches count when likelyRanked.
-  function gamesInHand(archive = [], feed = [], alias = {}) {
-    const al = new Map(Object.entries(alias).map(([a, b]) => [a.toLowerCase(), b]));
-    const cur = (n) => { let x = n; for (let i = 0; i < 10 && x && al.has(String(x).toLowerCase()); i++) x = al.get(String(x).toLowerCase()); return x; };
+  // names: a nameBook (who had the name when the game was played), or a plain old -> current list
+  function gamesInHand(archive = [], feed = [], names = {}) {
+    const al = names.resolve ? null : new Map(Object.entries(names).map(([a, b]) => [a.toLowerCase(), b]));
+    const cur = names.resolve || ((n) => { let x = n; for (let i = 0; i < 10 && x && al.has(String(x).toLowerCase()); i++) x = al.get(String(x).toLowerCase()); return x; });
     const byId = new Map();
-    for (const r of archive) { if (!Array.isArray(r?.a) || !Array.isArray(r?.b)) continue; const g = archiveGame({ ...r, a: r.a.map(cur), b: r.b.map(cur) }); if (g) byId.set(g.id, g); }
+    for (const r of archive) { if (!Array.isArray(r?.a) || !Array.isArray(r?.b)) continue; const g = archiveGame({ ...r, a: r.a.map((n) => cur(n, r.at)), b: r.b.map((n) => cur(n, r.at)) }); if (g) byId.set(g.id, g); }
     const likely = likelyRanked(feed);
-    for (const f of feed) { if (!f || byId.has(f.id) || !Array.isArray(f.d) || !(f.k === 'ranked' || likely.has(f.id))) continue; const g = feedGame({ ...f, d: f.d.map((x) => [cur(x[0]), ...x.slice(1)]) }); if (g) byId.set(g.id, g); }
+    for (const f of feed) { if (!f || byId.has(f.id) || !Array.isArray(f.d) || !(f.k === 'ranked' || likely.has(f.id))) continue; const g = feedGame({ ...f, d: f.d.map((x) => [cur(x[0], f.at), ...x.slice(1)]) }); if (g) byId.set(g.id, g); }
     return [...byId.values()];
   }
 
-  const api = { VERSION, MODES, rankedModeWeights, MISSING_KEEP, MODE_PULL, PLAY_MIX, modeKeep, modeGaps, BORROW, LOW_TARGET, AGE_PENALTY, AGE_CAP, ageAdjustment, rankedWeight, TOURNAMENT_PRIOR, TOURNAMENT_PULL, tournamentShare, RANKED_HALF_LIFE, TOURNAMENT_HALF_LIFE, TOURNAMENT_RECENT, RANKED_WINDOW,
+  const api = { VERSION, MODES, rankedModeWeights, MISSING_KEEP, MODE_PULL, PLAY_MIX, modeKeep, modeGaps, BORROW, LOW_TARGET, AGE_PENALTY, AGE_CAP, ageAdjustment, rankedWeight, TOURNAMENT_PRIOR, TOURNAMENT_PULL, TOURNAMENT_RANKED_PULL, TOURNAMENT_NO_RANKED, TOURNAMENT_ALL, tournamentShare, RANKED_HALF_LIFE, TOURNAMENT_HALF_LIFE, TOURNAMENT_RECENT, RANKED_WINDOW,
     PART_PULL, FEED_PULL, RESULT_PULL, CLIP, MODE_MIN_GAMES, modeGames, OVERALL_MIN_GAMES, TOURNAMENT_MIN_GAMES, scoredGames, recentWindows, scoringOverall,
     actionShares, inactiveSplit, actionWeights, observed, validScore, completeGame, archiveGame, feedGame, fillScore, attachFeedStats, likelyRanked, REMATCH_MINUTES, robotId, scoreRows, scoringModel,
-    feedingModel, rateMode, applyRanked, carriedDrivers, markUnder, setsScale, discoveredDrivers, DISCOVER_GAMES, gamesInHand, peopleFromGames, handRecords, weeklyUpsets, UPSET_LOGIT, supportRobots, displayOvr, displayLinear, DISPLAY_KNEE, DISPLAY_CEIL, dropStaleRenames, aliasMap, WIN_WEIGHT, TOURNAMENT_WIN_WEIGHT, TOURNAMENT_OWN_SPLIT, DISPLAY_STRETCH, winStrength, EXPECT_SHARP, sharpen, XDEF_RHO, XDEF_PULL, ELITE_DEF, eliteInactive,
+    feedingModel, rateMode, applyRanked, carriedDrivers, markUnder, BOARD_DAYS, setsScale, discoveredDrivers, DISCOVER_GAMES, gamesInHand, peopleFromGames, handRecords, weeklyUpsets, UPSET_LOGIT, supportRobots, displayOvr, displayLinear, DISPLAY_KNEE, DISPLAY_CEIL, dropStaleRenames, nameBook, oldNamesOf, WIN_WEIGHT, TOURNAMENT_WIN_WEIGHT, TOURNAMENT_OWN_SPLIT, DISPLAY_STRETCH, winStrength, EXPECT_SHARP, sharpen, XDEF_RHO, XDEF_PULL, ELITE_DEF, eliteInactive,
     rankPositions, rankedOverall, modeCounts, playedLevel, overall, tournamentBlend, archivedScale, weighted, round, recency };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else globalThis.FP_OVR = api;

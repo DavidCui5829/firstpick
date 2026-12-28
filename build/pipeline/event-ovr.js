@@ -49,9 +49,100 @@
     return keys;
   }
 
-  // ratingOf(name, mode): the driver's FRSim ranked rating in that mode. Only whether there is one counts: drivers who play
-  // ranked set the OVR scale. The rating itself isn't part of OVR.
-  async function collect(events, fetchMatch, asOf = Date.now(), replay = {}, ratingOf = null) {
+  // One scored tournament game as saved for later seasons (build/seasons/<n>/eventGames.json) and used by rate()
+  function packGame(g, mode) {
+    const o = { id: g.id, eventId: g.eventId, mode, at: g.at ?? null, score: g.score, A: g.A, B: g.B, y: g.y };
+    if (g.playerPoints?.length) o.playerPoints = g.playerPoints;
+    if (g.robots?.length) o.robots = g.robots;
+    return o;
+  }
+
+  // Games saved for ended seasons ([{ savedAt, games }]) under current names: they carry the names of when they were saved
+  function savedGames(files, resolve = (n) => n) {
+    return files.flatMap(({ savedAt, games }) => (games || []).map((g) => {
+      const cur = (n) => resolve(n, savedAt), pairs = (l) => l.map((x) => (Array.isArray(x) ? [cur(x[0]), ...x.slice(1)] : x));
+      return { ...g, A: g.A.map(cur), B: g.B.map(cur), ...(g.playerPoints ? { playerPoints: pairs(g.playerPoints) } : {}), ...(g.robots ? { robots: pairs(g.robots) } : {}) };
+    }));
+  }
+
+  // Puts new ratings (rate) on saved tournament rows, and adds the OVR-only rows (enrich)
+  const RATED = ['ovr', 'ovrRaw', 'ovrPoints', 'ovrWins', 'ovrGames', 'ovrScoringGames', 'ovrWeight', 'ovrAt', 'ovrEventId', 'allSeasons'];
+  function rerate(rows, { ratings, names }) {
+    const kept = rows.filter((r) => !r.ovrOnly).map((r) => { const o = { ...r }; for (const f of RATED) delete o[f]; return { ...o, ...ratings.get(r.player.toLowerCase()) }; });
+    const have = new Set(kept.map((r) => r.player.toLowerCase()));
+    return [...kept, ...[...ratings].filter(([k]) => !have.has(k)).map(([k, v]) => ({ ...emptyRow(names.get(k)), ovrOnly: true, ...v }))];
+  }
+
+  // Tournament OVR from scored games of any season, all in one fit (model 54). Until then each season was rated apart, with
+  // 75 as the average of whoever entered it, so a season with one event couldn't tell a good weekend from a strong driver:
+  // a few one-event drivers sat near the top. Three things put it on the ranked scale:
+  //   - the scale is set by drivers with a Ranked OVR (rankedOf(name): their Ranked OVR, null without enough games);
+  //   - the result is moved so those drivers average the same in tournaments as in ranked;
+  //   - a driver's tournament OVR is pulled toward their Ranked OVR (TOURNAMENT_NO_RANKED without one) as if by
+  //     TOURNAMENT_RANKED_PULL tournament games, so it takes a record to sit far above or below it.
+  // Returns ratings by lower-case name, and names (lower case -> as written).
+  function rate(games, { asOf = Date.now(), rankedOf = null } = {}) {
+    const halfLife = OVR.TOURNAMENT_HALF_LIFE, list = games.filter((g) => !(g.at > asOf));
+    // Weights count back from the latest tournament, not from today, so OVRs don't drift while none is played
+    const last = list.reduce((m, g) => Math.max(m, g.at || 0), 0), clock = last ? Math.min(asOf, last) : asOf;
+    const names = new Map(), latest = new Map(), byDriver = new Map();
+    for (const g of list) for (const n of [...g.A, ...g.B]) {
+      const k = n.toLowerCase(), have = latest.get(k); names.set(k, n);
+      if (!have || (g.at || 0) > have.at) latest.set(k, { id: g.eventId, at: g.at || 0 });
+    }
+    const ranked = (k) => { const v = rankedOf ? rankedOf(names.get(k) ?? k) : null; return OVR.observed(v) ? v : null; };
+    // Same model as ranked: scoring and points prevented from every scored qualification and playoff game. Block counts
+    // stay in the data but aren't shown or counted.
+    for (const [mode] of OVR.MODES) {
+      const own = list.filter((g) => g.mode === mode);
+      if (!own.length) continue;
+      const weightOf = (g) => OVR.recency(g.at, clock, halfLife);
+      const model = OVR.scoringModel(OVR.scoreRows(own, mode, weightOf), OVR.TOURNAMENT_PRIOR);
+      const drivers = [...new Set(own.flatMap((g) => [...g.A, ...g.B].map((n) => n.toLowerCase())))].map((k) => {
+        const actions = {}, fit = model?.driver(k);
+        if (fit?.points) actions.points = fit.points;
+        if (fit?.stops) actions.stops = fit.stops;
+        return { name: names.get(k), playsRanked: ranked(k) != null, actions };
+      });
+      // Model 43: part of the OVR is win strength, who wins qualification and playoff games against those opponents with
+      // those partners (a Bradley-Terry fit, aged like the points), so winning tournaments counts and not only scoring
+      const winShare = OVR.TOURNAMENT_WIN_WEIGHT ?? 0;
+      const win = winShare > 0 ? OVR.winStrength(own, mode, null, weightOf) : null;
+      const rows = OVR.rateMode(mode, drivers, own, {
+        asOf: clock, halfLife, expected: model ? (g) => model.winChance(g) : null,
+        reference: (d) => d.playsRanked, win, winShare, winMatch: true
+      });
+      for (const [key, row] of rows) {
+        if (row.ovr == null) continue;
+        if (!byDriver.has(key)) byDriver.set(key, []);
+        byDriver.get(key).push({ ...row, recencyWeight: row.weight, weight: OVR.rankedModeWeights[mode],
+          pointsOvr: row.startingOvr + (row.adjustment ?? 0) });
+      }
+    }
+    const part = (rows, field) => { const have = rows.filter((r) => Number.isFinite(r[field])); return have.length ? OVR.weighted(have.map((r) => [r[field], r.weight])) : null; };
+    const raw = [...byDriver].map(([key, rows]) => ({ key, rows, r: ranked(key), ovr: OVR.weighted(rows.map((r) => [r.ovr, r.weight])), w: sum(rows.map((r) => r.recencyWeight || 0)) }));
+    const both = raw.filter((x) => x.r != null && x.w >= OVR.TOURNAMENT_PULL), avg = (v) => sum(v) / v.length;
+    const shift = both.length >= 10 ? avg(both.map((x) => x.r)) - avg(both.map((x) => x.ovr)) : 0;
+    const K = OVR.TOURNAMENT_RANKED_PULL, moved = (v) => (v == null ? null : OVR.round(v + shift));
+    const ratings = new Map(raw.map(({ key, rows, r, ovr, w }) => [key, {
+      ovr: OVR.round((w * (ovr + shift) + K * (r ?? OVR.TOURNAMENT_NO_RANKED)) / (w + K)),
+      // Before the pull, and its two parts: points added and stopped (with the result adjustment), and win strength
+      ovrRaw: moved(ovr), ovrPoints: moved(part(rows, 'pointsOvr')), ovrWins: moved(part(rows, 'winOvr')),
+      ovrGames: sum(rows.map((x) => x.games)),
+      ovrScoringGames: sum(rows.map((x) => x.actions.points?.n || 0)),
+      // Games weighted by recency (a game 21 days before the latest tournament counts half): how much recent tournament
+      // evidence the OVR stands on, which sets its share of Overall
+      ovrWeight: Math.round(10 * w) / 10,
+      ovrAt: clock,
+      ovrEventId: latest.get(key)?.id ?? null,
+      allSeasons: true
+    }]));
+    return { ratings, names };
+  }
+
+  // rankedOf(name): the driver's Ranked OVR, or null without enough ranked games (see rate). replay.earlierGames: the scored
+  // games of earlier seasons' tournaments, under current names.
+  async function collect(events, fetchMatch, asOf = Date.now(), replay = {}, rankedOf = null) {
     const halfLife = OVR.TOURNAMENT_HALF_LIFE;
     // Recent tournaments count more (weights halve every TOURNAMENT_HALF_LIFE days), counted back from the latest
     // tournament, not from today, so OVRs don't drift toward average while no tournament is played.
@@ -236,59 +327,16 @@
       if (robots?.length) game.robots = robots;
     }
 
-    // Every tournament counts, recent ones more (model 19; model 17 used only the latest). ovrEventId names the latest.
-    const latest = new Map();
-    for (const bucket of rated.values()) for (const game of bucket.games) for (const name of [...game.A, ...game.B]) {
-      const key = name.toLowerCase(), at = eventAt.get(game.eventId) ?? 0, have = latest.get(key);
-      if (!have || at > have.at || (at === have.at && game.eventId > have.id)) latest.set(key, { id: game.eventId, at });
-    }
-
-    // Same model as ranked: scoring and points prevented from every scored qualification and playoff game. Block counts
-    // stay in the data but aren't shown or counted.
-    const byDriver = new Map();
-    for (const [mode] of OVR.MODES) {
-      const bucket = rated.get(mode);
-      if (!bucket) continue;
-      const model = OVR.scoringModel(OVR.scoreRows(bucket.games, mode, (g) => OVR.recency(g.at, clock, halfLife)), OVR.TOURNAMENT_PRIOR);
-      const drivers = [...bucket.drivers.values()].map(({ name, samples }) => {
-        const actions = {}, fit = model?.driver(name.toLowerCase());
-        if (fit?.points) actions.points = fit.points;
-        if (fit?.stops) actions.stops = fit.stops;
-        const rating = ratingOf ? ratingOf(name, mode) : null;
-        return { name, playsRanked: OVR.observed(rating), actions };
-      });
-      // Model 43: part of the OVR is win strength, who wins qualification and playoff games against those opponents with
-      // those partners (a Bradley-Terry fit, aged like the points), so winning tournaments counts and not only scoring
-      const winShare = OVR.TOURNAMENT_WIN_WEIGHT ?? 0;
-      const win = winShare > 0 ? OVR.winStrength(bucket.games, mode, null, (g) => OVR.recency(g.at, clock, halfLife)) : null;
-      const rows = OVR.rateMode(mode, drivers, bucket.games, {
-        asOf: clock, halfLife, expected: model ? (g) => model.winChance(g) : null,
-        reference: (d) => d.playsRanked, win, winShare, winMatch: true
-      });
-      for (const [key, row] of rows) {
-        if (row.ovr == null) continue;
-        if (!byDriver.has(key)) byDriver.set(key, []);
-        byDriver.get(key).push({ ...row, recencyWeight: row.weight, weight: OVR.rankedModeWeights[mode],
-          pointsOvr: row.startingOvr + (row.adjustment ?? 0) });
-      }
-    }
-    const part = (rows, field) => { const have = rows.filter((r) => Number.isFinite(r[field])); return have.length ? OVR.round(OVR.weighted(have.map((r) => [r[field], r.weight]))) : null; };
-    const ratings = new Map([...byDriver].map(([key, rows]) => [key, {
-      ovr: OVR.round(OVR.weighted(rows.map((r) => [r.ovr, r.weight]))),
-      // The two parts: points added and stopped (with the result adjustment), and win strength
-      ovrPoints: part(rows, 'pointsOvr'),
-      ovrWins: part(rows, 'winOvr'),
-      ovrGames: sum(rows.map((r) => r.games)),
-      ovrScoringGames: sum(rows.map((r) => r.actions.points?.n || 0)),
-      // Games weighted by recency (a game 21 days before the latest tournament counts half): how much recent tournament
-      // evidence the OVR stands on, which sets its share of Overall
-      ovrWeight: Math.round(10 * sum(rows.map((r) => r.recencyWeight || 0))) / 10,
-      ovrAt: clock,
-      ovrEventId: latest.get(key)?.id ?? null
-    }]));
-    return { ratings, qualifications, playerEvents, playoffs, scoreSamples };
+    // Every season's tournaments are rated together (model 54): this season's games and the ones saved for earlier seasons
+    const games = [...rated].flatMap(([mode, bucket]) => bucket.games.map((g) => packGame(g, mode)));
+    const { ratings, names } = rate([...(replay.earlierGames || []), ...games], { asOf, rankedOf });
+    return { ratings, names, games, qualifications, playerEvents, playoffs, scoreSamples };
   }
 
+  const emptyRow = (player) => ({ player, events: 0, points: 0, pointsPerEvent: 0, titles: 0, finals: 0, top4: 0, qualWins: 0, qualLosses: 0,
+    playoffWins: 0, playoffLosses: 0, captain: 0, firstPick: 0, secondPick: 0, backup: 0,
+    captainTitles: 0, firstPickTitles: 0, secondPickTitles: 0, captainWins: 0, firstPickWins: 0, secondPickWins: 0,
+    comebackSeries: 0, lowerBracketWins: 0, lowerBracketTitles: 0, clutchWins: 0, upsetWins: 0 });
   function enrich(out, data) {
     const driverKey = (row) => row.eventId + '/' + row.player.toLowerCase();
     const tournament = out.tournament.map((r) => ({ ...r, ...data.ratings.get(r.player.toLowerCase()) }));
@@ -299,17 +347,17 @@
       if (!qualificationRows.has(key)) qualificationRows.set(key, []);
       qualificationRows.get(key).push(r);
     }
+    // Drivers whose tournaments were all in earlier seasons: a row with only the OVR (their results are in those seasons)
+    const played = new Set([...seen, ...qualificationRows.keys()]);
+    for (const [key, rating] of data.ratings) if (!played.has(key) && data.names?.get(key)) tournament.push({ ...emptyRow(data.names.get(key)), ovrOnly: true, events: 0, ...rating });
     // Tournament OVR also covers drivers who played qualification games and missed the playoff draft.
     for (const [key, rows] of qualificationRows) {
       const rating = data.ratings.get(key);
       if (!rating || seen.has(key)) continue;
       const best = rows.reduce((a, b) => a.rank < b.rank ? a : b);
-      tournament.push({ player: rows[0].player, qualOnly: true,
-        events: new Set(rows.map((r) => r.eventId)).size, points: 0, pointsPerEvent: 0, titles: 0, finals: 0, top4: 0,
+      tournament.push({ ...emptyRow(rows[0].player), qualOnly: true,
+        events: new Set(rows.map((r) => r.eventId)).size,
         qualWins: sum(rows.map((r) => r.wins || 0)), qualLosses: sum(rows.map((r) => r.losses || 0)),
-        playoffWins: 0, playoffLosses: 0, captain: 0, firstPick: 0, secondPick: 0, backup: 0,
-        captainTitles: 0, firstPickTitles: 0, secondPickTitles: 0, captainWins: 0, firstPickWins: 0, secondPickWins: 0,
-        comebackSeries: 0, lowerBracketWins: 0, lowerBracketTitles: 0, clutchWins: 0, upsetWins: 0,
         bestQualRank: best.rank + ' of ' + best.of, ...rating });
     }
     return {
@@ -323,7 +371,7 @@
     };
   }
 
-  const api = { collect, enrich };
+  const api = { collect, enrich, rate, packGame, savedGames, rerate };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else globalThis.FP_EVENT_OVR = api;
 })();

@@ -13,9 +13,14 @@ $by = @{}; foreach ($p in $players) { $by[$p.player] = $p }
 $map = @{ '1v1' = 'm1_'; '2v2' = 'm2_'; '3v3' = 'm3_' }
 $set = { param($p, $n, $v) if ($p.PSObject.Properties[$n]) { $p.$n = $v } else { $p | Add-Member -NotePropertyName $n -NotePropertyValue $v } }
 $done = 0
-foreach ($s in $o.seasons) {
-  $h = @($s.history) | Where-Object { $_.season -eq $Season } | Select-Object -First 1
-  $p = $by[$s.player]; if (-not $h -or -not $p) { continue }
+# The season's rows have the names of its end, and a name can belong to someone else now (EinSteiner3, Dec 28): each driver
+# is matched by the name they had then (history.names, first), and by a later name only when no one else had that row
+$hist = @(foreach ($s in $o.seasons) { $h = @($s.history) | Where-Object { $_.season -eq $Season } | Select-Object -First 1; if ($h) { [pscustomobject]@{ h = $h; names = @(if ($h.names) { $h.names } else { $s.player }) } } })
+$taken = @{}; foreach ($x in $hist) { if ($by[$x.names[0]]) { $taken[$x.names[0]] = $true } }
+foreach ($x in $hist) {
+  $h = $x.h; $p = $by[$x.names[0]]
+  if (-not $p) { foreach ($n in $x.names) { if ($by[$n] -and -not $taken[$n]) { $p = $by[$n]; $taken[$n] = $true; break } } }
+  if (-not $p) { continue }
   foreach ($m in $map.Keys) {
     $v = $h.modes.$m; if (-not $v) { continue }; $k = $map[$m]
     & $set $p ($k + 'rating') $v.finalRating; & $set $p ($k + 'peak') $v.peakRating

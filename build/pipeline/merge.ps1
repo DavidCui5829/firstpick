@@ -56,6 +56,8 @@ if ($o.mode -eq 'full') {
   "Light update: refreshed $updated leaderboard rows."
 }
 foreach ($k in 'tournament','events','playerEvents','eventQuals','eventPlayoffs') { Save-Rows $o.$k $k }
+# This season's scored tournament games, kept for rating every season's tournaments together (event-ovr.js rate); not published
+if ($o.eventGames) { [System.IO.File]::WriteAllText("$b\data\eventGames.json", ($o.eventGames | ConvertTo-Json -Depth 8 -Compress), $enc) }
 
 $metaPath = "$b\data\meta.json"
 $meta = if (Test-Path $metaPath) { Get-Content -Raw $metaPath | ConvertFrom-Json } else { [pscustomobject]@{} }
