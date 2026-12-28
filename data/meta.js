@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-28T10:23:09.282Z",
-    "fullAt":  "2026-12-28T10:23:09.282Z",
+    "lightAt":  "2026-12-28T10:54:11.769Z",
+    "fullAt":  "2026-12-28T10:54:11.769Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -47,8 +47,8 @@
                                       "eback09005",
                                       "eatrocks31"
                                   ],
-                       "winOvr":  71.9,
-                       "loseOvr":  89.9,
+                       "winOvr":  71.8,
+                       "loseOvr":  89.8,
                        "chance":  0.006,
                        "score":  [
                                      1562,
@@ -81,7 +81,7 @@
                        "losers":  [
                                       "labubu"
                                   ],
-                       "winOvr":  60.4,
+                       "winOvr":  60.3,
                        "loseOvr":  81,
                        "chance":  0.019,
                        "score":  [
@@ -90,12 +90,12 @@
                                  ]
                    },
                    {
-                       "at":  1798255438203,
+                       "at":  1798255438208,
                        "mode":  "3v3",
                        "winners":  [
+                                       "barkov",
                                        "pineappletwo1",
-                                       "RZ1",
-                                       "barkov"
+                                       "RZ1"
                                    ],
                        "losers":  [
                                       "Kaiju_Jones",
@@ -185,22 +185,22 @@
                                  ]
                    },
                    {
-                       "at":  1798404235675,
+                       "at":  1798222455290,
                        "mode":  "2v2",
                        "winners":  [
-                                       "Empiro2810",
-                                       "Steephydra"
+                                       "Gabri3lAlv3s7565",
+                                       "Bil_910"
                                    ],
                        "losers":  [
-                                      "mowochi",
-                                      "TurtleMan"
+                                      "jsn",
+                                      "Asterism"
                                   ],
-                       "winOvr":  71.1,
-                       "loseOvr":  82.3,
+                       "winOvr":  69.4,
+                       "loseOvr":  80.6,
                        "chance":  0.039,
                        "score":  [
-                                     1192,
-                                     1172
+                                     1448,
+                                     1427
                                  ]
                    }
                ],
