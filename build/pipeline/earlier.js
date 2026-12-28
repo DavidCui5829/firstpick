@@ -9,19 +9,20 @@ function earlierSeasons(root) {
   const ids = season.seasons.map((s) => String(s.id));
   const byId = Object.fromEntries(ids.map((id) => [id, read(path.join(root, 'seasons', id, 'players.json'))]));
   // FRSim lists a driver's old names in their profile ("was"); games keep the name used at the time. Newer evidence wins
-  // (ovr.js aliasMap), and a stale row under a driver's earlier name doesn't count as a current name (dropStaleRenames)
+  // (ovr.js nameBook), and a stale row under a driver's earlier name doesn't count as a current name (dropStaleRenames)
   const OVR = require('./ovr');
   const current = OVR.dropStaleRenames(read(path.join(root, 'data', 'players.json'))).players;
-  const aliases = OVR.aliasMap(ids.filter((id) => id !== String(season.current)).flatMap((id) => byId[id]), current);
-  const currentName = (name) => {
-    let n = name; const seen = new Set();
-    while (aliases.has(String(n).toLowerCase()) && !seen.has(String(n).toLowerCase())) { seen.add(String(n).toLowerCase()); n = aliases.get(String(n).toLowerCase()); }
-    return n;
-  };
-  // Earlier seasons only (the current one is being scored), newest first, under current names
-  const players = ids.filter((id) => id !== String(season.current)).reverse()
-    .flatMap((id) => byId[id].map((p) => ({ ...p, player: currentName(p.player) })));
-  return { season, aliases, currentName, players };
+  const meta = read(path.join(root, 'data', 'meta.json')), readAt = Date.parse(meta.fullAt || meta.generatedAt || '') || undefined;
+  // A name can pass from one driver to another, so every name is read as of its time: an ended season's rows at its end
+  const endOf = (id) => { const s = season.seasons.find((x) => String(x.id) === String(id)); return s && s.ended ? Date.parse(s.ended + 'T00:00:00Z') : Infinity; };
+  const past = ids.filter((id) => id !== String(season.current));
+  const book = OVR.nameBook({ rows: current, at: readAt }, past.map((id) => ({ rows: byId[id], at: endOf(id) })));
+  const currentName = (name, at) => book.resolve(name, at);
+  // Earlier seasons only (the current one is being scored), newest first, under current names. savedName and savedAt let the
+  // collector name them again once it has read this run's profiles.
+  const players = past.slice().reverse()
+    .flatMap((id) => byId[id].map((p) => ({ ...p, player: currentName(p.player, endOf(id)), savedName: p.player, savedAt: endOf(id) })));
+  return { season, book, currentName, endOf, players };
 }
 
 module.exports = { earlierSeasons };

@@ -116,12 +116,17 @@ for (const script of ['ovr.js', 'replay-stats.js', 'ranked-stats.js', 'event-ovr
 ctx.FP_SEASON_START = process.env.FP_EVENTS_FROM ?? (cur.start || null);
 // Re-reading an ended season's tournaments (light mode): FP_EVENTS_FROM / FP_EVENTS_BEFORE set the span ('' = no start)
 ctx.FP_EVENTS_BEFORE = process.env.FP_EVENTS_BEFORE || null;
-ctx.FP_ALIASES = Object.fromEntries(earlier.aliases);
+// In the scripts' own context: who each name belonged to, and when (nameBook in ovr.js)
+ctx.FP_NAMES = earlier.book;
 ctx.FP_EARLIER = earlier.players;
+// Ended seasons' scored tournament games: every season's tournaments are rated together (model 54)
+ctx.FP_EVENT_GAMES = season.seasons.filter((s) => String(s.id) !== String(season.current)).map((s) => join(here, '..', 'seasons', String(s.id), 'eventGames.json'))
+  .filter((f) => existsSync(f)).map((f) => JSON.parse(readFileSync(f, 'utf8')));
 // Model 40: players under the boards whose profiles were read on an earlier run (each is read again every 6 hours)
 try {
   const lf = JSON.parse(readFileSync(join(here, '..', 'pipeline', 'last-full.json'), 'utf8').replace(/^\uFEFF/, ''));
   // Found players, and earlier seasons' drivers whose profile was read (carried with profileAt), with their robot lists
+  ctx.FP_PREV_PLAYERS = lf.players || [];
   ctx.FP_PREV_FOUND = (lf.players || []).filter((p) => p.found || (p.carried && p.profileAt));
   const prevNames = new Set(ctx.FP_PREV_FOUND.map((p) => p.player.toLowerCase()));
   ctx.FP_PREV_ROBOTS = (lf.robots || []).filter((r) => prevNames.has(String(r.player).toLowerCase()));

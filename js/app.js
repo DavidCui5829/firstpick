@@ -2080,7 +2080,7 @@ FS.HELP_LIST = [
   ['Overall', 'Overall rank', 'Your place among ranked drivers. You need 100+ ranked games to get a rank.', ['#']],
   ['Overall', 'Ranked', 'Your three mode OVRs mixed. Three quarters is an even split, and a quarter follows how much you play each mode. A mode with few games counts closer to average: 10 games count about half. 70% of Overall.', ['Ranked OVR', 'Ranked skill']],
   ['Overall', 'Scoring OVR', 'Your scoring (Active) across the three modes, mixed like Ranked OVR.', ['Scoring overall']],
-  ['Overall', 'Tournaments', 'OVR from official tournament games: 65% the points you add and stop, 35% who wins, with opponents and partners taken into account. Newer tournaments count more. 30% of Overall, less with few tournament games.', ['Tournament OVR', 'Event score']],
+  ['Overall', 'Tournaments', 'OVR from official tournament games: 65% the points you add and stop, 35% who wins, with opponents and partners taken into account. With few games it leans on your Ranked OVR. Newer tournaments count more. 30% of Overall, less with few tournament games.', ['Tournament OVR', 'Event score']],
   ['Overall', '1v1 / 2v2 / 3v3', 'Your OVR in that mode, from your last 75 games in 1v1 or your last 150 in 2v2 and 3v3.', ['1v1', '2v2', '3v3', '1v1 OVR', '2v2 OVR', '3v3 OVR', 'Skill', 'Mode OVR', 'Average Mode OVR']],
   ['Overall', 'This week', 'How much your Overall OVR moved in the last 7 days.', ['7 days', 'Change in 7 days']],
   ['Overall', 'Last played', 'The date of your last ranked game.', ['Days since played']],
@@ -2193,6 +2193,8 @@ FS.deepText = () => {
     'Tournaments': [
       ['How it\'s worked out', 'Two parts, from every official qualification and playoff game. Points (' + (100 - tWin) + '%): the points you add and stop, with robots and opponents taken out, then results against what was expected, as in ranked. Wins (' + tWin + '%): who wins, against those opponents with those alliance partners, so winning tournaments counts and not only scoring.'],
       ['Why wins count', 'Points alone rated drivers who score a lot and rarely win above title winners. Mixing in who wins predicts tournament games just as well and puts winners where they belong.'],
+      ['Short records', 'A few tournament games say little on their own, so your Tournament OVR also counts your Ranked OVR as if it were ' + O.TOURNAMENT_RANKED_PULL + ' tournament games (' + O.TOURNAMENT_NO_RANKED + ' if you have no Ranked OVR). The more you play in tournaments, the less that matters. Tested on 1,341 tournament matches, this picks 72% of winners, up from 68%.'],
+      ['Same scale as ranked', 'Every season\'s tournaments are rated together, and drivers who play both average the same in tournaments as in ranked. So a Tournament OVR and a Ranked OVR can be compared.'],
       ['Newer tournaments count more', 'Every tournament counts, but its weight halves every ' + tHalf + ' days. The clock starts at the latest tournament, not today, so a quiet week between events doesn\'t fade them.'],
       ['Share of Overall', tPct + '% when you have enough tournament games, less with few: ' + tPct + '% x games / (games + ' + tPull + '). The rest goes to Ranked OVR.'],
       ['Tournament board', 'A rank needs ' + (O.TOURNAMENT_MIN_GAMES ?? 8) + ' recent tournament games, counted with the same fading: a game ' + tHalf + ' days older than the latest tournament counts half. A driver whose only tournaments are old keeps their Tournament OVR but has no rank until they play another.']

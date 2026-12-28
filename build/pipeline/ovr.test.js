@@ -760,7 +760,7 @@ test('every tournament counts toward tournament OVR, recent ones more', async ()
   const rate = async (daysApart) => {
     const older = entry('older', now - (daysApart + 1) * 864e5, ['A', 'B', 'C', 'D', 'E', 'F']);
     const recent = entry('recent', now - 864e5, ['B', 'C', 'D', 'F', 'G', 'A']);
-    return events.collect([older, recent], async () => null, now, {}, () => 1500);
+    return events.collect([older, recent], async () => null, now, {}, () => 75);
   };
   const far = await rate(90), near = await rate(2);
   const a = far.ratings.get('a'), e = far.ratings.get('e');
@@ -770,16 +770,16 @@ test('every tournament counts toward tournament OVR, recent ones more', async ()
   assert.equal(a.ovrEventId, 'recent');
   assert.equal(a.ovrGames, 40);
   // ovrWeight counts each game by recency from the latest tournament: ~18 from the recent event, under 1 from the old one
-  assert.ok(a.ovrWeight > 17 && a.ovrWeight < 21, 'weighted games ' + a.ovrWeight);
+  assert.ok(a.ovrWeight > 17 && a.ovrWeight < 22, 'weighted games ' + a.ovrWeight);
   assert.ok(e.ovrWeight < 2, 'E drove only three months before the latest tournament: ' + e.ovrWeight);
-  assert.ok(a.ovr < 70, 'A leans on the latest event: ' + a.ovr);
-  assert.ok(near.ratings.get('a').ovr > a.ovr + 3, 'a close older event counts more: ' + near.ratings.get('a').ovr + ' vs ' + a.ovr);
+  assert.ok(a.ovrRaw < 70, 'A leans on the latest event: ' + a.ovrRaw);
+  assert.ok(near.ratings.get('a').ovrRaw > a.ovrRaw + 3, 'a close older event counts more: ' + near.ratings.get('a').ovrRaw + ' vs ' + a.ovrRaw);
   // E only drove in the older event, so that one is their latest
   assert.equal(e.ovrEventId, 'older');
   assert.ok(Number.isFinite(e.ovr));
   // Weights count back from the latest tournament, not today: rating the same events later changes nothing
   const later = await events.collect([entry('older', now - 91 * 864e5, ['A', 'B', 'C', 'D', 'E', 'F']), entry('recent', now - 864e5, ['B', 'C', 'D', 'F', 'G', 'A'])],
-    async () => null, now + 60 * 864e5, {}, () => 1500);
+    async () => null, now + 60 * 864e5, {}, () => 75);
   assert.equal(later.ratings.get('a').ovr, a.ovr);
 });
 
@@ -1100,12 +1100,12 @@ test('renamed and renamed back: one row, and old names map one way (Jester -> No
   const { players, dropped } = OVR.dropStaleRenames(rows);
   assert.deepEqual(players.map((p) => p.player), ['Jester', 'Board', 'Alone']);
   assert.deepEqual(dropped.sort(), ['NotJEster', 'OldBoard']);
-  // aliasMap: an earlier season's old name is kept unless a current row claims that name; the newest row wins a cycle
-  const al = OVR.aliasMap([{ player: 'Pongo2', was: ['Pongo'] }, { player: 'NotJEster', was: ['Jester'] }], rows);
-  assert.equal(al.get('notjester'), 'Jester');
-  assert.equal(al.has('jester'), false);
-  assert.equal(al.get('pongo'), 'Pongo2');
-  assert.equal(al.get('oldboard'), 'Board');
+  // nameBook: an earlier season's old name is kept unless a current row claims that name; the newest row wins a cycle
+  const book = OVR.nameBook({ rows: players }, [{ rows: [{ player: 'Pongo2', was: ['Pongo'] }, { player: 'NotJEster', was: ['Jester'] }], at: 1000 }]);
+  assert.equal(book.resolve('NotJEster'), 'Jester');
+  assert.equal(book.resolve('Jester'), 'Jester');
+  assert.equal(book.resolve('Pongo'), 'Pongo2');
+  assert.equal(book.resolve('OldBoard'), 'Board');
 });
 
 test('the season join maps a renamed-back driver one way and keeps the row under the current name', () => {
@@ -1181,4 +1181,76 @@ test('casual games never count: only matches marked ranked are kept once FRSim m
   const row = (id, at) => ({ id, at, m: '3v3', k: null, s: [900, 800], d: names.map((n, i) => [n, i < 3 ? 'r' : 'b']) });
   assert.deepEqual([...OVR.likelyRanked([row('old', nov20), row('new', dec26)])], ['old']);
   assert.equal(OVR.archiveGame({ id: 'y', at: dec26, m: 'casual', r: 'win', s: [900, 800], a: ['A', 'B', 'C'], b: ['D', 'E', 'F'] }), null);
+});
+
+test('a name one driver gives up and another takes is read by date (Dec 28: EinSteiner3)', () => {
+  const T = 1798443581105, T2 = T + 8687, T0 = 1797229038081, day = 864e5;
+  const rows = [
+    { player: 'Aiden', was: ['EinSteiner3'], oldNames: [['EinSteiner3', T]] },
+    { player: 'EinSteiner3', was: ['Unethical_Hoops', 'Burgers'], oldNames: [['Unethical_Hoops', T2], ['Burgers', T0]] }
+  ];
+  // Both rows stay: the second EinSteiner3 is someone else. A row saved before the rename is stale
+  assert.deepEqual(OVR.dropStaleRenames(rows).players.map((p) => p.player), ['Aiden', 'EinSteiner3']);
+  assert.deepEqual(OVR.dropStaleRenames([rows[0], { player: 'EinSteiner3', found: true, profileAt: T - day }]).dropped, ['EinSteiner3']);
+  const ended = [{ player: 'EinSteiner3' }, { player: 'Burgers' }];
+  const book = OVR.nameBook({ rows, at: T + day }, [{ rows: ended, at: T - 14 * day }]);
+  const at = (n, t) => book.resolve(n, t);
+  assert.deepEqual([at('EinSteiner3', T - day), at('EinSteiner3', T + 1), at('EinSteiner3'), at('Unethical_Hoops', T - day), at('Burgers', T0 - 1), at('unethical_hoops')],
+    ['Aiden', 'EinSteiner3', 'EinSteiner3', 'EinSteiner3', 'EinSteiner3', 'EinSteiner3']);
+  assert.deepEqual([book.nameAt('Aiden', T - 1), book.nameAt('Aiden', T + 1), book.nameAt('EinSteiner3', T0 - 1), book.nameAt('EinSteiner3', T - 1)], ['EinSteiner3', 'Aiden', 'Burgers', 'Unethical_Hoops']);
+  // A profile read later corrects a saved list without dates
+  const late = OVR.nameBook({ rows: [{ player: 'EinSteiner3' }, { player: 'Unethical_Hoops' }], at: T - day });
+  late.add('Aiden', rows[0].oldNames); late.add('EinSteiner3', rows[1].oldNames);
+  assert.deepEqual([late.resolve('EinSteiner3', T - day), late.resolve('EinSteiner3', T + day), late.resolve('Unethical_Hoops')], ['Aiden', 'EinSteiner3', 'EinSteiner3']);
+  // Games go to whoever had the name when they were played
+  const g = (id, when, a, b) => ({ id, at: when, m: '1v1', r: 'win', s: [900, 700], a: [a], b: [b] });
+  assert.deepEqual(OVR.gamesInHand([g('x', T - day, 'EinSteiner3', 'Unethical_Hoops'), g('y', T + day, 'EinSteiner3', 'Aiden')], [], book).map((x) => [x.A[0], x.B[0]]),
+    [['Aiden', 'EinSteiner3'], ['EinSteiner3', 'Aiden']]);
+  // The season join: each season's rows and saved days go to the right driver
+  const window = { FP_OVR: OVR, FP_SEASON_SEL: { id: 'all', ids: ['1', '2'] }, FP_CAREER_BASE: { 1: { EinSteiner3: 300, Burgers: 200 } },
+    FP_SEASONS: { seasons: [{ id: 1, ended: '2026-12-14' }, { id: 2 }] },
+    FP_S: { 1: { players: [{ player: 'EinSteiner3', m1_wins: 10, m1_games: 10, wv: OVR.VERSION }, { player: 'Burgers', m1_wins: 4, m1_games: 4, wv: OVR.VERSION }], meta: {} },
+      2: { players: rows.map((r, i) => ({ ...r, m1_wins: 1 + i, m1_games: 1 + i, wv: OVR.VERSION })), meta: { fullAt: new Date(T + day).toISOString() },
+        history: { '2026-12-20': { EinSteiner3: [97, 97, 97, 94, null, null, null, OVR.VERSION], Unethical_Hoops: [92, 93, 96, 85, null, null, null, OVR.VERSION] },
+          '2026-12-29': { EinSteiner3: [91, 93, 96, 85, null, null, null, OVR.VERSION], Aiden: [96, 97, 97, 94, null, null, null, OVR.VERSION] } } } } };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'seasons.js'), 'utf8'), { window, console });
+  const by = Object.fromEntries(window.FP_DATA.players.map((p) => [p.player, p]));
+  assert.deepEqual([Object.keys(by).sort().join(), by.Aiden.m1_wins, by.EinSteiner3.m1_wins], ['Aiden,EinSteiner3', 11, 6]);
+  assert.deepEqual([window.FP_CAREER.Aiden, window.FP_CAREER.EinSteiner3], [300, 200]);
+  assert.deepEqual([window.FP_DATA.history['2026-12-20'].Aiden[0], window.FP_DATA.history['2026-12-20'].EinSteiner3[0], window.FP_DATA.history['2026-12-29'].EinSteiner3[0]], [97, 92, 91]);
+  assert.deepEqual({ ...window.FP_ALIASES }, { Unethical_Hoops: 'EinSteiner3', Burgers: 'EinSteiner3' });
+  assert.deepEqual([...by.Aiden.was], ['EinSteiner3']);
+});
+
+test('model 54: tournaments of every season are rated together, on the ranked scale, and short records lean on Ranked OVR', () => {
+  assert.deepEqual([OVR.TOURNAMENT_RANKED_PULL, OVR.TOURNAMENT_NO_RANKED], [20, 70]);
+  const day = 864e5, t0 = Date.UTC(2026, 11, 20), N = Array.from({ length: 12 }, (_, i) => 'D' + i), games = [];
+  // Twelve drivers, D0 strongest, over three events; Star and Newbie play one event and beat the same field alike
+  const add = (ev, at, a, b, i, j) => games.push({ id: ev + a + b, eventId: ev, mode: '1v1', at: at + games.length * 6e4, A: [a], B: [b], y: i < j ? 1 : 0, score: [900 - 25 * i, 900 - 25 * j] });
+  for (const [ev, at] of [['s1', t0 - 30 * day], ['s2', t0 - 15 * day], ['s3', t0]]) for (let i = 0; i < 12; i++) for (let j = i + 1; j < 12; j++) add(ev, at, N[i], N[j], i, j);
+  for (const n of ['Star', 'Newbie']) for (let j = 1; j < 11; j++) add('s3', t0, n, N[j], 0, j);
+  const ranked = new Map([...N.map((n, i) => [n, 88 - 2 * i]), ['Star', 92]]), rankedOf = (n) => ranked.get(n) ?? null;
+  const { ratings } = events.rate(games, { asOf: t0 + day, rankedOf }), r = (n) => ratings.get(n.toLowerCase());
+  assert.ok(Math.abs(r('Star').ovrRaw - r('Newbie').ovrRaw) < 1.5, 'the same results rate alike before the pull');
+  assert.ok(r('Star').ovr > r('Newbie').ovr + 5, 'a proven driver keeps it, an unproven one leans to ' + OVR.TOURNAMENT_NO_RANKED + ': ' + r('Star').ovr + ' vs ' + r('Newbie').ovr);
+  // On the ranked scale: the drivers with a Ranked OVR average the same in both
+  const avg = (f) => N.reduce((s, n) => s + f(n), 0) / 12;
+  assert.ok(Math.abs(avg((n) => r(n).ovrRaw) - avg((n) => ranked.get(n))) < 2);
+  // The formula, and nothing after the asked time counts
+  const x = r('D0'); assert.ok(Math.abs(x.ovr - (x.ovrWeight * x.ovrRaw + 20 * 88) / (x.ovrWeight + 20)) < 0.2);
+  assert.equal(events.rate(games, { asOf: t0 - day, rankedOf }).ratings.has('star'), false);
+  // Saved games carry the names of when they were saved; saved rows take the new ratings, earlier-only drivers get a row
+  const saved = events.savedGames([{ savedAt: 5, games: [{ id: 'g', A: ['Old'], B: ['B'], playerPoints: [['Old', 300]] }] }], (n, at) => (n === 'Old' && at === 5 ? 'New' : n));
+  assert.deepEqual([saved[0].A[0], saved[0].playerPoints[0][0]], ['New', 'New']);
+  const rows = events.rerate([{ player: 'D0', titles: 2, ovr: 1 }, { player: 'Gone', ovr: 88 }, { player: 'X', ovrOnly: true }], events.rate(games, { asOf: t0 + day, rankedOf }));
+  assert.deepEqual([rows[0].titles, rows[0].ovr, rows[1].ovr, rows.some((q) => q.player === 'X'), rows.find((q) => q.player === 'Star').ovrOnly], [2, x.ovr, undefined, false, true]);
+});
+
+test('a new season\'s board drivers set the scale only once it is a week old', () => {
+  const start = Date.UTC(2026, 11, 28), day = 864e5, rows = () => [{ player: 'Old' }, { player: 'NewOnBoard' }, { player: 'Found', found: true }, { player: 'WasFound', carried: true }];
+  const earlier = [{ player: 'Old' }, { player: 'WasFound', found: true }], sets = (asOf) => OVR.markUnder(rows(), earlier, { seasonStart: start, asOf }).filter(OVR.setsScale).map((p) => p.player);
+  assert.deepEqual(sets(start + day), ['Old']);
+  assert.deepEqual(sets(start + 8 * day), ['Old', 'NewOnBoard']);
+  // With no earlier season on file there is nobody else to set it
+  assert.deepEqual(OVR.markUnder([{ player: 'A' }], [], { seasonStart: start, asOf: start + day }).filter(OVR.setsScale).length, 1);
 });

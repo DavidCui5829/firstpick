@@ -7,6 +7,8 @@ const [root, ids] = [process.argv[2], (process.argv[3] || '').split(',').filter(
 const sets = ['players', 'robots', 'teammates', 'rivals', 'tournament', 'events', 'playerEvents', 'excluded', 'eventQuals', 'eventPlayoffs', 'meta', 'history'];
 const ctx = { console, Date, Math, JSON }; ctx.window = ctx; ctx.self = ctx; vm.createContext(ctx);
 ctx.FP_SEASON_SEL = { id: 'all', ids, prev: null };
+// When each season ended: names are read as of then
+try { ctx.FP_SEASONS = { seasons: JSON.parse(fs.readFileSync(path.join(__dirname, 'season.json'), 'utf8').replace(/^\uFEFF/, '')).seasons }; } catch (e) { /* names are read as of now */ }
 const run = (f) => { if (fs.existsSync(f)) vm.runInContext(fs.readFileSync(f, 'utf8'), ctx, { filename: f }); };
 for (const id of ids) for (const s of sets) run(path.join(root, 'seasons', id, s + '.js'));
 for (const f of ['js/aliases.js', 'pipeline/ovr.js', 'js/seasons.js']) run(path.join(root, f));

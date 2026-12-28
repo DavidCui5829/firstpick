@@ -83,10 +83,10 @@ window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [
     const earlierNames = new Set();
     // Every name a profile read this run answered for (the name asked, the current name and its old names): last run's
     // row under any of them is stale (Jester -> NotJEster -> Jester kept both rows)
-    const claimed = new Set();
+    const claimed = new Map();   // name -> until when that driver had it (Infinity: has it now)
     let inHand = [];
     if (MODE === 'full' && src.loadProfile && window.FP_OVR.discoveredDrivers) {
-      inHand = window.FP_OVR.gamesInHand(archive, src.feed || [], window.FP_ALIASES || {});
+      inHand = window.FP_OVR.gamesInHand(archive, src.feed || [], window.FP_NAMES || {});
       const skip = [...names, ...(window.FP_EARLIER || []).map((r) => r.player)].map((n) => ({ player: n }));
       for (const r of window.FP_OVR.discoveredDrivers(skip, inHand, 0, [])) foundCount.set(r.player, r.gamesInHand);
       const onBoard = new Set(names.map((n) => n.toLowerCase())), count = new Map();
@@ -129,7 +129,9 @@ window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [
           const pr = await src.loadProfile(asked).catch(() => null);
           step('profile of a player under the boards ' + (++read) + ' of ' + want.length + ': ' + asked);
           if (!pr || !pr.name || !pr.rebuiltRanked) continue;
-          for (const w of [asked, pr.name, ...[].concat(pr.was || []).map((x) => (typeof x === 'string' ? x : x && x.name))]) if (w) claimed.add(String(w).toLowerCase());
+          const olds = [].concat(pr.was || []).map((x) => (typeof x === 'string' ? [x, Infinity] : x && x.name ? [x.name, x.until ?? Infinity] : null)).filter(Boolean);
+          for (const [w, until] of [...olds, [pr.name, Infinity], ...(olds.some(([w]) => w.toLowerCase() === asked.toLowerCase()) ? [] : [[asked, Infinity]])]) {
+            const k = String(w).toLowerCase(); claimed.set(k, Math.max(claimed.get(k) ?? 0, until)); }
           // Renamed (asked under an old name): the games in hand under the old name belong to the current one
           const n = pr.name, lc = n.toLowerCase(), extra = n === asked ? 0 : foundCount.get(asked) || 0;
           if (have.has(lc)) { const f = found.find((x) => x.toLowerCase() === lc); if (f && extra) foundCount.set(f, (foundCount.get(f) || 0) + extra); continue; }
@@ -375,7 +377,7 @@ window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [
       const prevRobots = new Map();
       for (const r of window.FP_PREV_ROBOTS || []) { const lc = r.player.toLowerCase(); if (!prevRobots.has(lc)) prevRobots.set(lc, []); prevRobots.get(lc).push(r); }
       for (const r of window.FP_PREV_FOUND || []) {
-        const lc = r.player.toLowerCase(); if (inOut.has(lc) || !stillFound.has(lc) || claimed.has(lc)) continue;
+        const lc = r.player.toLowerCase(); if (inOut.has(lc) || !stillFound.has(lc) || (claimed.get(lc) ?? -1) >= (r.profileAt || 0)) continue;
         inOut.add(lc);
         out.players.push({ ...r, ...(r.carried ? {} : { found: true }), gamesInHand: foundCount.get(stillFound.get(lc)) || r.gamesInHand || 0 });
         out.robots = [...(out.robots || []), ...(prevRobots.get(lc) || [])];
@@ -392,11 +394,13 @@ window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [
       }, replayCache);
       step('scoring drivers');
       // Drivers from earlier seasons who are not on a top board now are scored from their archived games too
+      // (named again first: a profile read this run can say who an old name belonged to)
+      if (window.FP_NAMES) for (const r of window.FP_EARLIER || []) if (r.savedName) r.player = window.FP_NAMES.resolve(r.savedName, r.savedAt);
       out.players.push(...window.FP_OVR.carriedDrivers(out.players, window.FP_EARLIER || []));
       // Model 39: everyone else with 100+ ranked games in hand (archive and feed) too
       out.players.push(...window.FP_OVR.discoveredDrivers(out.players, out.games, window.FP_SEASON_START ? Date.parse(window.FP_SEASON_START + 'T00:00:00Z') : 0, out.excluded || []));
       // Earlier seasons' drivers who were only ever found under the boards don't set the scale (model 50)
-      if (window.FP_OVR.markUnder) window.FP_OVR.markUnder(out.players, window.FP_EARLIER || []);
+      if (window.FP_OVR.markUnder) window.FP_OVR.markUnder(out.players, window.FP_EARLIER || [], { seasonStart: window.FP_SEASON_START ? Date.parse(window.FP_SEASON_START + 'T00:00:00Z') : null, asOf });
       window.FP_OVR.applyRanked(out.players, out.games, asOf);
       window.FP_OVR.handRecords(out.players, out.games);
       out.upsets = window.FP_OVR.weeklyUpsets(out.players, out.games, asOf);
@@ -422,13 +426,19 @@ window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [
       })());
       return indexes.get(key);
     };
+    // Ranked OVRs set the tournament scale and pull short tournament records (model 54): this run's, or the last full
+    // collection's in a light one
+    const rankedRows = new Map((out.players || window.FP_PREV_PLAYERS || []).filter((p) => p.rankedOverall != null && window.FP_OVR.scoredGames(p) >= window.FP_OVR.OVERALL_MIN_GAMES)
+      .map((p) => [p.player.toLowerCase(), p.rankedOverall]));
+    const earlierGames = window.FP_EVENT_OVR.savedGames(window.FP_EVENT_GAMES || [], window.FP_NAMES && window.FP_NAMES.resolve);
     const data = await window.FP_EVENT_OVR.collect(entries, async (id, sid) => {
       const response = await fetch(API + '/events/' + encodeURIComponent(id) + '/match/' + encodeURIComponent(sid), {
         signal: AbortSignal.timeout(10000)
       });
       return response.ok ? (await response.json()).match : null;
-    }, asOf, { cache: eventReplayCache, load: (game) => window.FP_REPLAY_STATS.tournamentGame(game, loadIndex, loadReplay) },
-    (name, mode) => strength(name, Number(mode[0])));
+    }, asOf, { cache: eventReplayCache, load: (game) => window.FP_REPLAY_STATS.tournamentGame(game, loadIndex, loadReplay), earlierGames },
+    (name) => rankedRows.get(name.toLowerCase()) ?? null);
+    out.eventGames = { savedAt: asOf, games: data.games };
     out.eventScoreSamples = data.scoreSamples;
     Object.assign(out, window.FP_EVENT_OVR.enrich(out, data));
     FP.out = JSON.stringify(out);

@@ -20,7 +20,7 @@ const O = require('./ovr.js');
 const root = path.resolve(__dirname, '..');
 const readJson = (f, fallback) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return fallback; } };
 
-// The site's drivers (current names) and every old name they had. Newer evidence wins (O.aliasMap), so a driver who
+// The site's drivers (current names) and every old name they had. A name is read as of the game's time (nameBook in ovr.js), so a driver who
 // renamed and renamed back (Jester -> NotJEster -> Jester) doesn't map both ways
 const names = new Map();
 const currentSeason = String((readJson(path.join(root, 'season.json'), {}) || {}).current || '');
@@ -28,8 +28,7 @@ const currentRows = O.dropStaleRenames(readJson(path.join(root, 'data', 'players
 const earlierRows = fs.readdirSync(path.join(root, 'seasons')).filter((s) => s !== currentSeason)
   .flatMap((s) => readJson(path.join(root, 'seasons', s, 'players.json'), []).filter((p) => p && p.player));
 for (const p of [...earlierRows, ...currentRows]) names.set(p.player.toLowerCase(), p.player);
-const alias = {};
-for (const [o, n] of O.aliasMap(earlierRows, currentRows)) alias[o] = n;
+const { book } = require('./earlier').earlierSeasons(root);   // who each name belonged to, and when
 
 // Every match in the feed, once
 const all = new Map();
@@ -42,7 +41,7 @@ for (const dir of ['feed-earlier', 'feed']) {
 }
 const feed = [...all.values()];
 // Ranked games under current names, oldest first (gamesInHand: marked ranked, or likelyRanked before Dec 1)
-const games = O.gamesInHand([], feed, alias).filter((g) => g.fromFeed).sort((a, b) => a.at - b.at || String(a.id).localeCompare(String(b.id)));
+const games = O.gamesInHand([], feed, book).filter((g) => g.fromFeed).sort((a, b) => a.at - b.at || String(a.id).localeCompare(String(b.id)));
 
 const byMode = {};
 let from = Infinity, to = -Infinity;
