@@ -1,8 +1,9 @@
 {
-  "current": 3,
+  "current": 4,
   "seasons": [
     { "id": 1, "name": "Season 1", "status": "ended", "ended": "2026-11-28", "ranks": "s1" },
     { "id": 2, "name": "Season 2", "status": "ended", "start": "2026-11-28", "ended": "2026-12-14", "ranks": "s2" },
-    { "id": 3, "name": "Season 3", "status": "live", "start": "2026-12-14", "ranks": "s2" }
+    { "id": 3, "name": "Season 3", "status": "ended", "start": "2026-12-14", "ended": "2026-12-28", "ranks": "s2" },
+    { "id": 4, "name": "Season 4", "status": "live", "start": "2026-12-28", "ranks": "s2" }
   ]
 }
