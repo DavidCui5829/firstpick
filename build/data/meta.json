@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-28T09:22:20.456Z",
-    "fullAt":  "2026-12-28T09:22:20.456Z",
+    "lightAt":  "2026-12-28T09:52:25.793Z",
+    "fullAt":  "2026-12-28T09:52:25.793Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -35,17 +35,17 @@
                                  ]
                    },
                    {
-                       "at":  1798183967167,
+                       "at":  1798183967175,
                        "mode":  "3v3",
                        "winners":  [
+                                       "eleventhtwo4268",
                                        "Panmancan8793",
-                                       "Razorflux",
-                                       "eleventhtwo4268"
+                                       "Razorflux"
                                    ],
                        "losers":  [
-                                      "eatrocks31",
                                       "sachnnn_5199",
-                                      "eback09005"
+                                      "eback09005",
+                                      "eatrocks31"
                                   ],
                        "winOvr":  71.8,
                        "loseOvr":  89.8,
@@ -90,12 +90,12 @@
                                  ]
                    },
                    {
-                       "at":  1798255438187,
+                       "at":  1798255438208,
                        "mode":  "3v3",
                        "winners":  [
+                                       "barkov",
                                        "pineappletwo1",
-                                       "RZ1",
-                                       "barkov"
+                                       "RZ1"
                                    ],
                        "losers":  [
                                       "Kaiju_Jones",
@@ -130,7 +130,7 @@
                                  ]
                    },
                    {
-                       "at":  1798051103540,
+                       "at":  1798051103544,
                        "mode":  "1v1",
                        "winners":  [
                                        "Korvus"
