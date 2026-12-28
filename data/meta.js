@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-28T03:39:12.260Z",
-    "fullAt":  "2026-12-28T03:39:12.260Z",
+    "lightAt":  "2026-12-28T04:09:15.303Z",
+    "fullAt":  "2026-12-28T04:09:15.303Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -22,8 +22,8 @@
                        "losers":  [
                                       "Abova"
                                   ],
-                       "winOvr":  53.5,
-                       "loseOvr":  81,
+                       "winOvr":  53.8,
+                       "loseOvr":  81.1,
                        "chance":  0.005,
                        "score":  [
                                      772,
@@ -31,21 +31,21 @@
                                  ]
                    },
                    {
-                       "at":  1798183967175,
+                       "at":  1798183967158,
                        "mode":  "3v3",
                        "winners":  [
-                                       "eleventhtwo4268",
                                        "Panmancan8793",
-                                       "Razorflux"
+                                       "Razorflux",
+                                       "eleventhtwo4268"
                                    ],
                        "losers":  [
                                       "sachnnn_5199",
                                       "eback09005",
                                       "eatrocks31"
                                   ],
-                       "winOvr":  71.4,
-                       "loseOvr":  88.9,
-                       "chance":  0.007,
+                       "winOvr":  72.1,
+                       "loseOvr":  89.1,
+                       "chance":  0.008,
                        "score":  [
                                      1562,
                                      1557
@@ -62,9 +62,9 @@
                                       "boos",
                                       "EZB"
                                   ],
-                       "winOvr":  64.6,
-                       "loseOvr":  80.3,
-                       "chance":  0.011,
+                       "winOvr":  65,
+                       "loseOvr":  80.6,
+                       "chance":  0.012,
                        "score":  [
                                      1220,
                                      1098
@@ -79,37 +79,37 @@
                        "losers":  [
                                       "midnight229"
                                   ],
-                       "winOvr":  61.8,
-                       "loseOvr":  81.6,
-                       "chance":  0.023,
+                       "winOvr":  61.9,
+                       "loseOvr":  81.8,
+                       "chance":  0.022,
                        "score":  [
                                      798,
                                      768
                                  ]
                    },
                    {
-                       "at":  1798255438208,
+                       "at":  1798255438203,
                        "mode":  "3v3",
                        "winners":  [
-                                       "barkov",
                                        "pineappletwo1",
-                                       "RZ1"
+                                       "RZ1",
+                                       "barkov"
                                    ],
                        "losers":  [
                                       "Kaiju_Jones",
                                       "eback09005",
                                       "mowochi"
                                   ],
-                       "winOvr":  76.3,
-                       "loseOvr":  89.3,
-                       "chance":  0.024,
+                       "winOvr":  76.8,
+                       "loseOvr":  89.4,
+                       "chance":  0.026,
                        "score":  [
                                      1719,
                                      1580
                                  ]
                    },
                    {
-                       "at":  1798051103544,
+                       "at":  1798051103540,
                        "mode":  "1v1",
                        "winners":  [
                                        "Korvus"
@@ -117,9 +117,9 @@
                        "losers":  [
                                       "Tin"
                                   ],
-                       "winOvr":  67.8,
-                       "loseOvr":  85.7,
-                       "chance":  0.032,
+                       "winOvr":  68,
+                       "loseOvr":  85.8,
+                       "chance":  0.033,
                        "score":  [
                                      720,
                                      699
@@ -136,9 +136,9 @@
                                       "7048",
                                       "landshark7250"
                                   ],
-                       "winOvr":  73.9,
-                       "loseOvr":  85.7,
-                       "chance":  0.034,
+                       "winOvr":  74.4,
+                       "loseOvr":  85.9,
+                       "chance":  0.036,
                        "score":  [
                                      1334,
                                      1239
@@ -157,9 +157,9 @@
                                       "Firebolt13",
                                       "mowochi"
                                   ],
-                       "winOvr":  76.5,
-                       "loseOvr":  87.8,
-                       "chance":  0.038,
+                       "winOvr":  76.9,
+                       "loseOvr":  88.1,
+                       "chance":  0.039,
                        "score":  [
                                      1690,
                                      1431
@@ -176,29 +176,31 @@
                                       "mowochi",
                                       "TurtleMan"
                                   ],
-                       "winOvr":  70.8,
-                       "loseOvr":  81.7,
-                       "chance":  0.042,
+                       "winOvr":  71.1,
+                       "loseOvr":  82,
+                       "chance":  0.043,
                        "score":  [
                                      1192,
                                      1172
                                  ]
                    },
                    {
-                       "at":  1797883684430,
-                       "mode":  "1v1",
+                       "at":  1798222455283,
+                       "mode":  "2v2",
                        "winners":  [
-                                       "NSQK"
+                                       "Gabri3lAlv3s7565",
+                                       "Bil_910"
                                    ],
                        "losers":  [
-                                      "Acer"
+                                      "Asterism",
+                                      "jsn"
                                   ],
-                       "winOvr":  65.7,
-                       "loseOvr":  81.4,
-                       "chance":  0.048,
+                       "winOvr":  69.5,
+                       "loseOvr":  80.3,
+                       "chance":  0.044,
                        "score":  [
-                                     634,
-                                     431
+                                     1448,
+                                     1427
                                  ]
                    }
                ],
@@ -207,8 +209,8 @@
                  "name":  "Candy Cane Clash",
                  "size":  3,
                  "startsAt":  1798416000000,
-                 "at":  1798429152228,
-                 "phase":  "divisions",
+                 "at":  1798430955282,
+                 "phase":  "playoffs",
                  "divisions":  [
                                    {
                                        "id":  "nUcqlDs",
