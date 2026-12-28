@@ -3,52 +3,58 @@
 (function () {
   const sel = window.FP_SEASON_SEL || { id: '1', ids: ['1'] };
   const S = window.FP_S || {};
-  // Renamed drivers: FRSim keeps a driver's old name(s) in their profile ("was"). Every old name is replaced with the
-  // current one in every season and list, so a renamed driver shows up once (e.g. AidoPotatoe -> Burgers).
-  // Newer evidence wins: older seasons first, and the newest season's rows oldest profile first, each dropping its own name
-  // as an alias. A driver who renamed and renamed back (Jester -> NotJEster -> Jester) then maps one way only.
-  const AL = Object.assign({}, window.FP_ALIAS_BASE || {});
+  // Renamed drivers: FRSim keeps a driver's old names in their profile, with the time each was given up. Every old name is
+  // replaced with the current one in every season and list, so a renamed driver shows up once (e.g. AidoPotatoe -> Burgers).
+  // A name can pass to someone else (Dec 28: EinSteiner3 became Aiden, and Unethical_Hoops became EinSteiner3), so each
+  // season's names are read as of its end (nameBook in pipeline/ovr.js). FP_ALIASES: old name -> current, for search; a name
+  // someone has now is never in it.
+  const NB = window.FP_OVR;
   const ids = Object.keys(S).sort((a, b) => Number(a) - Number(b)), newest = ids[ids.length - 1];
-  const fresh = (p) => (p.profileAt != null ? p.profileAt : (p.carried || p.found || p.discovered) ? 0 : Infinity);
-  for (const id of ids) {
-    const rows = ((S[id] && S[id].players) || []).filter((p) => p && p.player);
-    for (const p of id === newest ? rows.slice().sort((a, b) => fresh(a) - fresh(b)) : rows) {
-      if (id === newest) delete AL[p.player];
-      for (const w of [].concat(p.was || [])) if (typeof w === 'string' && w && w !== p.player) AL[w] = p.player;
-    }
-  }
-  for (const k of Object.keys(AL)) { let v = AL[k]; const seen = new Set([k]); while (AL[v] !== undefined && !seen.has(v)) { seen.add(v); v = AL[v]; } AL[k] = v; }
-  for (const k of Object.keys(AL)) if (AL[k] === k) delete AL[k];
+  const info = ((window.FP_SEASONS && window.FP_SEASONS.seasons) || []);
+  const endOf = (id) => { const s = info.find((x) => String(x.id) === String(id)); return id !== newest && s && s.ended ? Date.parse(s.ended + 'T00:00:00Z') : Infinity; };
+  const rowsOf = (id) => ((S[id] && S[id].players) || []).filter((p) => p && p.player);
+  const readAt = Date.parse(S[newest] && S[newest].meta && S[newest].meta.fullAt) || undefined;
+  const BOOK = NB.nameBook({ rows: ids.length ? NB.dropStaleRenames(rowsOf(newest)).players : [], at: readAt },
+    [{ rows: Object.entries(window.FP_ALIAS_BASE || {}).map(([o, n]) => ({ player: n, was: [o] })), at: Infinity },
+      ...ids.slice(0, -1).map((id) => ({ rows: rowsOf(id), at: endOf(id) }))]);
+  const everyName = BOOK.names();
+  const renamesAt = (at) => { const m = {}; for (const n of everyName) { const r = BOOK.resolve(n, at); if (r !== n) m[n] = r; } return m; };
+  const AL = {};
+  for (const n of everyName) if (!BOOK.isCurrent(n)) { const r = BOOK.resolve(n); if (r !== n) AL[n] = r; }
   window.FP_ALIASES = AL;
-  if (Object.keys(AL).length) {
-    // A plain name is one lookup; only lists ("a, b") and labels ("x: y") are split into names
-    const fix = (s) => (AL[s] ? AL[s] : s.indexOf(',') < 0 && s.indexOf(':') < 0 ? s : s.replace(/[^,:]+/g, (tok) => { const t = tok.trim(); return AL[t] ? tok.replace(t, AL[t]) : tok; }));
+  {
     const renamedRow = new WeakSet();
-    for (const id of Object.keys(S)) for (const set of Object.keys(S[id] || {})) {
-      const rows = S[id][set]; if (!Array.isArray(rows)) continue;
-      // (for...in and writing only what changes: rows have hundreds of fields and most are numbers)
-      for (const r of rows) if (r && typeof r === 'object') for (const f in r) { const v = r[f]; if (typeof v === 'string' && f !== 'event' && f !== 'eventId') { const n = fix(v); if (n !== v) { r[f] = n; if (f === 'player') renamedRow.add(r); } } }
-      if (set === 'players') {
-        // Both names in one season: keep the row saved under the current name (the newer one), else the one with more
-        // games, and remember the old name
-        const by = new Map();
-        for (const r of rows) {
-          const g = (r.m1_games || 0) + (r.m2_games || 0) + (r.m3_games || 0), cur = renamedRow.has(r) ? 0 : 1, o = by.get(r.player);
-          if (!o || cur > o[2] || (cur === o[2] && g > o[1])) by.set(r.player, [r, g, cur]);
+    for (const id of ids) {
+      const M = renamesAt(endOf(id)); if (!Object.keys(M).length) continue;
+      // A plain name is one lookup; only lists ("a, b") and labels ("x: y") are split into names
+      const fix = (s) => (M[s] ? M[s] : s.indexOf(',') < 0 && s.indexOf(':') < 0 ? s : s.replace(/[^,:]+/g, (tok) => { const t = tok.trim(); return M[t] ? tok.replace(t, M[t]) : tok; }));
+      for (const set of Object.keys(S[id] || {})) {
+        const rows = S[id][set]; if (!Array.isArray(rows)) continue;
+        // (for...in and writing only what changes: rows have hundreds of fields and most are numbers)
+        for (const r of rows) if (r && typeof r === 'object') for (const f in r) { const v = r[f]; if (typeof v === 'string' && f !== 'event' && f !== 'eventId') { const n = fix(v); if (n !== v) { r[f] = n; if (f === 'player') renamedRow.add(r); } } }
+        if (set === 'players') {
+          // Both names in one season: keep the row saved under the current name (the newer one), else the one with more
+          // games, and remember the old name
+          const by = new Map();
+          for (const r of rows) {
+            const g = (r.m1_games || 0) + (r.m2_games || 0) + (r.m3_games || 0), cur = renamedRow.has(r) ? 0 : 1, o = by.get(r.player);
+            if (!o || cur > o[2] || (cur === o[2] && g > o[1])) by.set(r.player, [r, g, cur]);
+          }
+          S[id][set] = [...by.values()].map(([r]) => r);
         }
-        S[id][set] = [...by.values()].map(([r]) => r);
       }
     }
-    // Every row of a renamed driver lists their old names
-    const olds = {}; for (const [o, n] of Object.entries(AL)) (olds[n] = olds[n] || []).push(o);
-    for (const id of Object.keys(S)) for (const p of (S[id] && S[id].players) || []) if (olds[p.player]) p.was = olds[p.player];
+    // Every row of a renamed driver lists their old names (names on file but not dated are found through AL)
+    const olds = {}; const list = (n, o) => { if (o !== n && !(olds[n] = olds[n] || []).includes(o)) olds[n].push(o); };
+    for (const [o, n] of Object.entries(AL)) list(n, o);
+    for (const id of ids) for (const p of rowsOf(id)) { for (const o of BOOK.oldNames(p.player)) list(p.player, o); if (olds[p.player]) p.was = olds[p.player]; delete p.oldNames; }
   }
   // Ranked games in every season (1v1 + 2v2 + 3v3) under each driver's current name. Only drivers with 100+ in total are
   // ranked. Both names in one season: the row with more games, as above.
   const CAREER = {};
-  for (const games of Object.values(window.FP_CAREER_BASE || {})) {
+  for (const [id, games] of Object.entries(window.FP_CAREER_BASE || {})) {
     const season = {};
-    for (const [name, n] of Object.entries(games || {})) { const cur = AL[name] || name; season[cur] = Math.max(season[cur] || 0, n || 0); }
+    for (const [name, n] of Object.entries(games || {})) { const cur = BOOK.resolve(name, endOf(id)); season[cur] = Math.max(season[cur] || 0, n || 0); }
     for (const [name, n] of Object.entries(season)) CAREER[name] = (CAREER[name] || 0) + n;
   }
   window.FP_CAREER = CAREER;
@@ -289,12 +295,18 @@
   });
   // Tournaments: counts add up; schedule strength is averaged by games
   const tby = {};
-  parts.forEach((p) => (p.tournament || []).forEach((r) => { (tby[r.player] = tby[r.player] || []).push(r); }));
+  // (an OVR-only row has no results: its OVR is read from the current season below)
+  parts.forEach((p) => (p.tournament || []).forEach((r) => { if (!r.ovrOnly) (tby[r.player] = tby[r.player] || []).push(r); }));
   const TW = { qualSos: ['qualWins', 'qualLosses'], playoffSos: ['playoffWins', 'playoffLosses'], avgOppStrength: ['qualWins', 'qualLosses', 'playoffWins', 'playoffLosses'] };
   // The newest tournament in any season: older seasons' tournament OVRs are aged from there
   const newestTournament = Math.max(-Infinity, ...parts.flatMap((p) => (p.tournament || []).map((r) => r.ovrAt)).filter(Number.isFinite));
+  // Since model 54 the current season's rows rate every season's tournaments together, so nothing is blended: a driver has
+  // that OVR or none
+  const wholeT = (last.tournament || []).some((r) => r.allSeasons), RATED = ['ovr', 'ovrRaw', 'ovrPoints', 'ovrWins', 'ovrGames', 'ovrScoringGames', 'ovrWeight', 'ovrAt', 'ovrEventId'];
+  const lastT = new Map((last.tournament || []).map((r) => [r.player, r]));
+  const whole = (o) => { const r = lastT.get(o.player); for (const f of RATED) o[f] = r ? r[f] ?? null : null; delete o.allSeasons; return o; };
   D.tournament = Object.values(tby).map((rows) => {
-    if (rows.length === 1) return Object.assign({}, rows[0], OVR.tournamentBlend(rows, newestTournament) || {});
+    if (rows.length === 1) return wholeT ? whole(Object.assign({}, rows[0])) : Object.assign({}, rows[0], OVR.tournamentBlend(rows, newestTournament) || {});
     const o = Object.assign({}, rows[rows.length - 1]);
     for (const f of Object.keys(o)) {
       if (f === 'pointsPerEvent' || f === 'ovr' || TW[f]) continue;
@@ -316,7 +328,7 @@
     o.qualOnly = rows.every((r) => r.qualOnly);
     for (const [f, ws] of Object.entries(TW)) { let a = 0, w = 0; rows.forEach((r) => { const n = ws.reduce((s, k) => s + (r[k] || 0), 0); if (r[f] != null && n) { a += r[f] * n; w += n; } }); o[f] = w ? Math.round(a / w) : null; }
     o.pointsPerEvent = o.events ? Math.round(o.points / o.events) : 0;
-    return o;
+    return wholeT ? whole(o) : o;
   });
   D.history = Object.assign({}, ...parts.map((p) => p.history || {}));
   if (modern) {
@@ -335,7 +347,7 @@
       const date = Math.min(Date.parse(day + 'T23:59:59Z'), asOf);
       for (const [name, row] of Object.entries(snap)) {
         if (row[7] !== OVR.VERSION || row[0] == null) continue;
-        const driver = AL[name] || name;
+        const driver = BOOK.resolve(name, date);   // the name's holder that day
         const earlier = row[7] >= ALL_GAMES ? [] : (by[driver] || []).filter((p) => sid.get(p) !== current);
         // Model 11 snapshots already cover every season. Older ones: same window as above: that day's games first, then earlier seasons for what is left
         const modeScores = Object.fromEntries(OVR.MODES.map(([mode, k], i) => {
@@ -347,7 +359,7 @@
         }));
         // Earlier seasons' tournament OVRs and that day's, joined the same way as the current board
         const earlierTournaments = (archivedTournaments.get(driver.toLowerCase()) || []).filter((r) => Number.isFinite(r.ovr));
-        const joined = OVR.tournamentBlend([...earlierTournaments, ...(Number.isFinite(row[8]) ? [{ ovr: row[8], ovrWeight: row[12], ovrAt: row[13] }] : [])], newest);
+        const joined = row[7] >= OVR.TOURNAMENT_ALL ? (Number.isFinite(row[8]) ? { ovr: row[8], ovrWeight: row[12] } : null) : OVR.tournamentBlend([...earlierTournaments, ...(Number.isFinite(row[8]) ? [{ ovr: row[8], ovrWeight: row[12], ovrAt: row[13] }] : [])], newest);
         // Model 11+ rows already hold the pipeline's Ranked OVR (row[0]), which counts each mode's scored games
         // (MODE_PULL); history rows don't carry those, so recomputing from the mode skills would drift from the board
         scores[driver] = [row[7] >= ALL_GAMES ? OVR.round(row[0]) : OVR.rankedOverall(modeScores), ...row.slice(1, 8), OVR.round(joined?.ovr ?? null), joined?.ovrWeight ?? null];

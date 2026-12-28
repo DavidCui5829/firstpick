@@ -16,12 +16,13 @@ window.FP_SCORE_RANKED = function (names, PRall, PEall, boards, now = Date.now()
   }
   const inSeason = (n, at) => !SEA[n] || !SEA[n].start || !at || at >= SEA[n].start;
   // Renamed drivers: games keep the name used at the time, so old names become the current one before scoring (e.g.
-  // Pongo -> Homeless_Gamer). Saved "was" lists come in as window.FP_ALIASES (old name -> current); profiles add new ones.
-  const ALIAS = new Map(Object.entries(window.FP_ALIASES || {}).map(([a, b]) => [a.toLowerCase(), b]));
-  for (const n of N0) for (const w of [].concat(PRall[n].was || [])) { const old = typeof w === 'string' ? w : w && w.name; if (old && old !== n) ALIAS.set(old.toLowerCase(), n); }
-  for (const n of N0) ALIAS.delete(n.toLowerCase());
-  const cur = (name) => { let x = name; for (let i = 0; i < 10 && x && ALIAS.has(String(x).toLowerCase()); i++) x = ALIAS.get(String(x).toLowerCase()); return x; };
-  const renamed = (list) => (list || []).map((x) => ({ ...x, name: cur(x.name) }));
+  // Pongo -> Homeless_Gamer). Saved renames come in as window.FP_NAMES; profiles add new ones, with dates.
+  // A name can pass to someone else (EinSteiner3, Dec 28), so it is read as of the game's time (nameBook in ovr.js).
+  const BOOK = window.FP_NAMES || window.FP_OVR.nameBook();
+  const oldNames = (n) => [].concat(PRall[n].was || []).map((w) => (typeof w === 'string' ? [w, null] : w && w.name ? [w.name, Number.isFinite(w.until) ? w.until : null] : null)).filter(Boolean);
+  for (const n of N0) BOOK.add(n, oldNames(n));
+  const cur = (name, at) => BOOK.resolve(name, at);
+  const renamed = (list, at) => (list || []).map((x) => ({ ...x, name: cur(x.name, at) }));
   const boardPlace = {}; for (const [m] of MODES) (boards[m] || []).forEach((r) => { (boardPlace[r.player] = boardPlace[r.player] || {})[m] = r.place; });
 
   // Robot names
@@ -36,7 +37,7 @@ window.FP_SCORE_RANKED = function (names, PRall, PEall, boards, now = Date.now()
   const seenM = new Set(); const addM = (m, n, g, v) => { const k = m + g + n; if (seenM.has(k)) return; seenM.add(k); (mar[m][n] = mar[m][n] || []).push(v); };
   for (const n of N0) for (const r0 of (PR[n].rebuiltRanked && PR[n].rebuiltRanked.recent) || []) {
     if (r0.casual || r0.forfeit || !r0.game || !G[r0.mode] || !['win', 'loss', 'draw'].includes(r0.outcome)) continue;
-    const r = { ...r0, mates: renamed(r0.mates), opponents: renamed(r0.opponents) };
+    const r = { ...r0, mates: renamed(r0.mates, r0.at), opponents: renamed(r0.opponents, r0.at) };
     const [a, b] = r.score || [0, 0]; const w = r.outcome === 'win', d = r.outcome === 'draw'; const v = (a - b) / Math.max(1, a + b);
     addApp(n, r.mode, r.game, r.team, w, a - b, d); (r.mates || []).forEach((x) => addApp(x.name, r.mode, r.game, x.team, w, a - b, d)); (r.opponents || []).forEach((x) => addApp(x.name, r.mode, r.game, x.team, r.outcome === 'loss', b - a, d));
     addM(r.mode, n, r.game, v); (r.mates || []).forEach((x) => addM(r.mode, x.name, r.game, v)); (r.opponents || []).forEach((x) => addM(r.mode, x.name, r.game, -v));
@@ -50,7 +51,7 @@ window.FP_SCORE_RANKED = function (names, PRall, PEall, boards, now = Date.now()
   // Every other game in the permanent game archive (build/archive/ranked), from any season: profiles only show each
   // driver's last 30, so without it scoring would see about a day of games.
   for (const r0 of archive || []) {
-    const r = Array.isArray(r0?.a) && Array.isArray(r0?.b) ? { ...r0, a: r0.a.map(cur), b: r0.b.map(cur) } : r0;
+    const r = Array.isArray(r0?.a) && Array.isArray(r0?.b) ? { ...r0, a: r0.a.map((n) => cur(n, r0.at)), b: r0.b.map((n) => cur(n, r0.at)) } : r0;
     const game = window.FP_OVR.archiveGame(r);
     if (!game || !G[game.mode]) continue;
     const have = G[game.mode].get(game.id);
@@ -65,7 +66,7 @@ window.FP_SCORE_RANKED = function (names, PRall, PEall, boards, now = Date.now()
   const likely = window.FP_OVR.likelyRanked(feed);
   for (const f0 of feed || []) {
     if (!G[f0.m]) continue;
-    const f = Array.isArray(f0.d) ? { ...f0, d: f0.d.map((x) => [cur(x[0]), ...x.slice(1)]) } : f0;
+    const f = Array.isArray(f0.d) ? { ...f0, d: f0.d.map((x) => [cur(x[0], f0.at), ...x.slice(1)]) } : f0;
     const have = G[f.m].get(f.id);
     if (have) window.FP_OVR.attachFeedStats(have, f);
     else if (f.k === 'ranked' || likely.has(f.id)) { const g = window.FP_OVR.feedGame(f); if (g) G[f.m].set(g.id, g); }
@@ -177,7 +178,7 @@ window.FP_SCORE_RANKED = function (names, PRall, PEall, boards, now = Date.now()
     const days = last ? Math.max(0, (now - last) / 864e5) : null;
     // Previous names (FRSim profile "was": one {name, until} or a list), so renamed drivers can be merged across seasons
     const was = [].concat(pr.was || []).map((w) => (typeof w === 'string' ? w : w && w.name)).filter((x) => x && x !== n);
-    const row = { player: n, was: was.length ? was : null, region: pr.region, lastPlayed: last ? new Date(last).toISOString().slice(0, 10) : null, daysInactive: days == null ? null : Math.round(days), hoursPlayed: Math.round(hours(n)), playersMet: pe.players, highScore: pr.stats?.rebuilt?.high };
+    const row = { player: n, was: was.length ? was : null, oldNames: oldNames(n).length ? oldNames(n) : null, region: pr.region, lastPlayed: last ? new Date(last).toISOString().slice(0, 10) : null, daysInactive: days == null ? null : Math.round(days), hoursPlayed: Math.round(hours(n)), playersMet: pe.players, highScore: pr.stats?.rebuilt?.high };
     for (const [m, k] of MODES) {
       const s = M[n][m], b = BT[m], c = b.cnt[n] || 0;
       Object.assign(row, { [k + 'board']: (boardPlace[n] || {})[m] ?? null, [k + 'rating']: s.rating, [k + 'peak']: s.peak, [k + 'wins']: s.w, [k + 'losses']: s.l, [k + 'draws']: s.d, [k + 'games']: s.g, [k + 'winPct']: s.winPct,
@@ -209,6 +210,8 @@ window.FP_SCORE_RANKED = function (names, PRall, PEall, boards, now = Date.now()
   }
   // Driver OVR (FP_OVR.applyRanked) runs in collect.js once block counts are read.
   // Official results of earlier seasons (from FRSim) and the records subtracted for this season, per driver
-  const seasons = N0.map((n) => ({ player: n, current: SEA[n].cur, base: SEA[n].base, history: SEA[n].history }));
+  // names: what the driver was called when that season ended, then every later name, for finalize-season.ps1
+  const seasons = N0.map((n) => ({ player: n, current: SEA[n].cur, base: SEA[n].base, history: (SEA[n].history || []).map((h) => (h && h.at
+    ? { ...h, names: [...new Set([...oldNames(n).filter(([, u]) => u != null && u >= h.at).sort((a, b) => a[1] - b[1]).map(([w]) => w), n])] } : h)) }));
   return { players, robots, teammates, rivals, excluded, seasons, games };
 };
