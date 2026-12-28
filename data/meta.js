@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-28T00:56:13.026Z",
-    "fullAt":  "2026-12-28T00:56:13.026Z",
+    "lightAt":  "2026-12-28T03:08:38.034Z",
+    "fullAt":  "2026-12-28T03:08:38.034Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -14,7 +14,24 @@
                  ],
     "upsets":  [
                    {
-                       "at":  1798183967158,
+                       "at":  1798002417994,
+                       "mode":  "1v1",
+                       "winners":  [
+                                       "ThePerson"
+                                   ],
+                       "losers":  [
+                                      "Abova"
+                                  ],
+                       "winOvr":  52.6,
+                       "loseOvr":  80.9,
+                       "chance":  0.005,
+                       "score":  [
+                                     772,
+                                     579
+                                 ]
+                   },
+                   {
+                       "at":  1798183967167,
                        "mode":  "3v3",
                        "winners":  [
                                        "Panmancan8793",
@@ -22,16 +39,35 @@
                                        "eleventhtwo4268"
                                    ],
                        "losers":  [
+                                      "eatrocks31",
                                       "sachnnn_5199",
-                                      "eback09005",
-                                      "eatrocks31"
+                                      "eback09005"
                                   ],
-                       "winOvr":  69,
-                       "loseOvr":  87.5,
-                       "chance":  0.005,
+                       "winOvr":  70.9,
+                       "loseOvr":  89.1,
+                       "chance":  0.006,
                        "score":  [
                                      1562,
                                      1557
+                                 ]
+                   },
+                   {
+                       "at":  1797837377299,
+                       "mode":  "2v2",
+                       "winners":  [
+                                       "TickleMeElmo",
+                                       "sssssss"
+                                   ],
+                       "losers":  [
+                                      "EZB",
+                                      "boos"
+                                  ],
+                       "winOvr":  63.8,
+                       "loseOvr":  80.3,
+                       "chance":  0.009,
+                       "score":  [
+                                     1220,
+                                     1098
                                  ]
                    },
                    {
@@ -43,9 +79,9 @@
                        "losers":  [
                                       "midnight229"
                                   ],
-                       "winOvr":  57.5,
-                       "loseOvr":  80.5,
-                       "chance":  0.012,
+                       "winOvr":  61.1,
+                       "loseOvr":  81.7,
+                       "chance":  0.019,
                        "score":  [
                                      798,
                                      768
@@ -64,12 +100,29 @@
                                       "eback09005",
                                       "mowochi"
                                   ],
-                       "winOvr":  73.9,
-                       "loseOvr":  87.8,
-                       "chance":  0.018,
+                       "winOvr":  75.9,
+                       "loseOvr":  89.4,
+                       "chance":  0.021,
                        "score":  [
                                      1719,
                                      1580
+                                 ]
+                   },
+                   {
+                       "at":  1798051103540,
+                       "mode":  "1v1",
+                       "winners":  [
+                                       "Korvus"
+                                   ],
+                       "losers":  [
+                                      "Tin"
+                                  ],
+                       "winOvr":  67.4,
+                       "loseOvr":  85.8,
+                       "chance":  0.029,
+                       "score":  [
+                                     720,
+                                     699
                                  ]
                    },
                    {
@@ -83,29 +136,12 @@
                                       "7048",
                                       "landshark7250"
                                   ],
-                       "winOvr":  70.7,
-                       "loseOvr":  84.1,
-                       "chance":  0.021,
+                       "winOvr":  73.5,
+                       "loseOvr":  85.8,
+                       "chance":  0.029,
                        "score":  [
                                      1334,
                                      1239
-                                 ]
-                   },
-                   {
-                       "at":  1798051103540,
-                       "mode":  "1v1",
-                       "winners":  [
-                                       "Korvus"
-                                   ],
-                       "losers":  [
-                                      "Tin"
-                                  ],
-                       "winOvr":  65.3,
-                       "loseOvr":  84.9,
-                       "chance":  0.023,
-                       "score":  [
-                                     720,
-                                     699
                                  ]
                    },
                    {
@@ -121,16 +157,35 @@
                                       "Firebolt13",
                                       "mowochi"
                                   ],
-                       "winOvr":  74.1,
-                       "loseOvr":  86.1,
-                       "chance":  0.032,
+                       "winOvr":  76.1,
+                       "loseOvr":  87.9,
+                       "chance":  0.034,
                        "score":  [
                                      1690,
                                      1431
                                  ]
                    },
                    {
-                       "at":  1797883684430,
+                       "at":  1798404235647,
+                       "mode":  "2v2",
+                       "winners":  [
+                                       "Steephydra",
+                                       "Empiro2810"
+                                   ],
+                       "losers":  [
+                                      "mowochi",
+                                      "TurtleMan"
+                                  ],
+                       "winOvr":  70.4,
+                       "loseOvr":  81.6,
+                       "chance":  0.04,
+                       "score":  [
+                                     1192,
+                                     1172
+                                 ]
+                   },
+                   {
+                       "at":  1797883684436,
                        "mode":  "1v1",
                        "winners":  [
                                        "NSQK"
@@ -138,69 +193,12 @@
                        "losers":  [
                                       "Acer"
                                   ],
-                       "winOvr":  62.4,
-                       "loseOvr":  80.1,
-                       "chance":  0.033,
+                       "winOvr":  65.1,
+                       "loseOvr":  81.4,
+                       "chance":  0.043,
                        "score":  [
                                      634,
                                      431
-                                 ]
-                   },
-                   {
-                       "at":  1798414784674,
-                       "mode":  "1v1",
-                       "winners":  [
-                                       "bobble"
-                                   ],
-                       "losers":  [
-                                      "visibice"
-                                  ],
-                       "winOvr":  65.4,
-                       "loseOvr":  82.1,
-                       "chance":  0.04,
-                       "score":  [
-                                     792,
-                                     746
-                                 ]
-                   },
-                   {
-                       "at":  1797989349144,
-                       "mode":  "2v2",
-                       "winners":  [
-                                       "zombieking1555",
-                                       "wes2523"
-                                   ],
-                       "losers":  [
-                                      "kairos",
-                                      "Bread_Bandit"
-                                  ],
-                       "winOvr":  69.5,
-                       "loseOvr":  80.3,
-                       "chance":  0.043,
-                       "score":  [
-                                     1496,
-                                     1373
-                                 ]
-                   },
-                   {
-                       "at":  1797883499349,
-                       "mode":  "3v3",
-                       "winners":  [
-                                       "boos",
-                                       "Catzufatzu",
-                                       "Gl1tch"
-                                   ],
-                       "losers":  [
-                                      "Chromey1714",
-                                      "David",
-                                      "Firebolt13"
-                                  ],
-                       "winOvr":  77.4,
-                       "loseOvr":  88.2,
-                       "chance":  0.044,
-                       "score":  [
-                                     1737,
-                                     1731
                                  ]
                    }
                ],
@@ -209,814 +207,814 @@
                  "name":  "Candy Cane Clash",
                  "size":  3,
                  "startsAt":  1798416000000,
-                 "at":  1798419372986,
+                 "at":  1798427317997,
                  "phase":  "divisions",
                  "divisions":  [
                                    {
                                        "id":  "nUcqlDs",
                                        "name":  "Peppermint",
-                                       "phase":  "quals",
-                                       "round":  6,
+                                       "phase":  "playoffs",
+                                       "round":  null,
                                        "rounds":  14,
                                        "drivers":  [
                                                        {
-                                                           "name":  "eback09005",
+                                                           "name":  "RV_",
                                                            "rank":  1,
-                                                           "played":  4,
-                                                           "wins":  4,
-                                                           "losses":  0,
-                                                           "ties":  0,
-                                                           "avgScore":  1938,
-                                                           "avgOwn":  698
-                                                       },
-                                                       {
-                                                           "name":  "dan_usatowers",
-                                                           "rank":  2,
-                                                           "played":  4,
-                                                           "wins":  4,
-                                                           "losses":  0,
-                                                           "ties":  0,
-                                                           "avgScore":  1869,
-                                                           "avgOwn":  595
-                                                       },
-                                                       {
-                                                           "name":  "9496LYNK",
-                                                           "rank":  3,
-                                                           "played":  4,
-                                                           "wins":  4,
-                                                           "losses":  0,
-                                                           "ties":  0,
-                                                           "avgScore":  1816,
-                                                           "avgOwn":  552
-                                                       },
-                                                       {
-                                                           "name":  "Jorgeous",
-                                                           "rank":  4,
-                                                           "played":  4,
-                                                           "wins":  4,
-                                                           "losses":  0,
-                                                           "ties":  0,
-                                                           "avgScore":  1846,
-                                                           "avgOwn":  718
-                                                       },
-                                                       {
-                                                           "name":  "Tomb",
-                                                           "rank":  5,
-                                                           "played":  5,
-                                                           "wins":  4,
+                                                           "played":  12,
+                                                           "wins":  11,
                                                            "losses":  1,
                                                            "ties":  0,
-                                                           "avgScore":  1814,
-                                                           "avgOwn":  628
-                                                       },
-                                                       {
-                                                           "name":  "strudel",
-                                                           "rank":  6,
-                                                           "played":  5,
-                                                           "wins":  4,
-                                                           "losses":  1,
-                                                           "ties":  0,
-                                                           "avgScore":  1745,
-                                                           "avgOwn":  597
-                                                       },
-                                                       {
-                                                           "name":  "EEMAN2357",
-                                                           "rank":  7,
-                                                           "played":  4,
-                                                           "wins":  3,
-                                                           "losses":  1,
-                                                           "ties":  0,
-                                                           "avgScore":  1804,
-                                                           "avgOwn":  644
-                                                       },
-                                                       {
-                                                           "name":  "Johan",
-                                                           "rank":  8,
-                                                           "played":  4,
-                                                           "wins":  3,
-                                                           "losses":  1,
-                                                           "ties":  0,
-                                                           "avgScore":  1784,
-                                                           "avgOwn":  622
-                                                       },
-                                                       {
-                                                           "name":  "KYA9",
-                                                           "rank":  9,
-                                                           "played":  4,
-                                                           "wins":  3,
-                                                           "losses":  1,
-                                                           "ties":  0,
-                                                           "avgScore":  1657,
-                                                           "avgOwn":  519
-                                                       },
-                                                       {
-                                                           "name":  "Kaiju_Jones",
-                                                           "rank":  10,
-                                                           "played":  4,
-                                                           "wins":  3,
-                                                           "losses":  1,
-                                                           "ties":  0,
-                                                           "avgScore":  1826,
-                                                           "avgOwn":  675
-                                                       },
-                                                       {
-                                                           "name":  "pineappletwo1",
-                                                           "rank":  11,
-                                                           "played":  4,
-                                                           "wins":  3,
-                                                           "losses":  1,
-                                                           "ties":  0,
-                                                           "avgScore":  1824,
+                                                           "avgScore":  1837,
                                                            "avgOwn":  625
                                                        },
                                                        {
-                                                           "name":  "Ryan3173",
-                                                           "rank":  12,
-                                                           "played":  4,
-                                                           "wins":  3,
-                                                           "losses":  1,
-                                                           "ties":  0,
-                                                           "avgScore":  1800,
-                                                           "avgOwn":  599
-                                                       },
-                                                       {
-                                                           "name":  "15ky",
-                                                           "rank":  13,
-                                                           "played":  4,
-                                                           "wins":  3,
-                                                           "losses":  1,
-                                                           "ties":  0,
-                                                           "avgScore":  1683,
-                                                           "avgOwn":  549
-                                                       },
-                                                       {
-                                                           "name":  "Not_Carloline",
-                                                           "rank":  14,
-                                                           "played":  4,
-                                                           "wins":  3,
-                                                           "losses":  1,
-                                                           "ties":  0,
-                                                           "avgScore":  1683,
-                                                           "avgOwn":  547
-                                                       },
-                                                       {
-                                                           "name":  "Vinny1261",
-                                                           "rank":  15,
-                                                           "played":  5,
-                                                           "wins":  4,
-                                                           "losses":  1,
-                                                           "ties":  0,
-                                                           "avgScore":  1660,
-                                                           "avgOwn":  645
-                                                       },
-                                                       {
-                                                           "name":  "irv",
-                                                           "rank":  16,
-                                                           "played":  5,
-                                                           "wins":  3,
+                                                           "name":  "eback09005",
+                                                           "rank":  2,
+                                                           "played":  12,
+                                                           "wins":  10,
                                                            "losses":  2,
                                                            "ties":  0,
-                                                           "avgScore":  1804,
-                                                           "avgOwn":  578
+                                                           "avgScore":  1849,
+                                                           "avgOwn":  691
+                                                       },
+                                                       {
+                                                           "name":  "Kaiju_Jones",
+                                                           "rank":  3,
+                                                           "played":  12,
+                                                           "wins":  11,
+                                                           "losses":  1,
+                                                           "ties":  0,
+                                                           "avgScore":  1848,
+                                                           "avgOwn":  651
+                                                       },
+                                                       {
+                                                           "name":  "9496LYNK",
+                                                           "rank":  4,
+                                                           "played":  12,
+                                                           "wins":  10,
+                                                           "losses":  2,
+                                                           "ties":  0,
+                                                           "avgScore":  1810,
+                                                           "avgOwn":  573
+                                                       },
+                                                       {
+                                                           "name":  "Jorgeous",
+                                                           "rank":  5,
+                                                           "played":  12,
+                                                           "wins":  10,
+                                                           "losses":  2,
+                                                           "ties":  0,
+                                                           "avgScore":  1782,
+                                                           "avgOwn":  684
                                                        },
                                                        {
                                                            "name":  "shahjahan422",
-                                                           "rank":  17,
-                                                           "played":  5,
-                                                           "wins":  3,
-                                                           "losses":  1,
-                                                           "ties":  1,
-                                                           "avgScore":  1758,
-                                                           "avgOwn":  713
-                                                       },
-                                                       {
-                                                           "name":  "freshmen",
-                                                           "rank":  18,
-                                                           "played":  5,
-                                                           "wins":  3,
+                                                           "rank":  6,
+                                                           "played":  12,
+                                                           "wins":  9,
                                                            "losses":  2,
-                                                           "ties":  0,
-                                                           "avgScore":  1711,
-                                                           "avgOwn":  458
-                                                       },
-                                                       {
-                                                           "name":  "JackHammer102",
-                                                           "rank":  19,
-                                                           "played":  4,
-                                                           "wins":  3,
-                                                           "losses":  1,
-                                                           "ties":  0,
-                                                           "avgScore":  1807,
-                                                           "avgOwn":  593
-                                                       },
-                                                       {
-                                                           "name":  "ios",
-                                                           "rank":  20,
-                                                           "played":  4,
-                                                           "wins":  3,
-                                                           "losses":  1,
-                                                           "ties":  0,
-                                                           "avgScore":  1760,
-                                                           "avgOwn":  596
-                                                       },
-                                                       {
-                                                           "name":  "ColeD",
-                                                           "rank":  21,
-                                                           "played":  4,
-                                                           "wins":  3,
-                                                           "losses":  1,
-                                                           "ties":  0,
-                                                           "avgScore":  1734,
-                                                           "avgOwn":  579
-                                                       },
-                                                       {
-                                                           "name":  "dani",
-                                                           "rank":  22,
-                                                           "played":  4,
-                                                           "wins":  3,
-                                                           "losses":  1,
-                                                           "ties":  0,
-                                                           "avgScore":  1612,
-                                                           "avgOwn":  579
+                                                           "ties":  1,
+                                                           "avgScore":  1808,
+                                                           "avgOwn":  691
                                                        },
                                                        {
                                                            "name":  "Lifesense12",
-                                                           "rank":  23,
-                                                           "played":  5,
-                                                           "wins":  3,
-                                                           "losses":  2,
+                                                           "rank":  7,
+                                                           "played":  12,
+                                                           "wins":  9,
+                                                           "losses":  3,
                                                            "ties":  0,
-                                                           "avgScore":  1773,
-                                                           "avgOwn":  604
-                                                       },
-                                                       {
-                                                           "name":  "Borin",
-                                                           "rank":  24,
-                                                           "played":  5,
-                                                           "wins":  3,
-                                                           "losses":  2,
-                                                           "ties":  0,
-                                                           "avgScore":  1754,
-                                                           "avgOwn":  519
-                                                       },
-                                                       {
-                                                           "name":  "j02h1601",
-                                                           "rank":  25,
-                                                           "played":  5,
-                                                           "wins":  3,
-                                                           "losses":  1,
-                                                           "ties":  1,
-                                                           "avgScore":  1651,
-                                                           "avgOwn":  610
+                                                           "avgScore":  1814,
+                                                           "avgOwn":  620
                                                        },
                                                        {
                                                            "name":  "Labyrinthknight1",
-                                                           "rank":  26,
-                                                           "played":  4,
-                                                           "wins":  2,
-                                                           "losses":  2,
+                                                           "rank":  8,
+                                                           "played":  12,
+                                                           "wins":  8,
+                                                           "losses":  4,
                                                            "ties":  0,
-                                                           "avgScore":  1781,
+                                                           "avgScore":  1810,
+                                                           "avgOwn":  606
+                                                       },
+                                                       {
+                                                           "name":  "Vinny1261",
+                                                           "rank":  9,
+                                                           "played":  12,
+                                                           "wins":  9,
+                                                           "losses":  3,
+                                                           "ties":  0,
+                                                           "avgScore":  1762,
+                                                           "avgOwn":  636
+                                                       },
+                                                       {
+                                                           "name":  "dan_usatowers",
+                                                           "rank":  10,
+                                                           "played":  12,
+                                                           "wins":  9,
+                                                           "losses":  3,
+                                                           "ties":  0,
+                                                           "avgScore":  1757,
+                                                           "avgOwn":  561
+                                                       },
+                                                       {
+                                                           "name":  "EEMAN2357",
+                                                           "rank":  11,
+                                                           "played":  12,
+                                                           "wins":  8,
+                                                           "losses":  4,
+                                                           "ties":  0,
+                                                           "avgScore":  1789,
+                                                           "avgOwn":  642
+                                                       },
+                                                       {
+                                                           "name":  "pineappletwo1",
+                                                           "rank":  12,
+                                                           "played":  12,
+                                                           "wins":  9,
+                                                           "losses":  3,
+                                                           "ties":  0,
+                                                           "avgScore":  1748,
+                                                           "avgOwn":  589
+                                                       },
+                                                       {
+                                                           "name":  "mowochi",
+                                                           "rank":  13,
+                                                           "played":  12,
+                                                           "wins":  8,
+                                                           "losses":  3,
+                                                           "ties":  1,
+                                                           "avgScore":  1697,
+                                                           "avgOwn":  549
+                                                       },
+                                                       {
+                                                           "name":  "Kiet",
+                                                           "rank":  14,
+                                                           "played":  12,
+                                                           "wins":  8,
+                                                           "losses":  4,
+                                                           "ties":  0,
+                                                           "avgScore":  1822,
+                                                           "avgOwn":  625
+                                                       },
+                                                       {
+                                                           "name":  "15ky",
+                                                           "rank":  15,
+                                                           "played":  12,
+                                                           "wins":  8,
+                                                           "losses":  4,
+                                                           "ties":  0,
+                                                           "avgScore":  1693,
+                                                           "avgOwn":  546
+                                                       },
+                                                       {
+                                                           "name":  "j02h1601",
+                                                           "rank":  16,
+                                                           "played":  12,
+                                                           "wins":  8,
+                                                           "losses":  3,
+                                                           "ties":  1,
+                                                           "avgScore":  1670,
+                                                           "avgOwn":  583
+                                                       },
+                                                       {
+                                                           "name":  "rickety",
+                                                           "rank":  17,
+                                                           "played":  12,
+                                                           "wins":  8,
+                                                           "losses":  4,
+                                                           "ties":  0,
+                                                           "avgScore":  1777,
+                                                           "avgOwn":  663
+                                                       },
+                                                       {
+                                                           "name":  "irv",
+                                                           "rank":  18,
+                                                           "played":  12,
+                                                           "wins":  7,
+                                                           "losses":  5,
+                                                           "ties":  0,
+                                                           "avgScore":  1771,
+                                                           "avgOwn":  617
+                                                       },
+                                                       {
+                                                           "name":  "dani",
+                                                           "rank":  19,
+                                                           "played":  12,
+                                                           "wins":  8,
+                                                           "losses":  4,
+                                                           "ties":  0,
+                                                           "avgScore":  1758,
+                                                           "avgOwn":  618
+                                                       },
+                                                       {
+                                                           "name":  "valk",
+                                                           "rank":  20,
+                                                           "played":  12,
+                                                           "wins":  7,
+                                                           "losses":  5,
+                                                           "ties":  0,
+                                                           "avgScore":  1742,
+                                                           "avgOwn":  566
+                                                       },
+                                                       {
+                                                           "name":  "Gl1tch",
+                                                           "rank":  21,
+                                                           "played":  12,
+                                                           "wins":  7,
+                                                           "losses":  5,
+                                                           "ties":  0,
+                                                           "avgScore":  1706,
+                                                           "avgOwn":  567
+                                                       },
+                                                       {
+                                                           "name":  "MutantXD_6328",
+                                                           "rank":  22,
+                                                           "played":  12,
+                                                           "wins":  8,
+                                                           "losses":  4,
+                                                           "ties":  0,
+                                                           "avgScore":  1615,
+                                                           "avgOwn":  598
+                                                       },
+                                                       {
+                                                           "name":  "whosgrant",
+                                                           "rank":  23,
+                                                           "played":  12,
+                                                           "wins":  7,
+                                                           "losses":  5,
+                                                           "ties":  0,
+                                                           "avgScore":  1797,
+                                                           "avgOwn":  584
+                                                       },
+                                                       {
+                                                           "name":  "Pongo",
+                                                           "rank":  24,
+                                                           "played":  12,
+                                                           "wins":  7,
+                                                           "losses":  4,
+                                                           "ties":  1,
+                                                           "avgScore":  1779,
+                                                           "avgOwn":  685
+                                                       },
+                                                       {
+                                                           "name":  "Efilife54",
+                                                           "rank":  25,
+                                                           "played":  12,
+                                                           "wins":  7,
+                                                           "losses":  5,
+                                                           "ties":  0,
+                                                           "avgScore":  1772,
+                                                           "avgOwn":  627
+                                                       },
+                                                       {
+                                                           "name":  "Tomb",
+                                                           "rank":  26,
+                                                           "played":  12,
+                                                           "wins":  7,
+                                                           "losses":  5,
+                                                           "ties":  0,
+                                                           "avgScore":  1762,
+                                                           "avgOwn":  586
+                                                       },
+                                                       {
+                                                           "name":  "KYA9",
+                                                           "rank":  27,
+                                                           "played":  12,
+                                                           "wins":  7,
+                                                           "losses":  5,
+                                                           "ties":  0,
+                                                           "avgScore":  1729,
+                                                           "avgOwn":  536
+                                                       },
+                                                       {
+                                                           "name":  "Kingston4665",
+                                                           "rank":  28,
+                                                           "played":  12,
+                                                           "wins":  7,
+                                                           "losses":  5,
+                                                           "ties":  0,
+                                                           "avgScore":  1723,
                                                            "avgOwn":  599
                                                        },
                                                        {
                                                            "name":  "RZ1",
-                                                           "rank":  27,
-                                                           "played":  4,
-                                                           "wins":  2,
-                                                           "losses":  2,
-                                                           "ties":  0,
-                                                           "avgScore":  1749,
-                                                           "avgOwn":  575
-                                                       },
-                                                       {
-                                                           "name":  "ethanolc",
-                                                           "rank":  28,
-                                                           "played":  4,
-                                                           "wins":  2,
-                                                           "losses":  2,
-                                                           "ties":  0,
-                                                           "avgScore":  1739,
-                                                           "avgOwn":  624
-                                                       },
-                                                       {
-                                                           "name":  "cmcbride_FUN",
                                                            "rank":  29,
-                                                           "played":  4,
-                                                           "wins":  2,
-                                                           "losses":  2,
+                                                           "played":  12,
+                                                           "wins":  6,
+                                                           "losses":  6,
                                                            "ties":  0,
-                                                           "avgScore":  1676,
-                                                           "avgOwn":  586
-                                                       },
-                                                       {
-                                                           "name":  "Catzufatzu",
-                                                           "rank":  30,
-                                                           "played":  5,
-                                                           "wins":  3,
-                                                           "losses":  2,
-                                                           "ties":  0,
-                                                           "avgScore":  1773,
-                                                           "avgOwn":  589
-                                                       },
-                                                       {
-                                                           "name":  "Efilife54",
-                                                           "rank":  31,
-                                                           "played":  5,
-                                                           "wins":  3,
-                                                           "losses":  2,
-                                                           "ties":  0,
-                                                           "avgScore":  1751,
-                                                           "avgOwn":  646
-                                                       },
-                                                       {
-                                                           "name":  "bobble",
-                                                           "rank":  32,
-                                                           "played":  5,
-                                                           "wins":  3,
-                                                           "losses":  2,
-                                                           "ties":  0,
-                                                           "avgScore":  1637,
-                                                           "avgOwn":  540
-                                                       },
-                                                       {
-                                                           "name":  "bromine10063",
-                                                           "rank":  33,
-                                                           "played":  4,
-                                                           "wins":  2,
-                                                           "losses":  2,
-                                                           "ties":  0,
-                                                           "avgScore":  1806,
-                                                           "avgOwn":  549
-                                                       },
-                                                       {
-                                                           "name":  "valk",
-                                                           "rank":  34,
-                                                           "played":  4,
-                                                           "wins":  2,
-                                                           "losses":  2,
-                                                           "ties":  0,
-                                                           "avgScore":  1798,
-                                                           "avgOwn":  613
-                                                       },
-                                                       {
-                                                           "name":  "pancakebunny",
-                                                           "rank":  35,
-                                                           "played":  4,
-                                                           "wins":  2,
-                                                           "losses":  2,
-                                                           "ties":  0,
-                                                           "avgScore":  1761,
-                                                           "avgOwn":  544
-                                                       },
-                                                       {
-                                                           "name":  "jsn",
-                                                           "rank":  36,
-                                                           "played":  4,
-                                                           "wins":  2,
-                                                           "losses":  2,
-                                                           "ties":  0,
-                                                           "avgScore":  1759,
-                                                           "avgOwn":  592
-                                                       },
-                                                       {
-                                                           "name":  "Kingston4665",
-                                                           "rank":  37,
-                                                           "played":  4,
-                                                           "wins":  2,
-                                                           "losses":  2,
-                                                           "ties":  0,
-                                                           "avgScore":  1734,
-                                                           "avgOwn":  593
-                                                       },
-                                                       {
-                                                           "name":  "whosgrant",
-                                                           "rank":  38,
-                                                           "played":  4,
-                                                           "wins":  2,
-                                                           "losses":  2,
-                                                           "ties":  0,
-                                                           "avgScore":  1729,
-                                                           "avgOwn":  616
-                                                       },
-                                                       {
-                                                           "name":  "mowochi",
-                                                           "rank":  39,
-                                                           "played":  5,
-                                                           "wins":  2,
-                                                           "losses":  2,
-                                                           "ties":  1,
-                                                           "avgScore":  1615,
-                                                           "avgOwn":  561
-                                                       },
-                                                       {
-                                                           "name":  "Kiet",
-                                                           "rank":  40,
-                                                           "played":  4,
-                                                           "wins":  2,
-                                                           "losses":  2,
-                                                           "ties":  0,
-                                                           "avgScore":  1741,
-                                                           "avgOwn":  631
-                                                       },
-                                                       {
-                                                           "name":  "JasonWalnut271",
-                                                           "rank":  41,
-                                                           "played":  4,
-                                                           "wins":  2,
-                                                           "losses":  2,
-                                                           "ties":  0,
-                                                           "avgScore":  1715,
-                                                           "avgOwn":  535
-                                                       },
-                                                       {
-                                                           "name":  "Kingsley_10015",
-                                                           "rank":  42,
-                                                           "played":  4,
-                                                           "wins":  2,
-                                                           "losses":  2,
-                                                           "ties":  0,
-                                                           "avgScore":  1697,
-                                                           "avgOwn":  503
-                                                       },
-                                                       {
-                                                           "name":  "MutantXD_6328",
-                                                           "rank":  43,
-                                                           "played":  4,
-                                                           "wins":  2,
-                                                           "losses":  2,
-                                                           "ties":  0,
-                                                           "avgScore":  1691,
-                                                           "avgOwn":  604
-                                                       },
-                                                       {
-                                                           "name":  "Maple",
-                                                           "rank":  44,
-                                                           "played":  4,
-                                                           "wins":  2,
-                                                           "losses":  2,
-                                                           "ties":  0,
-                                                           "avgScore":  1679,
-                                                           "avgOwn":  561
+                                                           "avgScore":  1719,
+                                                           "avgOwn":  542
                                                        },
                                                        {
                                                            "name":  "William",
-                                                           "rank":  45,
-                                                           "played":  4,
-                                                           "wins":  2,
-                                                           "losses":  2,
+                                                           "rank":  30,
+                                                           "played":  12,
+                                                           "wins":  7,
+                                                           "losses":  5,
                                                            "ties":  0,
-                                                           "avgScore":  1677,
-                                                           "avgOwn":  611
-                                                       },
-                                                       {
-                                                           "name":  "ambro",
-                                                           "rank":  46,
-                                                           "played":  4,
-                                                           "wins":  2,
-                                                           "losses":  2,
-                                                           "ties":  0,
-                                                           "avgScore":  1646,
-                                                           "avgOwn":  603
-                                                       },
-                                                       {
-                                                           "name":  "Fab_Man_93_Seb",
-                                                           "rank":  47,
-                                                           "played":  4,
-                                                           "wins":  2,
-                                                           "losses":  2,
-                                                           "ties":  0,
-                                                           "avgScore":  1639,
-                                                           "avgOwn":  554
-                                                       },
-                                                       {
-                                                           "name":  "ZZZ1601",
-                                                           "rank":  48,
-                                                           "played":  4,
-                                                           "wins":  2,
-                                                           "losses":  2,
-                                                           "ties":  0,
-                                                           "avgScore":  1595,
-                                                           "avgOwn":  568
-                                                       },
-                                                       {
-                                                           "name":  "TurtleMan",
-                                                           "rank":  49,
-                                                           "played":  5,
-                                                           "wins":  2,
-                                                           "losses":  3,
-                                                           "ties":  0,
-                                                           "avgScore":  1690,
-                                                           "avgOwn":  646
-                                                       },
-                                                       {
-                                                           "name":  "Calixto_10017",
-                                                           "rank":  50,
-                                                           "played":  5,
-                                                           "wins":  2,
-                                                           "losses":  3,
-                                                           "ties":  0,
-                                                           "avgScore":  1620,
-                                                           "avgOwn":  422
-                                                       },
-                                                       {
-                                                           "name":  "Gl1tch",
-                                                           "rank":  51,
-                                                           "played":  4,
-                                                           "wins":  1,
-                                                           "losses":  3,
-                                                           "ties":  0,
-                                                           "avgScore":  1715,
-                                                           "avgOwn":  553
-                                                       },
-                                                       {
-                                                           "name":  "Nakama",
-                                                           "rank":  52,
-                                                           "played":  4,
-                                                           "wins":  1,
-                                                           "losses":  3,
-                                                           "ties":  0,
-                                                           "avgScore":  1688,
-                                                           "avgOwn":  457
-                                                       },
-                                                       {
-                                                           "name":  "rickety",
-                                                           "rank":  53,
-                                                           "played":  4,
-                                                           "wins":  2,
-                                                           "losses":  2,
-                                                           "ties":  0,
-                                                           "avgScore":  1652,
-                                                           "avgOwn":  639
-                                                       },
-                                                       {
-                                                           "name":  "proto",
-                                                           "rank":  54,
-                                                           "played":  4,
-                                                           "wins":  2,
-                                                           "losses":  2,
-                                                           "ties":  0,
-                                                           "avgScore":  1622,
-                                                           "avgOwn":  486
-                                                       },
-                                                       {
-                                                           "name":  "Pongo",
-                                                           "rank":  55,
-                                                           "played":  5,
-                                                           "wins":  2,
-                                                           "losses":  2,
-                                                           "ties":  1,
-                                                           "avgScore":  1659,
-                                                           "avgOwn":  708
-                                                       },
-                                                       {
-                                                           "name":  "maya3175",
-                                                           "rank":  56,
-                                                           "played":  5,
-                                                           "wins":  2,
-                                                           "losses":  3,
-                                                           "ties":  0,
-                                                           "avgScore":  1656,
-                                                           "avgOwn":  564
-                                                       },
-                                                       {
-                                                           "name":  "Yarry_K",
-                                                           "rank":  57,
-                                                           "played":  4,
-                                                           "wins":  1,
-                                                           "losses":  3,
-                                                           "ties":  0,
-                                                           "avgScore":  1696,
-                                                           "avgOwn":  523
-                                                       },
-                                                       {
-                                                           "name":  "1_WAFFLES_FANBOY",
-                                                           "rank":  58,
-                                                           "played":  4,
-                                                           "wins":  2,
-                                                           "losses":  2,
-                                                           "ties":  0,
-                                                           "avgScore":  1369,
-                                                           "avgOwn":  420
-                                                       },
-                                                       {
-                                                           "name":  "J_Remy7520",
-                                                           "rank":  59,
-                                                           "played":  4,
-                                                           "wins":  2,
-                                                           "losses":  2,
-                                                           "ties":  0,
-                                                           "avgScore":  1237,
-                                                           "avgOwn":  656
+                                                           "avgScore":  1705,
+                                                           "avgOwn":  583
                                                        },
                                                        {
                                                            "name":  "lucki",
-                                                           "rank":  60,
-                                                           "played":  4,
-                                                           "wins":  1,
-                                                           "losses":  3,
+                                                           "rank":  31,
+                                                           "played":  12,
+                                                           "wins":  6,
+                                                           "losses":  6,
                                                            "ties":  0,
-                                                           "avgScore":  1677,
-                                                           "avgOwn":  524
+                                                           "avgScore":  1720,
+                                                           "avgOwn":  546
                                                        },
                                                        {
-                                                           "name":  "TheDiamondPick",
-                                                           "rank":  61,
-                                                           "played":  4,
-                                                           "wins":  1,
-                                                           "losses":  3,
+                                                           "name":  "strudel",
+                                                           "rank":  32,
+                                                           "played":  12,
+                                                           "wins":  6,
+                                                           "losses":  6,
                                                            "ties":  0,
-                                                           "avgScore":  1579,
-                                                           "avgOwn":  488
+                                                           "avgScore":  1685,
+                                                           "avgOwn":  582
                                                        },
                                                        {
-                                                           "name":  "austin9496",
-                                                           "rank":  62,
-                                                           "played":  4,
-                                                           "wins":  1,
-                                                           "losses":  3,
+                                                           "name":  "ColeD",
+                                                           "rank":  33,
+                                                           "played":  12,
+                                                           "wins":  7,
+                                                           "losses":  5,
                                                            "ties":  0,
-                                                           "avgScore":  1669,
-                                                           "avgOwn":  540
+                                                           "avgScore":  1744,
+                                                           "avgOwn":  593
                                                        },
                                                        {
-                                                           "name":  "Ziggy",
-                                                           "rank":  63,
-                                                           "played":  4,
-                                                           "wins":  1,
-                                                           "losses":  3,
+                                                           "name":  "Johan",
+                                                           "rank":  34,
+                                                           "played":  12,
+                                                           "wins":  6,
+                                                           "losses":  6,
                                                            "ties":  0,
-                                                           "avgScore":  1595,
-                                                           "avgOwn":  486
+                                                           "avgScore":  1728,
+                                                           "avgOwn":  563
                                                        },
                                                        {
-                                                           "name":  "TrevorLM1102",
-                                                           "rank":  64,
-                                                           "played":  4,
-                                                           "wins":  1,
-                                                           "losses":  3,
+                                                           "name":  "Maple",
+                                                           "rank":  35,
+                                                           "played":  12,
+                                                           "wins":  6,
+                                                           "losses":  6,
                                                            "ties":  0,
-                                                           "avgScore":  1563,
-                                                           "avgOwn":  372
+                                                           "avgScore":  1698,
+                                                           "avgOwn":  552
                                                        },
                                                        {
-                                                           "name":  "Chase10017",
-                                                           "rank":  65,
-                                                           "played":  4,
-                                                           "wins":  1,
-                                                           "losses":  3,
+                                                           "name":  "J_Remy7520",
+                                                           "rank":  36,
+                                                           "played":  12,
+                                                           "wins":  7,
+                                                           "losses":  5,
                                                            "ties":  0,
-                                                           "avgScore":  1667,
-                                                           "avgOwn":  493
+                                                           "avgScore":  1562,
+                                                           "avgOwn":  645
                                                        },
                                                        {
-                                                           "name":  "DSDCH_23",
-                                                           "rank":  66,
-                                                           "played":  4,
-                                                           "wins":  1,
-                                                           "losses":  3,
+                                                           "name":  "JasonWalnut271",
+                                                           "rank":  37,
+                                                           "played":  12,
+                                                           "wins":  6,
+                                                           "losses":  6,
                                                            "ties":  0,
-                                                           "avgScore":  1559,
-                                                           "avgOwn":  414
-                                                       },
-                                                       {
-                                                           "name":  "Gabriel1102",
-                                                           "rank":  67,
-                                                           "played":  4,
-                                                           "wins":  1,
-                                                           "losses":  3,
-                                                           "ties":  0,
-                                                           "avgScore":  1544,
-                                                           "avgOwn":  393
+                                                           "avgScore":  1736,
+                                                           "avgOwn":  556
                                                        },
                                                        {
                                                            "name":  "RUBIXJPERM",
-                                                           "rank":  68,
-                                                           "played":  4,
-                                                           "wins":  0,
-                                                           "losses":  4,
+                                                           "rank":  38,
+                                                           "played":  12,
+                                                           "wins":  6,
+                                                           "losses":  6,
                                                            "ties":  0,
-                                                           "avgScore":  1587,
-                                                           "avgOwn":  624
+                                                           "avgScore":  1715,
+                                                           "avgOwn":  651
+                                                       },
+                                                       {
+                                                           "name":  "bobble",
+                                                           "rank":  39,
+                                                           "played":  12,
+                                                           "wins":  7,
+                                                           "losses":  5,
+                                                           "ties":  0,
+                                                           "avgScore":  1643,
+                                                           "avgOwn":  506
+                                                       },
+                                                       {
+                                                           "name":  "ZZZ1601",
+                                                           "rank":  40,
+                                                           "played":  12,
+                                                           "wins":  7,
+                                                           "losses":  5,
+                                                           "ties":  0,
+                                                           "avgScore":  1629,
+                                                           "avgOwn":  558
+                                                       },
+                                                       {
+                                                           "name":  "pancakebunny",
+                                                           "rank":  41,
+                                                           "played":  12,
+                                                           "wins":  5,
+                                                           "losses":  7,
+                                                           "ties":  0,
+                                                           "avgScore":  1723,
+                                                           "avgOwn":  554
+                                                       },
+                                                       {
+                                                           "name":  "Fab_Man_93_Seb",
+                                                           "rank":  42,
+                                                           "played":  12,
+                                                           "wins":  7,
+                                                           "losses":  5,
+                                                           "ties":  0,
+                                                           "avgScore":  1654,
+                                                           "avgOwn":  576
+                                                       },
+                                                       {
+                                                           "name":  "proto",
+                                                           "rank":  43,
+                                                           "played":  12,
+                                                           "wins":  6,
+                                                           "losses":  6,
+                                                           "ties":  0,
+                                                           "avgScore":  1653,
+                                                           "avgOwn":  474
+                                                       },
+                                                       {
+                                                           "name":  "Catzufatzu",
+                                                           "rank":  44,
+                                                           "played":  12,
+                                                           "wins":  5,
+                                                           "losses":  7,
+                                                           "ties":  0,
+                                                           "avgScore":  1744,
+                                                           "avgOwn":  568
+                                                       },
+                                                       {
+                                                           "name":  "jsn",
+                                                           "rank":  45,
+                                                           "played":  12,
+                                                           "wins":  6,
+                                                           "losses":  6,
+                                                           "ties":  0,
+                                                           "avgScore":  1719,
+                                                           "avgOwn":  616
+                                                       },
+                                                       {
+                                                           "name":  "bromine10063",
+                                                           "rank":  46,
+                                                           "played":  12,
+                                                           "wins":  6,
+                                                           "losses":  6,
+                                                           "ties":  0,
+                                                           "avgScore":  1671,
+                                                           "avgOwn":  555
+                                                       },
+                                                       {
+                                                           "name":  "TheDiamondPick",
+                                                           "rank":  47,
+                                                           "played":  12,
+                                                           "wins":  5,
+                                                           "losses":  7,
+                                                           "ties":  0,
+                                                           "avgScore":  1669,
+                                                           "avgOwn":  516
+                                                       },
+                                                       {
+                                                           "name":  "ios",
+                                                           "rank":  48,
+                                                           "played":  12,
+                                                           "wins":  6,
+                                                           "losses":  6,
+                                                           "ties":  0,
+                                                           "avgScore":  1690,
+                                                           "avgOwn":  567
+                                                       },
+                                                       {
+                                                           "name":  "freshmen",
+                                                           "rank":  49,
+                                                           "played":  12,
+                                                           "wins":  5,
+                                                           "losses":  7,
+                                                           "ties":  0,
+                                                           "avgScore":  1657,
+                                                           "avgOwn":  454
+                                                       },
+                                                       {
+                                                           "name":  "ethanolc",
+                                                           "rank":  50,
+                                                           "played":  12,
+                                                           "wins":  5,
+                                                           "losses":  7,
+                                                           "ties":  0,
+                                                           "avgScore":  1728,
+                                                           "avgOwn":  643
+                                                       },
+                                                       {
+                                                           "name":  "Not_Carloline",
+                                                           "rank":  51,
+                                                           "played":  12,
+                                                           "wins":  5,
+                                                           "losses":  7,
+                                                           "ties":  0,
+                                                           "avgScore":  1616,
+                                                           "avgOwn":  530
+                                                       },
+                                                       {
+                                                           "name":  "cmcbride_FUN",
+                                                           "rank":  52,
+                                                           "played":  12,
+                                                           "wins":  4,
+                                                           "losses":  8,
+                                                           "ties":  0,
+                                                           "avgScore":  1713,
+                                                           "avgOwn":  566
+                                                       },
+                                                       {
+                                                           "name":  "ambro",
+                                                           "rank":  53,
+                                                           "played":  12,
+                                                           "wins":  5,
+                                                           "losses":  7,
+                                                           "ties":  0,
+                                                           "avgScore":  1676,
+                                                           "avgOwn":  595
+                                                       },
+                                                       {
+                                                           "name":  "Borin",
+                                                           "rank":  54,
+                                                           "played":  12,
+                                                           "wins":  4,
+                                                           "losses":  8,
+                                                           "ties":  0,
+                                                           "avgScore":  1671,
+                                                           "avgOwn":  493
+                                                       },
+                                                       {
+                                                           "name":  "JackHammer102",
+                                                           "rank":  55,
+                                                           "played":  12,
+                                                           "wins":  5,
+                                                           "losses":  7,
+                                                           "ties":  0,
+                                                           "avgScore":  1690,
+                                                           "avgOwn":  590
+                                                       },
+                                                       {
+                                                           "name":  "austin9496",
+                                                           "rank":  56,
+                                                           "played":  12,
+                                                           "wins":  4,
+                                                           "losses":  8,
+                                                           "ties":  0,
+                                                           "avgScore":  1667,
+                                                           "avgOwn":  522
+                                                       },
+                                                       {
+                                                           "name":  "TrevorLM1102",
+                                                           "rank":  57,
+                                                           "played":  12,
+                                                           "wins":  4,
+                                                           "losses":  8,
+                                                           "ties":  0,
+                                                           "avgScore":  1625,
+                                                           "avgOwn":  405
+                                                       },
+                                                       {
+                                                           "name":  "Calixto_10017",
+                                                           "rank":  58,
+                                                           "played":  12,
+                                                           "wins":  4,
+                                                           "losses":  8,
+                                                           "ties":  0,
+                                                           "avgScore":  1615,
+                                                           "avgOwn":  452
+                                                       },
+                                                       {
+                                                           "name":  "Yarry_K",
+                                                           "rank":  59,
+                                                           "played":  12,
+                                                           "wins":  4,
+                                                           "losses":  8,
+                                                           "ties":  0,
+                                                           "avgScore":  1641,
+                                                           "avgOwn":  550
+                                                       },
+                                                       {
+                                                           "name":  "maya3175",
+                                                           "rank":  60,
+                                                           "played":  12,
+                                                           "wins":  5,
+                                                           "losses":  7,
+                                                           "ties":  0,
+                                                           "avgScore":  1398,
+                                                           "avgOwn":  501
+                                                       },
+                                                       {
+                                                           "name":  "Chase10017",
+                                                           "rank":  61,
+                                                           "played":  12,
+                                                           "wins":  3,
+                                                           "losses":  9,
+                                                           "ties":  0,
+                                                           "avgScore":  1714,
+                                                           "avgOwn":  542
+                                                       },
+                                                       {
+                                                           "name":  "TurtleMan",
+                                                           "rank":  62,
+                                                           "played":  12,
+                                                           "wins":  3,
+                                                           "losses":  9,
+                                                           "ties":  0,
+                                                           "avgScore":  1672,
+                                                           "avgOwn":  645
+                                                       },
+                                                       {
+                                                           "name":  "Strange13930",
+                                                           "rank":  63,
+                                                           "played":  12,
+                                                           "wins":  4,
+                                                           "losses":  8,
+                                                           "ties":  0,
+                                                           "avgScore":  1649,
+                                                           "avgOwn":  488
+                                                       },
+                                                       {
+                                                           "name":  "1_WAFFLES_FANBOY",
+                                                           "rank":  64,
+                                                           "played":  12,
+                                                           "wins":  5,
+                                                           "losses":  7,
+                                                           "ties":  0,
+                                                           "avgScore":  1468,
+                                                           "avgOwn":  410
                                                        },
                                                        {
                                                            "name":  "Controw",
-                                                           "rank":  69,
-                                                           "played":  4,
-                                                           "wins":  0,
-                                                           "losses":  4,
+                                                           "rank":  65,
+                                                           "played":  12,
+                                                           "wins":  3,
+                                                           "losses":  9,
                                                            "ties":  0,
-                                                           "avgScore":  1516,
-                                                           "avgOwn":  384
+                                                           "avgScore":  1611,
+                                                           "avgOwn":  406
+                                                       },
+                                                       {
+                                                           "name":  "Gabriel1102",
+                                                           "rank":  66,
+                                                           "played":  12,
+                                                           "wins":  4,
+                                                           "losses":  8,
+                                                           "ties":  0,
+                                                           "avgScore":  1598,
+                                                           "avgOwn":  400
+                                                       },
+                                                       {
+                                                           "name":  "bobby5687",
+                                                           "rank":  67,
+                                                           "played":  12,
+                                                           "wins":  3,
+                                                           "losses":  9,
+                                                           "ties":  0,
+                                                           "avgScore":  1594,
+                                                           "avgOwn":  466
+                                                       },
+                                                       {
+                                                           "name":  "DSDCH_23",
+                                                           "rank":  68,
+                                                           "played":  12,
+                                                           "wins":  3,
+                                                           "losses":  9,
+                                                           "ties":  0,
+                                                           "avgScore":  1584,
+                                                           "avgOwn":  422
+                                                       },
+                                                       {
+                                                           "name":  "pyzerest",
+                                                           "rank":  69,
+                                                           "played":  12,
+                                                           "wins":  2,
+                                                           "losses":  10,
+                                                           "ties":  0,
+                                                           "avgScore":  1612,
+                                                           "avgOwn":  553
                                                        },
                                                        {
                                                            "name":  "Chippy",
                                                            "rank":  70,
-                                                           "played":  4,
-                                                           "wins":  1,
-                                                           "losses":  3,
+                                                           "played":  12,
+                                                           "wins":  3,
+                                                           "losses":  9,
                                                            "ties":  0,
-                                                           "avgScore":  1178,
-                                                           "avgOwn":  335
+                                                           "avgScore":  1434,
+                                                           "avgOwn":  405
                                                        },
                                                        {
-                                                           "name":  "pyzerest",
+                                                           "name":  "TickleMonster",
                                                            "rank":  71,
-                                                           "played":  4,
-                                                           "wins":  0,
-                                                           "losses":  4,
+                                                           "played":  12,
+                                                           "wins":  2,
+                                                           "losses":  10,
                                                            "ties":  0,
-                                                           "avgScore":  1554,
-                                                           "avgOwn":  520
+                                                           "avgScore":  1369,
+                                                           "avgOwn":  477
                                                        },
                                                        {
-                                                           "name":  "7426_tj",
+                                                           "name":  "Kingsley_10015",
                                                            "rank":  72,
-                                                           "played":  4,
-                                                           "wins":  1,
-                                                           "losses":  3,
+                                                           "played":  12,
+                                                           "wins":  3,
+                                                           "losses":  9,
                                                            "ties":  0,
-                                                           "avgScore":  1175,
-                                                           "avgOwn":  637
+                                                           "avgScore":  1198,
+                                                           "avgOwn":  466
                                                        },
                                                        {
-                                                           "name":  "BATTLEBOTS_BOI",
+                                                           "name":  "Nakama",
                                                            "rank":  73,
-                                                           "played":  5,
-                                                           "wins":  0,
-                                                           "losses":  4,
-                                                           "ties":  1,
-                                                           "avgScore":  1508,
-                                                           "avgOwn":  240
+                                                           "played":  12,
+                                                           "wins":  2,
+                                                           "losses":  10,
+                                                           "ties":  0,
+                                                           "avgScore":  1249,
+                                                           "avgOwn":  359
                                                        },
                                                        {
                                                            "name":  "Tigerninja",
                                                            "rank":  74,
-                                                           "played":  5,
+                                                           "played":  12,
                                                            "wins":  0,
-                                                           "losses":  4,
+                                                           "losses":  11,
                                                            "ties":  1,
-                                                           "avgScore":  1447,
-                                                           "avgOwn":  231
+                                                           "avgScore":  1522,
+                                                           "avgOwn":  375
                                                        },
                                                        {
-                                                           "name":  "TickleMonster",
+                                                           "name":  "Ziggy",
                                                            "rank":  75,
-                                                           "played":  5,
-                                                           "wins":  0,
-                                                           "losses":  5,
+                                                           "played":  12,
+                                                           "wins":  1,
+                                                           "losses":  11,
                                                            "ties":  0,
-                                                           "avgScore":  1224,
-                                                           "avgOwn":  370
+                                                           "avgScore":  1508,
+                                                           "avgOwn":  459
+                                                       },
+                                                       {
+                                                           "name":  "BATTLEBOTS_BOI",
+                                                           "rank":  76,
+                                                           "played":  12,
+                                                           "wins":  0,
+                                                           "losses":  11,
+                                                           "ties":  1,
+                                                           "avgScore":  1153,
+                                                           "avgOwn":  314
                                                        },
                                                        {
                                                            "name":  "LebroOOON",
-                                                           "rank":  76,
-                                                           "played":  5,
+                                                           "rank":  77,
+                                                           "played":  12,
                                                            "wins":  1,
-                                                           "losses":  4,
+                                                           "losses":  11,
                                                            "ties":  0,
-                                                           "avgScore":  668,
+                                                           "avgScore":  279,
                                                            "avgOwn":  485
                                                        },
                                                        {
-                                                           "name":  "Strange13930",
-                                                           "rank":  77,
-                                                           "played":  4,
-                                                           "wins":  0,
-                                                           "losses":  4,
-                                                           "ties":  0,
-                                                           "avgScore":  1548,
-                                                           "avgOwn":  441
-                                                       },
-                                                       {
-                                                           "name":  "bobby5687",
+                                                           "name":  "7426_tj",
                                                            "rank":  78,
-                                                           "played":  4,
-                                                           "wins":  0,
-                                                           "losses":  4,
+                                                           "played":  12,
+                                                           "wins":  1,
+                                                           "losses":  11,
                                                            "ties":  0,
-                                                           "avgScore":  1540,
-                                                           "avgOwn":  403
+                                                           "avgScore":  392,
+                                                           "avgOwn":  637
                                                        },
                                                        {
                                                            "name":  "elijah",
                                                            "rank":  79,
-                                                           "played":  4,
+                                                           "played":  12,
                                                            "wins":  0,
-                                                           "losses":  4,
+                                                           "losses":  12,
                                                            "ties":  0,
-                                                           "avgScore":  368,
+                                                           "avgScore":  123,
                                                            "avgOwn":  154
                                                        },
                                                        {
                                                            "name":  "A_ARon8280",
                                                            "rank":  80,
-                                                           "played":  5,
+                                                           "played":  12,
                                                            "wins":  0,
-                                                           "losses":  5,
+                                                           "losses":  12,
                                                            "ties":  0,
-                                                           "avgScore":  275,
+                                                           "avgScore":  115,
                                                            "avgOwn":  27
                                                        }
                                                    ]
@@ -1024,798 +1022,798 @@
                                    {
                                        "id":  "VZ_OEVk",
                                        "name":  "Spearmint",
-                                       "phase":  "quals",
-                                       "round":  6,
+                                       "phase":  "playoffs",
+                                       "round":  null,
                                        "rounds":  14,
                                        "drivers":  [
                                                        {
-                                                           "name":  "ryn",
+                                                           "name":  "7048",
                                                            "rank":  1,
-                                                           "played":  5,
-                                                           "wins":  5,
-                                                           "losses":  0,
+                                                           "played":  12,
+                                                           "wins":  11,
+                                                           "losses":  1,
                                                            "ties":  0,
-                                                           "avgScore":  1805,
-                                                           "avgOwn":  620
-                                                       },
-                                                       {
-                                                           "name":  "Av3108",
-                                                           "rank":  2,
-                                                           "played":  4,
-                                                           "wins":  4,
-                                                           "losses":  0,
-                                                           "ties":  0,
-                                                           "avgScore":  1750,
-                                                           "avgOwn":  610
-                                                       },
-                                                       {
-                                                           "name":  "Gavin2337",
-                                                           "rank":  3,
-                                                           "played":  5,
-                                                           "wins":  5,
-                                                           "losses":  0,
-                                                           "ties":  0,
-                                                           "avgScore":  1785,
-                                                           "avgOwn":  609
-                                                       },
-                                                       {
-                                                           "name":  "Firebolt13",
-                                                           "rank":  4,
-                                                           "played":  4,
-                                                           "wins":  4,
-                                                           "losses":  0,
-                                                           "ties":  0,
-                                                           "avgScore":  1837,
-                                                           "avgOwn":  688
+                                                           "avgScore":  1784,
+                                                           "avgOwn":  695
                                                        },
                                                        {
                                                            "name":  "Steviepoofs5414",
-                                                           "rank":  5,
-                                                           "played":  5,
-                                                           "wins":  4,
-                                                           "losses":  1,
+                                                           "rank":  2,
+                                                           "played":  12,
+                                                           "wins":  9,
+                                                           "losses":  3,
                                                            "ties":  0,
-                                                           "avgScore":  1766,
-                                                           "avgOwn":  609
+                                                           "avgScore":  1805,
+                                                           "avgOwn":  631
                                                        },
                                                        {
-                                                           "name":  "Somebody_1261",
-                                                           "rank":  6,
-                                                           "played":  5,
-                                                           "wins":  4,
-                                                           "losses":  1,
+                                                           "name":  "ryn",
+                                                           "rank":  3,
+                                                           "played":  12,
+                                                           "wins":  10,
+                                                           "losses":  2,
                                                            "ties":  0,
-                                                           "avgScore":  1742,
-                                                           "avgOwn":  587
+                                                           "avgScore":  1784,
+                                                           "avgOwn":  658
                                                        },
                                                        {
-                                                           "name":  "caseworth_1833",
-                                                           "rank":  7,
-                                                           "played":  4,
-                                                           "wins":  3,
-                                                           "losses":  1,
+                                                           "name":  "Ross",
+                                                           "rank":  4,
+                                                           "played":  12,
+                                                           "wins":  9,
+                                                           "losses":  3,
                                                            "ties":  0,
-                                                           "avgScore":  1856,
-                                                           "avgOwn":  634
-                                                       },
-                                                       {
-                                                           "name":  "Jason1102",
-                                                           "rank":  8,
-                                                           "played":  4,
-                                                           "wins":  3,
-                                                           "losses":  1,
-                                                           "ties":  0,
-                                                           "avgScore":  1795,
-                                                           "avgOwn":  611
-                                                       },
-                                                       {
-                                                           "name":  "Acer",
-                                                           "rank":  9,
-                                                           "played":  4,
-                                                           "wins":  3,
-                                                           "losses":  1,
-                                                           "ties":  0,
-                                                           "avgScore":  1793,
-                                                           "avgOwn":  623
-                                                       },
-                                                       {
-                                                           "name":  "gerg",
-                                                           "rank":  10,
-                                                           "played":  4,
-                                                           "wins":  3,
-                                                           "losses":  1,
-                                                           "ties":  0,
-                                                           "avgScore":  1771,
-                                                           "avgOwn":  602
+                                                           "avgScore":  1824,
+                                                           "avgOwn":  660
                                                        },
                                                        {
                                                            "name":  "mry",
-                                                           "rank":  11,
-                                                           "played":  4,
-                                                           "wins":  3,
-                                                           "losses":  1,
+                                                           "rank":  5,
+                                                           "played":  12,
+                                                           "wins":  9,
+                                                           "losses":  3,
                                                            "ties":  0,
-                                                           "avgScore":  1767,
-                                                           "avgOwn":  581
+                                                           "avgScore":  1784,
+                                                           "avgOwn":  607
                                                        },
                                                        {
-                                                           "name":  "Sword",
-                                                           "rank":  12,
-                                                           "played":  4,
-                                                           "wins":  3,
-                                                           "losses":  1,
+                                                           "name":  "Gavin2337",
+                                                           "rank":  6,
+                                                           "played":  12,
+                                                           "wins":  10,
+                                                           "losses":  2,
+                                                           "ties":  0,
+                                                           "avgScore":  1757,
+                                                           "avgOwn":  634
+                                                       },
+                                                       {
+                                                           "name":  "Steephydra",
+                                                           "rank":  7,
+                                                           "played":  12,
+                                                           "wins":  9,
+                                                           "losses":  3,
+                                                           "ties":  0,
+                                                           "avgScore":  1712,
+                                                           "avgOwn":  575
+                                                       },
+                                                       {
+                                                           "name":  "Acer",
+                                                           "rank":  8,
+                                                           "played":  12,
+                                                           "wins":  8,
+                                                           "losses":  4,
+                                                           "ties":  0,
+                                                           "avgScore":  1800,
+                                                           "avgOwn":  590
+                                                       },
+                                                       {
+                                                           "name":  "Q7Bert",
+                                                           "rank":  9,
+                                                           "played":  12,
+                                                           "wins":  8,
+                                                           "losses":  4,
+                                                           "ties":  0,
+                                                           "avgScore":  1793,
+                                                           "avgOwn":  568
+                                                       },
+                                                       {
+                                                           "name":  "Somebody_1261",
+                                                           "rank":  10,
+                                                           "played":  12,
+                                                           "wins":  8,
+                                                           "losses":  4,
+                                                           "ties":  0,
+                                                           "avgScore":  1738,
+                                                           "avgOwn":  596
+                                                       },
+                                                       {
+                                                           "name":  "gerg",
+                                                           "rank":  11,
+                                                           "played":  12,
+                                                           "wins":  8,
+                                                           "losses":  4,
                                                            "ties":  0,
                                                            "avgScore":  1763,
-                                                           "avgOwn":  598
+                                                           "avgOwn":  595
                                                        },
                                                        {
-                                                           "name":  "dowookie",
-                                                           "rank":  13,
-                                                           "played":  5,
-                                                           "wins":  4,
-                                                           "losses":  1,
+                                                           "name":  "Matthieu_gabriel",
+                                                           "rank":  12,
+                                                           "played":  12,
+                                                           "wins":  8,
+                                                           "losses":  4,
                                                            "ties":  0,
-                                                           "avgScore":  1794,
-                                                           "avgOwn":  620
-                                                       },
-                                                       {
-                                                           "name":  "Moyski2338",
-                                                           "rank":  14,
-                                                           "played":  5,
-                                                           "wins":  5,
-                                                           "losses":  0,
-                                                           "ties":  0,
-                                                           "avgScore":  1683,
-                                                           "avgOwn":  457
-                                                       },
-                                                       {
-                                                           "name":  "kairos",
-                                                           "rank":  15,
-                                                           "played":  4,
-                                                           "wins":  3,
-                                                           "losses":  1,
-                                                           "ties":  0,
-                                                           "avgScore":  1804,
+                                                           "avgScore":  1778,
                                                            "avgOwn":  593
                                                        },
                                                        {
                                                            "name":  "118x2",
+                                                           "rank":  13,
+                                                           "played":  12,
+                                                           "wins":  8,
+                                                           "losses":  4,
+                                                           "ties":  0,
+                                                           "avgScore":  1724,
+                                                           "avgOwn":  561
+                                                       },
+                                                       {
+                                                           "name":  "Av3108",
+                                                           "rank":  14,
+                                                           "played":  12,
+                                                           "wins":  8,
+                                                           "losses":  4,
+                                                           "ties":  0,
+                                                           "avgScore":  1695,
+                                                           "avgOwn":  609
+                                                       },
+                                                       {
+                                                           "name":  "dowookie",
+                                                           "rank":  15,
+                                                           "played":  12,
+                                                           "wins":  8,
+                                                           "losses":  4,
+                                                           "ties":  0,
+                                                           "avgScore":  1793,
+                                                           "avgOwn":  646
+                                                       },
+                                                       {
+                                                           "name":  "Firebolt13",
                                                            "rank":  16,
-                                                           "played":  4,
-                                                           "wins":  3,
-                                                           "losses":  1,
+                                                           "played":  12,
+                                                           "wins":  8,
+                                                           "losses":  4,
                                                            "ties":  0,
-                                                           "avgScore":  1794,
-                                                           "avgOwn":  584
+                                                           "avgScore":  1790,
+                                                           "avgOwn":  667
                                                        },
                                                        {
-                                                           "name":  "Asterism",
+                                                           "name":  "Jason1102",
                                                            "rank":  17,
-                                                           "played":  5,
-                                                           "wins":  3,
-                                                           "losses":  2,
+                                                           "played":  12,
+                                                           "wins":  7,
+                                                           "losses":  5,
                                                            "ties":  0,
-                                                           "avgScore":  1725,
-                                                           "avgOwn":  619
+                                                           "avgScore":  1760,
+                                                           "avgOwn":  582
                                                        },
                                                        {
-                                                           "name":  "sisobyre",
+                                                           "name":  "Moyski2338",
                                                            "rank":  18,
-                                                           "played":  5,
-                                                           "wins":  4,
-                                                           "losses":  1,
+                                                           "played":  12,
+                                                           "wins":  9,
+                                                           "losses":  3,
                                                            "ties":  0,
-                                                           "avgScore":  1652,
-                                                           "avgOwn":  506
+                                                           "avgScore":  1672,
+                                                           "avgOwn":  524
                                                        },
                                                        {
-                                                           "name":  "deckster2984",
+                                                           "name":  "playboi_carti",
                                                            "rank":  19,
-                                                           "played":  4,
-                                                           "wins":  3,
-                                                           "losses":  1,
+                                                           "played":  12,
+                                                           "wins":  8,
+                                                           "losses":  4,
                                                            "ties":  0,
-                                                           "avgScore":  1706,
-                                                           "avgOwn":  698
-                                                       },
-                                                       {
-                                                           "name":  "7048",
-                                                           "rank":  20,
-                                                           "played":  4,
-                                                           "wins":  3,
-                                                           "losses":  1,
-                                                           "ties":  0,
-                                                           "avgScore":  1666,
-                                                           "avgOwn":  729
-                                                       },
-                                                       {
-                                                           "name":  "mstew",
-                                                           "rank":  21,
-                                                           "played":  4,
-                                                           "wins":  3,
-                                                           "losses":  1,
-                                                           "ties":  0,
-                                                           "avgScore":  1585,
-                                                           "avgOwn":  465
-                                                       },
-                                                       {
-                                                           "name":  "featurescript",
-                                                           "rank":  22,
-                                                           "played":  5,
-                                                           "wins":  3,
-                                                           "losses":  2,
-                                                           "ties":  0,
-                                                           "avgScore":  1737,
-                                                           "avgOwn":  496
+                                                           "avgScore":  1751,
+                                                           "avgOwn":  606
                                                        },
                                                        {
                                                            "name":  "5181_is_best",
-                                                           "rank":  23,
-                                                           "played":  5,
-                                                           "wins":  3,
-                                                           "losses":  2,
-                                                           "ties":  0,
-                                                           "avgScore":  1713,
-                                                           "avgOwn":  584
-                                                       },
-                                                       {
-                                                           "name":  "Ross",
-                                                           "rank":  24,
-                                                           "played":  4,
-                                                           "wins":  2,
-                                                           "losses":  2,
-                                                           "ties":  0,
-                                                           "avgScore":  1797,
-                                                           "avgOwn":  644
-                                                       },
-                                                       {
-                                                           "name":  "goodlife",
-                                                           "rank":  25,
-                                                           "played":  4,
-                                                           "wins":  2,
-                                                           "losses":  2,
-                                                           "ties":  0,
-                                                           "avgScore":  1756,
-                                                           "avgOwn":  548
-                                                       },
-                                                       {
-                                                           "name":  "Steephydra",
-                                                           "rank":  26,
-                                                           "played":  4,
-                                                           "wins":  2,
-                                                           "losses":  2,
-                                                           "ties":  0,
-                                                           "avgScore":  1751,
-                                                           "avgOwn":  571
-                                                       },
-                                                       {
-                                                           "name":  "yashk",
-                                                           "rank":  27,
-                                                           "played":  4,
-                                                           "wins":  2,
-                                                           "losses":  2,
-                                                           "ties":  0,
-                                                           "avgScore":  1690,
-                                                           "avgOwn":  577
-                                                       },
-                                                       {
-                                                           "name":  "xstonker",
-                                                           "rank":  28,
-                                                           "played":  4,
-                                                           "wins":  3,
-                                                           "losses":  1,
-                                                           "ties":  0,
-                                                           "avgScore":  1633,
-                                                           "avgOwn":  615
-                                                       },
-                                                       {
-                                                           "name":  "AntPoison",
-                                                           "rank":  29,
-                                                           "played":  4,
-                                                           "wins":  2,
-                                                           "losses":  2,
-                                                           "ties":  0,
-                                                           "avgScore":  1765,
-                                                           "avgOwn":  558
-                                                       },
-                                                       {
-                                                           "name":  "barkov",
-                                                           "rank":  30,
-                                                           "played":  4,
-                                                           "wins":  2,
-                                                           "losses":  2,
-                                                           "ties":  0,
-                                                           "avgScore":  1745,
-                                                           "avgOwn":  518
-                                                       },
-                                                       {
-                                                           "name":  "Rhys484",
-                                                           "rank":  31,
-                                                           "played":  5,
-                                                           "wins":  2,
-                                                           "losses":  3,
-                                                           "ties":  0,
-                                                           "avgScore":  1750,
-                                                           "avgOwn":  616
-                                                       },
-                                                       {
-                                                           "name":  "Einsteinium",
-                                                           "rank":  32,
-                                                           "played":  5,
-                                                           "wins":  3,
-                                                           "losses":  2,
-                                                           "ties":  0,
-                                                           "avgScore":  1587,
-                                                           "avgOwn":  514
-                                                       },
-                                                       {
-                                                           "name":  "BossCamp",
-                                                           "rank":  33,
-                                                           "played":  5,
-                                                           "wins":  2,
-                                                           "losses":  3,
-                                                           "ties":  0,
-                                                           "avgScore":  1733,
-                                                           "avgOwn":  625
-                                                       },
-                                                       {
-                                                           "name":  "OM60",
-                                                           "rank":  34,
-                                                           "played":  4,
-                                                           "wins":  2,
-                                                           "losses":  2,
-                                                           "ties":  0,
-                                                           "avgScore":  1717,
-                                                           "avgOwn":  550
-                                                       },
-                                                       {
-                                                           "name":  "midnight229",
-                                                           "rank":  35,
-                                                           "played":  4,
-                                                           "wins":  2,
-                                                           "losses":  2,
-                                                           "ties":  0,
-                                                           "avgScore":  1702,
-                                                           "avgOwn":  589
-                                                       },
-                                                       {
-                                                           "name":  "Matthieu_gabriel",
-                                                           "rank":  36,
-                                                           "played":  4,
-                                                           "wins":  2,
-                                                           "losses":  2,
-                                                           "ties":  0,
-                                                           "avgScore":  1700,
-                                                           "avgOwn":  566
-                                                       },
-                                                       {
-                                                           "name":  "ben2783",
-                                                           "rank":  37,
-                                                           "played":  4,
-                                                           "wins":  2,
-                                                           "losses":  2,
-                                                           "ties":  0,
-                                                           "avgScore":  1684,
-                                                           "avgOwn":  624
-                                                       },
-                                                       {
-                                                           "name":  "hootsifer1425",
-                                                           "rank":  38,
-                                                           "played":  4,
-                                                           "wins":  2,
-                                                           "losses":  2,
-                                                           "ties":  0,
-                                                           "avgScore":  1679,
-                                                           "avgOwn":  516
-                                                       },
-                                                       {
-                                                           "name":  "dran07",
-                                                           "rank":  39,
-                                                           "played":  6,
-                                                           "wins":  3,
-                                                           "losses":  3,
-                                                           "ties":  0,
-                                                           "avgScore":  1669,
-                                                           "avgOwn":  484
-                                                       },
-                                                       {
-                                                           "name":  "Bryce_Dev",
-                                                           "rank":  40,
-                                                           "played":  5,
-                                                           "wins":  3,
-                                                           "losses":  2,
-                                                           "ties":  0,
-                                                           "avgScore":  1637,
-                                                           "avgOwn":  496
-                                                       },
-                                                       {
-                                                           "name":  "DuckyLR",
-                                                           "rank":  41,
-                                                           "played":  5,
-                                                           "wins":  2,
-                                                           "losses":  3,
-                                                           "ties":  0,
-                                                           "avgScore":  1621,
-                                                           "avgOwn":  592
-                                                       },
-                                                       {
-                                                           "name":  "Crc841",
-                                                           "rank":  42,
-                                                           "played":  5,
-                                                           "wins":  2,
-                                                           "losses":  3,
-                                                           "ties":  0,
-                                                           "avgScore":  1715,
-                                                           "avgOwn":  529
-                                                       },
-                                                       {
-                                                           "name":  "FishGod",
-                                                           "rank":  43,
-                                                           "played":  5,
-                                                           "wins":  2,
-                                                           "losses":  3,
-                                                           "ties":  0,
-                                                           "avgScore":  1690,
-                                                           "avgOwn":  535
-                                                       },
-                                                       {
-                                                           "name":  "noah1",
-                                                           "rank":  44,
-                                                           "played":  5,
-                                                           "wins":  2,
-                                                           "losses":  3,
-                                                           "ties":  0,
-                                                           "avgScore":  1676,
-                                                           "avgOwn":  645
-                                                       },
-                                                       {
-                                                           "name":  "Jz4real",
-                                                           "rank":  45,
-                                                           "played":  4,
-                                                           "wins":  2,
-                                                           "losses":  2,
-                                                           "ties":  0,
-                                                           "avgScore":  1787,
-                                                           "avgOwn":  695
-                                                       },
-                                                       {
-                                                           "name":  "Q7Bert",
-                                                           "rank":  46,
-                                                           "played":  4,
-                                                           "wins":  1,
-                                                           "losses":  3,
-                                                           "ties":  0,
-                                                           "avgScore":  1775,
-                                                           "avgOwn":  565
-                                                       },
-                                                       {
-                                                           "name":  "taco1601",
-                                                           "rank":  47,
-                                                           "played":  4,
-                                                           "wins":  2,
-                                                           "losses":  2,
-                                                           "ties":  0,
-                                                           "avgScore":  1597,
-                                                           "avgOwn":  562
-                                                       },
-                                                       {
-                                                           "name":  "9975demobot",
-                                                           "rank":  48,
-                                                           "played":  5,
-                                                           "wins":  1,
+                                                           "rank":  20,
+                                                           "played":  12,
+                                                           "wins":  8,
                                                            "losses":  4,
                                                            "ties":  0,
-                                                           "avgScore":  1682,
-                                                           "avgOwn":  470
-                                                       },
-                                                       {
-                                                           "name":  "visibice",
-                                                           "rank":  49,
-                                                           "played":  5,
-                                                           "wins":  3,
-                                                           "losses":  2,
-                                                           "ties":  0,
-                                                           "avgScore":  1623,
-                                                           "avgOwn":  588
-                                                       },
-                                                       {
-                                                           "name":  "CADGUY",
-                                                           "rank":  50,
-                                                           "played":  5,
-                                                           "wins":  1,
-                                                           "losses":  4,
-                                                           "ties":  0,
-                                                           "avgScore":  1608,
-                                                           "avgOwn":  482
-                                                       },
-                                                       {
-                                                           "name":  "5687cat",
-                                                           "rank":  51,
-                                                           "played":  5,
-                                                           "wins":  2,
-                                                           "losses":  3,
-                                                           "ties":  0,
-                                                           "avgScore":  1603,
-                                                           "avgOwn":  470
-                                                       },
-                                                       {
-                                                           "name":  "Chron",
-                                                           "rank":  52,
-                                                           "played":  4,
-                                                           "wins":  1,
-                                                           "losses":  3,
-                                                           "ties":  0,
-                                                           "avgScore":  1678,
-                                                           "avgOwn":  571
-                                                       },
-                                                       {
-                                                           "name":  "libejofa",
-                                                           "rank":  53,
-                                                           "played":  4,
-                                                           "wins":  1,
-                                                           "losses":  3,
-                                                           "ties":  0,
-                                                           "avgScore":  1627,
-                                                           "avgOwn":  547
-                                                       },
-                                                       {
-                                                           "name":  "Tankdude",
-                                                           "rank":  54,
-                                                           "played":  4,
-                                                           "wins":  1,
-                                                           "losses":  3,
-                                                           "ties":  0,
-                                                           "avgScore":  1593,
-                                                           "avgOwn":  443
-                                                       },
-                                                       {
-                                                           "name":  "sicko",
-                                                           "rank":  55,
-                                                           "played":  4,
-                                                           "wins":  1,
-                                                           "losses":  3,
-                                                           "ties":  0,
-                                                           "avgScore":  1578,
-                                                           "avgOwn":  535
-                                                       },
-                                                       {
-                                                           "name":  "yon",
-                                                           "rank":  56,
-                                                           "played":  4,
-                                                           "wins":  2,
-                                                           "losses":  2,
-                                                           "ties":  0,
-                                                           "avgScore":  1466,
-                                                           "avgOwn":  454
-                                                       },
-                                                       {
-                                                           "name":  "APSpicy",
-                                                           "rank":  57,
-                                                           "played":  4,
-                                                           "wins":  2,
-                                                           "losses":  2,
-                                                           "ties":  0,
-                                                           "avgScore":  1243,
-                                                           "avgOwn":  534
-                                                       },
-                                                       {
-                                                           "name":  "KINGDK",
-                                                           "rank":  58,
-                                                           "played":  5,
-                                                           "wins":  1,
-                                                           "losses":  4,
-                                                           "ties":  0,
-                                                           "avgScore":  1618,
-                                                           "avgOwn":  471
-                                                       },
-                                                       {
-                                                           "name":  "Num1FalkonLover",
-                                                           "rank":  59,
-                                                           "played":  5,
-                                                           "wins":  2,
-                                                           "losses":  3,
-                                                           "ties":  0,
-                                                           "avgScore":  1321,
-                                                           "avgOwn":  559
-                                                       },
-                                                       {
-                                                           "name":  "Mathew1899",
-                                                           "rank":  60,
-                                                           "played":  4,
-                                                           "wins":  1,
-                                                           "losses":  3,
-                                                           "ties":  0,
-                                                           "avgScore":  1659,
+                                                           "avgScore":  1708,
                                                            "avgOwn":  605
                                                        },
                                                        {
-                                                           "name":  "tasi17",
-                                                           "rank":  61,
-                                                           "played":  4,
-                                                           "wins":  2,
-                                                           "losses":  2,
-                                                           "ties":  0,
-                                                           "avgScore":  1520,
-                                                           "avgOwn":  544
-                                                       },
-                                                       {
-                                                           "name":  "Mr_T",
-                                                           "rank":  62,
-                                                           "played":  5,
-                                                           "wins":  1,
+                                                           "name":  "sisobyre",
+                                                           "rank":  21,
+                                                           "played":  12,
+                                                           "wins":  8,
                                                            "losses":  4,
                                                            "ties":  0,
-                                                           "avgScore":  1499,
-                                                           "avgOwn":  472
-                                                       },
-                                                       {
-                                                           "name":  "natty",
-                                                           "rank":  63,
-                                                           "played":  4,
-                                                           "wins":  2,
-                                                           "losses":  2,
-                                                           "ties":  0,
-                                                           "avgScore":  1150,
-                                                           "avgOwn":  269
-                                                       },
-                                                       {
-                                                           "name":  "Grey",
-                                                           "rank":  64,
-                                                           "played":  5,
-                                                           "wins":  1,
-                                                           "losses":  4,
-                                                           "ties":  0,
-                                                           "avgScore":  1500,
-                                                           "avgOwn":  367
-                                                       },
-                                                       {
-                                                           "name":  "Chipotle",
-                                                           "rank":  65,
-                                                           "played":  5,
-                                                           "wins":  2,
-                                                           "losses":  3,
-                                                           "ties":  0,
-                                                           "avgScore":  1310,
-                                                           "avgOwn":  570
-                                                       },
-                                                       {
-                                                           "name":  "Declan5472",
-                                                           "rank":  66,
-                                                           "played":  4,
-                                                           "wins":  1,
-                                                           "losses":  3,
-                                                           "ties":  0,
-                                                           "avgScore":  1516,
-                                                           "avgOwn":  510
-                                                       },
-                                                       {
-                                                           "name":  "Siri",
-                                                           "rank":  67,
-                                                           "played":  4,
-                                                           "wins":  1,
-                                                           "losses":  3,
-                                                           "ties":  0,
-                                                           "avgScore":  1507,
-                                                           "avgOwn":  458
-                                                       },
-                                                       {
-                                                           "name":  "kubble",
-                                                           "rank":  68,
-                                                           "played":  4,
-                                                           "wins":  2,
-                                                           "losses":  2,
-                                                           "ties":  0,
-                                                           "avgScore":  1190,
-                                                           "avgOwn":  392
-                                                       },
-                                                       {
-                                                           "name":  "dan271",
-                                                           "rank":  69,
-                                                           "played":  5,
-                                                           "wins":  1,
-                                                           "losses":  4,
-                                                           "ties":  0,
-                                                           "avgScore":  1565,
-                                                           "avgOwn":  567
-                                                       },
-                                                       {
-                                                           "name":  "dhruv2854",
-                                                           "rank":  70,
-                                                           "played":  5,
-                                                           "wins":  2,
-                                                           "losses":  3,
-                                                           "ties":  0,
-                                                           "avgScore":  1203,
+                                                           "avgScore":  1669,
                                                            "avgOwn":  504
                                                        },
                                                        {
-                                                           "name":  "Leshuga24",
-                                                           "rank":  71,
-                                                           "played":  4,
-                                                           "wins":  0,
-                                                           "losses":  4,
+                                                           "name":  "Sword",
+                                                           "rank":  22,
+                                                           "played":  12,
+                                                           "wins":  7,
+                                                           "losses":  5,
                                                            "ties":  0,
-                                                           "avgScore":  1615,
-                                                           "avgOwn":  443
+                                                           "avgScore":  1767,
+                                                           "avgOwn":  627
+                                                       },
+                                                       {
+                                                           "name":  "Rhys484",
+                                                           "rank":  23,
+                                                           "played":  12,
+                                                           "wins":  6,
+                                                           "losses":  6,
+                                                           "ties":  0,
+                                                           "avgScore":  1747,
+                                                           "avgOwn":  614
+                                                       },
+                                                       {
+                                                           "name":  "Asterism",
+                                                           "rank":  24,
+                                                           "played":  12,
+                                                           "wins":  6,
+                                                           "losses":  6,
+                                                           "ties":  0,
+                                                           "avgScore":  1705,
+                                                           "avgOwn":  583
+                                                       },
+                                                       {
+                                                           "name":  "yashk",
+                                                           "rank":  25,
+                                                           "played":  12,
+                                                           "wins":  6,
+                                                           "losses":  6,
+                                                           "ties":  0,
+                                                           "avgScore":  1655,
+                                                           "avgOwn":  552
+                                                       },
+                                                       {
+                                                           "name":  "barkov",
+                                                           "rank":  26,
+                                                           "played":  12,
+                                                           "wins":  6,
+                                                           "losses":  6,
+                                                           "ties":  0,
+                                                           "avgScore":  1714,
+                                                           "avgOwn":  526
+                                                       },
+                                                       {
+                                                           "name":  "Crc841",
+                                                           "rank":  27,
+                                                           "played":  12,
+                                                           "wins":  6,
+                                                           "losses":  6,
+                                                           "ties":  0,
+                                                           "avgScore":  1712,
+                                                           "avgOwn":  542
+                                                       },
+                                                       {
+                                                           "name":  "taco1601",
+                                                           "rank":  28,
+                                                           "played":  12,
+                                                           "wins":  7,
+                                                           "losses":  5,
+                                                           "ties":  0,
+                                                           "avgScore":  1705,
+                                                           "avgOwn":  554
+                                                       },
+                                                       {
+                                                           "name":  "featurescript",
+                                                           "rank":  29,
+                                                           "played":  12,
+                                                           "wins":  6,
+                                                           "losses":  6,
+                                                           "ties":  0,
+                                                           "avgScore":  1702,
+                                                           "avgOwn":  503
+                                                       },
+                                                       {
+                                                           "name":  "Mathew1899",
+                                                           "rank":  30,
+                                                           "played":  12,
+                                                           "wins":  7,
+                                                           "losses":  5,
+                                                           "ties":  0,
+                                                           "avgScore":  1718,
+                                                           "avgOwn":  609
+                                                       },
+                                                       {
+                                                           "name":  "AntPoison",
+                                                           "rank":  31,
+                                                           "played":  12,
+                                                           "wins":  6,
+                                                           "losses":  6,
+                                                           "ties":  0,
+                                                           "avgScore":  1717,
+                                                           "avgOwn":  572
+                                                       },
+                                                       {
+                                                           "name":  "FishGod",
+                                                           "rank":  32,
+                                                           "played":  12,
+                                                           "wins":  6,
+                                                           "losses":  6,
+                                                           "ties":  0,
+                                                           "avgScore":  1732,
+                                                           "avgOwn":  570
+                                                       },
+                                                       {
+                                                           "name":  "9975demobot",
+                                                           "rank":  33,
+                                                           "played":  12,
+                                                           "wins":  5,
+                                                           "losses":  7,
+                                                           "ties":  0,
+                                                           "avgScore":  1719,
+                                                           "avgOwn":  477
+                                                       },
+                                                       {
+                                                           "name":  "goodlife",
+                                                           "rank":  34,
+                                                           "played":  12,
+                                                           "wins":  5,
+                                                           "losses":  7,
+                                                           "ties":  0,
+                                                           "avgScore":  1715,
+                                                           "avgOwn":  545
+                                                       },
+                                                       {
+                                                           "name":  "DuckyLR",
+                                                           "rank":  35,
+                                                           "played":  12,
+                                                           "wins":  5,
+                                                           "losses":  7,
+                                                           "ties":  0,
+                                                           "avgScore":  1695,
+                                                           "avgOwn":  591
+                                                       },
+                                                       {
+                                                           "name":  "ben2783",
+                                                           "rank":  36,
+                                                           "played":  12,
+                                                           "wins":  6,
+                                                           "losses":  6,
+                                                           "ties":  0,
+                                                           "avgScore":  1656,
+                                                           "avgOwn":  604
+                                                       },
+                                                       {
+                                                           "name":  "yon",
+                                                           "rank":  37,
+                                                           "played":  12,
+                                                           "wins":  7,
+                                                           "losses":  5,
+                                                           "ties":  0,
+                                                           "avgScore":  1617,
+                                                           "avgOwn":  529
+                                                       },
+                                                       {
+                                                           "name":  "Einsteinium",
+                                                           "rank":  38,
+                                                           "played":  12,
+                                                           "wins":  7,
+                                                           "losses":  5,
+                                                           "ties":  0,
+                                                           "avgScore":  1617,
+                                                           "avgOwn":  525
+                                                       },
+                                                       {
+                                                           "name":  "Jz4real",
+                                                           "rank":  39,
+                                                           "played":  12,
+                                                           "wins":  6,
+                                                           "losses":  6,
+                                                           "ties":  0,
+                                                           "avgScore":  1750,
+                                                           "avgOwn":  645
+                                                       },
+                                                       {
+                                                           "name":  "Chron",
+                                                           "rank":  40,
+                                                           "played":  12,
+                                                           "wins":  6,
+                                                           "losses":  6,
+                                                           "ties":  0,
+                                                           "avgScore":  1727,
+                                                           "avgOwn":  611
+                                                       },
+                                                       {
+                                                           "name":  "dan271",
+                                                           "rank":  41,
+                                                           "played":  12,
+                                                           "wins":  6,
+                                                           "losses":  6,
+                                                           "ties":  0,
+                                                           "avgScore":  1715,
+                                                           "avgOwn":  558
+                                                       },
+                                                       {
+                                                           "name":  "tasi17",
+                                                           "rank":  42,
+                                                           "played":  12,
+                                                           "wins":  7,
+                                                           "losses":  5,
+                                                           "ties":  0,
+                                                           "avgScore":  1676,
+                                                           "avgOwn":  578
+                                                       },
+                                                       {
+                                                           "name":  "sicko",
+                                                           "rank":  43,
+                                                           "played":  12,
+                                                           "wins":  5,
+                                                           "losses":  7,
+                                                           "ties":  0,
+                                                           "avgScore":  1668,
+                                                           "avgOwn":  546
+                                                       },
+                                                       {
+                                                           "name":  "Num1FalkonLover",
+                                                           "rank":  44,
+                                                           "played":  12,
+                                                           "wins":  6,
+                                                           "losses":  6,
+                                                           "ties":  0,
+                                                           "avgScore":  1596,
+                                                           "avgOwn":  561
+                                                       },
+                                                       {
+                                                           "name":  "APSpicy",
+                                                           "rank":  45,
+                                                           "played":  12,
+                                                           "wins":  7,
+                                                           "losses":  5,
+                                                           "ties":  0,
+                                                           "avgScore":  1540,
+                                                           "avgOwn":  551
+                                                       },
+                                                       {
+                                                           "name":  "deckster2984",
+                                                           "rank":  46,
+                                                           "played":  12,
+                                                           "wins":  5,
+                                                           "losses":  7,
+                                                           "ties":  0,
+                                                           "avgScore":  1747,
+                                                           "avgOwn":  652
+                                                       },
+                                                       {
+                                                           "name":  "kairos",
+                                                           "rank":  47,
+                                                           "played":  12,
+                                                           "wins":  6,
+                                                           "losses":  6,
+                                                           "ties":  0,
+                                                           "avgScore":  1681,
+                                                           "avgOwn":  534
+                                                       },
+                                                       {
+                                                           "name":  "OM60",
+                                                           "rank":  48,
+                                                           "played":  12,
+                                                           "wins":  5,
+                                                           "losses":  7,
+                                                           "ties":  0,
+                                                           "avgScore":  1759,
+                                                           "avgOwn":  561
+                                                       },
+                                                       {
+                                                           "name":  "Leshuga24",
+                                                           "rank":  49,
+                                                           "played":  12,
+                                                           "wins":  5,
+                                                           "losses":  7,
+                                                           "ties":  0,
+                                                           "avgScore":  1679,
+                                                           "avgOwn":  494
+                                                       },
+                                                       {
+                                                           "name":  "BossCamp",
+                                                           "rank":  50,
+                                                           "played":  12,
+                                                           "wins":  5,
+                                                           "losses":  7,
+                                                           "ties":  0,
+                                                           "avgScore":  1669,
+                                                           "avgOwn":  630
+                                                       },
+                                                       {
+                                                           "name":  "visibice",
+                                                           "rank":  51,
+                                                           "played":  12,
+                                                           "wins":  6,
+                                                           "losses":  6,
+                                                           "ties":  0,
+                                                           "avgScore":  1662,
+                                                           "avgOwn":  594
+                                                       },
+                                                       {
+                                                           "name":  "Bryce_Dev",
+                                                           "rank":  52,
+                                                           "played":  12,
+                                                           "wins":  6,
+                                                           "losses":  6,
+                                                           "ties":  0,
+                                                           "avgScore":  1612,
+                                                           "avgOwn":  485
+                                                       },
+                                                       {
+                                                           "name":  "CADGUY",
+                                                           "rank":  53,
+                                                           "played":  12,
+                                                           "wins":  4,
+                                                           "losses":  8,
+                                                           "ties":  0,
+                                                           "avgScore":  1667,
+                                                           "avgOwn":  476
+                                                       },
+                                                       {
+                                                           "name":  "hootsifer1425",
+                                                           "rank":  54,
+                                                           "played":  12,
+                                                           "wins":  5,
+                                                           "losses":  7,
+                                                           "ties":  0,
+                                                           "avgScore":  1655,
+                                                           "avgOwn":  526
+                                                       },
+                                                       {
+                                                           "name":  "Tankdude",
+                                                           "rank":  55,
+                                                           "played":  12,
+                                                           "wins":  5,
+                                                           "losses":  7,
+                                                           "ties":  0,
+                                                           "avgScore":  1619,
+                                                           "avgOwn":  464
+                                                       },
+                                                       {
+                                                           "name":  "midnight229",
+                                                           "rank":  56,
+                                                           "played":  12,
+                                                           "wins":  4,
+                                                           "losses":  8,
+                                                           "ties":  0,
+                                                           "avgScore":  1675,
+                                                           "avgOwn":  571
+                                                       },
+                                                       {
+                                                           "name":  "mstew",
+                                                           "rank":  57,
+                                                           "played":  12,
+                                                           "wins":  5,
+                                                           "losses":  7,
+                                                           "ties":  0,
+                                                           "avgScore":  1584,
+                                                           "avgOwn":  490
                                                        },
                                                        {
                                                            "name":  "Max_I",
-                                                           "rank":  72,
-                                                           "played":  4,
-                                                           "wins":  0,
-                                                           "losses":  4,
+                                                           "rank":  58,
+                                                           "played":  12,
+                                                           "wins":  4,
+                                                           "losses":  8,
                                                            "ties":  0,
-                                                           "avgScore":  1604,
-                                                           "avgOwn":  633
+                                                           "avgScore":  1678,
+                                                           "avgOwn":  639
+                                                       },
+                                                       {
+                                                           "name":  "Declan5472",
+                                                           "rank":  59,
+                                                           "played":  12,
+                                                           "wins":  5,
+                                                           "losses":  7,
+                                                           "ties":  0,
+                                                           "avgScore":  1617,
+                                                           "avgOwn":  488
+                                                       },
+                                                       {
+                                                           "name":  "noah1",
+                                                           "rank":  60,
+                                                           "played":  12,
+                                                           "wins":  3,
+                                                           "losses":  9,
+                                                           "ties":  0,
+                                                           "avgScore":  1626,
+                                                           "avgOwn":  611
+                                                       },
+                                                       {
+                                                           "name":  "5687cat",
+                                                           "rank":  61,
+                                                           "played":  12,
+                                                           "wins":  4,
+                                                           "losses":  8,
+                                                           "ties":  0,
+                                                           "avgScore":  1625,
+                                                           "avgOwn":  501
+                                                       },
+                                                       {
+                                                           "name":  "libejofa",
+                                                           "rank":  62,
+                                                           "played":  12,
+                                                           "wins":  2,
+                                                           "losses":  10,
+                                                           "ties":  0,
+                                                           "avgScore":  1630,
+                                                           "avgOwn":  533
+                                                       },
+                                                       {
+                                                           "name":  "KINGDK",
+                                                           "rank":  63,
+                                                           "played":  12,
+                                                           "wins":  3,
+                                                           "losses":  9,
+                                                           "ties":  0,
+                                                           "avgScore":  1619,
+                                                           "avgOwn":  461
+                                                       },
+                                                       {
+                                                           "name":  "Siri",
+                                                           "rank":  64,
+                                                           "played":  12,
+                                                           "wins":  4,
+                                                           "losses":  8,
+                                                           "ties":  0,
+                                                           "avgScore":  1576,
+                                                           "avgOwn":  478
                                                        },
                                                        {
                                                            "name":  "AxolotlGuy7",
-                                                           "rank":  73,
-                                                           "played":  4,
-                                                           "wins":  1,
-                                                           "losses":  3,
+                                                           "rank":  65,
+                                                           "played":  12,
+                                                           "wins":  4,
+                                                           "losses":  8,
                                                            "ties":  0,
-                                                           "avgScore":  1411,
-                                                           "avgOwn":  433
+                                                           "avgScore":  1546,
+                                                           "avgOwn":  443
                                                        },
                                                        {
-                                                           "name":  "Nim_Nim",
-                                                           "rank":  74,
-                                                           "played":  4,
-                                                           "wins":  0,
-                                                           "losses":  4,
+                                                           "name":  "Chipotle",
+                                                           "rank":  66,
+                                                           "played":  12,
+                                                           "wins":  4,
+                                                           "losses":  8,
                                                            "ties":  0,
-                                                           "avgScore":  1293,
-                                                           "avgOwn":  475
+                                                           "avgScore":  1285,
+                                                           "avgOwn":  586
+                                                       },
+                                                       {
+                                                           "name":  "Grey",
+                                                           "rank":  67,
+                                                           "played":  12,
+                                                           "wins":  2,
+                                                           "losses":  10,
+                                                           "ties":  0,
+                                                           "avgScore":  1520,
+                                                           "avgOwn":  430
+                                                       },
+                                                       {
+                                                           "name":  "xstonker",
+                                                           "rank":  68,
+                                                           "played":  12,
+                                                           "wins":  4,
+                                                           "losses":  8,
+                                                           "ties":  0,
+                                                           "avgScore":  968,
+                                                           "avgOwn":  596
+                                                       },
+                                                       {
+                                                           "name":  "Mr_T",
+                                                           "rank":  69,
+                                                           "played":  12,
+                                                           "wins":  2,
+                                                           "losses":  10,
+                                                           "ties":  0,
+                                                           "avgScore":  1149,
+                                                           "avgOwn":  472
+                                                       },
+                                                       {
+                                                           "name":  "dran07",
+                                                           "rank":  70,
+                                                           "played":  12,
+                                                           "wins":  3,
+                                                           "losses":  9,
+                                                           "ties":  0,
+                                                           "avgScore":  835,
+                                                           "avgOwn":  484
                                                        },
                                                        {
                                                            "name":  "gsingh",
-                                                           "rank":  75,
-                                                           "played":  5,
+                                                           "rank":  71,
+                                                           "played":  12,
                                                            "wins":  0,
-                                                           "losses":  5,
+                                                           "losses":  12,
                                                            "ties":  0,
-                                                           "avgScore":  1374,
-                                                           "avgOwn":  355
+                                                           "avgScore":  1468,
+                                                           "avgOwn":  347
+                                                       },
+                                                       {
+                                                           "name":  "kubble",
+                                                           "rank":  72,
+                                                           "played":  12,
+                                                           "wins":  3,
+                                                           "losses":  9,
+                                                           "ties":  0,
+                                                           "avgScore":  679,
+                                                           "avgOwn":  448
                                                        },
                                                        {
                                                            "name":  "Lucas_8424",
-                                                           "rank":  76,
-                                                           "played":  4,
-                                                           "wins":  0,
-                                                           "losses":  4,
+                                                           "rank":  73,
+                                                           "played":  12,
+                                                           "wins":  1,
+                                                           "losses":  11,
                                                            "ties":  0,
-                                                           "avgScore":  995,
-                                                           "avgOwn":  99
+                                                           "avgScore":  1200,
+                                                           "avgOwn":  255
+                                                       },
+                                                       {
+                                                           "name":  "dhruv2854",
+                                                           "rank":  74,
+                                                           "played":  12,
+                                                           "wins":  3,
+                                                           "losses":  9,
+                                                           "ties":  0,
+                                                           "avgScore":  641,
+                                                           "avgOwn":  526
+                                                       },
+                                                       {
+                                                           "name":  "natty",
+                                                           "rank":  75,
+                                                           "played":  12,
+                                                           "wins":  2,
+                                                           "losses":  10,
+                                                           "ties":  0,
+                                                           "avgScore":  383,
+                                                           "avgOwn":  269
+                                                       },
+                                                       {
+                                                           "name":  "Nim_Nim",
+                                                           "rank":  76,
+                                                           "played":  12,
+                                                           "wins":  0,
+                                                           "losses":  12,
+                                                           "ties":  0,
+                                                           "avgScore":  431,
+                                                           "avgOwn":  475
                                                        },
                                                        {
                                                            "name":  "DSADSADSAD",
                                                            "rank":  77,
-                                                           "played":  4,
+                                                           "played":  12,
                                                            "wins":  0,
-                                                           "losses":  4,
+                                                           "losses":  12,
                                                            "ties":  0,
-                                                           "avgScore":  1166,
+                                                           "avgScore":  389,
                                                            "avgOwn":  349
                                                        },
                                                        {
                                                            "name":  "TrueEinstein",
                                                            "rank":  78,
-                                                           "played":  4,
+                                                           "played":  12,
                                                            "wins":  0,
-                                                           "losses":  4,
+                                                           "losses":  12,
                                                            "ties":  0,
-                                                           "avgScore":  952,
+                                                           "avgScore":  317,
                                                            "avgOwn":  152
                                                        },
                                                        {
                                                            "name":  "gorry",
                                                            "rank":  79,
-                                                           "played":  4,
+                                                           "played":  12,
                                                            "wins":  0,
-                                                           "losses":  4,
+                                                           "losses":  12,
                                                            "ties":  0,
-                                                           "avgScore":  370,
+                                                           "avgScore":  123,
                                                            "avgOwn":  500
                                                        }
                                                    ]
