@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-29T07:04:24.670Z",
-    "fullAt":  "2026-12-29T07:04:24.670Z",
+    "lightAt":  "2026-12-29T07:35:26.955Z",
+    "fullAt":  "2026-12-29T07:35:26.955Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -109,11 +109,11 @@
                                  ]
                    },
                    {
-                       "at":  1798404235647,
+                       "at":  1798404235675,
                        "mode":  "2v2",
                        "winners":  [
-                                       "Steephydra",
-                                       "Empiro2810"
+                                       "Empiro2810",
+                                       "Steephydra"
                                    ],
                        "losers":  [
                                       "mowochi",
@@ -157,7 +157,7 @@
                                       "caseworth_1833",
                                       "mowochi"
                                   ],
-                       "winOvr":  75,
+                       "winOvr":  74.9,
                        "loseOvr":  86.6,
                        "chance":  0.034,
                        "score":  [
