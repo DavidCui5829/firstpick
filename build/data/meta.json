@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-29T13:18:20.566Z",
-    "fullAt":  "2026-12-29T13:18:20.566Z",
+    "lightAt":  "2026-12-29T13:48:19.107Z",
+    "fullAt":  "2026-12-29T13:48:19.107Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -92,11 +92,11 @@
                                  ]
                    },
                    {
-                       "at":  1798404235647,
+                       "at":  1798404235675,
                        "mode":  "2v2",
                        "winners":  [
-                                       "Steephydra",
-                                       "Empiro2810"
+                                       "Empiro2810",
+                                       "Steephydra"
                                    ],
                        "losers":  [
                                       "mowochi",
