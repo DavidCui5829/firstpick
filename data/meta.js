@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-29T22:52:36.854Z",
-    "fullAt":  "2026-12-29T22:52:36.854Z",
+    "lightAt":  "2026-12-29T23:22:31.063Z",
+    "fullAt":  "2026-12-29T23:22:31.063Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -24,8 +24,8 @@
                                       "eback09005",
                                       "mowochi"
                                   ],
-                       "winOvr":  70.8,
-                       "loseOvr":  89.4,
+                       "winOvr":  70.7,
+                       "loseOvr":  89.3,
                        "chance":  0.005,
                        "score":  [
                                      1319,
@@ -33,12 +33,12 @@
                                  ]
                    },
                    {
-                       "at":  1798183967175,
+                       "at":  1798183967158,
                        "mode":  "3v3",
                        "winners":  [
-                                       "eleventhtwo4268",
                                        "Panmancan8793",
-                                       "Razorflux"
+                                       "Razorflux",
+                                       "eleventhtwo4268"
                                    ],
                        "losers":  [
                                       "sachnnn_5199",
@@ -62,7 +62,7 @@
                        "losers":  [
                                       "landshark7250"
                                   ],
-                       "winOvr":  58.7,
+                       "winOvr":  58.6,
                        "loseOvr":  83.5,
                        "chance":  0.009,
                        "score":  [
@@ -71,7 +71,7 @@
                                  ]
                    },
                    {
-                       "at":  1798051103544,
+                       "at":  1798051103540,
                        "mode":  "1v1",
                        "winners":  [
                                        "Korvus"
@@ -96,9 +96,9 @@
                        "losers":  [
                                       "defans_faresi"
                                   ],
-                       "winOvr":  61.5,
+                       "winOvr":  61.4,
                        "loseOvr":  82,
-                       "chance":  0.02,
+                       "chance":  0.019,
                        "score":  [
                                      539,
                                      477
@@ -116,8 +116,8 @@
                                       "TurtleMan"
                                   ],
                        "winOvr":  68.6,
-                       "loseOvr":  81.7,
-                       "chance":  0.023,
+                       "loseOvr":  81.8,
+                       "chance":  0.022,
                        "score":  [
                                      1192,
                                      1172
