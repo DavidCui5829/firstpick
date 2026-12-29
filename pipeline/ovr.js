@@ -1134,11 +1134,13 @@
   // used then, and names get reused, so a plain old -> current list mixes two people up.
   //   current: { rows, at }: the newest rows and when they were read. earlier: [{ rows, at }]: ended seasons, oldest first.
   // resolve(name, at): the driver who gave the name up first after that time, else the driver who has it now, else the
-  // last one who had it; names known only from undated lists are followed as before (newest evidence wins). Before the
-  // driver who has it now took it, a name whose earlier owner isn't known is kept apart (LOST), never given to the new one.
+  // last one who had it; names known only from undated lists are followed as before (newest evidence wins). FRSim never
+  // lists the name a driver has now, so going back to an own old name (Pancake -> hey_Zislin -> Pancake) looks like taking
+  // someone's: such games stay the driver's unless they are more than they ever played (markTaken, a row's tookName).
+  // Then they are kept apart (LOST) until the earlier owner is found.
   const LOST = ' (old)';
   function nameBook(current = { rows: [] }, earlier = []) {
-    const held = new Map(), now = new Map(), loose = new Map(), spell = new Map(), olds = new Map(), since = new Map();
+    const held = new Map(), now = new Map(), loose = new Map(), spell = new Map(), olds = new Map(), since = new Map(), taken = new Set();
     const readAt = (p, at) => (p.profileAt != null ? p.profileAt : (p.carried || p.found || p.discovered) ? 0 : at ?? Infinity);
     // A driver's profile, read at `at`: replaces what was known about them. since: when they took the name they have now
     function add(player, names, at = Infinity) {
@@ -1159,7 +1161,7 @@
       if (!spell.has(key(p.player))) spell.set(key(p.player), p.player);
       for (const [w] of oldNamesOf(p)) if (key(w) !== key(p.player)) { loose.set(key(w), { to: p.player, at }); if (!spell.has(key(w))) spell.set(key(w), w); }
     }
-    for (const p of [...(current.rows || [])].filter((p) => p && p.player).sort((a, b) => readAt(a, current.at) - readAt(b, current.at))) add(p.player, oldNamesOf(p), readAt(p, current.at));
+    for (const p of [...(current.rows || [])].filter((p) => p && p.player).sort((a, b) => readAt(a, current.at) - readAt(b, current.at))) { add(p.player, oldNamesOf(p), readAt(p, current.at)); if (p.tookName) taken.add(key(p.player)); }
     function resolve(name, at = Infinity) {
       if (typeof name !== 'string' || !name) return name;
       let n = name, t = at ?? Infinity; const seen = new Set();
@@ -1169,7 +1171,7 @@
         if (hit) return hit.to;
         if (now.has(k) && !(t < since.get(k))) return now.get(k).player;
         if (list && list.length) return list[list.length - 1].to;
-        const l = loose.get(k); if (!l) return now.has(k) ? now.get(k).player + LOST : n;
+        const l = loose.get(k); if (!l) return now.has(k) ? now.get(k).player + (taken.has(k) ? LOST : '') : n;
         n = l.to; t = l.at ?? t;
       }
     }
@@ -1179,7 +1181,23 @@
       for (const [o, list] of held) for (const x of list) if (key(x.to) === k && x.until >= at && (!best || x.until < best.until)) best = { until: x.until, name: spell.get(o) };
       return best ? best.name : player;
     }
-    return { add, resolve, nameAt, names: () => [...spell.values()], isCurrent: (n) => now.has(key(n)), since: (n) => since.get(key(n)) ?? -Infinity,
+    // Marks the names in these games that were someone else's before: with them, the driver who has the name now would
+    // have more ranked games than FRSim's own count (life: a function, name -> lifetime games or null). games: the same
+    // matches can come from two sources, so each source is its own list of [time, names] and the larger count is used.
+    function markTaken(sources, life) {
+      const most = new Map(), maybe = new Set();
+      for (const games of sources) {
+        const c = new Map();
+        for (const [at, list] of games) for (const n of list) {
+          if (typeof n !== 'string') continue;
+          const to = key(resolve(n, at)); c.set(to, (c.get(to) || 0) + 1);
+          if (to === key(n) && at < since.get(to)) maybe.add(to);
+        }
+        for (const [k, v] of c) most.set(k, Math.max(most.get(k) || 0, v));
+      }
+      for (const k of maybe) { const had = life(now.get(k).player); if (had != null && most.get(k) > had * 1.1 + 10) taken.add(k); }
+    }
+    return { add, resolve, markTaken, isTaken: (n) => taken.has(key(n)), nameAt, names: () => [...spell.values()], isCurrent: (n) => now.has(key(n)), since: (n) => since.get(key(n)) ?? -Infinity,
       oldNames: (player) => [...(olds.get(key(player)) || [])] };
   }
 

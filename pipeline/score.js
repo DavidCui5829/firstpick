@@ -178,7 +178,7 @@ window.FP_SCORE_RANKED = function (names, PRall, PEall, boards, now = Date.now()
     const days = last ? Math.max(0, (now - last) / 864e5) : null;
     // Previous names (FRSim profile "was": one {name, until} or a list), so renamed drivers can be merged across seasons
     const was = [].concat(pr.was || []).map((w) => (typeof w === 'string' ? w : w && w.name)).filter((x) => x && x !== n);
-    const row = { player: n, was: was.length ? was : null, oldNames: oldNames(n).length ? oldNames(n) : null, region: pr.region, lastPlayed: last ? new Date(last).toISOString().slice(0, 10) : null, daysInactive: days == null ? null : Math.round(days), hoursPlayed: Math.round(hours(n)), playersMet: pe.players, highScore: pr.stats?.rebuilt?.high };
+    const row = { player: n, was: was.length ? was : null, oldNames: oldNames(n).length ? oldNames(n) : null, ...(BOOK.isTaken(n) ? { tookName: true } : {}), region: pr.region, lastPlayed: last ? new Date(last).toISOString().slice(0, 10) : null, daysInactive: days == null ? null : Math.round(days), hoursPlayed: Math.round(hours(n)), playersMet: pe.players, highScore: pr.stats?.rebuilt?.high };
     for (const [m, k] of MODES) {
       const s = M[n][m], b = BT[m], c = b.cnt[n] || 0;
       Object.assign(row, { [k + 'board']: (boardPlace[n] || {})[m] ?? null, [k + 'rating']: s.rating, [k + 'peak']: s.peak, [k + 'wins']: s.w, [k + 'losses']: s.l, [k + 'draws']: s.d, [k + 'games']: s.g, [k + 'winPct']: s.winPct,
