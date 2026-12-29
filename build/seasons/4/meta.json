@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-29T15:48:32.262Z",
-    "fullAt":  "2026-12-29T15:48:32.262Z",
+    "lightAt":  "2026-12-29T16:19:21.141Z",
+    "fullAt":  "2026-12-29T16:19:21.141Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -44,7 +44,7 @@
                                       "Tin"
                                   ],
                        "winOvr":  64.7,
-                       "loseOvr":  86.1,
+                       "loseOvr":  85.9,
                        "chance":  0.017,
                        "score":  [
                                      720,
@@ -84,7 +84,7 @@
                                       "TurtleMan"
                                   ],
                        "winOvr":  68.6,
-                       "loseOvr":  81.3,
+                       "loseOvr":  81.4,
                        "chance":  0.026,
                        "score":  [
                                      1192,
@@ -166,6 +166,23 @@
                                  ]
                    },
                    {
+                       "at":  1798178170479,
+                       "mode":  "1v1",
+                       "winners":  [
+                                       "bobthepotatoe6"
+                                   ],
+                       "losers":  [
+                                      "Av3108"
+                                  ],
+                       "winOvr":  71.2,
+                       "loseOvr":  88.5,
+                       "chance":  0.036,
+                       "score":  [
+                                     754,
+                                     731
+                                 ]
+                   },
+                   {
                        "at":  1798446404384,
                        "mode":  "1v1",
                        "winners":  [
@@ -180,23 +197,6 @@
                        "score":  [
                                      812,
                                      753
-                                 ]
-                   },
-                   {
-                       "at":  1798178170479,
-                       "mode":  "1v1",
-                       "winners":  [
-                                       "bobthepotatoe6"
-                                   ],
-                       "losers":  [
-                                      "Av3108"
-                                  ],
-                       "winOvr":  71.2,
-                       "loseOvr":  88.3,
-                       "chance":  0.037,
-                       "score":  [
-                                     754,
-                                     731
                                  ]
                    }
                ],
