@@ -148,7 +148,9 @@ window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [
       if (window.FP_NAMES) {
         const B = window.FP_NAMES, dated = (pr) => [].concat(pr.was || []).filter((w) => w && w.name).map((w) => [w.name, w.until]);
         for (const pr of Object.values(FP.profiles)) if (pr && pr.name) B.add(pr.name, dated(pr));
-        const raw = [...(archive || []).map((g) => [g.at, [...(g.a || []), ...(g.b || [])]]), ...(src.feed || []).map((g) => [g.at, (g.d || []).map((x) => x[0])])];
+        const fromArchive = (archive || []).map((g) => [g.at, [...(g.a || []), ...(g.b || [])]]), fromFeed = (src.feed || []).filter((g) => g.k === 'ranked').map((g) => [g.at, (g.d || []).map((x) => x[0])]);
+        const raw = [...fromArchive, ...fromFeed], byName = new Map(Object.values(FP.profiles).filter((pr) => pr && pr.name).map((pr) => [pr.name.toLowerCase(), pr]));
+        B.markTaken([fromArchive, fromFeed], (n) => { const pr = byName.get(n.toLowerCase()); return pr ? Object.values((pr.rebuiltRanked || {}).modes || {}).reduce((t, x) => t + ((x && x.games) || 0), 0) : null; });
         const lost = new Map();   // name -> when the driver who has it now took it
         for (const [at, list] of raw) for (const n of list) if (typeof n === 'string' && at < B.since(n) && B.resolve(n, at).endsWith(window.FP_OVR.LOST)) lost.set(n.toLowerCase(), B.since(n));
         if (lost.size) {

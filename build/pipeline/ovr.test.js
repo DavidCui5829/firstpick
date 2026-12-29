@@ -1264,8 +1264,10 @@ test('a taken name\'s older games never go to the new holder (Dec 28: caseworth_
     assert.deepEqual([b.resolve('caseworth_1833', U1 - day), b.resolve('caseworth_1833', U2 + 1), b.resolve('caseworth_1833'), b.resolve('Firebolt13', U1)], ['playboi_carti', 'caseworth_1833', 'caseworth_1833', 'caseworth_1833']);
   }
   // Earlier owner unknown: kept apart until their profile says who they are now
-  const b = OVR.nameBook({ rows: [taker], at: U2 + 1e6 });
-  assert.equal(b.resolve('caseworth_1833', U1 - day), 'caseworth_1833' + OVR.LOST);
+  const b = OVR.nameBook({ rows: [taker], at: U2 + 1e6 }), games = Array.from({ length: 300 }, (_, i) => [U1 - day - i * 1e6, ['caseworth_1833', 'Other']]);
+  b.markTaken([games, games], () => 100);
+  assert.deepEqual([b.isTaken('caseworth_1833'), b.resolve('caseworth_1833', U1 - day)], [true, 'caseworth_1833' + OVR.LOST]);
+  assert.equal(OVR.nameBook({ rows: [{ ...taker, tookName: true }], at: U2 + 1e6 }).resolve('caseworth_1833', U1 - day), 'caseworth_1833' + OVR.LOST);
   b.add('playboi_carti', [['caseworth_1833', U1]]);
   assert.equal(b.resolve('caseworth_1833', U1 - day), 'playboi_carti');
   // A driver whose own renames have no dates still has all their games
@@ -1278,4 +1280,12 @@ test('two tournament rows that end up under one name keep the driver\'s own', ()
     tournament: [row('playboi_carti', 89.6, 64.6, { events: 1, titles: 1 }), row('caseworth_1833', 70, 2, { ovrOnly: true })], meta: {} } } };
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'seasons.js'), 'utf8'), { window, console });
   assert.deepEqual([...window.FP_DATA.tournament].map((t) => [t.player, t.ovr, t.titles]), [['playboi_carti', 89.6, 1]]);
+});
+
+test('a driver who goes back to their own old name keeps their games (Pancake -> hey_Zislin -> Pancake)', () => {
+  // FRSim leaves the name a driver has now out of their old names, so this looks like taking someone's name
+  const day = 864e5, T = Date.UTC(2026, 11, 7), b = OVR.nameBook({ rows: [{ player: 'Pancake', oldNames: [['hey_Zislin', T]] }], at: T + 20 * day });
+  const games = [...Array.from({ length: 90 }, (_, i) => [T - 10 * day - i * 1e6, ['Pancake', 'x']]), ...Array.from({ length: 40 }, (_, i) => [T - i * 1e6, ['hey_Zislin', 'y']])];
+  b.markTaken([games, games.slice(0, 50)], (n) => (n === 'Pancake' ? 202 : null));
+  assert.deepEqual([b.isTaken('Pancake'), b.resolve('Pancake', T - 11 * day), b.resolve('hey_Zislin', T - 1), b.resolve('Pancake')], [false, 'Pancake', 'Pancake', 'Pancake']);
 });
