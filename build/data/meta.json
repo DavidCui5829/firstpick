@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-29T23:28:40.898Z",
-    "fullAt":  "2026-12-29T23:28:40.898Z",
+    "lightAt":  "2026-12-29T23:49:21.527Z",
+    "fullAt":  "2026-12-29T23:49:21.527Z",
     "lightEveryMinutes":  180,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -24,7 +24,7 @@
                                       "eback09005",
                                       "mowochi"
                                   ],
-                       "winOvr":  70.7,
+                       "winOvr":  70.8,
                        "loseOvr":  89.3,
                        "chance":  0.005,
                        "score":  [
@@ -71,7 +71,7 @@
                                  ]
                    },
                    {
-                       "at":  1798051103544,
+                       "at":  1798051103540,
                        "mode":  "1v1",
                        "winners":  [
                                        "Korvus"
@@ -136,9 +136,9 @@
                                       "eback09005",
                                       "mowochi"
                                   ],
-                       "winOvr":  75.3,
+                       "winOvr":  75.4,
                        "loseOvr":  88,
-                       "chance":  0.025,
+                       "chance":  0.026,
                        "score":  [
                                      1719,
                                      1580
@@ -157,8 +157,8 @@
                                       "caseworth_1833",
                                       "mowochi"
                                   ],
-                       "winOvr":  74.8,
-                       "loseOvr":  86.9,
+                       "winOvr":  75,
+                       "loseOvr":  87,
                        "chance":  0.031,
                        "score":  [
                                      1690,
