@@ -983,5 +983,15 @@
 {"id":"f0bd50cc38463ec0","at":1798532948836,"m":"1v1","r":"win","s":[856,696],"a":["Einsteinium"],"b":["swds"],"ra":[6329],"rb":[6329],"mvp":"Einsteinium"},
 {"id":"035eed8996f8885c","at":1798532969693,"m":"1v1","r":"win","s":[894,841],"a":["playboi_carti"],"b":["DuckyLR"],"ra":[498],"rb":[498],"mvp":"playboi_carti"},
 {"id":"1d185c61d3077fa5","at":1798533132804,"m":"1v1","r":"win","s":[670,548],"a":["ryn"],"b":["RZ1"],"ra":[6328],"rb":[6328],"mvp":"ryn"},
-{"id":"c247f3fdc8c2dc02","at":1798533153117,"m":"1v1","r":"win","s":[826,747],"a":["Einsteinium"],"b":["kyko"],"ra":[7558],"rb":[7558],"mvp":"Einsteinium"}
+{"id":"c247f3fdc8c2dc02","at":1798533153117,"m":"1v1","r":"win","s":[826,747],"a":["Einsteinium"],"b":["kyko"],"ra":[7558],"rb":[7558],"mvp":"Einsteinium"},
+{"id":"0a605d253ad829dd","at":1798533347718,"m":"1v1","r":"win","s":[954,865],"a":["playboi_carti"],"b":["ryn"],"ra":[7558],"rb":[7558],"mvp":"playboi_carti"},
+{"id":"14704745482861e5","at":1798533364975,"m":"1v1","r":"win","s":[886,859],"a":["Einsteinium"],"b":["DuckyLR"],"ra":[7558],"rb":[7558],"mvp":"Einsteinium"},
+{"id":"4e486498a6167df3","at":1798533618257,"m":"1v1","r":"win","s":[901,672],"a":["playboi_carti"],"b":["Einsteinium"],"ra":[7769],"rb":[7769],"mvp":"playboi_carti"},
+{"id":"a1b7384287f15637","at":1798533722389,"m":"1v1","r":"win","s":[758,692],"a":["LA_LA_Jazz"],"b":["11jiang08"],"ra":[125],"rb":[125],"mvp":"LA_LA_Jazz"},
+{"id":"3b2b6f38ce9eefc0","at":1798533949643,"m":"1v1","r":"win","s":[875,683],"a":["Einsteinium"],"b":["11jiang08"],"ra":[4946],"rb":[4946],"mvp":"Einsteinium"},
+{"id":"f037bd98b96a70e8","at":1798534049654,"m":"1v1","r":"win","s":[859,678],"a":["playboi_carti"],"b":["LA_LA_Jazz"],"ra":[9470],"rb":[9470],"mvp":"playboi_carti"},
+{"id":"e6199a2ad0cd89e8","at":1798534296523,"m":"1v1","r":"win","s":[907,503],"a":["Einsteinium"],"b":["ChiliBoy"],"ra":[7558],"rb":[7558],"mvp":"Einsteinium"},
+{"id":"b41555fe69f51e5a","at":1798534585476,"m":"1v1","r":"win","s":[648,553],"a":["Einsteinium"],"b":["11jiang08"],"ra":[118],"rb":[671],"mvp":"Einsteinium"},
+{"id":"19f98b461536dbb8","at":1798534843010,"m":"1v1","r":"loss","s":[697,707],"a":["11jiang08"],"b":["penshaa"],"ra":[9470],"rb":[359],"mvp":null},
+{"id":"4758a8d58baca4ad","at":1798535072076,"m":"1v1","r":"win","s":[922,721],"a":["elixtion"],"b":["11jiang08"],"ra":[2056],"rb":[2056],"mvp":"elixtion"}
 ]
