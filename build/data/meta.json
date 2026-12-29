@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-29T10:36:32.938Z",
-    "fullAt":  "2026-12-29T10:36:32.938Z",
+    "lightAt":  "2026-12-29T10:47:15.590Z",
+    "fullAt":  "2026-12-29T10:47:15.590Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -14,12 +14,12 @@
                  ],
     "upsets":  [
                    {
-                       "at":  1798183967175,
+                       "at":  1798183967158,
                        "mode":  "3v3",
                        "winners":  [
-                                       "eleventhtwo4268",
                                        "Panmancan8793",
-                                       "Razorflux"
+                                       "Razorflux",
+                                       "eleventhtwo4268"
                                    ],
                        "losers":  [
                                       "sachnnn_5199",
@@ -35,7 +35,7 @@
                                  ]
                    },
                    {
-                       "at":  1798051103544,
+                       "at":  1798051103540,
                        "mode":  "1v1",
                        "winners":  [
                                        "Korvus"
@@ -73,11 +73,11 @@
                                  ]
                    },
                    {
-                       "at":  1797976894834,
+                       "at":  1797976894819,
                        "mode":  "2v2",
                        "winners":  [
-                                       "bargon",
-                                       "geary484"
+                                       "geary484",
+                                       "bargon"
                                    ],
                        "losers":  [
                                       "Steviepoofs5414",
