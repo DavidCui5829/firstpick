@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-29T09:36:13.612Z",
-    "fullAt":  "2026-12-29T09:36:13.612Z",
+    "lightAt":  "2026-12-29T10:06:22.000Z",
+    "fullAt":  "2026-12-29T10:06:22.000Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -158,7 +158,7 @@
                                       "Steviepoofs5414"
                                   ],
                        "winOvr":  66.8,
-                       "loseOvr":  84.4,
+                       "loseOvr":  84.3,
                        "chance":  0.034,
                        "score":  [
                                      772,
