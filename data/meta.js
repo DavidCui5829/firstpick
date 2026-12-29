@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-29T13:48:19.107Z",
-    "fullAt":  "2026-12-29T13:48:19.107Z",
+    "lightAt":  "2026-12-29T14:18:13.610Z",
+    "fullAt":  "2026-12-29T14:18:13.610Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -92,11 +92,11 @@
                                  ]
                    },
                    {
-                       "at":  1798404235675,
+                       "at":  1798404235647,
                        "mode":  "2v2",
                        "winners":  [
-                                       "Empiro2810",
-                                       "Steephydra"
+                                       "Steephydra",
+                                       "Empiro2810"
                                    ],
                        "losers":  [
                                       "mowochi",
@@ -183,7 +183,7 @@
                                  ]
                    },
                    {
-                       "at":  1798178170479,
+                       "at":  1798178170486,
                        "mode":  "1v1",
                        "winners":  [
                                        "bobthepotatoe6"
