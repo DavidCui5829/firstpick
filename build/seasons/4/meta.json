@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-29T15:18:31.898Z",
-    "fullAt":  "2026-12-29T15:18:31.898Z",
+    "lightAt":  "2026-12-29T15:48:32.262Z",
+    "fullAt":  "2026-12-29T15:48:32.262Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -43,9 +43,9 @@
                        "losers":  [
                                       "Tin"
                                   ],
-                       "winOvr":  64.8,
-                       "loseOvr":  85.9,
-                       "chance":  0.018,
+                       "winOvr":  64.7,
+                       "loseOvr":  86.1,
+                       "chance":  0.017,
                        "score":  [
                                      720,
                                      699
