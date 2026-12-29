@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-29T06:34:22.974Z",
-    "fullAt":  "2026-12-29T06:34:22.974Z",
+    "lightAt":  "2026-12-29T07:04:24.670Z",
+    "fullAt":  "2026-12-29T07:04:24.670Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -35,7 +35,7 @@
                                  ]
                    },
                    {
-                       "at":  1797924944003,
+                       "at":  1797924943997,
                        "mode":  "1v1",
                        "winners":  [
                                        "bricklain"
@@ -43,7 +43,7 @@
                        "losers":  [
                                       "midnight229"
                                   ],
-                       "winOvr":  56.9,
+                       "winOvr":  57,
                        "loseOvr":  81.2,
                        "chance":  0.01,
                        "score":  [
@@ -120,8 +120,8 @@
                                       "TurtleMan"
                                   ],
                        "winOvr":  68.6,
-                       "loseOvr":  81,
-                       "chance":  0.028,
+                       "loseOvr":  81.1,
+                       "chance":  0.027,
                        "score":  [
                                      1192,
                                      1172
@@ -157,7 +157,7 @@
                                       "caseworth_1833",
                                       "mowochi"
                                   ],
-                       "winOvr":  74.9,
+                       "winOvr":  75,
                        "loseOvr":  86.6,
                        "chance":  0.034,
                        "score":  [
