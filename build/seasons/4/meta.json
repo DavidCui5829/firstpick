@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-29T16:19:21.141Z",
-    "fullAt":  "2026-12-29T16:19:21.141Z",
+    "lightAt":  "2026-12-29T16:49:34.160Z",
+    "fullAt":  "2026-12-29T16:49:34.160Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -14,12 +14,12 @@
                  ],
     "upsets":  [
                    {
-                       "at":  1798183967158,
+                       "at":  1798183967175,
                        "mode":  "3v3",
                        "winners":  [
+                                       "eleventhtwo4268",
                                        "Panmancan8793",
-                                       "Razorflux",
-                                       "eleventhtwo4268"
+                                       "Razorflux"
                                    ],
                        "losers":  [
                                       "sachnnn_5199",
@@ -35,7 +35,7 @@
                                  ]
                    },
                    {
-                       "at":  1798051103540,
+                       "at":  1798051103544,
                        "mode":  "1v1",
                        "winners":  [
                                        "Korvus"
@@ -84,7 +84,7 @@
                                       "TurtleMan"
                                   ],
                        "winOvr":  68.6,
-                       "loseOvr":  81.4,
+                       "loseOvr":  81.3,
                        "chance":  0.026,
                        "score":  [
                                      1192,
@@ -92,11 +92,11 @@
                                  ]
                    },
                    {
-                       "at":  1797976894819,
+                       "at":  1797976894834,
                        "mode":  "2v2",
                        "winners":  [
-                                       "geary484",
-                                       "bargon"
+                                       "bargon",
+                                       "geary484"
                                    ],
                        "losers":  [
                                       "Steviepoofs5414",
@@ -149,23 +149,6 @@
                                  ]
                    },
                    {
-                       "at":  1797956955024,
-                       "mode":  "1v1",
-                       "winners":  [
-                                       "Pickle"
-                                   ],
-                       "losers":  [
-                                      "Steviepoofs5414"
-                                  ],
-                       "winOvr":  66.8,
-                       "loseOvr":  84.3,
-                       "chance":  0.034,
-                       "score":  [
-                                     772,
-                                     718
-                                 ]
-                   },
-                   {
                        "at":  1798178170479,
                        "mode":  "1v1",
                        "winners":  [
@@ -175,7 +158,7 @@
                                       "Av3108"
                                   ],
                        "winOvr":  71.2,
-                       "loseOvr":  88.5,
+                       "loseOvr":  88.4,
                        "chance":  0.036,
                        "score":  [
                                      754,
@@ -197,6 +180,23 @@
                        "score":  [
                                      812,
                                      753
+                                 ]
+                   },
+                   {
+                       "at":  1798414784674,
+                       "mode":  "1v1",
+                       "winners":  [
+                                       "bobble"
+                                   ],
+                       "losers":  [
+                                      "visibice"
+                                  ],
+                       "winOvr":  64.9,
+                       "loseOvr":  81.8,
+                       "chance":  0.038,
+                       "score":  [
+                                     792,
+                                     746
                                  ]
                    }
                ],
