@@ -1195,7 +1195,7 @@ test('a name one driver gives up and another takes is read by date (Dec 28: EinS
   const ended = [{ player: 'EinSteiner3' }, { player: 'Burgers' }];
   const book = OVR.nameBook({ rows, at: T + day }, [{ rows: ended, at: T - 14 * day }]);
   const at = (n, t) => book.resolve(n, t);
-  assert.deepEqual([at('EinSteiner3', T - day), at('EinSteiner3', T + 1), at('EinSteiner3'), at('Unethical_Hoops', T - day), at('Burgers', T0 - 1), at('unethical_hoops')],
+  assert.deepEqual([at('EinSteiner3', T - day), at('EinSteiner3', T2 + 1), at('EinSteiner3'), at('Unethical_Hoops', T - day), at('Burgers', T0 - 1), at('unethical_hoops')],
     ['Aiden', 'EinSteiner3', 'EinSteiner3', 'EinSteiner3', 'EinSteiner3', 'EinSteiner3']);
   assert.deepEqual([book.nameAt('Aiden', T - 1), book.nameAt('Aiden', T + 1), book.nameAt('EinSteiner3', T0 - 1), book.nameAt('EinSteiner3', T - 1)], ['EinSteiner3', 'Aiden', 'Burgers', 'Unethical_Hoops']);
   // A profile read later corrects a saved list without dates
@@ -1253,4 +1253,39 @@ test('a new season\'s board drivers set the scale only once it is a week old', (
   assert.deepEqual(sets(start + 8 * day), ['Old', 'NewOnBoard']);
   // With no earlier season on file there is nobody else to set it
   assert.deepEqual(OVR.markUnder([{ player: 'A' }], [], { seasonStart: start, asOf: start + day }).filter(OVR.setsScale).length, 1);
+});
+
+test('a taken name\'s older games never go to the new holder (Dec 28: caseworth_1833)', () => {
+  const day = 864e5, U1 = Date.UTC(2026, 11, 28, 1, 51), U2 = Date.UTC(2026, 11, 28, 18, 52);
+  // playboi_carti's row was saved before renames had dates; Firebolt13 took the name 17 hours later
+  const taker = { player: 'caseworth_1833', was: ['Firebolt13'], oldNames: [['Firebolt13', U2]] }, undated = { player: 'playboi_carti', was: ['caseworth_1833'], carried: true, profileAt: U1 + day / 2 };
+  for (const rows of [[taker, undated], [undated, taker]]) {
+    const b = OVR.nameBook({ rows, at: U2 + 1e6 });
+    assert.deepEqual([b.resolve('caseworth_1833', U1 - day), b.resolve('caseworth_1833', U2 + 1), b.resolve('caseworth_1833'), b.resolve('Firebolt13', U1)], ['playboi_carti', 'caseworth_1833', 'caseworth_1833', 'caseworth_1833']);
+  }
+  // Earlier owner unknown: kept apart until their profile says who they are now
+  const b = OVR.nameBook({ rows: [taker], at: U2 + 1e6 }), games = Array.from({ length: 300 }, (_, i) => [U1 - day - i * 1e6, ['caseworth_1833', 'Other']]);
+  b.markTaken([games, games], () => 100);
+  assert.deepEqual([b.isTaken('caseworth_1833'), b.resolve('caseworth_1833', U1 - day)], [true, 'caseworth_1833' + OVR.LOST]);
+  assert.equal(OVR.nameBook({ rows: [{ ...taker, tookName: true }], at: U2 + 1e6 }).resolve('caseworth_1833', U1 - day), 'caseworth_1833' + OVR.LOST);
+  b.add('playboi_carti', [['caseworth_1833', U1]]);
+  assert.equal(b.resolve('caseworth_1833', U1 - day), 'playboi_carti');
+  // A driver whose own renames have no dates still has all their games
+  assert.equal(OVR.nameBook({ rows: [{ player: 'Plain' }] }).resolve('Plain', 5), 'Plain');
+});
+
+test('two tournament rows that end up under one name keep the driver\'s own', () => {
+  const U = Date.UTC(2026, 11, 28, 1, 51), row = (player, ovr, ovrWeight, o = {}) => ({ player, ovr, ovrWeight, ovrAt: U, allSeasons: true, events: 0, ...o });
+  const window = { FP_OVR: OVR, FP_SEASON_SEL: { id: 'all', ids: ['1', '2'] }, FP_S: { 1: { players: [{ player: 'playboi_carti', wv: OVR.VERSION, m1_games: 1 }], tournament: [], meta: {} }, 2: { players: [{ player: 'playboi_carti', was: ['caseworth_1833'], oldNames: [['caseworth_1833', U]], wv: OVR.VERSION, m1_games: 1 }],
+    tournament: [row('playboi_carti', 89.6, 64.6, { events: 1, titles: 1 }), row('caseworth_1833', 70, 2, { ovrOnly: true })], meta: {} } } };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'seasons.js'), 'utf8'), { window, console });
+  assert.deepEqual([...window.FP_DATA.tournament].map((t) => [t.player, t.ovr, t.titles]), [['playboi_carti', 89.6, 1]]);
+});
+
+test('a driver who goes back to their own old name keeps their games (Pancake -> hey_Zislin -> Pancake)', () => {
+  // FRSim leaves the name a driver has now out of their old names, so this looks like taking someone's name
+  const day = 864e5, T = Date.UTC(2026, 11, 7), b = OVR.nameBook({ rows: [{ player: 'Pancake', oldNames: [['hey_Zislin', T]] }], at: T + 20 * day });
+  const games = [...Array.from({ length: 90 }, (_, i) => [T - 10 * day - i * 1e6, ['Pancake', 'x']]), ...Array.from({ length: 40 }, (_, i) => [T - i * 1e6, ['hey_Zislin', 'y']])];
+  b.markTaken([games, games.slice(0, 50)], (n) => (n === 'Pancake' ? 202 : null));
+  assert.deepEqual([b.isTaken('Pancake'), b.resolve('Pancake', T - 11 * day), b.resolve('hey_Zislin', T - 1), b.resolve('Pancake')], [false, 'Pancake', 'Pancake', 'Pancake']);
 });

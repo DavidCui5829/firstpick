@@ -1134,20 +1134,24 @@
   // used then, and names get reused, so a plain old -> current list mixes two people up.
   //   current: { rows, at }: the newest rows and when they were read. earlier: [{ rows, at }]: ended seasons, oldest first.
   // resolve(name, at): the driver who gave the name up first after that time, else the driver who has it now, else the
-  // last one who had it; names known only from undated lists are followed as before (newest evidence wins).
+  // last one who had it; names known only from undated lists are followed as before (newest evidence wins). FRSim never
+  // lists the name a driver has now, so going back to an own old name (Pancake -> hey_Zislin -> Pancake) looks like taking
+  // someone's: such games stay the driver's unless they are more than they ever played (markTaken, a row's tookName).
+  // Then they are kept apart (LOST) until the earlier owner is found.
+  const LOST = ' (old)';
   function nameBook(current = { rows: [] }, earlier = []) {
-    const held = new Map(), now = new Map(), loose = new Map(), spell = new Map(), olds = new Map();
+    const held = new Map(), now = new Map(), loose = new Map(), spell = new Map(), olds = new Map(), since = new Map(), taken = new Set();
     const readAt = (p, at) => (p.profileAt != null ? p.profileAt : (p.carried || p.found || p.discovered) ? 0 : at ?? Infinity);
-    // A driver's profile, read at `at`: replaces what was known about them
+    // A driver's profile, read at `at`: replaces what was known about them. since: when they took the name they have now
     function add(player, names, at = Infinity) {
       const k = key(player); spell.set(k, player);
       for (const list of held.values()) for (let i = list.length - 1; i >= 0; i--) if (key(list[i].to) === k) list.splice(i, 1);
       const had = now.get(k); if (!had || at >= had.at) now.set(k, { player, at });
-      loose.delete(k);
+      const took = Math.max(-Infinity, ...(names || []).filter(([w, u]) => Number.isFinite(u) && key(w) !== k).map(([, u]) => u)); since.set(k, took);
       for (const [w, until] of names || []) {
         const o = key(w); if (!spell.has(o)) spell.set(o, w);
         if (o !== k) { if (!olds.has(k)) olds.set(k, new Set()); olds.get(k).add(w); }
-        if (until == null) { if (o !== k && !now.has(o)) loose.set(o, { to: player, at: Infinity }); continue; }
+        if (until == null) { if (o !== k) loose.set(o, { to: player, at: Infinity }); continue; }
         if (!held.has(o)) held.set(o, []);
         held.get(o).push({ until, to: player }); held.get(o).sort((a, b) => a.until - b.until);
         const holder = now.get(o); if (o !== k && holder && holder.at < until) now.delete(o);
@@ -1157,7 +1161,7 @@
       if (!spell.has(key(p.player))) spell.set(key(p.player), p.player);
       for (const [w] of oldNamesOf(p)) if (key(w) !== key(p.player)) { loose.set(key(w), { to: p.player, at }); if (!spell.has(key(w))) spell.set(key(w), w); }
     }
-    for (const p of [...(current.rows || [])].filter((p) => p && p.player).sort((a, b) => readAt(a, current.at) - readAt(b, current.at))) add(p.player, oldNamesOf(p), readAt(p, current.at));
+    for (const p of [...(current.rows || [])].filter((p) => p && p.player).sort((a, b) => readAt(a, current.at) - readAt(b, current.at))) { add(p.player, oldNamesOf(p), readAt(p, current.at)); if (p.tookName) taken.add(key(p.player)); }
     function resolve(name, at = Infinity) {
       if (typeof name !== 'string' || !name) return name;
       let n = name, t = at ?? Infinity; const seen = new Set();
@@ -1165,9 +1169,9 @@
         const k = key(n); if (seen.has(k)) return n; seen.add(k);
         const list = held.get(k), hit = list && list.find((x) => x.until >= t);
         if (hit) return hit.to;
-        if (now.has(k)) return now.get(k).player;
+        if (now.has(k) && !(t < since.get(k))) return now.get(k).player;
         if (list && list.length) return list[list.length - 1].to;
-        const l = loose.get(k); if (!l) return n;
+        const l = loose.get(k); if (!l) return now.has(k) ? now.get(k).player + (taken.has(k) ? LOST : '') : n;
         n = l.to; t = l.at ?? t;
       }
     }
@@ -1177,7 +1181,23 @@
       for (const [o, list] of held) for (const x of list) if (key(x.to) === k && x.until >= at && (!best || x.until < best.until)) best = { until: x.until, name: spell.get(o) };
       return best ? best.name : player;
     }
-    return { add, resolve, nameAt, names: () => [...spell.values()], isCurrent: (n) => now.has(key(n)),
+    // Marks the names in these games that were someone else's before: with them, the driver who has the name now would
+    // have more ranked games than FRSim's own count (life: a function, name -> lifetime games or null). games: the same
+    // matches can come from two sources, so each source is its own list of [time, names] and the larger count is used.
+    function markTaken(sources, life) {
+      const most = new Map(), maybe = new Set();
+      for (const games of sources) {
+        const c = new Map();
+        for (const [at, list] of games) for (const n of list) {
+          if (typeof n !== 'string') continue;
+          const to = key(resolve(n, at)); c.set(to, (c.get(to) || 0) + 1);
+          if (to === key(n) && at < since.get(to)) maybe.add(to);
+        }
+        for (const [k, v] of c) most.set(k, Math.max(most.get(k) || 0, v));
+      }
+      for (const k of maybe) { const had = life(now.get(k).player); if (had != null && most.get(k) > had * 1.1 + 10) taken.add(k); }
+    }
+    return { add, resolve, markTaken, isTaken: (n) => taken.has(key(n)), nameAt, names: () => [...spell.values()], isCurrent: (n) => now.has(key(n)), since: (n) => since.get(key(n)) ?? -Infinity,
       oldNames: (player) => [...(olds.get(key(player)) || [])] };
   }
 
@@ -1246,7 +1266,7 @@
   const api = { VERSION, MODES, rankedModeWeights, MISSING_KEEP, MODE_PULL, PLAY_MIX, modeKeep, modeGaps, BORROW, LOW_TARGET, AGE_PENALTY, AGE_CAP, ageAdjustment, rankedWeight, TOURNAMENT_PRIOR, TOURNAMENT_PULL, TOURNAMENT_RANKED_PULL, TOURNAMENT_NO_RANKED, TOURNAMENT_ALL, tournamentShare, RANKED_HALF_LIFE, TOURNAMENT_HALF_LIFE, TOURNAMENT_RECENT, RANKED_WINDOW,
     PART_PULL, FEED_PULL, RESULT_PULL, CLIP, MODE_MIN_GAMES, modeGames, OVERALL_MIN_GAMES, TOURNAMENT_MIN_GAMES, scoredGames, recentWindows, scoringOverall,
     actionShares, inactiveSplit, actionWeights, observed, validScore, completeGame, archiveGame, feedGame, fillScore, attachFeedStats, likelyRanked, REMATCH_MINUTES, robotId, scoreRows, scoringModel,
-    feedingModel, rateMode, applyRanked, carriedDrivers, markUnder, BOARD_DAYS, setsScale, discoveredDrivers, DISCOVER_GAMES, gamesInHand, peopleFromGames, handRecords, weeklyUpsets, UPSET_LOGIT, supportRobots, displayOvr, displayLinear, DISPLAY_KNEE, DISPLAY_CEIL, dropStaleRenames, nameBook, oldNamesOf, WIN_WEIGHT, TOURNAMENT_WIN_WEIGHT, TOURNAMENT_OWN_SPLIT, DISPLAY_STRETCH, winStrength, EXPECT_SHARP, sharpen, XDEF_RHO, XDEF_PULL, ELITE_DEF, eliteInactive,
+    feedingModel, rateMode, applyRanked, carriedDrivers, markUnder, BOARD_DAYS, setsScale, discoveredDrivers, DISCOVER_GAMES, gamesInHand, peopleFromGames, handRecords, weeklyUpsets, UPSET_LOGIT, supportRobots, displayOvr, displayLinear, DISPLAY_KNEE, DISPLAY_CEIL, dropStaleRenames, nameBook, LOST, oldNamesOf, WIN_WEIGHT, TOURNAMENT_WIN_WEIGHT, TOURNAMENT_OWN_SPLIT, DISPLAY_STRETCH, winStrength, EXPECT_SHARP, sharpen, XDEF_RHO, XDEF_PULL, ELITE_DEF, eliteInactive,
     rankPositions, rankedOverall, modeCounts, playedLevel, overall, tournamentBlend, archivedScale, weighted, round, recency };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else globalThis.FP_OVR = api;

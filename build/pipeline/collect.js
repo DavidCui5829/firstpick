@@ -120,8 +120,11 @@ window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [
       const ACTIVE_EVERY = 1, lastGame = new Map();
       for (const g of inHand) for (const n of [...g.A, ...g.B]) { const lc = String(n).toLowerCase(); if (g.at > (lastGame.get(lc) || 0)) lastGame.set(lc, g.at); }
       const readAt = (n) => prevAt.get(n.toLowerCase()) || 0, active = (n) => (lastGame.get(n.toLowerCase()) || 0) > readAt(n);
-      const want = [...foundCount.keys()].filter((n) => nowMs - readAt(n) >= (active(n) ? ACTIVE_EVERY : FOUND_EVERY) * 3600e3)
-        .sort((a, b) => (active(b) - active(a)) || readAt(a) - readAt(b)).slice(0, FOUND_PER_RUN);
+      // A row whose old names have no dates (read before Dec 28) is read first: without them a reused name's games can go to
+      // the wrong driver (caseworth_1833: playboi_carti's until 01:51, then Firebolt13's)
+      const undated = new Set((window.FP_PREV_FOUND || []).filter((r) => r.was && r.was.length && !r.oldNames).map((r) => r.player.toLowerCase())), noDate = (n) => undated.has(n.toLowerCase());
+      const want = [...foundCount.keys()].filter((n) => !n.endsWith(window.FP_OVR.LOST)).filter((n) => noDate(n) || nowMs - readAt(n) >= (active(n) ? ACTIVE_EVERY : FOUND_EVERY) * 3600e3)
+        .sort((a, b) => (noDate(b) - noDate(a)) || (active(b) - active(a)) || readAt(a) - readAt(b)).slice(0, FOUND_PER_RUN);
       const have = new Set(names.map((n) => n.toLowerCase())); let i = 0, read = 0;
       await Promise.all(Array.from({ length: 2 }, async () => {
         while (i < want.length) {
@@ -140,6 +143,29 @@ window.FP_COLLECT = async function (MODE, replayCache = [], eventReplayCache = [
           if (extra) foundCount.set(n, (foundCount.get(n) || 0) + extra);
         }
       }));
+      // A name someone took whose earlier owner isn't known: that driver plays under a new name now, so names first seen
+      // since then are asked, a few a run, until one of them says they had it
+      if (window.FP_NAMES) {
+        const B = window.FP_NAMES, dated = (pr) => [].concat(pr.was || []).filter((w) => w && w.name).map((w) => [w.name, w.until]);
+        for (const pr of Object.values(FP.profiles)) if (pr && pr.name) B.add(pr.name, dated(pr));
+        const fromArchive = (archive || []).map((g) => [g.at, [...(g.a || []), ...(g.b || [])]]), fromFeed = (src.feed || []).filter((g) => g.k === 'ranked').map((g) => [g.at, (g.d || []).map((x) => x[0])]);
+        const raw = [...fromArchive, ...fromFeed], byName = new Map(Object.values(FP.profiles).filter((pr) => pr && pr.name).map((pr) => [pr.name.toLowerCase(), pr]));
+        B.markTaken([fromArchive, fromFeed], (n) => { const pr = byName.get(n.toLowerCase()); return pr ? Object.values((pr.rebuiltRanked || {}).modes || {}).reduce((t, x) => t + ((x && x.games) || 0), 0) : null; });
+        const lost = new Map();   // name -> when the driver who has it now took it
+        for (const [at, list] of raw) for (const n of list) if (typeof n === 'string' && at < B.since(n) && B.resolve(n, at).endsWith(window.FP_OVR.LOST)) lost.set(n.toLowerCase(), B.since(n));
+        if (lost.size) {
+          const from = Math.min(...lost.values()) - 864e5, seen = new Map(), known = new Set([...have, ...(window.FP_EARLIER || []).map((r) => r.player.toLowerCase()), ...(window.FP_PREV_FOUND || []).map((r) => r.player.toLowerCase())]);
+          for (const [at, list] of raw) for (const n of list) { const lc = String(n).toLowerCase(); if (known.has(lc)) continue; const s = seen.get(lc) || { n, first: at, games: 0 }; s.first = Math.min(s.first, at); s.games++; seen.set(lc, s); }
+          const ask = [...seen.values()].filter((s) => s.first >= from).sort((a, b) => b.games - a.games).slice(0, 10);
+          step('looking for ' + lost.size + ' renamed player(s) among ' + ask.length + ' new names');
+          for (const s of ask) {
+            const pr = await src.loadProfile(s.n).catch(() => null); if (!pr || !pr.name || !pr.rebuiltRanked) continue;
+            const mine = dated(pr).filter(([w]) => lost.has(w.toLowerCase())); if (!mine.length || have.has(pr.name.toLowerCase())) continue;
+            B.add(pr.name, dated(pr)); have.add(pr.name.toLowerCase()); found.push(pr.name); FP.profiles[pr.name] = pr; foundCount.set(pr.name, foundCount.get(mine[0][0]) || s.games);
+            for (const [w, u] of mine) claimed.set(w.toLowerCase(), Math.max(claimed.get(w.toLowerCase()) ?? 0, u));
+          }
+        }
+      }
     } else if (MODE === 'full') {
       FP.profiles = {}; FP.people = {};
       for (const [m] of ME_MODES) {

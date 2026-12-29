@@ -303,7 +303,9 @@
   // Since model 54 the current season's rows rate every season's tournaments together, so nothing is blended: a driver has
   // that OVR or none
   const wholeT = (last.tournament || []).some((r) => r.allSeasons), RATED = ['ovr', 'ovrRaw', 'ovrPoints', 'ovrWins', 'ovrGames', 'ovrScoringGames', 'ovrWeight', 'ovrAt', 'ovrEventId'];
-  const lastT = new Map((last.tournament || []).map((r) => [r.player, r]));
+  // Two rows can end up under one name (someone renamed while the event was read): the one with more games is the driver's
+  const lastT = new Map();
+  for (const r of last.tournament || []) { const h = lastT.get(r.player); if (!h || (r.ovrWeight || 0) > (h.ovrWeight || 0)) lastT.set(r.player, r); }
   const whole = (o) => { const r = lastT.get(o.player); for (const f of RATED) o[f] = r ? r[f] ?? null : null; delete o.allSeasons; return o; };
   D.tournament = Object.values(tby).map((rows) => {
     if (rows.length === 1) return wholeT ? whole(Object.assign({}, rows[0])) : Object.assign({}, rows[0], OVR.tournamentBlend(rows, newestTournament) || {});
