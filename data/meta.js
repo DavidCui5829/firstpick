@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-29T09:06:17.051Z",
-    "fullAt":  "2026-12-29T09:06:17.051Z",
+    "lightAt":  "2026-12-29T09:36:13.612Z",
+    "fullAt":  "2026-12-29T09:36:13.612Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
