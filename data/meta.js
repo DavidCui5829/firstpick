@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-30T06:01:12.783Z",
-    "fullAt":  "2026-12-30T06:01:12.783Z",
+    "lightAt":  "2026-12-30T06:31:32.185Z",
+    "fullAt":  "2026-12-30T06:31:32.185Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -46,7 +46,7 @@
                                       "eatrocks31"
                                   ],
                        "winOvr":  68.7,
-                       "loseOvr":  87.4,
+                       "loseOvr":  87.3,
                        "chance":  0.005,
                        "score":  [
                                      1562,
@@ -113,7 +113,7 @@
                        "losers":  [
                                       "defans_faresi"
                                   ],
-                       "winOvr":  61.5,
+                       "winOvr":  61.4,
                        "loseOvr":  81.8,
                        "chance":  0.02,
                        "score":  [
@@ -132,7 +132,7 @@
                                       "mowochi",
                                       "TurtleMan"
                                   ],
-                       "winOvr":  68.7,
+                       "winOvr":  68.8,
                        "loseOvr":  81.7,
                        "chance":  0.024,
                        "score":  [
@@ -155,7 +155,7 @@
                                   ],
                        "winOvr":  75.7,
                        "loseOvr":  87.8,
-                       "chance":  0.03,
+                       "chance":  0.031,
                        "score":  [
                                      1719,
                                      1580
@@ -192,7 +192,7 @@
                                       "mowochi"
                                   ],
                        "winOvr":  75.2,
-                       "loseOvr":  86.9,
+                       "loseOvr":  87,
                        "chance":  0.034,
                        "score":  [
                                      1690,
