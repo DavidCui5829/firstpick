@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-30T22:10:21.906Z",
-    "fullAt":  "2026-12-30T22:10:21.906Z",
+    "lightAt":  "2026-12-30T22:40:31.824Z",
+    "fullAt":  "2026-12-30T22:40:31.824Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -62,7 +62,7 @@
                        "losers":  [
                                       "landshark7250"
                                   ],
-                       "winOvr":  59.2,
+                       "winOvr":  59.3,
                        "loseOvr":  84.7,
                        "chance":  0.008,
                        "score":  [
@@ -80,8 +80,8 @@
                                       "DonBongo"
                                   ],
                        "winOvr":  62.3,
-                       "loseOvr":  83.7,
-                       "chance":  0.017,
+                       "loseOvr":  83.8,
+                       "chance":  0.016,
                        "score":  [
                                      819,
                                      788
@@ -133,7 +133,7 @@
                                       "defans_faresi"
                                   ],
                        "winOvr":  61.4,
-                       "loseOvr":  81.7,
+                       "loseOvr":  81.8,
                        "chance":  0.02,
                        "score":  [
                                      539,
@@ -172,7 +172,7 @@
                                   ],
                        "winOvr":  75.7,
                        "loseOvr":  87.9,
-                       "chance":  0.029,
+                       "chance":  0.03,
                        "score":  [
                                      1719,
                                      1580
@@ -191,7 +191,7 @@
                                       "caseworth_1833",
                                       "mowochi"
                                   ],
-                       "winOvr":  75.2,
+                       "winOvr":  75.3,
                        "loseOvr":  87.3,
                        "chance":  0.031,
                        "score":  [
