@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-30T04:00:17.891Z",
-    "fullAt":  "2026-12-30T04:00:17.891Z",
+    "lightAt":  "2026-12-30T04:30:21.491Z",
+    "fullAt":  "2026-12-30T04:30:21.491Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -25,7 +25,7 @@
                                       "mowochi"
                                   ],
                        "winOvr":  70.9,
-                       "loseOvr":  89.3,
+                       "loseOvr":  89.2,
                        "chance":  0.005,
                        "score":  [
                                      1319,
@@ -46,7 +46,7 @@
                                       "eatrocks31"
                                   ],
                        "winOvr":  68.7,
-                       "loseOvr":  87.3,
+                       "loseOvr":  87.4,
                        "chance":  0.005,
                        "score":  [
                                      1562,
@@ -54,7 +54,7 @@
                                  ]
                    },
                    {
-                       "at":  1798576444898,
+                       "at":  1798576444894,
                        "mode":  "1v1",
                        "winners":  [
                                        "FRCcoach"
@@ -62,9 +62,9 @@
                        "losers":  [
                                       "landshark7250"
                                   ],
-                       "winOvr":  58.9,
-                       "loseOvr":  84.5,
-                       "chance":  0.008,
+                       "winOvr":  58.7,
+                       "loseOvr":  85,
+                       "chance":  0.007,
                        "score":  [
                                      679,
                                      677
@@ -80,7 +80,7 @@
                                       "Tin"
                                   ],
                        "winOvr":  64.6,
-                       "loseOvr":  85.6,
+                       "loseOvr":  85.5,
                        "chance":  0.018,
                        "score":  [
                                      720,
@@ -96,8 +96,8 @@
                        "losers":  [
                                       "defans_faresi"
                                   ],
-                       "winOvr":  61.4,
-                       "loseOvr":  82,
+                       "winOvr":  61.3,
+                       "loseOvr":  81.9,
                        "chance":  0.019,
                        "score":  [
                                      539,
@@ -105,7 +105,7 @@
                                  ]
                    },
                    {
-                       "at":  1798573940434,
+                       "at":  1798573940439,
                        "mode":  "1v1",
                        "winners":  [
                                        "Goodyb"
@@ -133,7 +133,7 @@
                                       "TurtleMan"
                                   ],
                        "winOvr":  68.6,
-                       "loseOvr":  81.8,
+                       "loseOvr":  81.7,
                        "chance":  0.023,
                        "score":  [
                                      1192,
@@ -154,7 +154,7 @@
                                       "mowochi"
                                   ],
                        "winOvr":  75.7,
-                       "loseOvr":  88,
+                       "loseOvr":  87.9,
                        "chance":  0.029,
                        "score":  [
                                      1719,
@@ -170,7 +170,7 @@
                        "losers":  [
                                       "Sword"
                                   ],
-                       "winOvr":  66.6,
+                       "winOvr":  66.5,
                        "loseOvr":  84.6,
                        "chance":  0.031,
                        "score":  [
