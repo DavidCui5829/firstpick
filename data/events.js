@@ -1,5 +1,5 @@
 (window.FP_DATA = window.FP_DATA || {}).events = [
-{"event":"Candy Cane Clash · Peppermint","eventId":"nUcqlDs","date":"2026-12-28","game":"rebuilt","mode":"3v3","official":true,"teams":8,"quals":160,"fieldStrength":885,"weight":1.02,"champion":"DonBongo, Washedrinthknight, MutantXD_6328","championFromLower":false},
-{"event":"Candy Cane Clash · Spearmint","eventId":"VZ_OEVk","date":"2026-12-28","game":"rebuilt","mode":"3v3","official":true,"teams":8,"quals":158,"fieldStrength":963,"weight":1.11,"champion":"Steviepoofs5414, playboi_carti, visibice","championFromLower":false},
-{"event":"Candy Cane Clash · Super finals","eventId":"9sUfGPI","date":"2026-12-28","game":"rebuilt","mode":"3v3","official":true,"teams":4,"quals":0,"fieldStrength":911,"weight":1.05,"champion":"Steviepoofs5414, playboi_carti, visibice","championFromLower":false}
+{"event":"Candy Cane Clash · Peppermint","eventId":"nUcqlDs","date":"2026-12-28","game":"rebuilt","mode":"3v3","official":true,"teams":8,"quals":160,"fieldStrength":886,"weight":1.02,"champion":"DonBongo, Washedrinthknight, MutantXD_6328","championFromLower":false},
+{"event":"Candy Cane Clash · Spearmint","eventId":"VZ_OEVk","date":"2026-12-28","game":"rebuilt","mode":"3v3","official":true,"teams":8,"quals":158,"fieldStrength":962,"weight":1.11,"champion":"Steviepoofs5414, playboi_carti, visibice","championFromLower":false},
+{"event":"Candy Cane Clash · Super finals","eventId":"9sUfGPI","date":"2026-12-28","game":"rebuilt","mode":"3v3","official":true,"teams":4,"quals":0,"fieldStrength":910,"weight":1.05,"champion":"Steviepoofs5414, playboi_carti, visibice","championFromLower":false}
 ];
