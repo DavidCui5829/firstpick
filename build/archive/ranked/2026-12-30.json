@@ -1172,5 +1172,13 @@
 {"id":"7efeedcce13d7a7c","at":1798633992767,"m":"1v1","r":"win","s":[819,802],"a":["Sina_4253"],"b":["Baizigue"],"ra":[1690],"rb":[1690],"mvp":"Sina_4253"},
 {"id":"2ba558364794d776","at":1798634176993,"m":"1v1","r":"loss","s":[670,809],"a":["ShahafAdler"],"b":["Berreiddelight"],"ra":[9785],"rb":[2046],"mvp":null},
 {"id":"d1a37307d57b650d","at":1798634265205,"m":"1v1","r":"win","s":[774,656],"a":["Sina_4253"],"b":["Baizigue"],"ra":[1114],"rb":[359],"mvp":"Sina_4253"},
-{"id":"8293f5d9947351c2","at":1798634519434,"m":"1v1","r":"win","s":[827,43],"a":["Baizigue"],"b":["ShahafAdler"],"ra":[3006],"rb":[3006],"mvp":"Baizigue"}
+{"id":"8293f5d9947351c2","at":1798634519434,"m":"1v1","r":"win","s":[827,43],"a":["Baizigue"],"b":["ShahafAdler"],"ra":[3006],"rb":[3006],"mvp":"Baizigue"},
+{"id":"9eddd502513d1e66","at":1798634942687,"m":"1v1","r":"win","s":[831,673],"a":["Baizigue"],"b":["BirdleyBot"],"ra":[6329],"rb":[6329],"mvp":"Baizigue"},
+{"id":"d2b219df26920c30","at":1798634977387,"m":"1v1","r":"win","s":[851,692],"a":["Steviepoofs5414"],"b":["Sina_4253"],"ra":[1678],"rb":[1678],"mvp":"Steviepoofs5414"},
+{"id":"01cc73e1238f277a","at":1798635204393,"m":"1v1","r":"win","s":[669,154],"a":["Steviepoofs5414"],"b":["Baizigue"],"ra":[6329],"rb":[6329],"mvp":"Steviepoofs5414"},
+{"id":"dfe39ffcc550ddfd","at":1798635441966,"m":"1v1","r":"win","s":[746,545],"a":["Steviepoofs5414"],"b":["ShahafAdler"],"ra":[2481],"rb":[2481],"mvp":"Steviepoofs5414"},
+{"id":"bb6a39674e472fd9","at":1798635476496,"m":"1v1","r":"win","s":[899,741],"a":["Sina_4253"],"b":["Baizigue"],"ra":[4414],"rb":[4414],"mvp":"Sina_4253"},
+{"id":"ac7aea166abb1307","at":1798635727991,"m":"1v1","r":"loss","s":[900,924],"a":["Steviepoofs5414"],"b":["Sina_4253"],"ra":[2910],"rb":[2910],"mvp":null},
+{"id":"7c043dbb0614e9d6","at":1798635847034,"m":"1v1","r":"win","s":[760,671],"a":["Baizigue"],"b":["Adem"],"ra":[2910],"rb":[2910],"mvp":"Baizigue"},
+{"id":"ce4bb377305023bd","at":1798636136581,"m":"1v1","r":"win","s":[825,735],"a":["Baizigue"],"b":["Adem"],"ra":[2046],"rb":[2046],"mvp":"Baizigue"}
 ]

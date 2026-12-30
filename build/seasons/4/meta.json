@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-30T12:42:40.438Z",
-    "fullAt":  "2026-12-30T12:42:40.438Z",
+    "lightAt":  "2026-12-30T13:13:31.548Z",
+    "fullAt":  "2026-12-30T13:13:31.548Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -88,7 +88,7 @@
                                  ]
                    },
                    {
-                       "at":  1798573940439,
+                       "at":  1798573940434,
                        "mode":  "1v1",
                        "winners":  [
                                        "Goodyb"
@@ -149,7 +149,7 @@
                        "losers":  [
                                       "midnight229"
                                   ],
-                       "winOvr":  61.3,
+                       "winOvr":  61.4,
                        "loseOvr":  80.8,
                        "chance":  0.024,
                        "score":  [
