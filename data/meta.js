@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-30T17:33:36.700Z",
-    "fullAt":  "2026-12-30T17:33:36.700Z",
+    "lightAt":  "2026-12-30T18:03:32.969Z",
+    "fullAt":  "2026-12-30T18:03:32.969Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -14,12 +14,12 @@
                  ],
     "upsets":  [
                    {
-                       "at":  1798183967175,
+                       "at":  1798183967158,
                        "mode":  "3v3",
                        "winners":  [
-                                       "eleventhtwo4268",
                                        "Panmancan8793",
-                                       "Razorflux"
+                                       "Razorflux",
+                                       "eleventhtwo4268"
                                    ],
                        "losers":  [
                                       "sachnnn_5199",
@@ -27,7 +27,7 @@
                                       "eatrocks31"
                                   ],
                        "winOvr":  68.7,
-                       "loseOvr":  87.4,
+                       "loseOvr":  87.3,
                        "chance":  0.005,
                        "score":  [
                                      1562,
@@ -71,7 +71,24 @@
                                  ]
                    },
                    {
-                       "at":  1798051103544,
+                       "at":  1798573940439,
+                       "mode":  "1v1",
+                       "winners":  [
+                                       "Goodyb"
+                                   ],
+                       "losers":  [
+                                      "RV_"
+                                  ],
+                       "winOvr":  59.8,
+                       "loseOvr":  80.7,
+                       "chance":  0.018,
+                       "score":  [
+                                     718,
+                                     688
+                                 ]
+                   },
+                   {
+                       "at":  1798051103540,
                        "mode":  "1v1",
                        "winners":  [
                                        "Korvus"
@@ -85,23 +102,6 @@
                        "score":  [
                                      720,
                                      699
-                                 ]
-                   },
-                   {
-                       "at":  1798573940439,
-                       "mode":  "1v1",
-                       "winners":  [
-                                       "Goodyb"
-                                   ],
-                       "losers":  [
-                                      "RV_"
-                                  ],
-                       "winOvr":  59.8,
-                       "loseOvr":  80.6,
-                       "chance":  0.019,
-                       "score":  [
-                                     718,
-                                     688
                                  ]
                    },
                    {
@@ -133,7 +133,7 @@
                                       "TurtleMan"
                                   ],
                        "winOvr":  68.7,
-                       "loseOvr":  81.8,
+                       "loseOvr":  81.9,
                        "chance":  0.023,
                        "score":  [
                                      1192,
@@ -149,7 +149,7 @@
                        "losers":  [
                                       "midnight229"
                                   ],
-                       "winOvr":  61.4,
+                       "winOvr":  61.3,
                        "loseOvr":  80.8,
                        "chance":  0.024,
                        "score":  [
