@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-30T09:41:31.391Z",
-    "fullAt":  "2026-12-30T09:41:31.391Z",
+    "lightAt":  "2026-12-30T10:11:39.918Z",
+    "fullAt":  "2026-12-30T10:11:39.918Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -13,25 +13,6 @@
 
                  ],
     "upsets":  [
-                   {
-                       "at":  1798581850320,
-                       "mode":  "2v2",
-                       "winners":  [
-                                       "NP9400",
-                                       "IDontKnow"
-                                   ],
-                       "losers":  [
-                                      "eback09005",
-                                      "mowochi"
-                                  ],
-                       "winOvr":  70.9,
-                       "loseOvr":  89.1,
-                       "chance":  0.005,
-                       "score":  [
-                                     1319,
-                                     1300
-                                 ]
-                   },
                    {
                        "at":  1798183967158,
                        "mode":  "3v3",
@@ -54,7 +35,26 @@
                                  ]
                    },
                    {
-                       "at":  1798576444894,
+                       "at":  1798581850320,
+                       "mode":  "2v2",
+                       "winners":  [
+                                       "NP9400",
+                                       "IDontKnow"
+                                   ],
+                       "losers":  [
+                                      "eback09005",
+                                      "mowochi"
+                                  ],
+                       "winOvr":  70.9,
+                       "loseOvr":  89.1,
+                       "chance":  0.006,
+                       "score":  [
+                                     1319,
+                                     1300
+                                 ]
+                   },
+                   {
+                       "at":  1798576444898,
                        "mode":  "1v1",
                        "winners":  [
                                        "FRCcoach"
