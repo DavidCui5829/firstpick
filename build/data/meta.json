@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-30T19:04:37.409Z",
-    "fullAt":  "2026-12-30T19:04:37.409Z",
+    "lightAt":  "2026-12-30T19:34:29.657Z",
+    "fullAt":  "2026-12-30T19:34:29.657Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -46,7 +46,7 @@
                                       "mowochi"
                                   ],
                        "winOvr":  70.9,
-                       "loseOvr":  89.1,
+                       "loseOvr":  89,
                        "chance":  0.006,
                        "score":  [
                                      1319,
@@ -63,7 +63,7 @@
                                       "landshark7250"
                                   ],
                        "winOvr":  58.7,
-                       "loseOvr":  84.6,
+                       "loseOvr":  84.7,
                        "chance":  0.007,
                        "score":  [
                                      679,
@@ -80,7 +80,7 @@
                                       "RV_"
                                   ],
                        "winOvr":  59.8,
-                       "loseOvr":  80.7,
+                       "loseOvr":  80.9,
                        "chance":  0.018,
                        "score":  [
                                      718,
@@ -116,7 +116,7 @@
                                       "defans_faresi"
                                   ],
                        "winOvr":  61.4,
-                       "loseOvr":  81.8,
+                       "loseOvr":  81.9,
                        "chance":  0.02,
                        "score":  [
                                      539,
@@ -132,7 +132,7 @@
                        "losers":  [
                                       "midnight229"
                                   ],
-                       "winOvr":  61.3,
+                       "winOvr":  61.4,
                        "loseOvr":  80.8,
                        "chance":  0.024,
                        "score":  [
@@ -154,7 +154,7 @@
                                       "mowochi"
                                   ],
                        "winOvr":  75.6,
-                       "loseOvr":  87.9,
+                       "loseOvr":  87.8,
                        "chance":  0.029,
                        "score":  [
                                      1719,
