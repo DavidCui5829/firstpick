@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-30T18:03:32.969Z",
-    "fullAt":  "2026-12-30T18:03:32.969Z",
+    "lightAt":  "2026-12-30T18:33:37.887Z",
+    "fullAt":  "2026-12-30T18:33:37.887Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -27,7 +27,7 @@
                                       "eatrocks31"
                                   ],
                        "winOvr":  68.7,
-                       "loseOvr":  87.3,
+                       "loseOvr":  87.4,
                        "chance":  0.005,
                        "score":  [
                                      1562,
@@ -63,7 +63,7 @@
                                       "landshark7250"
                                   ],
                        "winOvr":  58.7,
-                       "loseOvr":  84.6,
+                       "loseOvr":  84.7,
                        "chance":  0.007,
                        "score":  [
                                      679,
@@ -80,7 +80,7 @@
                                       "RV_"
                                   ],
                        "winOvr":  59.8,
-                       "loseOvr":  80.7,
+                       "loseOvr":  80.8,
                        "chance":  0.018,
                        "score":  [
                                      718,
@@ -97,7 +97,7 @@
                                       "Tin"
                                   ],
                        "winOvr":  64.5,
-                       "loseOvr":  85.3,
+                       "loseOvr":  85.2,
                        "chance":  0.019,
                        "score":  [
                                      720,
@@ -133,8 +133,8 @@
                                       "TurtleMan"
                                   ],
                        "winOvr":  68.7,
-                       "loseOvr":  81.9,
-                       "chance":  0.023,
+                       "loseOvr":  82.1,
+                       "chance":  0.022,
                        "score":  [
                                      1192,
                                      1172
@@ -170,9 +170,9 @@
                                       "eback09005",
                                       "mowochi"
                                   ],
-                       "winOvr":  75.7,
+                       "winOvr":  75.5,
                        "loseOvr":  87.8,
-                       "chance":  0.03,
+                       "chance":  0.029,
                        "score":  [
                                      1719,
                                      1580
@@ -188,8 +188,8 @@
                                       "Sword"
                                   ],
                        "winOvr":  66.4,
-                       "loseOvr":  84.6,
-                       "chance":  0.03,
+                       "loseOvr":  84.5,
+                       "chance":  0.031,
                        "score":  [
                                      905,
                                      829
