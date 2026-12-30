@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-30T08:41:28.255Z",
-    "fullAt":  "2026-12-30T08:41:28.255Z",
+    "lightAt":  "2026-12-30T09:11:21.159Z",
+    "fullAt":  "2026-12-30T09:11:21.159Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -14,7 +14,7 @@
                  ],
     "upsets":  [
                    {
-                       "at":  1798183967167,
+                       "at":  1798183967158,
                        "mode":  "3v3",
                        "winners":  [
                                        "Panmancan8793",
@@ -22,9 +22,9 @@
                                        "eleventhtwo4268"
                                    ],
                        "losers":  [
-                                      "eatrocks31",
                                       "sachnnn_5199",
-                                      "eback09005"
+                                      "eback09005",
+                                      "eatrocks31"
                                   ],
                        "winOvr":  68.6,
                        "loseOvr":  87.3,
@@ -122,11 +122,11 @@
                                  ]
                    },
                    {
-                       "at":  1798404235675,
+                       "at":  1798404235647,
                        "mode":  "2v2",
                        "winners":  [
-                                       "Empiro2810",
-                                       "Steephydra"
+                                       "Steephydra",
+                                       "Empiro2810"
                                    ],
                        "losers":  [
                                       "mowochi",
