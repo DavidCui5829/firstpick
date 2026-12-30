@@ -2057,11 +2057,13 @@
 {"id":"d5a046d3ff1a4eca","at":1798588423684,"m":"3v3","r":"win","s":[1699,1546],"a":["rex_kb_is_a_goon","Kiet","duve3"],"b":["Maple","t3476","Keaton5113"],"ra":[254,125,6329],"rb":[125,254,6329],"mvp":null},
 {"id":"c88f0e308b9f5b03","at":1798588435619,"m":"1v1","r":"loss","s":[772,858],"a":["gautam_city"],"b":["Shawty"],"ra":[2046],"rb":[2046],"mvp":null},
 {"id":"dcc7ef0a5126a597","at":1798588470887,"m":"1v1","r":"win","s":[859,629],"a":["Matthieu_gabriel"],"b":["Starhawk713"],"ra":[2910],"rb":[4946],"mvp":"Matthieu_gabriel"},
+{"id":"e895c407bfbbc4af","at":1798588522318,"m":"1v1","r":"win","s":[743,453],"a":["Bryce_Dev"],"b":["D6730987769"],"ra":[1833],"rb":[604],"mvp":"Bryce_Dev"},
 {"id":"21c024ecaa1ef7cc","at":1798588575807,"m":"3v3","r":"loss","s":[1567,1727],"a":["playboicarty","rickety","yon"],"b":["MutantXD_6328","caseworth_1833","Cat"],"ra":[5940,2231,359],"rb":[2231,5940,971],"mvp":null},
 {"id":"a7e2da528f8d9631","at":1798588582226,"m":"2v2","r":"win","s":[1379,1050],"a":["Av3108","NeonEnvi469"],"b":["yippe_","nonofarb"],"ra":[5940,6329],"rb":[5940,6329],"mvp":"Av3108"},
 {"id":"ee3d9a02a2c8a3b0","at":1798588658668,"m":"1v1","r":"win","s":[910,656],"a":["gautam_city"],"b":["Tougher_Jester94"],"ra":[2046],"rb":[498],"mvp":"gautam_city"},
 {"id":"969002a42f6e8d7c","at":1798588659092,"m":"2v2","r":"win","s":[1833,889],"a":["Vinny1261","Somebody_1261"],"b":["Sunion","verpoopenmax"],"ra":[498,359],"rb":[498,359],"mvp":"Vinny1261"},
 {"id":"bcdb42bd6b64fbf0","at":1798588660073,"m":"1v1","r":"win","s":[895,307],"a":["HXL"],"b":["galileo"],"ra":[5940],"rb":[955],"mvp":"HXL"},
+{"id":"28549ffd407191f6","at":1798588693657,"m":"1v1","r":"win","s":[735,701],"a":["Shawty"],"b":["Starhawk713"],"ra":[9470],"rb":[9470],"mvp":"Shawty"},
 {"id":"73757774184f3706","at":1798588709817,"m":"3v3","r":"loss","s":[1556,1664],"a":["5968","Maple","t3476"],"b":["guad","RZ1","FishGod"],"ra":[7558,125,9470],"rb":[7558,125,9785],"mvp":null},
 {"id":"7f584fee9d416b7c","at":1798588726561,"m":"1v1","r":"win","s":[869,728],"a":["Matthieu_gabriel"],"b":["FRCcoach"],"ra":[2046],"rb":[2046],"mvp":"Matthieu_gabriel"},
 {"id":"71fead1ef4f40255","at":1798588774488,"m":"3v3","r":"win","s":[1780,1725],"a":["rex_kb_is_a_goon","Kiet","duve3"],"b":["Goodyb","Keaton5113","Bryce_Dev"],"ra":[2046,6329,2910],"rb":[2046,6329,2910],"mvp":"rex_kb_is_a_goon"}
