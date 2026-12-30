@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-30T22:40:31.824Z",
-    "fullAt":  "2026-12-30T22:40:31.824Z",
+    "lightAt":  "2026-12-30T23:11:09.837Z",
+    "fullAt":  "2026-12-30T23:11:09.837Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -45,9 +45,9 @@
                                       "eback09005",
                                       "mowochi"
                                   ],
-                       "winOvr":  71,
+                       "winOvr":  70.9,
                        "loseOvr":  89.1,
-                       "chance":  0.006,
+                       "chance":  0.005,
                        "score":  [
                                      1319,
                                      1300
@@ -79,9 +79,9 @@
                        "losers":  [
                                       "DonBongo"
                                   ],
-                       "winOvr":  62.3,
-                       "loseOvr":  83.8,
-                       "chance":  0.016,
+                       "winOvr":  62.4,
+                       "loseOvr":  83.7,
+                       "chance":  0.017,
                        "score":  [
                                      819,
                                      788
@@ -96,8 +96,8 @@
                        "losers":  [
                                       "RV_"
                                   ],
-                       "winOvr":  59.9,
-                       "loseOvr":  81.2,
+                       "winOvr":  59.8,
+                       "loseOvr":  81.1,
                        "chance":  0.017,
                        "score":  [
                                      718,
@@ -191,7 +191,7 @@
                                       "caseworth_1833",
                                       "mowochi"
                                   ],
-                       "winOvr":  75.3,
+                       "winOvr":  75.2,
                        "loseOvr":  87.3,
                        "chance":  0.031,
                        "score":  [
