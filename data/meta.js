@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-30T13:13:31.548Z",
-    "fullAt":  "2026-12-30T13:13:31.548Z",
+    "lightAt":  "2026-12-30T13:43:27.046Z",
+    "fullAt":  "2026-12-30T13:43:27.046Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -26,7 +26,7 @@
                                       "eback09005",
                                       "eatrocks31"
                                   ],
-                       "winOvr":  68.6,
+                       "winOvr":  68.7,
                        "loseOvr":  87.3,
                        "chance":  0.005,
                        "score":  [
@@ -88,7 +88,7 @@
                                  ]
                    },
                    {
-                       "at":  1798573940434,
+                       "at":  1798573940439,
                        "mode":  "1v1",
                        "winners":  [
                                        "Goodyb"
@@ -122,6 +122,23 @@
                                  ]
                    },
                    {
+                       "at":  1798627046506,
+                       "mode":  "1v1",
+                       "winners":  [
+                                       "Adem"
+                                   ],
+                       "losers":  [
+                                      "midnight229"
+                                  ],
+                       "winOvr":  61.3,
+                       "loseOvr":  80.8,
+                       "chance":  0.024,
+                       "score":  [
+                                     684,
+                                     682
+                                 ]
+                   },
+                   {
                        "at":  1798404235647,
                        "mode":  "2v2",
                        "winners":  [
@@ -134,27 +151,10 @@
                                   ],
                        "winOvr":  68.7,
                        "loseOvr":  81.6,
-                       "chance":  0.024,
+                       "chance":  0.025,
                        "score":  [
                                      1192,
                                      1172
-                                 ]
-                   },
-                   {
-                       "at":  1798627046506,
-                       "mode":  "1v1",
-                       "winners":  [
-                                       "Adem"
-                                   ],
-                       "losers":  [
-                                      "midnight229"
-                                  ],
-                       "winOvr":  61.4,
-                       "loseOvr":  80.8,
-                       "chance":  0.024,
-                       "score":  [
-                                     684,
-                                     682
                                  ]
                    },
                    {
