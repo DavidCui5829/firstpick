@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-30T07:41:25.952Z",
-    "fullAt":  "2026-12-30T07:41:25.952Z",
+    "lightAt":  "2026-12-30T08:11:22.348Z",
+    "fullAt":  "2026-12-30T08:11:22.348Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -62,8 +62,8 @@
                        "losers":  [
                                       "landshark7250"
                                   ],
-                       "winOvr":  58.7,
-                       "loseOvr":  84.6,
+                       "winOvr":  58.8,
+                       "loseOvr":  84.7,
                        "chance":  0.007,
                        "score":  [
                                      679,
@@ -141,23 +141,6 @@
                                  ]
                    },
                    {
-                       "at":  1798432649079,
-                       "mode":  "1v1",
-                       "winners":  [
-                                       "Chipotle"
-                                   ],
-                       "losers":  [
-                                      "Sword"
-                                  ],
-                       "winOvr":  66.4,
-                       "loseOvr":  84.6,
-                       "chance":  0.03,
-                       "score":  [
-                                     905,
-                                     829
-                                 ]
-                   },
-                   {
                        "at":  1798255438208,
                        "mode":  "3v3",
                        "winners":  [
@@ -176,6 +159,23 @@
                        "score":  [
                                      1719,
                                      1580
+                                 ]
+                   },
+                   {
+                       "at":  1798432649079,
+                       "mode":  "1v1",
+                       "winners":  [
+                                       "Chipotle"
+                                   ],
+                       "losers":  [
+                                      "Sword"
+                                  ],
+                       "winOvr":  66.4,
+                       "loseOvr":  84.5,
+                       "chance":  0.031,
+                       "score":  [
+                                     905,
+                                     829
                                  ]
                    },
                    {
