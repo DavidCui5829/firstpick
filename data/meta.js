@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-30T14:43:17.938Z",
-    "fullAt":  "2026-12-30T14:43:17.938Z",
+    "lightAt":  "2026-12-30T15:13:18.491Z",
+    "fullAt":  "2026-12-30T15:13:18.491Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -14,6 +14,27 @@
                  ],
     "upsets":  [
                    {
+                       "at":  1798183967158,
+                       "mode":  "3v3",
+                       "winners":  [
+                                       "Panmancan8793",
+                                       "Razorflux",
+                                       "eleventhtwo4268"
+                                   ],
+                       "losers":  [
+                                      "sachnnn_5199",
+                                      "eback09005",
+                                      "eatrocks31"
+                                  ],
+                       "winOvr":  68.7,
+                       "loseOvr":  87.3,
+                       "chance":  0.005,
+                       "score":  [
+                                     1562,
+                                     1557
+                                 ]
+                   },
+                   {
                        "at":  1798581850320,
                        "mode":  "2v2",
                        "winners":  [
@@ -26,31 +47,10 @@
                                   ],
                        "winOvr":  70.9,
                        "loseOvr":  89.1,
-                       "chance":  0.005,
+                       "chance":  0.006,
                        "score":  [
                                      1319,
                                      1300
-                                 ]
-                   },
-                   {
-                       "at":  1798183967167,
-                       "mode":  "3v3",
-                       "winners":  [
-                                       "Panmancan8793",
-                                       "Razorflux",
-                                       "eleventhtwo4268"
-                                   ],
-                       "losers":  [
-                                      "eatrocks31",
-                                      "sachnnn_5199",
-                                      "eback09005"
-                                  ],
-                       "winOvr":  68.7,
-                       "loseOvr":  87.3,
-                       "chance":  0.005,
-                       "score":  [
-                                     1562,
-                                     1557
                                  ]
                    },
                    {
@@ -122,11 +122,11 @@
                                  ]
                    },
                    {
-                       "at":  1798404235675,
+                       "at":  1798404235647,
                        "mode":  "2v2",
                        "winners":  [
-                                       "Empiro2810",
-                                       "Steephydra"
+                                       "Steephydra",
+                                       "Empiro2810"
                                    ],
                        "losers":  [
                                       "mowochi",
