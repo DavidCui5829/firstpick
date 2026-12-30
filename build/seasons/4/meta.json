@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-30T11:42:32.501Z",
-    "fullAt":  "2026-12-30T11:42:32.501Z",
+    "lightAt":  "2026-12-30T12:12:19.868Z",
+    "fullAt":  "2026-12-30T12:12:19.868Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -63,7 +63,7 @@
                                       "landshark7250"
                                   ],
                        "winOvr":  58.8,
-                       "loseOvr":  84.6,
+                       "loseOvr":  84.7,
                        "chance":  0.007,
                        "score":  [
                                      679,
