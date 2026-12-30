@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-30T15:33:14.575Z",
-    "fullAt":  "2026-12-30T15:33:14.575Z",
+    "lightAt":  "2026-12-30T16:03:18.554Z",
+    "fullAt":  "2026-12-30T16:03:18.554Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -13,6 +13,25 @@
 
                  ],
     "upsets":  [
+                   {
+                       "at":  1798581850320,
+                       "mode":  "2v2",
+                       "winners":  [
+                                       "NP9400",
+                                       "IDontKnow"
+                                   ],
+                       "losers":  [
+                                      "eback09005",
+                                      "mowochi"
+                                  ],
+                       "winOvr":  70.9,
+                       "loseOvr":  89.1,
+                       "chance":  0.005,
+                       "score":  [
+                                     1319,
+                                     1300
+                                 ]
+                   },
                    {
                        "at":  1798183967158,
                        "mode":  "3v3",
@@ -32,25 +51,6 @@
                        "score":  [
                                      1562,
                                      1557
-                                 ]
-                   },
-                   {
-                       "at":  1798581850320,
-                       "mode":  "2v2",
-                       "winners":  [
-                                       "NP9400",
-                                       "IDontKnow"
-                                   ],
-                       "losers":  [
-                                      "eback09005",
-                                      "mowochi"
-                                  ],
-                       "winOvr":  70.9,
-                       "loseOvr":  89.1,
-                       "chance":  0.006,
-                       "score":  [
-                                     1319,
-                                     1300
                                  ]
                    },
                    {
