@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-30T00:23:25.644Z",
-    "fullAt":  "2026-12-30T00:23:25.644Z",
+    "lightAt":  "2026-12-30T00:29:35.876Z",
+    "fullAt":  "2026-12-30T00:29:35.876Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -46,7 +46,7 @@
                                       "eatrocks31"
                                   ],
                        "winOvr":  68.8,
-                       "loseOvr":  87.3,
+                       "loseOvr":  87.4,
                        "chance":  0.005,
                        "score":  [
                                      1562,
