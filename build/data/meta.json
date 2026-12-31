@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-31T01:11:39.091Z",
-    "fullAt":  "2026-12-31T01:11:39.091Z",
+    "lightAt":  "2026-12-31T01:42:09.512Z",
+    "fullAt":  "2026-12-31T01:42:09.512Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -13,25 +13,6 @@
 
                  ],
     "upsets":  [
-                   {
-                       "at":  1798581850324,
-                       "mode":  "2v2",
-                       "winners":  [
-                                       "NP9400",
-                                       "IDontKnow"
-                                   ],
-                       "losers":  [
-                                      "mowochi",
-                                      "Ambrose"
-                                  ],
-                       "winOvr":  70.9,
-                       "loseOvr":  89.1,
-                       "chance":  0.005,
-                       "score":  [
-                                     1319,
-                                     1300
-                                 ]
-                   },
                    {
                        "at":  1798183967158,
                        "mode":  "3v3",
@@ -46,11 +27,30 @@
                                       "eatrocks31"
                                   ],
                        "winOvr":  68.6,
-                       "loseOvr":  87.4,
-                       "chance":  0.005,
+                       "loseOvr":  87.6,
+                       "chance":  0.004,
                        "score":  [
                                      1562,
                                      1557
+                                 ]
+                   },
+                   {
+                       "at":  1798581850324,
+                       "mode":  "2v2",
+                       "winners":  [
+                                       "NP9400",
+                                       "IDontKnow"
+                                   ],
+                       "losers":  [
+                                      "mowochi",
+                                      "Ambrose"
+                                  ],
+                       "winOvr":  71,
+                       "loseOvr":  89.4,
+                       "chance":  0.005,
+                       "score":  [
+                                     1319,
+                                     1300
                                  ]
                    },
                    {
@@ -80,8 +80,8 @@
                                       "RV_"
                                   ],
                        "winOvr":  59.9,
-                       "loseOvr":  82,
-                       "chance":  0.015,
+                       "loseOvr":  82.1,
+                       "chance":  0.014,
                        "score":  [
                                      718,
                                      688
@@ -96,7 +96,7 @@
                        "losers":  [
                                       "DonBongo"
                                   ],
-                       "winOvr":  62.4,
+                       "winOvr":  62.3,
                        "loseOvr":  83.7,
                        "chance":  0.017,
                        "score":  [
@@ -116,8 +116,8 @@
                                       "TurtleMan"
                                   ],
                        "winOvr":  68.7,
-                       "loseOvr":  82.7,
-                       "chance":  0.018,
+                       "loseOvr":  82.9,
+                       "chance":  0.017,
                        "score":  [
                                      1192,
                                      1172
@@ -141,6 +141,23 @@
                                  ]
                    },
                    {
+                       "at":  1798679654294,
+                       "mode":  "1v1",
+                       "winners":  [
+                                       "brudderbot"
+                                   ],
+                       "losers":  [
+                                      "6767SIXSEVEN6767"
+                                  ],
+                       "winOvr":  69.3,
+                       "loseOvr":  88.9,
+                       "chance":  0.023,
+                       "score":  [
+                                     787,
+                                     752
+                                 ]
+                   },
+                   {
                        "at":  1798627046506,
                        "mode":  "1v1",
                        "winners":  [
@@ -158,27 +175,6 @@
                                  ]
                    },
                    {
-                       "at":  1798255438208,
-                       "mode":  "3v3",
-                       "winners":  [
-                                       "barmitzvah",
-                                       "pineappletwo1",
-                                       "RZ1"
-                                   ],
-                       "losers":  [
-                                      "Kaiju_Jones",
-                                      "Ambrose",
-                                      "mowochi"
-                                  ],
-                       "winOvr":  75.7,
-                       "loseOvr":  87.9,
-                       "chance":  0.029,
-                       "score":  [
-                                     1719,
-                                     1580
-                                 ]
-                   },
-                   {
                        "at":  1798095582463,
                        "mode":  "3v3",
                        "winners":  [
@@ -192,8 +188,8 @@
                                       "mowochi"
                                   ],
                        "winOvr":  75.2,
-                       "loseOvr":  87.3,
-                       "chance":  0.03,
+                       "loseOvr":  87.7,
+                       "chance":  0.027,
                        "score":  [
                                      1690,
                                      1431
