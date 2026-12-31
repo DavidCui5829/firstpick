@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-31T13:52:34.741Z",
-    "fullAt":  "2026-12-31T13:52:34.741Z",
+    "lightAt":  "2026-12-31T14:22:27.905Z",
+    "fullAt":  "2026-12-31T14:22:27.905Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -54,7 +54,7 @@
                                  ]
                    },
                    {
-                       "at":  1798576444894,
+                       "at":  1798576444898,
                        "mode":  "1v1",
                        "winners":  [
                                        "FRCcoach"
@@ -62,7 +62,7 @@
                        "losers":  [
                                       "landshark7250"
                                   ],
-                       "winOvr":  59.2,
+                       "winOvr":  59.3,
                        "loseOvr":  84.6,
                        "chance":  0.008,
                        "score":  [
@@ -115,7 +115,7 @@
                                       "mowochi",
                                       "TurtleMan"
                                   ],
-                       "winOvr":  68.6,
+                       "winOvr":  68.5,
                        "loseOvr":  82.5,
                        "chance":  0.018,
                        "score":  [
