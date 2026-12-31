@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-31T14:22:27.905Z",
-    "fullAt":  "2026-12-31T14:22:27.905Z",
+    "lightAt":  "2026-12-31T14:52:20.581Z",
+    "fullAt":  "2026-12-31T14:52:20.581Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -26,7 +26,7 @@
                                       "Ambrose",
                                       "eatrocks31"
                                   ],
-                       "winOvr":  68.5,
+                       "winOvr":  68.6,
                        "loseOvr":  87.4,
                        "chance":  0.005,
                        "score":  [
@@ -54,7 +54,7 @@
                                  ]
                    },
                    {
-                       "at":  1798576444898,
+                       "at":  1798576444894,
                        "mode":  "1v1",
                        "winners":  [
                                        "FRCcoach"
@@ -116,8 +116,8 @@
                                       "TurtleMan"
                                   ],
                        "winOvr":  68.5,
-                       "loseOvr":  82.5,
-                       "chance":  0.018,
+                       "loseOvr":  82.6,
+                       "chance":  0.017,
                        "score":  [
                                      1192,
                                      1172
@@ -149,7 +149,7 @@
                        "losers":  [
                                       "defans_faresi"
                                   ],
-                       "winOvr":  61.3,
+                       "winOvr":  61.4,
                        "loseOvr":  81.1,
                        "chance":  0.023,
                        "score":  [
@@ -167,7 +167,7 @@
                                       "6767SIXSEVEN6767"
                                   ],
                        "winOvr":  70.2,
-                       "loseOvr":  89.4,
+                       "loseOvr":  89.5,
                        "chance":  0.025,
                        "score":  [
                                      787,
