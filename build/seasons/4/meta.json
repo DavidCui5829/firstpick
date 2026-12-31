@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-31T06:01:40.162Z",
-    "fullAt":  "2026-12-31T06:01:40.162Z",
+    "lightAt":  "2026-12-31T06:32:31.351Z",
+    "fullAt":  "2026-12-31T06:32:31.351Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -14,12 +14,12 @@
                  ],
     "upsets":  [
                    {
-                       "at":  1798183967175,
+                       "at":  1798183967158,
                        "mode":  "3v3",
                        "winners":  [
-                                       "eleventhtwo4268",
                                        "Panmancan8793",
-                                       "Razorflux"
+                                       "Razorflux",
+                                       "eleventhtwo4268"
                                    ],
                        "losers":  [
                                       "sachnnn_5199",
@@ -46,7 +46,7 @@
                                       "mowochi"
                                   ],
                        "winOvr":  70.8,
-                       "loseOvr":  88.8,
+                       "loseOvr":  88.9,
                        "chance":  0.006,
                        "score":  [
                                      1319,
@@ -54,7 +54,7 @@
                                  ]
                    },
                    {
-                       "at":  1798576444898,
+                       "at":  1798576444894,
                        "mode":  "1v1",
                        "winners":  [
                                        "FRCcoach"
@@ -80,8 +80,8 @@
                                       "RV_"
                                   ],
                        "winOvr":  59.7,
-                       "loseOvr":  82.1,
-                       "chance":  0.014,
+                       "loseOvr":  82.3,
+                       "chance":  0.013,
                        "score":  [
                                      718,
                                      688
