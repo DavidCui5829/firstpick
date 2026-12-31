@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-31T18:22:12.440Z",
-    "fullAt":  "2026-12-31T18:22:12.440Z",
+    "lightAt":  "2026-12-31T18:52:31.219Z",
+    "fullAt":  "2026-12-31T18:52:31.219Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -14,12 +14,12 @@
                  ],
     "upsets":  [
                    {
-                       "at":  1798183967158,
+                       "at":  1798183967175,
                        "mode":  "3v3",
                        "winners":  [
+                                       "eleventhtwo4268",
                                        "Panmancan8793",
-                                       "Razorflux",
-                                       "eleventhtwo4268"
+                                       "Razorflux"
                                    ],
                        "losers":  [
                                       "sachnnn_5199",
@@ -46,7 +46,7 @@
                                       "mowochi"
                                   ],
                        "winOvr":  70.8,
-                       "loseOvr":  88.9,
+                       "loseOvr":  88.8,
                        "chance":  0.006,
                        "score":  [
                                      1319,
@@ -63,7 +63,7 @@
                                       "landshark7250"
                                   ],
                        "winOvr":  59.5,
-                       "loseOvr":  83.9,
+                       "loseOvr":  84,
                        "chance":  0.009,
                        "score":  [
                                      679,
@@ -150,7 +150,7 @@
                                       "Sword"
                                   ],
                        "winOvr":  66.9,
-                       "loseOvr":  86.6,
+                       "loseOvr":  86.5,
                        "chance":  0.023,
                        "score":  [
                                      905,
@@ -166,7 +166,7 @@
                        "losers":  [
                                       "defans_faresi"
                                   ],
-                       "winOvr":  61.4,
+                       "winOvr":  61.3,
                        "loseOvr":  81.1,
                        "chance":  0.023,
                        "score":  [
@@ -183,9 +183,9 @@
                        "losers":  [
                                       "6767SIXSEVEN6767"
                                   ],
-                       "winOvr":  70.2,
-                       "loseOvr":  89.5,
-                       "chance":  0.025,
+                       "winOvr":  70.1,
+                       "loseOvr":  89.6,
+                       "chance":  0.024,
                        "score":  [
                                      787,
                                      752
