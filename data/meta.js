@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-31T11:51:56.124Z",
-    "fullAt":  "2026-12-31T11:51:56.124Z",
+    "lightAt":  "2026-12-31T12:22:09.097Z",
+    "fullAt":  "2026-12-31T12:22:09.097Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -14,12 +14,12 @@
                  ],
     "upsets":  [
                    {
-                       "at":  1798183967158,
+                       "at":  1798183967175,
                        "mode":  "3v3",
                        "winners":  [
+                                       "eleventhtwo4268",
                                        "Panmancan8793",
-                                       "Razorflux",
-                                       "eleventhtwo4268"
+                                       "Razorflux"
                                    ],
                        "losers":  [
                                       "sachnnn_5199",
@@ -54,7 +54,7 @@
                                  ]
                    },
                    {
-                       "at":  1798576444894,
+                       "at":  1798576444898,
                        "mode":  "1v1",
                        "winners":  [
                                        "FRCcoach"
@@ -133,7 +133,7 @@
                                       "Sword"
                                   ],
                        "winOvr":  66.9,
-                       "loseOvr":  86.6,
+                       "loseOvr":  86.7,
                        "chance":  0.023,
                        "score":  [
                                      905,
@@ -183,7 +183,7 @@
                        "losers":  [
                                       "midnight229"
                                   ],
-                       "winOvr":  61.4,
+                       "winOvr":  61.5,
                        "loseOvr":  80.7,
                        "chance":  0.025,
                        "score":  [
