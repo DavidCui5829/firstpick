@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-31T03:07:36.777Z",
-    "fullAt":  "2026-12-31T03:07:36.777Z",
+    "lightAt":  "2026-12-31T06:06:37.500Z",
+    "fullAt":  "2026-12-31T06:06:37.500Z",
     "lightEveryMinutes":  180,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -14,7 +14,7 @@
                  ],
     "upsets":  [
                    {
-                       "at":  1798183967167,
+                       "at":  1798183967158,
                        "mode":  "3v3",
                        "winners":  [
                                        "Panmancan8793",
@@ -22,13 +22,13 @@
                                        "eleventhtwo4268"
                                    ],
                        "losers":  [
-                                      "eatrocks31",
                                       "sachnnn_5199",
-                                      "Ambrose"
+                                      "Ambrose",
+                                      "eatrocks31"
                                   ],
-                       "winOvr":  68.6,
-                       "loseOvr":  87.5,
-                       "chance":  0.005,
+                       "winOvr":  68.5,
+                       "loseOvr":  87.4,
+                       "chance":  0.004,
                        "score":  [
                                      1562,
                                      1557
@@ -45,8 +45,8 @@
                                       "mowochi",
                                       "Ambrose"
                                   ],
-                       "winOvr":  71,
-                       "loseOvr":  89.2,
+                       "winOvr":  70.7,
+                       "loseOvr":  88.8,
                        "chance":  0.006,
                        "score":  [
                                      1319,
@@ -63,7 +63,7 @@
                                       "landshark7250"
                                   ],
                        "winOvr":  59.2,
-                       "loseOvr":  84.7,
+                       "loseOvr":  84.6,
                        "chance":  0.008,
                        "score":  [
                                      679,
@@ -79,8 +79,8 @@
                        "losers":  [
                                       "RV_"
                                   ],
-                       "winOvr":  59.9,
-                       "loseOvr":  82.3,
+                       "winOvr":  59.7,
+                       "loseOvr":  82.1,
                        "chance":  0.014,
                        "score":  [
                                      718,
@@ -96,8 +96,8 @@
                        "losers":  [
                                       "DonBongo"
                                   ],
-                       "winOvr":  62.4,
-                       "loseOvr":  83.7,
+                       "winOvr":  62.2,
+                       "loseOvr":  83.5,
                        "chance":  0.017,
                        "score":  [
                                      819,
@@ -115,9 +115,9 @@
                                       "mowochi",
                                       "TurtleMan"
                                   ],
-                       "winOvr":  68.7,
-                       "loseOvr":  82.8,
-                       "chance":  0.017,
+                       "winOvr":  68.5,
+                       "loseOvr":  82.5,
+                       "chance":  0.018,
                        "score":  [
                                      1192,
                                      1172
@@ -132,8 +132,8 @@
                        "losers":  [
                                       "6767SIXSEVEN6767"
                                   ],
-                       "winOvr":  69.3,
-                       "loseOvr":  89.6,
+                       "winOvr":  69.1,
+                       "loseOvr":  89.5,
                        "chance":  0.02,
                        "score":  [
                                      787,
@@ -149,8 +149,8 @@
                        "losers":  [
                                       "defans_faresi"
                                   ],
-                       "winOvr":  61.5,
-                       "loseOvr":  81.7,
+                       "winOvr":  61.3,
+                       "loseOvr":  81.4,
                        "chance":  0.021,
                        "score":  [
                                      539,
@@ -166,8 +166,8 @@
                        "losers":  [
                                       "midnight229"
                                   ],
-                       "winOvr":  61.5,
-                       "loseOvr":  80.8,
+                       "winOvr":  61.4,
+                       "loseOvr":  80.7,
                        "chance":  0.025,
                        "score":  [
                                      684,
@@ -175,24 +175,24 @@
                                  ]
                    },
                    {
-                       "at":  1798255438208,
+                       "at":  1798095582463,
                        "mode":  "3v3",
                        "winners":  [
-                                       "barmitzvah",
-                                       "pineappletwo1",
-                                       "RZ1"
+                                       "lucki",
+                                       "RZ1",
+                                       "pineappletwo1"
                                    ],
                        "losers":  [
-                                      "Kaiju_Jones",
                                       "Ambrose",
+                                      "caseworth_1833",
                                       "mowochi"
                                   ],
-                       "winOvr":  75.8,
-                       "loseOvr":  88.1,
-                       "chance":  0.029,
+                       "winOvr":  75.2,
+                       "loseOvr":  87.6,
+                       "chance":  0.028,
                        "score":  [
-                                     1719,
-                                     1580
+                                     1690,
+                                     1431
                                  ]
                    }
                ],
