@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-31T12:58:19.930Z",
-    "fullAt":  "2026-12-31T12:58:19.930Z",
+    "lightAt":  "2026-12-31T15:58:24.335Z",
+    "fullAt":  "2026-12-31T15:58:24.335Z",
     "lightEveryMinutes":  180,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -14,7 +14,7 @@
                  ],
     "upsets":  [
                    {
-                       "at":  1798183967158,
+                       "at":  1798183967167,
                        "mode":  "3v3",
                        "winners":  [
                                        "Panmancan8793",
@@ -22,9 +22,9 @@
                                        "eleventhtwo4268"
                                    ],
                        "losers":  [
+                                      "eatrocks31",
                                       "sachnnn_5199",
-                                      "Ambrose",
-                                      "eatrocks31"
+                                      "Ambrose"
                                   ],
                        "winOvr":  68.5,
                        "loseOvr":  87.4,
@@ -54,7 +54,7 @@
                                  ]
                    },
                    {
-                       "at":  1798576444894,
+                       "at":  1798576444898,
                        "mode":  "1v1",
                        "winners":  [
                                        "FRCcoach"
@@ -62,7 +62,7 @@
                        "losers":  [
                                       "landshark7250"
                                   ],
-                       "winOvr":  59.2,
+                       "winOvr":  59.3,
                        "loseOvr":  84.6,
                        "chance":  0.008,
                        "score":  [
@@ -115,12 +115,29 @@
                                       "mowochi",
                                       "TurtleMan"
                                   ],
-                       "winOvr":  68.5,
-                       "loseOvr":  82.4,
+                       "winOvr":  68.6,
+                       "loseOvr":  82.5,
                        "chance":  0.018,
                        "score":  [
                                      1192,
                                      1172
+                                 ]
+                   },
+                   {
+                       "at":  1798731062581,
+                       "mode":  "1v1",
+                       "winners":  [
+                                       "MonkeyFish09"
+                                   ],
+                       "losers":  [
+                                      "varsh"
+                                  ],
+                       "winOvr":  60.6,
+                       "loseOvr":  81.3,
+                       "chance":  0.019,
+                       "score":  [
+                                     773,
+                                     567
                                  ]
                    },
                    {
@@ -167,28 +184,11 @@
                                       "6767SIXSEVEN6767"
                                   ],
                        "winOvr":  70.2,
-                       "loseOvr":  89.4,
+                       "loseOvr":  89.5,
                        "chance":  0.025,
                        "score":  [
                                      787,
                                      752
-                                 ]
-                   },
-                   {
-                       "at":  1798627046506,
-                       "mode":  "1v1",
-                       "winners":  [
-                                       "Adem"
-                                   ],
-                       "losers":  [
-                                      "midnight229"
-                                  ],
-                       "winOvr":  61.5,
-                       "loseOvr":  80.7,
-                       "chance":  0.025,
-                       "score":  [
-                                     684,
-                                     682
                                  ]
                    }
                ],
