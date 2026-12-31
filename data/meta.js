@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2026-12-31T22:53:35.233Z",
-    "fullAt":  "2026-12-31T22:53:35.233Z",
+    "lightAt":  "2026-12-31T23:23:34.206Z",
+    "fullAt":  "2026-12-31T23:23:34.206Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -35,15 +35,15 @@
                                  ]
                    },
                    {
-                       "at":  1798581850320,
+                       "at":  1798581850324,
                        "mode":  "2v2",
                        "winners":  [
                                        "NP9400",
                                        "IDontKnow"
                                    ],
                        "losers":  [
-                                      "Ambrose",
-                                      "mowochi"
+                                      "mowochi",
+                                      "Ambrose"
                                   ],
                        "winOvr":  70.8,
                        "loseOvr":  88.8,
@@ -132,7 +132,7 @@
                        "losers":  [
                                       "varsh"
                                   ],
-                       "winOvr":  60.7,
+                       "winOvr":  60.6,
                        "loseOvr":  81.3,
                        "chance":  0.019,
                        "score":  [
@@ -149,7 +149,7 @@
                        "losers":  [
                                       "defans_faresi"
                                   ],
-                       "winOvr":  61.3,
+                       "winOvr":  61.2,
                        "loseOvr":  81.2,
                        "chance":  0.022,
                        "score":  [
@@ -184,7 +184,7 @@
                                       "Sword"
                                   ],
                        "winOvr":  66.9,
-                       "loseOvr":  86.3,
+                       "loseOvr":  86.4,
                        "chance":  0.024,
                        "score":  [
                                      905,
