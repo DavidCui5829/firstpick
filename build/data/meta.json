@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2026-12-31T16:23:18.158Z",
-    "fullAt":  "2026-12-31T16:23:18.158Z",
+    "lightAt":  "2026-12-31T16:53:21.732Z",
+    "fullAt":  "2026-12-31T16:53:21.732Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -62,7 +62,7 @@
                        "losers":  [
                                       "landshark7250"
                                   ],
-                       "winOvr":  59.3,
+                       "winOvr":  59.2,
                        "loseOvr":  84.6,
                        "chance":  0.008,
                        "score":  [
@@ -150,7 +150,7 @@
                                       "Sword"
                                   ],
                        "winOvr":  66.9,
-                       "loseOvr":  86.7,
+                       "loseOvr":  86.6,
                        "chance":  0.023,
                        "score":  [
                                      905,
