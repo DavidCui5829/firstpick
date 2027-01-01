@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2027-01-01T13:39:28.666Z",
-    "fullAt":  "2027-01-01T13:39:28.666Z",
+    "lightAt":  "2027-01-01T14:09:30.061Z",
+    "fullAt":  "2027-01-01T14:09:30.061Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -41,9 +41,9 @@
                        "losers":  [
                                       "J_Remy7520"
                                   ],
-                       "winOvr":  59.6,
+                       "winOvr":  60,
                        "loseOvr":  85.3,
-                       "chance":  0.007,
+                       "chance":  0.008,
                        "score":  [
                                      679,
                                      677
@@ -75,7 +75,7 @@
                        "losers":  [
                                       "DonBongo"
                                   ],
-                       "winOvr":  62.3,
+                       "winOvr":  62.2,
                        "loseOvr":  83.5,
                        "chance":  0.017,
                        "score":  [
