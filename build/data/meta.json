@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2027-01-01T08:08:17.296Z",
-    "fullAt":  "2027-01-01T08:08:17.296Z",
+    "lightAt":  "2027-01-01T08:39:22.930Z",
+    "fullAt":  "2027-01-01T08:39:22.930Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -128,7 +128,7 @@
                        "losers":  [
                                       "defans_faresi"
                                   ],
-                       "winOvr":  61.2,
+                       "winOvr":  61.3,
                        "loseOvr":  81.2,
                        "chance":  0.022,
                        "score":  [
@@ -146,8 +146,8 @@
                                       "Sword"
                                   ],
                        "winOvr":  66.9,
-                       "loseOvr":  86.5,
-                       "chance":  0.023,
+                       "loseOvr":  86.3,
+                       "chance":  0.024,
                        "score":  [
                                      905,
                                      829
@@ -182,7 +182,7 @@
                                       "rickety"
                                   ],
                        "winOvr":  74.2,
-                       "loseOvr":  86.8,
+                       "loseOvr":  86.7,
                        "chance":  0.027,
                        "score":  [
                                      1464,
