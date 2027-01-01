@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2027-01-01T03:30:35.744Z",
-    "fullAt":  "2027-01-01T03:30:35.744Z",
+    "lightAt":  "2027-01-01T04:01:13.679Z",
+    "fullAt":  "2027-01-01T04:01:13.679Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -14,7 +14,7 @@
                  ],
     "upsets":  [
                    {
-                       "at":  1798183967158,
+                       "at":  1798183967167,
                        "mode":  "3v3",
                        "winners":  [
                                        "Panmancan8793",
@@ -22,11 +22,11 @@
                                        "eleventhtwo4268"
                                    ],
                        "losers":  [
+                                      "eatrocks31",
                                       "sachnnn_5199",
-                                      "Ambrose",
-                                      "eatrocks31"
+                                      "Ambrose"
                                   ],
-                       "winOvr":  68.6,
+                       "winOvr":  68.5,
                        "loseOvr":  87.5,
                        "chance":  0.004,
                        "score":  [
@@ -79,9 +79,9 @@
                        "losers":  [
                                       "RV_"
                                   ],
-                       "winOvr":  59.8,
+                       "winOvr":  59.9,
                        "loseOvr":  83.7,
-                       "chance":  0.01,
+                       "chance":  0.011,
                        "score":  [
                                      718,
                                      688
@@ -105,11 +105,11 @@
                                  ]
                    },
                    {
-                       "at":  1798404235647,
+                       "at":  1798404235675,
                        "mode":  "2v2",
                        "winners":  [
-                                       "Steephydra",
-                                       "Empiro2810"
+                                       "Empiro2810",
+                                       "Steephydra"
                                    ],
                        "losers":  [
                                       "mowochi",
