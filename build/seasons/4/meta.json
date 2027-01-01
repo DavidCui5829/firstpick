@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2027-01-01T10:39:18.359Z",
-    "fullAt":  "2027-01-01T10:39:18.359Z",
+    "lightAt":  "2027-01-01T11:09:29.442Z",
+    "fullAt":  "2027-01-01T11:09:29.442Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -59,7 +59,7 @@
                                       "RV_"
                                   ],
                        "winOvr":  59.9,
-                       "loseOvr":  83.6,
+                       "loseOvr":  83.7,
                        "chance":  0.011,
                        "score":  [
                                      718,
@@ -76,7 +76,7 @@
                                       "DonBongo"
                                   ],
                        "winOvr":  62.2,
-                       "loseOvr":  83.6,
+                       "loseOvr":  83.5,
                        "chance":  0.017,
                        "score":  [
                                      819,
