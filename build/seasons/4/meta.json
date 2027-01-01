@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2027-01-01T04:07:36.968Z",
-    "fullAt":  "2027-01-01T04:07:36.968Z",
+    "lightAt":  "2027-01-01T04:37:13.523Z",
+    "fullAt":  "2027-01-01T04:37:13.523Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -14,7 +14,7 @@
                  ],
     "upsets":  [
                    {
-                       "at":  1798183967167,
+                       "at":  1798183967158,
                        "mode":  "3v3",
                        "winners":  [
                                        "Panmancan8793",
@@ -22,9 +22,9 @@
                                        "eleventhtwo4268"
                                    ],
                        "losers":  [
-                                      "eatrocks31",
                                       "sachnnn_5199",
-                                      "Ambrose"
+                                      "Ambrose",
+                                      "eatrocks31"
                                   ],
                        "winOvr":  68.5,
                        "loseOvr":  87.5,
@@ -105,11 +105,11 @@
                                  ]
                    },
                    {
-                       "at":  1798404235675,
+                       "at":  1798404235647,
                        "mode":  "2v2",
                        "winners":  [
-                                       "Empiro2810",
-                                       "Steephydra"
+                                       "Steephydra",
+                                       "Empiro2810"
                                    ],
                        "losers":  [
                                       "mowochi",
@@ -175,20 +175,20 @@
                                  ]
                    },
                    {
-                       "at":  1798679654294,
+                       "at":  1798776516269,
                        "mode":  "1v1",
                        "winners":  [
-                                       "brudderbot"
+                                       "chocolatte"
                                    ],
                        "losers":  [
-                                      "6767SIXSEVEN6767"
+                                      "Cube422"
                                   ],
-                       "winOvr":  70.3,
-                       "loseOvr":  89.5,
-                       "chance":  0.025,
+                       "winOvr":  65.7,
+                       "loseOvr":  85.2,
+                       "chance":  0.024,
                        "score":  [
-                                     787,
-                                     752
+                                     710,
+                                     708
                                  ]
                    }
                ],
