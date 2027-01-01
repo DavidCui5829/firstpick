@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2027-01-01T21:31:33.112Z",
-    "fullAt":  "2027-01-01T21:31:33.112Z",
+    "lightAt":  "2027-01-01T22:01:19.815Z",
+    "fullAt":  "2027-01-01T22:01:19.815Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -77,7 +77,7 @@
                                       "mowochi",
                                       "TurtleMan"
                                   ],
-                       "winOvr":  68.9,
+                       "winOvr":  69,
                        "loseOvr":  83.1,
                        "chance":  0.017,
                        "score":  [
@@ -111,7 +111,7 @@
                        "losers":  [
                                       "Sword"
                                   ],
-                       "winOvr":  67,
+                       "winOvr":  66.9,
                        "loseOvr":  86.9,
                        "chance":  0.022,
                        "score":  [
@@ -146,7 +146,7 @@
                                       "varsh"
                                   ],
                        "winOvr":  60.7,
-                       "loseOvr":  80.3,
+                       "loseOvr":  80.4,
                        "chance":  0.023,
                        "score":  [
                                      773,
@@ -165,7 +165,7 @@
                                       "rickety"
                                   ],
                        "winOvr":  74.2,
-                       "loseOvr":  87.1,
+                       "loseOvr":  87.2,
                        "chance":  0.024,
                        "score":  [
                                      1464,
