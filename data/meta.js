@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2027-01-01T01:30:26.527Z",
-    "fullAt":  "2027-01-01T01:30:26.527Z",
+    "lightAt":  "2027-01-01T02:00:17.565Z",
+    "fullAt":  "2027-01-01T02:00:17.565Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -27,8 +27,8 @@
                                       "eatrocks31"
                                   ],
                        "winOvr":  68.6,
-                       "loseOvr":  87.5,
-                       "chance":  0.004,
+                       "loseOvr":  87.4,
+                       "chance":  0.005,
                        "score":  [
                                      1562,
                                      1557
@@ -45,7 +45,7 @@
                                       "Ambrose",
                                       "mowochi"
                                   ],
-                       "winOvr":  70.9,
+                       "winOvr":  70.8,
                        "loseOvr":  88.8,
                        "chance":  0.006,
                        "score":  [
@@ -79,8 +79,8 @@
                        "losers":  [
                                       "RV_"
                                   ],
-                       "winOvr":  59.8,
-                       "loseOvr":  83.7,
+                       "winOvr":  59.9,
+                       "loseOvr":  83.8,
                        "chance":  0.01,
                        "score":  [
                                      718,
@@ -166,9 +166,9 @@
                        "losers":  [
                                       "6767SIXSEVEN6767"
                                   ],
-                       "winOvr":  70.3,
-                       "loseOvr":  89.5,
-                       "chance":  0.025,
+                       "winOvr":  70.2,
+                       "loseOvr":  89.6,
+                       "chance":  0.024,
                        "score":  [
                                      787,
                                      752
@@ -184,8 +184,8 @@
                                       "Sword"
                                   ],
                        "winOvr":  66.9,
-                       "loseOvr":  86.1,
-                       "chance":  0.025,
+                       "loseOvr":  85.9,
+                       "chance":  0.026,
                        "score":  [
                                      905,
                                      829
