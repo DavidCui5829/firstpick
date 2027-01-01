@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2027-01-01T14:40:18.157Z",
-    "fullAt":  "2027-01-01T14:40:18.157Z",
+    "lightAt":  "2027-01-01T15:10:35.650Z",
+    "fullAt":  "2027-01-01T15:10:35.650Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -95,7 +95,7 @@
                                       "TurtleMan"
                                   ],
                        "winOvr":  68.9,
-                       "loseOvr":  83,
+                       "loseOvr":  83.1,
                        "chance":  0.017,
                        "score":  [
                                      1192,
@@ -120,23 +120,6 @@
                                  ]
                    },
                    {
-                       "at":  1798566668605,
-                       "mode":  "1v1",
-                       "winners":  [
-                                       "lior7415"
-                                   ],
-                       "losers":  [
-                                      "defans_faresi"
-                                  ],
-                       "winOvr":  61.3,
-                       "loseOvr":  81.2,
-                       "chance":  0.022,
-                       "score":  [
-                                     539,
-                                     477
-                                 ]
-                   },
-                   {
                        "at":  1798432649079,
                        "mode":  "1v1",
                        "winners":  [
@@ -146,11 +129,28 @@
                                       "Sword"
                                   ],
                        "winOvr":  66.9,
-                       "loseOvr":  86.7,
-                       "chance":  0.023,
+                       "loseOvr":  86.9,
+                       "chance":  0.022,
                        "score":  [
                                      905,
                                      829
+                                 ]
+                   },
+                   {
+                       "at":  1798566668605,
+                       "mode":  "1v1",
+                       "winners":  [
+                                       "lior7415"
+                                   ],
+                       "losers":  [
+                                      "defans_faresi"
+                                  ],
+                       "winOvr":  61.4,
+                       "loseOvr":  81.3,
+                       "chance":  0.022,
+                       "score":  [
+                                     539,
+                                     477
                                  ]
                    },
                    {
@@ -181,7 +181,7 @@
                        "losers":  [
                                       "6767SIXSEVEN6767"
                                   ],
-                       "winOvr":  70.9,
+                       "winOvr":  70.8,
                        "loseOvr":  89.5,
                        "chance":  0.028,
                        "score":  [
