@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2027-01-01T00:00:12.355Z",
-    "fullAt":  "2027-01-01T00:00:12.355Z",
+    "lightAt":  "2027-01-01T00:30:15.640Z",
+    "fullAt":  "2027-01-01T00:30:15.640Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -27,8 +27,8 @@
                                       "eatrocks31"
                                   ],
                        "winOvr":  68.6,
-                       "loseOvr":  87.5,
-                       "chance":  0.004,
+                       "loseOvr":  87.4,
+                       "chance":  0.005,
                        "score":  [
                                      1562,
                                      1557
@@ -62,7 +62,7 @@
                        "losers":  [
                                       "J_Remy7520"
                                   ],
-                       "winOvr":  59.3,
+                       "winOvr":  59.4,
                        "loseOvr":  85.3,
                        "chance":  0.007,
                        "score":  [
@@ -96,7 +96,7 @@
                        "losers":  [
                                       "DonBongo"
                                   ],
-                       "winOvr":  62.1,
+                       "winOvr":  62.2,
                        "loseOvr":  83.5,
                        "chance":  0.017,
                        "score":  [
@@ -124,23 +124,6 @@
                                  ]
                    },
                    {
-                       "at":  1798731062581,
-                       "mode":  "1v1",
-                       "winners":  [
-                                       "MonkeyFish09"
-                                   ],
-                       "losers":  [
-                                      "varsh"
-                                  ],
-                       "winOvr":  60.7,
-                       "loseOvr":  81.2,
-                       "chance":  0.02,
-                       "score":  [
-                                     773,
-                                     567
-                                 ]
-                   },
-                   {
                        "at":  1798566668605,
                        "mode":  "1v1",
                        "winners":  [
@@ -155,6 +138,23 @@
                        "score":  [
                                      539,
                                      477
+                                 ]
+                   },
+                   {
+                       "at":  1798731062581,
+                       "mode":  "1v1",
+                       "winners":  [
+                                       "MonkeyFish09"
+                                   ],
+                       "losers":  [
+                                      "varsh"
+                                  ],
+                       "winOvr":  60.7,
+                       "loseOvr":  80.7,
+                       "chance":  0.022,
+                       "score":  [
+                                     773,
+                                     567
                                  ]
                    },
                    {
@@ -184,8 +184,8 @@
                                       "Sword"
                                   ],
                        "winOvr":  66.9,
-                       "loseOvr":  86.4,
-                       "chance":  0.024,
+                       "loseOvr":  86.2,
+                       "chance":  0.025,
                        "score":  [
                                      905,
                                      829
