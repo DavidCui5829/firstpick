@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2027-01-01T22:31:15.787Z",
-    "fullAt":  "2027-01-01T22:31:15.787Z",
+    "lightAt":  "2027-01-01T23:01:12.783Z",
+    "fullAt":  "2027-01-01T23:01:12.783Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -25,7 +25,7 @@
                                       "mowochi"
                                   ],
                        "winOvr":  70.7,
-                       "loseOvr":  89,
+                       "loseOvr":  88.9,
                        "chance":  0.005,
                        "score":  [
                                      1319,
@@ -84,17 +84,17 @@
                                  ]
                    },
                    {
-                       "at":  1798404235675,
+                       "at":  1798404235647,
                        "mode":  "2v2",
                        "winners":  [
-                                       "Empiro2810",
-                                       "Steephydra"
+                                       "Steephydra",
+                                       "Empiro2810"
                                    ],
                        "losers":  [
                                       "mowochi",
                                       "TurtleMan"
                                   ],
-                       "winOvr":  69,
+                       "winOvr":  69.1,
                        "loseOvr":  83.1,
                        "chance":  0.018,
                        "score":  [
@@ -137,7 +137,7 @@
                                  ]
                    },
                    {
-                       "at":  1798731062587,
+                       "at":  1798731062581,
                        "mode":  "1v1",
                        "winners":  [
                                        "MonkeyFish09"
@@ -173,11 +173,11 @@
                                  ]
                    },
                    {
-                       "at":  1798687371296,
+                       "at":  1798687371285,
                        "mode":  "2v2",
                        "winners":  [
-                                       "Acs",
-                                       "q7763"
+                                       "q7763",
+                                       "Acs"
                                    ],
                        "losers":  [
                                       "Sword",
