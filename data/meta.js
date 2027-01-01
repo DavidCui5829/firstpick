@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2027-01-01T23:37:34.846Z",
-    "fullAt":  "2027-01-01T23:37:34.846Z",
+    "lightAt":  "2027-01-01T23:55:21.284Z",
+    "fullAt":  "2027-01-01T23:55:21.284Z",
     "lightEveryMinutes":  180,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -67,7 +67,7 @@
                                  ]
                    },
                    {
-                       "at":  1798662014298,
+                       "at":  1798662014294,
                        "mode":  "1v1",
                        "winners":  [
                                        "Levran"
@@ -103,23 +103,6 @@
                                  ]
                    },
                    {
-                       "at":  1798432649079,
-                       "mode":  "1v1",
-                       "winners":  [
-                                       "Chipotle"
-                                   ],
-                       "losers":  [
-                                      "Sword"
-                                  ],
-                       "winOvr":  66.9,
-                       "loseOvr":  86.9,
-                       "chance":  0.022,
-                       "score":  [
-                                     905,
-                                     829
-                                 ]
-                   },
-                   {
                        "at":  1798611913110,
                        "mode":  "2v2",
                        "winners":  [
@@ -131,15 +114,32 @@
                                       "rickety"
                                   ],
                        "winOvr":  74.2,
-                       "loseOvr":  87.3,
-                       "chance":  0.023,
+                       "loseOvr":  87.4,
+                       "chance":  0.022,
                        "score":  [
                                      1464,
                                      1463
                                  ]
                    },
                    {
-                       "at":  1798566668609,
+                       "at":  1798432649079,
+                       "mode":  "1v1",
+                       "winners":  [
+                                       "Chipotle"
+                                   ],
+                       "losers":  [
+                                      "Sword"
+                                  ],
+                       "winOvr":  66.9,
+                       "loseOvr":  86.8,
+                       "chance":  0.022,
+                       "score":  [
+                                     905,
+                                     829
+                                 ]
+                   },
+                   {
+                       "at":  1798566668605,
                        "mode":  "1v1",
                        "winners":  [
                                        "lior7415"
@@ -173,20 +173,22 @@
                                  ]
                    },
                    {
-                       "at":  1798679654294,
-                       "mode":  "1v1",
+                       "at":  1798687371285,
+                       "mode":  "2v2",
                        "winners":  [
-                                       "brudderbot"
+                                       "q7763",
+                                       "Acs"
                                    ],
                        "losers":  [
-                                      "6767SIXSEVEN6767"
+                                      "Sword",
+                                      "rickety"
                                   ],
-                       "winOvr":  70.9,
-                       "loseOvr":  89.6,
-                       "chance":  0.028,
+                       "winOvr":  74.8,
+                       "loseOvr":  86.8,
+                       "chance":  0.032,
                        "score":  [
-                                     787,
-                                     752
+                                     1377,
+                                     1291
                                  ]
                    }
                ],
