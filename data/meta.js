@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2027-01-01T07:38:25.001Z",
-    "fullAt":  "2027-01-01T07:38:25.001Z",
+    "lightAt":  "2027-01-01T08:08:17.296Z",
+    "fullAt":  "2027-01-01T08:08:17.296Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -128,7 +128,7 @@
                        "losers":  [
                                       "defans_faresi"
                                   ],
-                       "winOvr":  61.3,
+                       "winOvr":  61.2,
                        "loseOvr":  81.2,
                        "chance":  0.022,
                        "score":  [
@@ -154,6 +154,23 @@
                                  ]
                    },
                    {
+                       "at":  1798679654294,
+                       "mode":  "1v1",
+                       "winners":  [
+                                       "brudderbot"
+                                   ],
+                       "losers":  [
+                                      "6767SIXSEVEN6767"
+                                  ],
+                       "winOvr":  70.7,
+                       "loseOvr":  89.5,
+                       "chance":  0.027,
+                       "score":  [
+                                     787,
+                                     752
+                                 ]
+                   },
+                   {
                        "at":  1798611913110,
                        "mode":  "2v2",
                        "winners":  [
@@ -170,23 +187,6 @@
                        "score":  [
                                      1464,
                                      1463
-                                 ]
-                   },
-                   {
-                       "at":  1798679654294,
-                       "mode":  "1v1",
-                       "winners":  [
-                                       "brudderbot"
-                                   ],
-                       "losers":  [
-                                      "6767SIXSEVEN6767"
-                                  ],
-                       "winOvr":  70.8,
-                       "loseOvr":  89.5,
-                       "chance":  0.028,
-                       "score":  [
-                                     787,
-                                     752
                                  ]
                    }
                ],
