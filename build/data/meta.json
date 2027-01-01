@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2027-01-01T08:39:22.930Z",
-    "fullAt":  "2027-01-01T08:39:22.930Z",
+    "lightAt":  "2027-01-01T09:09:34.609Z",
+    "fullAt":  "2027-01-01T09:09:34.609Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -58,9 +58,9 @@
                        "losers":  [
                                       "RV_"
                                   ],
-                       "winOvr":  59.8,
+                       "winOvr":  59.9,
                        "loseOvr":  83.7,
-                       "chance":  0.01,
+                       "chance":  0.011,
                        "score":  [
                                      718,
                                      688
@@ -146,8 +146,8 @@
                                       "Sword"
                                   ],
                        "winOvr":  66.9,
-                       "loseOvr":  86.3,
-                       "chance":  0.024,
+                       "loseOvr":  86.7,
+                       "chance":  0.023,
                        "score":  [
                                      905,
                                      829
