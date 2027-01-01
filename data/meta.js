@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2027-01-01T04:37:13.523Z",
-    "fullAt":  "2027-01-01T04:37:13.523Z",
+    "lightAt":  "2027-01-01T05:07:34.111Z",
+    "fullAt":  "2027-01-01T05:07:34.111Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -45,7 +45,7 @@
                                       "Ambrose",
                                       "mowochi"
                                   ],
-                       "winOvr":  70.7,
+                       "winOvr":  70.8,
                        "loseOvr":  88.7,
                        "chance":  0.006,
                        "score":  [
@@ -80,7 +80,7 @@
                                       "RV_"
                                   ],
                        "winOvr":  59.9,
-                       "loseOvr":  83.7,
+                       "loseOvr":  83.6,
                        "chance":  0.011,
                        "score":  [
                                      718,
@@ -175,20 +175,20 @@
                                  ]
                    },
                    {
-                       "at":  1798776516269,
+                       "at":  1798679654294,
                        "mode":  "1v1",
                        "winners":  [
-                                       "chocolatte"
+                                       "brudderbot"
                                    ],
                        "losers":  [
-                                      "Cube422"
+                                      "6767SIXSEVEN6767"
                                   ],
-                       "winOvr":  65.7,
-                       "loseOvr":  85.2,
-                       "chance":  0.024,
+                       "winOvr":  70.3,
+                       "loseOvr":  89.5,
+                       "chance":  0.025,
                        "score":  [
-                                     710,
-                                     708
+                                     787,
+                                     752
                                  ]
                    }
                ],
