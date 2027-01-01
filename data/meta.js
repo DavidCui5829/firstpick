@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2027-01-01T21:01:33.562Z",
-    "fullAt":  "2027-01-01T21:01:33.562Z",
+    "lightAt":  "2027-01-01T21:31:33.112Z",
+    "fullAt":  "2027-01-01T21:31:33.112Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -86,7 +86,7 @@
                                  ]
                    },
                    {
-                       "at":  1798662014298,
+                       "at":  1798662014294,
                        "mode":  "1v1",
                        "winners":  [
                                        "Levran"
@@ -146,8 +146,8 @@
                                       "varsh"
                                   ],
                        "winOvr":  60.7,
-                       "loseOvr":  80.1,
-                       "chance":  0.024,
+                       "loseOvr":  80.3,
+                       "chance":  0.023,
                        "score":  [
                                      773,
                                      567
@@ -166,27 +166,29 @@
                                   ],
                        "winOvr":  74.2,
                        "loseOvr":  87.1,
-                       "chance":  0.025,
+                       "chance":  0.024,
                        "score":  [
                                      1464,
                                      1463
                                  ]
                    },
                    {
-                       "at":  1798776516269,
-                       "mode":  "1v1",
+                       "at":  1798687371285,
+                       "mode":  "2v2",
                        "winners":  [
-                                       "chocolatte"
+                                       "q7763",
+                                       "Acs"
                                    ],
                        "losers":  [
-                                      "Cube422"
+                                      "Sword",
+                                      "rickety"
                                   ],
-                       "winOvr":  66.7,
-                       "loseOvr":  84.8,
-                       "chance":  0.031,
+                       "winOvr":  74.8,
+                       "loseOvr":  86.8,
+                       "chance":  0.032,
                        "score":  [
-                                     710,
-                                     708
+                                     1377,
+                                     1291
                                  ]
                    }
                ],
