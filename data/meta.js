@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2027-01-02T17:48:14.929Z",
-    "fullAt":  "2027-01-02T17:48:14.929Z",
+    "lightAt":  "2027-01-02T18:18:16.300Z",
+    "fullAt":  "2027-01-02T18:18:16.300Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -63,8 +63,8 @@
                                       "shahjahan422",
                                       "Steviepoofs5414"
                                   ],
-                       "winOvr":  65.5,
-                       "loseOvr":  84,
+                       "winOvr":  65.7,
+                       "loseOvr":  84.1,
                        "chance":  0.005,
                        "score":  [
                                      1222,
@@ -117,7 +117,7 @@
                                       "J_Remy7520"
                                   ],
                        "winOvr":  61.6,
-                       "loseOvr":  85.3,
+                       "loseOvr":  85.4,
                        "chance":  0.011,
                        "score":  [
                                      679,
@@ -180,7 +180,7 @@
                                  ]
                    },
                    {
-                       "at":  1798566668605,
+                       "at":  1798566668609,
                        "mode":  "1v1",
                        "winners":  [
                                        "lior7415"
