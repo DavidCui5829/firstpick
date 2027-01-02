@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2027-01-02T15:30:36.486Z",
-    "fullAt":  "2027-01-02T15:30:36.486Z",
+    "lightAt":  "2027-01-02T15:47:17.327Z",
+    "fullAt":  "2027-01-02T15:47:17.327Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -99,7 +99,7 @@
                        "losers":  [
                                       "J_Remy7520"
                                   ],
-                       "winOvr":  61.1,
+                       "winOvr":  61.4,
                        "loseOvr":  85.3,
                        "chance":  0.01,
                        "score":  [
@@ -190,9 +190,9 @@
                                       "MutantXD_6328",
                                       "rickety"
                                   ],
-                       "winOvr":  74.1,
+                       "winOvr":  74.2,
                        "loseOvr":  87.4,
-                       "chance":  0.022,
+                       "chance":  0.023,
                        "score":  [
                                      1464,
                                      1463
