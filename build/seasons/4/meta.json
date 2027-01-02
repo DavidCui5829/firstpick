@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2027-01-02T07:10:34.880Z",
-    "fullAt":  "2027-01-02T07:10:34.880Z",
+    "lightAt":  "2027-01-02T07:41:24.545Z",
+    "fullAt":  "2027-01-02T07:41:24.545Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -25,7 +25,7 @@
                        "losers":  [
                                       "PepThatPig"
                                   ],
-                       "winOvr":  59.8,
+                       "winOvr":  59.9,
                        "loseOvr":  90.3,
                        "chance":  0.003,
                        "score":  [
