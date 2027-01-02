@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2027-01-02T16:47:31.094Z",
-    "fullAt":  "2027-01-02T16:47:31.094Z",
+    "lightAt":  "2027-01-02T17:17:33.830Z",
+    "fullAt":  "2027-01-02T17:17:33.830Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -25,7 +25,7 @@
                        "losers":  [
                                       "PepThatPig"
                                   ],
-                       "winOvr":  59.6,
+                       "winOvr":  59.7,
                        "loseOvr":  90,
                        "chance":  0.003,
                        "score":  [
@@ -82,7 +82,7 @@
                                       "7048",
                                       "RZ1"
                                   ],
-                       "winOvr":  65,
+                       "winOvr":  65.1,
                        "loseOvr":  81.6,
                        "chance":  0.009,
                        "score":  [
@@ -99,7 +99,7 @@
                        "losers":  [
                                       "J_Remy7520"
                                   ],
-                       "winOvr":  61.3,
+                       "winOvr":  61.2,
                        "loseOvr":  85.2,
                        "chance":  0.01,
                        "score":  [
@@ -134,7 +134,7 @@
                                       "DonBongo"
                                   ],
                        "winOvr":  62.2,
-                       "loseOvr":  83.1,
+                       "loseOvr":  83.2,
                        "chance":  0.018,
                        "score":  [
                                      819,
@@ -142,11 +142,11 @@
                                  ]
                    },
                    {
-                       "at":  1798404235647,
+                       "at":  1798404235675,
                        "mode":  "2v2",
                        "winners":  [
-                                       "Steephydra",
-                                       "Empiro2810"
+                                       "Empiro2810",
+                                       "Steephydra"
                                    ],
                        "losers":  [
                                       "mowochi",
@@ -171,9 +171,9 @@
                                       "MutantXD_6328",
                                       "rickety"
                                   ],
-                       "winOvr":  74.2,
+                       "winOvr":  74.1,
                        "loseOvr":  87.4,
-                       "chance":  0.023,
+                       "chance":  0.022,
                        "score":  [
                                      1464,
                                      1463
