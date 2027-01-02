@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2027-01-02T01:39:38.658Z",
-    "fullAt":  "2027-01-02T01:39:38.658Z",
+    "lightAt":  "2027-01-02T02:10:11.178Z",
+    "fullAt":  "2027-01-02T02:10:11.178Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -61,9 +61,9 @@
                        "losers":  [
                                       "J_Remy7520"
                                   ],
-                       "winOvr":  60.7,
+                       "winOvr":  60.5,
                        "loseOvr":  85,
-                       "chance":  0.01,
+                       "chance":  0.009,
                        "score":  [
                                      679,
                                      677
@@ -132,8 +132,8 @@
                                       "Sword"
                                   ],
                        "winOvr":  66.9,
-                       "loseOvr":  86.7,
-                       "chance":  0.023,
+                       "loseOvr":  86.8,
+                       "chance":  0.022,
                        "score":  [
                                      905,
                                      829
@@ -165,7 +165,7 @@
                        "losers":  [
                                       "varsh"
                                   ],
-                       "winOvr":  60.7,
+                       "winOvr":  60.6,
                        "loseOvr":  80.4,
                        "chance":  0.023,
                        "score":  [
@@ -185,7 +185,7 @@
                                       "rickety"
                                   ],
                        "winOvr":  74.2,
-                       "loseOvr":  87.1,
+                       "loseOvr":  87.2,
                        "chance":  0.024,
                        "score":  [
                                      1464,
