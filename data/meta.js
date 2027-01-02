@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2027-01-02T10:05:33.145Z",
-    "fullAt":  "2027-01-02T10:05:33.145Z",
+    "lightAt":  "2027-01-02T13:04:34.906Z",
+    "fullAt":  "2027-01-02T13:04:34.906Z",
     "lightEveryMinutes":  180,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -26,7 +26,7 @@
                                       "PepThatPig"
                                   ],
                        "winOvr":  59.8,
-                       "loseOvr":  90.3,
+                       "loseOvr":  90.2,
                        "chance":  0.003,
                        "score":  [
                                      527,
@@ -63,7 +63,7 @@
                                       "Ambrose",
                                       "mowochi"
                                   ],
-                       "winOvr":  70.8,
+                       "winOvr":  70.7,
                        "loseOvr":  88.9,
                        "chance":  0.006,
                        "score":  [
@@ -83,7 +83,7 @@
                                       "RZ1"
                                   ],
                        "winOvr":  64.9,
-                       "loseOvr":  81.6,
+                       "loseOvr":  81.7,
                        "chance":  0.008,
                        "score":  [
                                      1174,
@@ -116,7 +116,7 @@
                        "losers":  [
                                       "RV_"
                                   ],
-                       "winOvr":  59.7,
+                       "winOvr":  59.8,
                        "loseOvr":  83.9,
                        "chance":  0.01,
                        "score":  [
@@ -144,7 +144,7 @@
                                  ]
                    },
                    {
-                       "at":  1798662014298,
+                       "at":  1798662014294,
                        "mode":  "1v1",
                        "winners":  [
                                        "Levran"
@@ -161,11 +161,11 @@
                                  ]
                    },
                    {
-                       "at":  1798404235675,
+                       "at":  1798404235647,
                        "mode":  "2v2",
                        "winners":  [
-                                       "Empiro2810",
-                                       "Steephydra"
+                                       "Steephydra",
+                                       "Empiro2810"
                                    ],
                        "losers":  [
                                       "mowochi",
