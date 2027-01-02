@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2027-01-01T23:31:26.564Z",
-    "fullAt":  "2027-01-01T23:31:26.564Z",
+    "lightAt":  "2027-01-02T00:03:18.163Z",
+    "fullAt":  "2027-01-02T00:03:18.163Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -14,15 +14,15 @@
                  ],
     "upsets":  [
                    {
-                       "at":  1798581850320,
+                       "at":  1798581850324,
                        "mode":  "2v2",
                        "winners":  [
                                        "NP9400",
                                        "IDontKnow"
                                    ],
                        "losers":  [
-                                      "Ambrose",
-                                      "mowochi"
+                                      "mowochi",
+                                      "Ambrose"
                                   ],
                        "winOvr":  70.7,
                        "loseOvr":  88.9,
@@ -30,6 +30,23 @@
                        "score":  [
                                      1319,
                                      1300
+                                 ]
+                   },
+                   {
+                       "at":  1798796255060,
+                       "mode":  "1v1",
+                       "winners":  [
+                                       "LaggCom"
+                                   ],
+                       "losers":  [
+                                      "PepThatPig"
+                                  ],
+                       "winOvr":  59.6,
+                       "loseOvr":  87.6,
+                       "chance":  0.005,
+                       "score":  [
+                                     527,
+                                     466
                                  ]
                    },
                    {
@@ -103,23 +120,6 @@
                                  ]
                    },
                    {
-                       "at":  1798432649079,
-                       "mode":  "1v1",
-                       "winners":  [
-                                       "Chipotle"
-                                   ],
-                       "losers":  [
-                                      "Sword"
-                                  ],
-                       "winOvr":  66.9,
-                       "loseOvr":  86.9,
-                       "chance":  0.022,
-                       "score":  [
-                                     905,
-                                     829
-                                 ]
-                   },
-                   {
                        "at":  1798611913110,
                        "mode":  "2v2",
                        "winners":  [
@@ -132,14 +132,31 @@
                                   ],
                        "winOvr":  74.2,
                        "loseOvr":  87.4,
-                       "chance":  0.023,
+                       "chance":  0.022,
                        "score":  [
                                      1464,
                                      1463
                                  ]
                    },
                    {
-                       "at":  1798566668609,
+                       "at":  1798432649079,
+                       "mode":  "1v1",
+                       "winners":  [
+                                       "Chipotle"
+                                   ],
+                       "losers":  [
+                                      "Sword"
+                                  ],
+                       "winOvr":  66.9,
+                       "loseOvr":  86.8,
+                       "chance":  0.022,
+                       "score":  [
+                                     905,
+                                     829
+                                 ]
+                   },
+                   {
+                       "at":  1798566668605,
                        "mode":  "1v1",
                        "winners":  [
                                        "lior7415"
@@ -170,25 +187,6 @@
                        "score":  [
                                      773,
                                      567
-                                 ]
-                   },
-                   {
-                       "at":  1798687371285,
-                       "mode":  "2v2",
-                       "winners":  [
-                                       "q7763",
-                                       "Acs"
-                                   ],
-                       "losers":  [
-                                      "Sword",
-                                      "rickety"
-                                  ],
-                       "winOvr":  74.8,
-                       "loseOvr":  86.8,
-                       "chance":  0.031,
-                       "score":  [
-                                     1377,
-                                     1291
                                  ]
                    }
                ],
