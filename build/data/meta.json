@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2027-01-02T01:03:12.451Z",
-    "fullAt":  "2027-01-02T01:03:12.451Z",
+    "lightAt":  "2027-01-02T01:34:15.283Z",
+    "fullAt":  "2027-01-02T01:34:15.283Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -44,7 +44,7 @@
                                       "Ambrose",
                                       "mowochi"
                                   ],
-                       "winOvr":  70.8,
+                       "winOvr":  70.7,
                        "loseOvr":  88.8,
                        "chance":  0.006,
                        "score":  [
@@ -131,9 +131,9 @@
                        "losers":  [
                                       "Sword"
                                   ],
-                       "winOvr":  66.9,
-                       "loseOvr":  86.8,
-                       "chance":  0.022,
+                       "winOvr":  67,
+                       "loseOvr":  86.7,
+                       "chance":  0.023,
                        "score":  [
                                      905,
                                      829
@@ -184,8 +184,8 @@
                                       "MutantXD_6328",
                                       "rickety"
                                   ],
-                       "winOvr":  74.2,
-                       "loseOvr":  87.2,
+                       "winOvr":  74.1,
+                       "loseOvr":  87.1,
                        "chance":  0.024,
                        "score":  [
                                      1464,
