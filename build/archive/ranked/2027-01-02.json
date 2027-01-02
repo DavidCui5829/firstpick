@@ -957,5 +957,12 @@
 {"id":"6a17342a702b3329","at":1798885450977,"m":"1v1","r":"win","s":[743,710],"a":["dragonfire"],"b":["Moyski2338"],"ra":[2046],"rb":[2046],"mvp":"dragonfire"},
 {"id":"6bdc0e83b8a7d8b7","at":1798885789466,"m":"1v1","r":"win","s":[681,433],"a":["dragonfire"],"b":["YDD"],"ra":[9496],"rb":[9496],"mvp":"dragonfire"},
 {"id":"25fa8d0b6a6d8259","at":1798886598481,"m":"1v1","r":"win","s":[829,752],"a":["Giraffe"],"b":["arivkb_racing"],"ra":[1323],"rb":[4946],"mvp":"Giraffe"},
-{"id":"7fb69d32580f7b3a","at":1798887464389,"m":"1v1","r":"loss","s":[750,800],"a":["Giraffe"],"b":["Loozer"],"ra":[125],"rb":[1114],"mvp":null}
+{"id":"7fb69d32580f7b3a","at":1798887464389,"m":"1v1","r":"loss","s":[750,800],"a":["Giraffe"],"b":["Loozer"],"ra":[125],"rb":[1114],"mvp":null},
+{"id":"e84e69923a9e3963","at":1798887810160,"m":"1v1","r":"win","s":[892,883],"a":["Giraffe"],"b":["Loozer"],"ra":[498],"rb":[498],"mvp":"Giraffe"},
+{"id":"42bca56c0f10b726","at":1798888146069,"m":"1v1","r":"loss","s":[745,749],"a":["Giraffe"],"b":["Loozer"],"ra":[1690],"rb":[5460],"mvp":null},
+{"id":"9e8432b14c1fdabd","at":1798888434642,"m":"1v1","r":"win","s":[827,826],"a":["Giraffe"],"b":["Tituf"],"ra":[1114],"rb":[1114],"mvp":"Giraffe"},
+{"id":"7a937beb6648c285","at":1798888702378,"m":"1v1","r":"win","s":[932,907],"a":["Tituf"],"b":["Loozer"],"ra":[4946],"rb":[4946],"mvp":"Tituf"},
+{"id":"d08a977ca99c85cd","at":1798888718925,"m":"1v1","r":"win","s":[847,662],"a":["Giraffe"],"b":["Amal_Hawks"],"ra":[2910],"rb":[4414],"mvp":"Giraffe"},
+{"id":"a2808beb369a9cb0","at":1798888994367,"m":"1v1","r":"win","s":[853,778],"a":["Tituf"],"b":["Loozer"],"ra":[4414],"rb":[4414],"mvp":"Tituf"},
+{"id":"f09e1e502b9831c6","at":1798889247004,"m":"1v1","r":"loss","s":[760,762],"a":["Giraffe"],"b":["Loozer"],"ra":[9785],"rb":[359],"mvp":null}
 ]
