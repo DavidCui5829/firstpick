@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2027-01-02T16:24:23.173Z",
-    "fullAt":  "2027-01-02T16:24:23.173Z",
+    "lightAt":  "2027-01-02T16:29:37.718Z",
+    "fullAt":  "2027-01-02T16:29:37.718Z",
     "lightEveryMinutes":  180,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -34,15 +34,15 @@
                                  ]
                    },
                    {
-                       "at":  1798581850320,
+                       "at":  1798581850324,
                        "mode":  "2v2",
                        "winners":  [
                                        "NP9400",
                                        "IDontKnow"
                                    ],
                        "losers":  [
-                                      "Ambrose",
-                                      "mowochi"
+                                      "mowochi",
+                                      "Ambrose"
                                   ],
                        "winOvr":  70.7,
                        "loseOvr":  88.9,
@@ -108,7 +108,7 @@
                                  ]
                    },
                    {
-                       "at":  1798573940439,
+                       "at":  1798573940434,
                        "mode":  "1v1",
                        "winners":  [
                                        "Goodyb"
@@ -134,7 +134,7 @@
                                       "DonBongo"
                                   ],
                        "winOvr":  62.1,
-                       "loseOvr":  83.1,
+                       "loseOvr":  83.2,
                        "chance":  0.018,
                        "score":  [
                                      819,
@@ -161,7 +161,7 @@
                                  ]
                    },
                    {
-                       "at":  1798731062587,
+                       "at":  1798731062581,
                        "mode":  "1v1",
                        "winners":  [
                                        "MonkeyFish09"
