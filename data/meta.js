@@ -1,6 +1,6 @@
 (window.FP_DATA = window.FP_DATA || {}).meta = {
-    "lightAt":  "2027-01-02T05:10:16.590Z",
-    "fullAt":  "2027-01-02T05:10:16.590Z",
+    "lightAt":  "2027-01-02T05:40:22.459Z",
+    "fullAt":  "2027-01-02T05:40:22.459Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -26,8 +26,8 @@
                                       "PepThatPig"
                                   ],
                        "winOvr":  59.7,
-                       "loseOvr":  88.7,
-                       "chance":  0.004,
+                       "loseOvr":  90.2,
+                       "chance":  0.003,
                        "score":  [
                                      527,
                                      466
@@ -44,7 +44,7 @@
                                       "Ambrose",
                                       "mowochi"
                                   ],
-                       "winOvr":  70.6,
+                       "winOvr":  70.7,
                        "loseOvr":  88.9,
                        "chance":  0.005,
                        "score":  [
@@ -99,8 +99,8 @@
                        "losers":  [
                                       "J_Remy7520"
                                   ],
-                       "winOvr":  61,
-                       "loseOvr":  84.9,
+                       "winOvr":  61.2,
+                       "loseOvr":  85.3,
                        "chance":  0.01,
                        "score":  [
                                      679,
@@ -161,20 +161,20 @@
                                  ]
                    },
                    {
-                       "at":  1798432649079,
+                       "at":  1798566668609,
                        "mode":  "1v1",
                        "winners":  [
-                                       "Chipotle"
+                                       "lior7415"
                                    ],
                        "losers":  [
-                                      "Sword"
+                                      "defans_faresi"
                                   ],
-                       "winOvr":  67,
-                       "loseOvr":  86.7,
+                       "winOvr":  61.5,
+                       "loseOvr":  81.1,
                        "chance":  0.023,
                        "score":  [
-                                     905,
-                                     829
+                                     539,
+                                     477
                                  ]
                    },
                    {
