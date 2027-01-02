@@ -1,6 +1,6 @@
 {
-    "lightAt":  "2027-01-02T08:11:35.943Z",
-    "fullAt":  "2027-01-02T08:11:35.943Z",
+    "lightAt":  "2027-01-02T08:28:09.025Z",
+    "fullAt":  "2027-01-02T08:28:09.025Z",
     "lightEveryMinutes":  30,
     "fullDailyAtHour":  4,
     "lastEvents":  [
@@ -25,8 +25,8 @@
                        "losers":  [
                                       "PepThatPig"
                                   ],
-                       "winOvr":  59.9,
-                       "loseOvr":  90.3,
+                       "winOvr":  59.8,
+                       "loseOvr":  90.2,
                        "chance":  0.003,
                        "score":  [
                                      527,
@@ -63,7 +63,7 @@
                                       "Ambrose",
                                       "mowochi"
                                   ],
-                       "winOvr":  70.7,
+                       "winOvr":  70.8,
                        "loseOvr":  88.9,
                        "chance":  0.006,
                        "score":  [
@@ -108,7 +108,7 @@
                                  ]
                    },
                    {
-                       "at":  1798573940439,
+                       "at":  1798573940434,
                        "mode":  "1v1",
                        "winners":  [
                                        "Goodyb"
